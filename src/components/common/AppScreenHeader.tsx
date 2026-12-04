@@ -23,14 +23,16 @@ export function AppScreenHeader({ title, onBack, trailingLabel, trailingColor, o
 
   return (
     <View style={[styles.header, { paddingTop: navBarTopInset, minHeight: navBarTopInset + 56 }]}>
-      <Pressable
-        accessibilityRole="button"
-        hitSlop={10}
-        onPress={onBack}
-        style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
-      >
-        <CaretLeft size={20} color={colors.text} weight="bold" />
-      </Pressable>
+      <View style={[styles.sideSlot, styles.sideSlotLeft]}>
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={10}
+          onPress={onBack}
+          style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
+        >
+          <CaretLeft size={20} color={colors.text} weight="bold" />
+        </Pressable>
+      </View>
       <Text numberOfLines={1} style={styles.title}>
         {title}
       </Text>
@@ -60,25 +62,30 @@ const styles = StyleSheet.create({
   },
   backButton: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.88)',
-    borderColor: 'rgba(255,255,255,0.92)',
-    borderRadius: 18,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: 20,
     borderWidth: 1,
-    height: 36,
+    height: 40,
     justifyContent: 'center',
-    width: 36,
+    width: 40,
     ...shadows.soft
   },
   title: {
     color: colors.text,
     flex: 1,
-    fontSize: 26,
-    fontWeight: '900',
+    fontSize: 20,
+    fontWeight: '800',
+    letterSpacing: -0.4,
     paddingHorizontal: 10,
     textAlign: 'center'
   },
   sideSlot: {
+    flexShrink: 0,
     minWidth: sideSlotMinWidth
+  },
+  sideSlotLeft: {
+    alignItems: 'flex-start'
   },
   sideSlotRight: {
     alignItems: 'flex-end'
@@ -89,7 +96,7 @@ const styles = StyleSheet.create({
   },
   trailingLabel: {
     color: colors.primary,
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700'
   },
   pressed: {

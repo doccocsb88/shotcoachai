@@ -1,4 +1,4 @@
-import { Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { PrimaryButton } from '../../../components/common/PrimaryButton';
 import { CrownLockIcon } from '../../../components/icons/CrownLockIcon';
@@ -9,6 +9,7 @@ import { QuickSuggestionPicker } from './QuickSuggestionPicker';
 
 interface InstructionEditorStepProps {
   tool: PhotoAiTool;
+  photoUri?: string;
   instruction: string;
   selectedQuickSuggestion: string | null;
   isToolLocked: boolean;
@@ -19,6 +20,7 @@ interface InstructionEditorStepProps {
 
 export function InstructionEditorStep({
   tool,
+  photoUri,
   instruction,
   selectedQuickSuggestion,
   isToolLocked,
@@ -33,12 +35,17 @@ export function InstructionEditorStep({
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.instructionsIntro}>
-          <Text style={styles.instructionsDetail}>{tool.detail}</Text>
-          <View style={styles.toolTagRow}>
-            {toolPromptTags[tool.id].map(tag => (
-              <Text key={tag} style={styles.toolTag}>{tag}</Text>
-            ))}
+        <View style={styles.instructionsIntroCard}>
+          {photoUri ? (
+            <Image source={{ uri: photoUri }} style={styles.photoThumb} resizeMode="cover" />
+          ) : null}
+          <View style={styles.introTextCol}>
+            <Text style={styles.instructionsDetail}>{tool.detail}</Text>
+            <View style={styles.toolTagRow}>
+              {toolPromptTags[tool.id].map(tag => (
+                <Text key={tag} style={styles.toolTag}>{tag}</Text>
+              ))}
+            </View>
           </View>
         </View>
 
@@ -80,72 +87,87 @@ const styles = StyleSheet.create({
   instructionsContent: {
     paddingBottom: 28,
     paddingHorizontal: 20,
-    paddingTop: 18
+    paddingTop: 14
   },
-  instructionsIntro: {
-    marginBottom: 12
+  instructionsIntroCard: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 16,
+    padding: 12,
+    ...shadows.soft
+  },
+  photoThumb: {
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radius.md,
+    height: 82,
+    width: 68
+  },
+  introTextCol: {
+    flex: 1,
+    gap: 8
   },
   instructionsDetail: {
     color: colors.textMuted,
-    fontSize: 15,
-    fontWeight: '700',
-    lineHeight: 22,
-    marginBottom: 10,
-    textAlign: 'center'
+    fontSize: 13.5,
+    fontWeight: '600',
+    lineHeight: 19
   },
   toolTagRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-    justifyContent: 'center'
+    gap: 6
   },
   toolTag: {
     backgroundColor: colors.primaryLight,
-    borderColor: colors.border,
     borderRadius: radius.pill,
-    borderWidth: 1,
     color: colors.primary,
-    fontSize: 12,
-    fontWeight: '900',
+    fontSize: 11,
+    fontWeight: '800',
     overflow: 'hidden',
-    paddingHorizontal: 12,
-    paddingVertical: 7
+    paddingHorizontal: 9,
+    paddingVertical: 4
   },
   fieldLabel: {
     color: colors.text,
     fontSize: 14,
-    fontWeight: '900',
+    fontWeight: '800',
     marginBottom: 8,
     marginTop: 4
   },
   inputWrap: {
-    backgroundColor: '#F7F8FA',
-    borderColor: 'rgba(0,0,0,0.05)',
-    borderRadius: radius.xl,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    minHeight: 150,
+    minHeight: 144,
     padding: 16,
     ...shadows.soft
   },
   instructionInput: {
     color: colors.text,
     flex: 1,
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: 14.5,
+    fontWeight: '600',
     lineHeight: 20,
-    minHeight: 104
+    minHeight: 98
   },
   inputCounter: {
     alignSelf: 'flex-end',
     color: colors.textTertiary,
     fontSize: 11,
-    fontWeight: '800'
+    fontVariant: ['tabular-nums'],
+    fontWeight: '700'
   },
   actions: {
     backgroundColor: colors.background,
     borderTopColor: colors.border,
     borderTopWidth: 1,
-    paddingBottom: Platform.OS === 'ios' ? 10 : 8,
+    paddingBottom: Platform.OS === 'ios' ? 12 : 10,
     paddingHorizontal: 20,
     paddingTop: 10
   }

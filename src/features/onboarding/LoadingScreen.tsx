@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     flex: 1,
     width,
     height,
-    backgroundColor: '#F6F8FE'
+    backgroundColor: colors.background
   },
   background: {
     flex: 1,

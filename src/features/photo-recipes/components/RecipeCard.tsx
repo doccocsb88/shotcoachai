@@ -1,25 +1,9 @@
 import { ImageBackground, Pressable, StyleSheet, Text, View, StyleProp, ViewStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 
-import { colors, radius } from '../../../constants/theme';
+import { colors, radius, shadows } from '../../../constants/theme';
 import { CrownLockIcon } from '../../../components/icons/CrownLockIcon';
 import { PhotoRecipe } from '../../../models/photoRecipe';
-
-const tagIcons: Record<string, string> = {
-  Anime: 'A',
-  Beach: '~',
-  City: '#',
-  Daylight: '*',
-  Evening: ')',
-  Film: '[]',
-  Indoor: '^',
-  Lifestyle: '::',
-  Nature: '+',
-  Portrait: 'P',
-  Spring: 'Y',
-  Summer: '*',
-  Travel: 'T',
-  Warm: '*'
-};
 
 interface Props {
   recipe: PhotoRecipe;
@@ -38,21 +22,24 @@ export function RecipeCard({ recipe, isLocked, onPress, style }: Props) {
       <ImageBackground source={recipe.thumbnail} style={styles.recipeImage} imageStyle={styles.recipeImageInner}>
         {isLocked ? (
           <View style={styles.lockOverlay}>
-            <CrownLockIcon color={colors.white} size={16} />
+            <CrownLockIcon color={colors.white} size={15} />
           </View>
         ) : null}
-        <View style={styles.recipeOverlay}>
+        <LinearGradient
+          colors={['transparent', 'rgba(10, 12, 16, 0.40)', 'rgba(10, 12, 16, 0.90)']}
+          locations={[0, 0.44, 1]}
+          style={styles.recipeOverlay}
+        >
           <Text style={styles.recipeTitle} numberOfLines={1}>{recipe.title}</Text>
           <Text style={styles.recipeSubtitle} numberOfLines={2}>{recipe.subtitle}</Text>
           <View style={styles.tagRow}>
-            {recipe.tags.slice(0, 2).map(tag => (
-              <View key={tag} style={styles.tagItem}>
-                <Text style={styles.tagIcon}>{tagIcons[tag] ?? '•'}</Text>
+            {(recipe.tags ?? []).slice(0, 2).map(tag => (
+              <View key={tag} style={styles.tagPill}>
                 <Text style={styles.tagText}>{tag}</Text>
               </View>
             ))}
           </View>
-        </View>
+        </LinearGradient>
       </ImageBackground>
     </Pressable>
   );
@@ -60,68 +47,70 @@ export function RecipeCard({ recipe, isLocked, onPress, style }: Props) {
 
 const styles = StyleSheet.create({
   recipeCard: {
-    aspectRatio: 0.62,
-    backgroundColor: '#06161B',
-    borderRadius: radius.md,
-    overflow: 'hidden'
+    aspectRatio: 0.64,
+    backgroundColor: colors.darkCanvas,
+    borderRadius: 20,
+    overflow: 'hidden',
+    ...shadows.card
   },
   recipeImage: {
     flex: 1,
     justifyContent: 'flex-end'
   },
   recipeImageInner: {
-    borderRadius: radius.md
+    borderRadius: 20
   },
   lockOverlay: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(17, 19, 24, 0.68)',
+    borderColor: 'rgba(255, 255, 255, 0.20)',
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    height: 30,
+    justifyContent: 'center',
     position: 'absolute',
-    top: 8,
-    right: 8,
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
-    borderRadius: 14,
-    padding: 6,
+    right: 10,
+    top: 10,
+    width: 30,
     zIndex: 2
   },
   recipeOverlay: {
-    backgroundColor: 'rgba(8, 16, 15, 0.72)',
-    paddingBottom: 10,
-    paddingHorizontal: 10,
-    paddingTop: 10
+    paddingBottom: 12,
+    paddingHorizontal: 12,
+    paddingTop: 38
   },
   recipeTitle: {
     color: colors.white,
     fontSize: 14,
-    fontWeight: '900',
+    fontWeight: '800',
+    letterSpacing: -0.2,
     lineHeight: 18,
-    marginBottom: 2
+    marginBottom: 3
   },
   recipeSubtitle: {
-    color: 'rgba(255, 255, 255, 0.92)',
-    fontSize: 11.5,
-    fontWeight: '700',
-    lineHeight: 15,
+    color: 'rgba(255, 255, 255, 0.78)',
+    fontSize: 11,
+    fontWeight: '500',
+    lineHeight: 14.5,
     marginBottom: 8
   },
   tagRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10
+    gap: 6
   },
-  tagItem: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 4
-  },
-  tagIcon: {
-    color: 'rgba(255, 255, 255, 0.84)',
-    fontSize: 12,
-    lineHeight: 14
+  tagPill: {
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: radius.pill,
+    paddingHorizontal: 8,
+    paddingVertical: 3
   },
   tagText: {
     color: colors.white,
-    fontSize: 11,
-    fontWeight: '800'
+    fontSize: 10,
+    fontWeight: '700'
   },
   pressed: {
-    opacity: 0.72
+    opacity: 0.82
   }
 });

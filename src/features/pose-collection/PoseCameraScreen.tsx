@@ -369,7 +369,7 @@ const styles = StyleSheet.create({
     borderWidth: 4,
     height: 64,
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: colors.darkCanvas,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.35,
     shadowRadius: 16,

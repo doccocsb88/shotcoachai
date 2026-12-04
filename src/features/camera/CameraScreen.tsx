@@ -408,7 +408,7 @@ export function CameraScreen({
           setRealtimeGeneratedImageUri(generatedUri);
           const historyResult = { ...parsed };
           if (historyResult.suggestions?.[0]) {
-            historyResult.suggestions[0] = {
+            (historyResult.suggestions[0] as any) = {
               ...historyResult.suggestions[0],
               result_image_url: generatedUri
             };
@@ -653,7 +653,7 @@ export function CameraScreen({
                 <Text style={styles.referencePreviewLabelText}>Reference</Text>
               </View>
               {!referenceImageUri && realtimeGeneratedImageUri ? (
-                <Pressable onPress={clearRealtimeState} style={styles.referencePreviewClose}>
+                <Pressable onPress={clearRealtimeState} style={styles.referencePreviewLabel}>
                   <X size={20} color="rgba(255,255,255,0.6)" weight="bold" />
                 </Pressable>
               ) : null}
@@ -928,7 +928,7 @@ const styles = StyleSheet.create({
     fontWeight: '700'
   },
   zoomTextActive: {
-    color: '#000'
+    color: colors.text
   },
   navButtonIcon: {
     height: 24,

@@ -1,125 +1,94 @@
 import React from 'react';
 import { Image, type ImageSourcePropType } from 'react-native';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
-import { PhotoAiToolId } from '../../models/photoAiTool';
-import { colors } from '../../constants/theme';
+import {
+  Aperture,
+  FilmStrip,
+  type IconProps,
+  type IconWeight
+} from 'phosphor-react-native';
 
-export const editToolIconSources: Partial<Record<PhotoAiToolId, ImageSourcePropType>> = {
-  ai_coach: require('../../../assets/icons/ai-edit-tools/ai-coach-teal.png'),
-  enhance_photo: require('../../../assets/icons/ai-edit-tools/enhance-photo.png'),
-  better_composition: require('../../../assets/icons/ai-edit-tools/better-composition.png'),
-  light_color: require('../../../assets/icons/ai-edit-tools/light-color.png'),
-  restore_color: require('../../../assets/icons/ai-edit-tools/restore-color.png'),
-  upscale: require('../../../assets/icons/ai-edit-tools/upscale.png'),
-  background_boost: require('../../../assets/icons/ai-edit-tools/background-boost.png'),
-  replace_background: require('../../../assets/icons/ai-edit-tools/replace-background.png'),
-  remove_object: require('../../../assets/icons/ai-edit-tools/remove-object.png'),
-  expand_frame: require('../../../assets/icons/ai-edit-tools/expand-frame.png'),
-  smooth_skin: require('../../../assets/icons/ai-edit-tools/smooth-skin.png')
+import { colors } from '../../constants/theme';
+import { PhotoAiToolId } from '../../models/photoAiTool';
+
+export interface ToolIconMeta {
+  color: string;
+  backgroundColor: string;
+  /** Fallback vector icon for tools without a custom mask asset. */
+  Icon: React.ComponentType<IconProps>;
+}
+
+/**
+ * Monochrome alpha-mask icons (generated with Flow, cropped to 256px PNG).
+ * Rendered with `tintColor`, so any colour / dark mode works from one asset.
+ */
+const TOOL_MASKS: Partial<Record<PhotoAiToolId, ImageSourcePropType>> = {
+  enhance_photo: require('../../../assets/icons/tools/enhance_photo.png'),
+  better_composition: require('../../../assets/icons/tools/better_composition.png'),
+  light_color: require('../../../assets/icons/tools/light_color.png'),
+  restore_color: require('../../../assets/icons/tools/restore_color.png'),
+  upscale: require('../../../assets/icons/tools/upscale.png'),
+  background_boost: require('../../../assets/icons/tools/background_boost.png'),
+  replace_background: require('../../../assets/icons/tools/replace_background.png'),
+  remove_object: require('../../../assets/icons/tools/remove_object.png'),
+  expand_frame: require('../../../assets/icons/tools/expand_frame.png'),
+  smooth_skin: require('../../../assets/icons/tools/smooth_skin.png')
 };
+
+const MONO: Omit<ToolIconMeta, 'Icon'> = { color: colors.text, backgroundColor: colors.surface };
+const ACCENT: Omit<ToolIconMeta, 'Icon'> = { color: colors.primary, backgroundColor: colors.primaryLight };
+
+const TOOL_ICON_MAP: Record<PhotoAiToolId, ToolIconMeta> = {
+  ai_coach: { ...ACCENT, Icon: Aperture },
+  enhance_photo: { ...ACCENT, Icon: Aperture },
+  better_composition: { ...MONO, Icon: Aperture },
+  light_color: { ...MONO, Icon: Aperture },
+  restore_color: { ...MONO, Icon: Aperture },
+  upscale: { ...MONO, Icon: Aperture },
+  background_boost: { ...MONO, Icon: Aperture },
+  replace_background: { ...MONO, Icon: Aperture },
+  remove_object: { ...MONO, Icon: Aperture },
+  expand_frame: { ...MONO, Icon: Aperture },
+  smooth_skin: { ...MONO, Icon: Aperture },
+  photo_recipe: { ...MONO, Icon: FilmStrip }
+};
+
+export function getToolIconMeta(id: PhotoAiToolId): ToolIconMeta {
+  return TOOL_ICON_MAP[id] ?? TOOL_ICON_MAP.enhance_photo;
+}
+
+function ToolGlyph({ id, size, color, weight }: { id: PhotoAiToolId; size: number; color: string; weight: IconWeight }) {
+  const mask = TOOL_MASKS[id];
+  if (mask) {
+    return (
+      <Image
+        source={mask}
+        resizeMode="contain"
+        style={{ width: size, height: size, tintColor: color }}
+        accessibilityIgnoresInvertColors
+      />
+    );
+  }
+  const { Icon } = getToolIconMeta(id);
+  return <Icon size={size} color={color} weight={weight} />;
+}
 
 export function ToolImageIcon({
   id,
   size,
-  fallbackColor = colors.primary
+  color,
+  weight = 'bold',
+  fallbackColor
 }: {
   id: PhotoAiToolId;
   size: number;
+  color?: string;
+  weight?: IconWeight;
   fallbackColor?: string;
 }) {
-  const source = editToolIconSources[id];
-
-  if (source) {
-    return <Image source={source} style={{ height: size, width: size }} resizeMode="contain" />;
-  }
-
-  return <PhotoToolIcon id={id} color={fallbackColor} size={size} />;
+  const { color: defaultColor } = getToolIconMeta(id);
+  return <ToolGlyph id={id} size={size} color={color ?? fallbackColor ?? defaultColor} weight={weight} />;
 }
 
 export function PhotoToolIcon({ id, color, size }: { id: PhotoAiToolId; color: string; size: number }) {
-  const common = {
-    fill: 'none',
-    stroke: color,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    strokeWidth: 2.2
-  };
-
-  return (
-    <Svg height={size} viewBox="0 0 24 24" width={size}>
-      {id === 'ai_coach' ? (
-        <>
-          <Circle {...common} cx={12} cy={12} r={8} />
-          <Path {...common} d="M12 7v5l3 2" />
-        </>
-      ) : id === 'better_composition' ? (
-        <>
-          <Rect {...common} height={16} rx={3} width={16} x={4} y={4} />
-          <Path {...common} d="M9.3 4v16" />
-          <Path {...common} d="M14.7 4v16" />
-          <Path {...common} d="M4 9.3h16" />
-          <Path {...common} d="M4 14.7h16" />
-          <Circle {...common} cx={15} cy={9} r={2.1} />
-        </>
-      ) : id === 'light_color' ? (
-        <>
-          <Path {...common} d="M12 3v2" />
-          <Path {...common} d="M12 19v2" />
-          <Path {...common} d="M4.2 4.2l1.4 1.4" />
-          <Path {...common} d="M18.4 18.4l1.4 1.4" />
-          <Circle {...common} cx={12} cy={12} r={4} />
-        </>
-      ) : id === 'restore_color' ? (
-        <>
-          <Circle {...common} cx={9} cy={9} r={4} />
-          <Circle {...common} cx={15} cy={9} r={4} />
-          <Circle {...common} cx={12} cy={15} r={4} />
-        </>
-      ) : id === 'upscale' ? (
-        <>
-          <Path {...common} d="M4 14v6h6" />
-          <Path {...common} d="M20 10V4h-6" />
-          <Path {...common} d="M20 4l-7 7" />
-          <Path {...common} d="M4 20l7-7" />
-        </>
-      ) : id === 'background_boost' ? (
-        <>
-          <Rect {...common} height={15} rx={3} width={18} x={3} y={5} />
-          <Path {...common} d="M6 17l4-4 3 3 2-2 3 3" />
-          <Path {...common} d="M8 9h.01" />
-        </>
-      ) : id === 'replace_background' ? (
-        <>
-          <Rect {...common} height={15} rx={3} width={18} x={3} y={5} />
-          <Path {...common} d="M7 16c1.5-3 6.5-3 8 0" />
-          <Path {...common} d="M9 10a3 3 0 0 0 6 0" />
-        </>
-      ) : id === 'remove_object' ? (
-        <>
-          <Rect {...common} height={15} rx={3} width={18} x={3} y={5} />
-          <Path {...common} d="M8 8l8 8" />
-          <Path {...common} d="M16 8l-8 8" />
-        </>
-      ) : id === 'expand_frame' ? (
-        <>
-          <Path {...common} d="M9 3H4v5" />
-          <Path {...common} d="M15 3h5v5" />
-          <Path {...common} d="M9 21H4v-5" />
-          <Path {...common} d="M15 21h5v-5" />
-          <Rect {...common} height={8} rx={2} width={8} x={8} y={8} />
-        </>
-      ) : id === 'smooth_skin' ? (
-        <>
-          <Circle {...common} cx={12} cy={9} r={4} />
-          <Path {...common} d="M5 21c1.4-4 12.6-4 14 0" />
-          <Path {...common} d="M17 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2z" />
-        </>
-      ) : (
-        <>
-          <Rect {...common} height={15} rx={3} width={18} x={3} y={5} />
-          <Path {...common} d="M7 16l3-3 2 2 4-5 3 6" />
-        </>
-      )}
-    </Svg>
-  );
+  return <ToolGlyph id={id} size={size} color={color} weight="bold" />;
 }

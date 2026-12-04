@@ -153,21 +153,21 @@ const styles = StyleSheet.create({
   },
   searchWrap: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderColor: colors.border,
     borderRadius: radius.pill,
     borderWidth: 1,
     flexDirection: 'row',
     gap: 8,
-    marginHorizontal: 20,
-    marginTop: 4,
-    paddingHorizontal: 14,
-    paddingVertical: 10
+    height: 46,
+    marginHorizontal: 16,
+    marginTop: 8,
+    paddingHorizontal: 14
   },
   searchInput: {
     color: colors.text,
     flex: 1,
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '600'
   },
   tabScroller: {
@@ -177,18 +177,18 @@ const styles = StyleSheet.create({
   tabRow: {
     alignItems: 'center',
     gap: 8,
-    paddingHorizontal: 20,
-    paddingTop: 14
+    paddingHorizontal: 16,
+    paddingTop: 12
   },
   tab: {
     alignItems: 'center',
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderColor: colors.border,
     borderRadius: radius.pill,
     borderWidth: 1,
     justifyContent: 'center',
     minHeight: 36,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 8
   },
   tabSelected: {
@@ -196,31 +196,34 @@ const styles = StyleSheet.create({
     borderColor: colors.primary
   },
   tabLabel: {
-    color: colors.text,
-    fontSize: 14,
-    fontWeight: '800'
+    color: colors.textMuted,
+    fontSize: 13.5,
+    fontWeight: '700'
   },
   tabLabelSelected: {
     color: colors.white
   },
   countLabel: {
     color: colors.textMuted,
-    fontSize: 13,
-    fontWeight: '700',
-    paddingHorizontal: 20,
+    fontSize: 12.5,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '600',
+    paddingHorizontal: 16,
     paddingTop: 12
   },
   grid: {
-    paddingBottom: 24,
-    paddingHorizontal: 12,
+    paddingBottom: 28,
+    paddingHorizontal: 16,
     paddingTop: 12
   },
   gridRow: {
+    gap: 12,
     justifyContent: 'space-between',
     marginBottom: 12
   },
   gridItem: {
-    width: '48%'
+    flex: 1,
+    maxWidth: '48.5%'
   },
   empty: {
     color: colors.textMuted,

@@ -1,5 +1,7 @@
-import { useCallback, useMemo, useState } from 'react';
+import { ReactElement, useCallback, useMemo, useState } from 'react';
 import { Alert, Dimensions, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Images } from 'phosphor-react-native';
 
 import { useAnalysisStore } from '../../core/store/analysisStore';
 import { Screen } from '../../components/common/Screen';
@@ -13,10 +15,10 @@ interface Props {
   onOpenResult: (result: AnalysisResult) => void;
 }
 
-const TABS: { id: FlowType; label: string; icon: (props: { size: number; color: string }) => JSX.Element }[] = [
+const TABS: { id: FlowType; label: string; icon: (props: { size: number; color: string }) => ReactElement }[] = [
   { id: 'aiCoach', label: 'AI Coach', icon: SparklesIcon },
   { id: 'editingTool', label: 'Editing Tools', icon: SlidersIcon },
-  { id: 'photoRecipe', label: 'Photo Receipt', icon: DocumentIcon },
+  { id: 'photoRecipe', label: 'Photo Recipes', icon: DocumentIcon }
 ];
 
 const { width } = Dimensions.get('window');
@@ -116,8 +118,11 @@ export function HistoryScreen({ onBack, onOpenResult }: Props) {
         <View style={styles.bodyWrap}>
           {filteredResults.length === 0 ? (
             <View style={styles.empty}>
+              <View style={styles.emptyIconWrap}>
+                <Images size={28} color={colors.primary} weight="duotone" />
+              </View>
               <Text style={styles.emptyTitle}>No analyses yet</Text>
-              <Text style={styles.emptyBody}>Results for this category will appear here.</Text>
+              <Text style={styles.emptyBody}>Your edits and AI Coach shots for this category will appear here.</Text>
             </View>
           ) : (
             <FlatList
@@ -182,7 +187,10 @@ function HistoryGridItem({
       <Image source={{ uri: thumbnailUri }} style={styles.cardImage} />
       
       <View style={styles.cardOverlay}>
-        <View style={styles.cardGradient} />
+        <LinearGradient
+          colors={['transparent', 'rgba(10, 12, 16, 0.72)']}
+          style={styles.cardGradient}
+        />
         <Text style={styles.cardDate} numberOfLines={1}>{dateStr}</Text>
       </View>
 
@@ -208,33 +216,32 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tabContainer: {
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radius.pill,
     flexDirection: 'row',
-    paddingHorizontal: GRID_PADDING,
-    paddingVertical: 12,
-    backgroundColor: colors.background,
-    gap: 4
+    gap: 4,
+    marginHorizontal: GRID_PADDING,
+    marginVertical: 12,
+    padding: 4
   },
   tab: {
+    alignItems: 'center',
+    borderRadius: radius.pill,
     flex: 1,
     flexDirection: 'row',
-    alignItems: 'center',
+    gap: 5,
     justifyContent: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 4,
-    gap: 6,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface
+    paddingHorizontal: 6,
+    paddingVertical: 9
   },
   tabActive: {
-    backgroundColor: colors.background,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: colors.surface,
     ...shadows.soft
   },
   tabLabel: {
+    color: colors.textMuted,
     fontSize: 12,
-    fontWeight: '600',
-    color: colors.textMuted
+    fontWeight: '700'
   },
   tabLabelActive: {
     color: colors.primary
@@ -266,24 +273,21 @@ const styles = StyleSheet.create({
   cardOverlay: {
     ...StyleSheet.absoluteFillObject,
     justifyContent: 'flex-end',
-    padding: 6
+    padding: 8
   },
   cardGradient: {
-    position: 'absolute',
     bottom: 0,
+    height: '36%',
     left: 0,
-    right: 0,
-    height: '20%',
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    position: 'absolute',
+    right: 0
   },
   cardDate: {
     color: '#FFFFFF',
     fontSize: 10,
-    fontWeight: '600',
-    zIndex: 1,
-    textShadowColor: 'rgba(0,0,0,0.7)',
-    textShadowRadius: 3,
-    textShadowOffset: { width: 0, height: 1 }
+    fontVariant: ['tabular-nums'],
+    fontWeight: '700',
+    zIndex: 1
   },
   selectionCircle: {
     position: 'absolute',
@@ -297,17 +301,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
-    padding: 30
+    padding: 32
+  },
+  emptyIconWrap: {
+    alignItems: 'center',
+    backgroundColor: colors.primaryLight,
+    borderRadius: radius.pill,
+    height: 64,
+    justifyContent: 'center',
+    marginBottom: 16,
+    width: 64
   },
   emptyTitle: {
     color: colors.text,
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: '800',
+    letterSpacing: -0.3,
     marginBottom: 8
   },
   emptyBody: {
     color: colors.textMuted,
-    fontSize: 15,
+    fontSize: 14.5,
+    lineHeight: 21,
+    maxWidth: 260,
     textAlign: 'center'
   },
   fabContainer: {

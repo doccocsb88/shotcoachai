@@ -8,6 +8,7 @@ import {
   View
 } from 'react-native';
 import { BlurView } from 'expo-blur';
+import { CaretLeft, CaretRight } from 'phosphor-react-native';
 
 import { colors, radius, shadows } from '../../constants/theme';
 
@@ -148,8 +149,8 @@ export function BeforeAfterSlider({ beforeUri, afterUri, isLoadingAfter }: Befor
               >
                 <View style={styles.dividerHandleLine} />
                 <View style={styles.dividerHandleArrows}>
-                  <Text style={styles.dividerHandleArrow}>←</Text>
-                  <Text style={styles.dividerHandleArrow}>→</Text>
+                  <CaretLeft size={13} color={glassBlue} weight="bold" />
+                  <CaretRight size={13} color={glassBlue} weight="bold" />
                 </View>
               </View>
             </>

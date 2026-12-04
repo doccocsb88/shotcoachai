@@ -68,7 +68,7 @@ function ConsentBullet({ text }: { text: string }) {
 const styles = StyleSheet.create({
   modalRoot: {
     alignItems: 'center',
-    backgroundColor: 'rgba(11, 27, 52, 0.42)',
+    backgroundColor: 'rgba(17, 19, 24, 0.50)',
     flex: 1,
     justifyContent: 'center',
     paddingHorizontal: 20
@@ -78,9 +78,11 @@ const styles = StyleSheet.create({
   },
   consentCard: {
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderColor: colors.border,
+    borderRadius: radius.xl,
+    borderWidth: 1,
     maxWidth: 420,
-    padding: 22,
+    padding: 24,
     width: '100%',
     ...shadows.card
   },

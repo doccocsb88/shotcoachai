@@ -13,6 +13,7 @@ import {
   useWindowDimensions
 } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { CaretRight, X } from 'phosphor-react-native';
 
 import { useAnalysisStore } from '../../core/store/analysisStore';
 import { AppScreenHeader } from '../../components/common/AppScreenHeader';
@@ -23,7 +24,7 @@ import { PHOTO_AI_TOOLS, PhotoAiTool, PhotoAiToolId, getPhotoAiTool } from '../.
 import { getAiProcessingConsent, setAiProcessingConsent } from '../../services/storage/aiProcessingConsentStorage';
 import { UserManager } from '../../services/user/UserManager';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
-import { ToolImageIcon, PhotoToolIcon } from '../../components/icons/ToolImageIcon';
+import { getToolIconMeta, ToolImageIcon, PhotoToolIcon } from '../../components/icons/ToolImageIcon';
 import { buildDirectEditInstruction } from './buildDirectEditInstruction';
 import { AiProcessingConsentModal } from './components/AiProcessingConsentModal';
 import { InstructionEditorStep } from './components/InstructionEditorStep';
@@ -220,6 +221,7 @@ export function PhotoPreviewScreen({ onBack, onAnalyze, onOpenRecipes, onOpenPay
         {step === 'instructions' ? (
           <InstructionEditorStep
             tool={selectedTool}
+            photoUri={photo.uri}
             instruction={instruction}
             selectedQuickSuggestion={selectedQuickSuggestion}
             isToolLocked={!UserManager.canUseAiTool(selectedTool.id)}
@@ -297,15 +299,15 @@ function FlowCard({
       ]}
     >
       {isBlue ? <CoachFlowGradient /> : null}
-      <View style={styles.flowIconWrap}>
-        <ToolImageIcon id={iconId} size={50} fallbackColor={isBlue ? '#27C0B2' : '#7C3AED'} />
+      <View style={[styles.flowIconWrap, { backgroundColor: getToolIconMeta(iconId).backgroundColor }]}>
+        <ToolImageIcon id={iconId} size={28} />
       </View>
       <View style={styles.flowTextWrap}>
         <Text style={styles.flowTitle} numberOfLines={1}>{title}</Text>
         <Text style={styles.flowSubtitle} numberOfLines={2}>{subtitle}</Text>
       </View>
       <View style={styles.flowArrow}>
-        <Text style={styles.flowArrowText}>›</Text>
+        <CaretRight size={18} color={colors.textTertiary} weight="bold" />
       </View>
     </Pressable>
   );
@@ -399,7 +401,7 @@ function ToolsBottomSheet({
               onPress={closeWithAnimation}
               style={({ pressed }) => [styles.sheetCloseButton, pressed && styles.pressed]}
             >
-              <Text style={styles.sheetCloseText}>×</Text>
+              <X size={18} color={colors.text} weight="bold" />
             </Pressable>
           </View>
           <ScrollView contentContainerStyle={styles.sheetToolGrid} showsVerticalScrollIndicator={false}>
@@ -414,14 +416,15 @@ function ToolsBottomSheet({
 }
 
 function ToolCard({ tool, onPress }: { tool: PhotoAiTool; onPress: () => void }) {
+  const { backgroundColor } = getToolIconMeta(tool.id);
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [styles.toolCard, pressed && styles.pressed]}
     >
-      <View style={styles.toolIconWrap}>
-        <ToolImageIcon id={tool.id} size={54} />
+      <View style={[styles.toolIconWrap, { backgroundColor }]}>
+        <ToolImageIcon id={tool.id} size={26} />
       </View>
       <Text style={styles.toolTitle} numberOfLines={1}>{tool.shortTitle}</Text>
       <Text style={styles.toolSubtitle} numberOfLines={2}>{tool.subtitle}</Text>
@@ -626,10 +629,11 @@ const styles = StyleSheet.create({
   },
   toolIconWrap: {
     alignItems: 'center',
-    height: 54,
+    borderRadius: 16,
+    height: 50,
     justifyContent: 'center',
     marginBottom: 8,
-    width: 54
+    width: 50
   },
   toolTitle: {
     color: colors.text,

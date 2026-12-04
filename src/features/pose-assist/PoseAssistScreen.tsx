@@ -10,9 +10,9 @@ import { colors, radius, shadows, spacing, typography } from '../../constants/th
 type TemplateId = 'pose_1' | 'pose_2' | 'pose_3';
 
 const templates: Array<{ id: TemplateId; title: string; subtitle: string }> = [
-  { id: 'pose_1', title: 'Pose 1', subtitle: 'Balanced — squared shoulders' },
-  { id: 'pose_2', title: 'Pose 2', subtitle: 'Dynamic — slight twist' },
-  { id: 'pose_3', title: 'Pose 3', subtitle: 'Arms up — follow-through' }
+  { id: 'pose_1', title: 'Pose 1', subtitle: 'Balanced, squared shoulders' },
+  { id: 'pose_2', title: 'Pose 2', subtitle: 'Dynamic, slight twist' },
+  { id: 'pose_3', title: 'Pose 3', subtitle: 'Arms up, follow-through' }
 ];
 
 export function PoseAssistScreen({ onBack, onContinue }: { onBack: () => void; onContinue: () => void }) {

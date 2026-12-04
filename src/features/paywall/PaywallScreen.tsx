@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextStyle, useWindowDimensions, View } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
+import { LinearGradient } from 'expo-linear-gradient';
+import { CheckCircle, X } from 'phosphor-react-native';
 
 import { AppWebView } from '../../components/common/AppWebView';
 import { type LegalDocumentKey } from '../../constants/legal';
@@ -236,16 +237,19 @@ export function PaywallScreen({ onBack, paywallType }: Props) {
         }}
         style={({ pressed }) => [styles.closeButton, pressed && styles.pressed]}
       >
-        <Text style={styles.closeButtonText}>×</Text>
+        <X size={18} color={colors.white} weight="bold" />
       </Pressable>
-      <ScrollView contentContainerStyle={[styles.content, { paddingHorizontal: contentHorizontalPadding }]} showsVerticalScrollIndicator={false}>
-        <View style={[styles.hero, { height: heroCardWidth * paywallHeroHeightRatio, marginLeft: -contentHorizontalPadding, width }]}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={[styles.hero, { height: heroCardWidth * paywallHeroHeightRatio, width }]}>
           <ScrollView
             ref={heroScrollRef}
             contentContainerStyle={styles.heroCarouselContent}
             horizontal
             decelerationRate="fast"
             disableIntervalMomentum
+            onLayout={() => {
+              heroScrollRef.current?.scrollTo({ x: heroSnapInterval * paywallHeroImages.length, animated: false });
+            }}
             onMomentumScrollEnd={event => {
               const offsetX = event.nativeEvent.contentOffset.x;
               const rawIndex = Math.round(offsetX / heroSnapInterval);
@@ -262,11 +266,9 @@ export function PaywallScreen({ onBack, paywallType }: Props) {
               const offsetIndex = Math.round(heroIndex);
               setHeroIndex(offsetIndex);
             }}
-            pagingEnabled={false}
+            pagingEnabled
             scrollEventThrottle={16}
             showsHorizontalScrollIndicator={false}
-            snapToAlignment="start"
-            snapToInterval={heroSnapInterval}
             style={styles.heroCarousel}
           >
             {heroLoopImages.map((source, index) => (
@@ -276,7 +278,6 @@ export function PaywallScreen({ onBack, paywallType }: Props) {
                   styles.heroCard,
                   {
                     height: heroCardWidth * paywallHeroHeightRatio,
-                    marginRight: index === heroLoopImages.length - 1 ? heroSideGap : heroSideGap,
                     width: heroCardWidth
                   }
                 ]}
@@ -285,8 +286,14 @@ export function PaywallScreen({ onBack, paywallType }: Props) {
               </View>
             ))}
           </ScrollView>
+          <LinearGradient
+            colors={['rgba(246, 245, 241, 0)', colors.background]}
+            pointerEvents="none"
+            style={styles.heroBottomFade}
+          />
         </View>
 
+        <View style={{ paddingHorizontal: contentHorizontalPadding }}>
         <View style={styles.benefits}>
           <Benefit text="3 AI shooting directions per photo" textStyle={{ fontSize: benefitTextFontSize }} />
           <Benefit text="3 preview concepts for each suggestion" textStyle={{ fontSize: benefitTextFontSize }} />
@@ -404,6 +411,7 @@ export function PaywallScreen({ onBack, paywallType }: Props) {
           Subscription may be managed and auto-renewal may be turned off by going to the {Platform.OS === 'ios' ? 'Settings application' : 'Google Play Store'} after purchased.{'\n\n'}
           Any unused portion of a free trial period, if offered, will be forfeited when user purchases a subscription to that publication, where applicable.
         </Text>
+        </View>
       </ScrollView>
       <AppWebView
         title={legalDocument?.title ?? ''}
@@ -433,19 +441,7 @@ function Benefit({ text, textStyle }: { text: string; textStyle?: TextStyle }) {
 }
 
 function CircleCheck() {
-  return (
-    <Svg height={22} viewBox="0 0 24 24" width={22}>
-      <Circle cx={12} cy={12} fill={colors.primaryLight} r={10} />
-      <Path
-        d="M7.5 12.2l2.8 2.8 6.2-6.5"
-        fill="none"
-        stroke={colors.primary}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2.2}
-      />
-    </Svg>
-  );
+  return <CheckCircle size={22} color={colors.primary} weight="duotone" />;
 }
 
 function formatPlanTitle(displayName: string) {
@@ -481,10 +477,19 @@ const styles = StyleSheet.create({
     marginTop: -2
   },
   hero: {
-    ...shadows.button
+    backgroundColor: colors.darkCanvas,
+    overflow: 'hidden',
+    position: 'relative'
   },
   heroCarousel: {
-    overflow: 'visible'
+    flex: 1
+  },
+  heroBottomFade: {
+    bottom: 0,
+    height: 44,
+    left: 0,
+    position: 'absolute',
+    right: 0
   },
   heroCarouselContent: {
     paddingLeft: 0,
@@ -558,13 +563,13 @@ const styles = StyleSheet.create({
   },
   badge: {
     alignSelf: 'flex-end',
-    backgroundColor: colors.accent,
+    backgroundColor: colors.accentSoft,
     borderRadius: radius.pill,
-    color: colors.text,
+    color: colors.accentDark,
     fontSize: 11,
-    fontWeight: '900',
+    fontWeight: '800',
     overflow: 'hidden',
-    paddingHorizontal: 8,
+    paddingHorizontal: 9,
     paddingVertical: 3,
     position: 'absolute',
     right: 0,
@@ -609,7 +614,7 @@ const styles = StyleSheet.create({
   },
   primaryCta: {
     alignItems: 'center',
-    backgroundColor: colors.accent,
+    backgroundColor: colors.primary,
     borderRadius: radius.pill,
     justifyContent: 'center',
     marginTop: spacing.lg,
@@ -617,12 +622,12 @@ const styles = StyleSheet.create({
     ...shadows.button
   },
   disabledCta: {
-    opacity: 0.5
+    opacity: 0.48
   },
   primaryCtaText: {
-    color: colors.text,
+    color: colors.white,
     fontSize: 17,
-    fontWeight: '900'
+    fontWeight: '800'
   },
   restoreButton: {
     alignItems: 'center',

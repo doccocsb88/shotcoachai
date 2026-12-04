@@ -1,23 +1,4 @@
-import type { ImageSourcePropType } from 'react-native';
-
 import { PhotoAiToolId } from '../../models/photoAiTool';
-
-export const compositionSuggestionIconSources: Record<string, ImageSourcePropType> = {
-  'Rule of Thirds': require('../../../assets/icons/composition-suggestions/rule-of-thirds.png'),
-  Symmetrical: require('../../../assets/icons/composition-suggestions/symmetrical.png'),
-  'Subject Focus': require('../../../assets/icons/composition-suggestions/subject-focus.png'),
-  'Centered Portrait': require('../../../assets/icons/composition-suggestions/centered-portrait.png'),
-  'Cinematic Framing': require('../../../assets/icons/composition-suggestions/cinematic-framing.png'),
-  'Social Media Ready': require('../../../assets/icons/composition-suggestions/social-media-ready.png'),
-  'Travel Photography': require('../../../assets/icons/composition-suggestions/travel-photography.png'),
-  'Professional Portrait': require('../../../assets/icons/composition-suggestions/professional-portrait.png')
-};
-
-export const enhanceSuggestionIconSources: Record<string, ImageSourcePropType> = {
-  'Professional look': require('../../../assets/icons/enhance-suggestions/professional-look.png'),
-  'Natural detail': require('../../../assets/icons/enhance-suggestions/natural-detail.png'),
-  'Sharper photo': require('../../../assets/icons/enhance-suggestions/sharper-photo.png')
-};
 
 export const toolPromptTags: Record<PhotoAiToolId, string[]> = {
   ai_coach: ['Pose', 'Framing', 'Lighting'],

@@ -10,9 +10,15 @@ type FirebaseSessionSnapshot = {
   appCheckToken: string | null;
 };
 
-function getAppCheckDebugToken(envKey: string): string | undefined {
-  const raw = process.env[envKey]?.trim();
-  return raw ? raw : undefined;
+/**
+ * Debug tokens are only honoured in dev builds, so a stray value in .env can never
+ * downgrade App Check in a release build.
+ * NOTE: Expo only inlines `process.env.EXPO_PUBLIC_*` when accessed statically,
+ * so callers must pass `process.env.EXPO_PUBLIC_...` directly (no dynamic keys).
+ */
+function getAppCheckDebugToken(raw: string | undefined): string | undefined {
+  const value = raw?.trim();
+  return __DEV__ && value ? value : undefined;
 }
 
 function getAndroidAppCheckProvider(debugToken?: string) {
@@ -108,10 +114,10 @@ class FirebaseSessionManager {
 
     const provider = appCheck().newReactNativeFirebaseAppCheckProvider();
     const androidDebugToken = getAppCheckDebugToken(
-      'EXPO_PUBLIC_FIREBASE_APP_CHECK_DEBUG_TOKEN_ANDROID'
+      process.env.EXPO_PUBLIC_FIREBASE_APP_CHECK_DEBUG_TOKEN_ANDROID
     );
     const appleDebugToken = getAppCheckDebugToken(
-      'EXPO_PUBLIC_FIREBASE_APP_CHECK_DEBUG_TOKEN_IOS'
+      process.env.EXPO_PUBLIC_FIREBASE_APP_CHECK_DEBUG_TOKEN_IOS
     );
     const androidProvider = getAndroidAppCheckProvider(androidDebugToken);
     const appleProvider = getAppleAppCheckProvider(appleDebugToken);

@@ -1,28 +1,31 @@
 /**
- * ShotCoach AI — design tokens (see shot_coach_ai_design_system.md).
- * Light, premium: soft blue background, white surfaces, primary blue CTAs, teal accent.
+ * ShotCoach AI — Direction A: Editorial Studio Light design tokens.
+ * Warm alabaster canvas, crisp white surfaces, obsidian ink, optical cobalt & warm amber accents.
  */
 
 export const colors = {
-  background: '#F7FAFF',
+  background: '#F6F5F1',
   surface: '#FFFFFF',
-  surfaceMuted: '#E8EEF9',
-  primary: '#2F6BFF',
-  primaryLight: '#DDEAFF',
-  secondary: '#6EA8FF',
-  accent: '#37D6B0',
-  accentDark: '#2A9B83',
-  text: '#0B1B34',
-  textMuted: '#6B7890',
-  textTertiary: '#A7B0C0',
-  border: '#DDE7F5',
+  surfaceMuted: '#EDEBE4',
+  primary: '#2557FF',
+  primaryLight: '#E8EEFF',
+  secondary: '#5B84FF',
+  accent: '#D97706',
+  accentSoft: '#FEF3C7',
+  accentDark: '#B45309',
+  text: '#111318',
+  textMuted: '#636773',
+  textTertiary: '#9598A3',
+  border: '#E5E3DC',
   card: '#FFFFFF',
   white: '#FFFFFF',
-  success: '#2FD39B',
-  warning: '#FFB84D',
-  danger: '#FF5B6E',
+  darkCanvas: '#0B0C10',
+  scrimDark: 'rgba(10, 12, 16, 0.84)',
+  success: '#16A34A',
+  warning: '#D97706',
+  danger: '#DC2626',
   /** Legacy name — line overlays / arrows; maps to secondary blue. */
-  cyan: '#6EA8FF'
+  cyan: '#5B84FF'
 };
 
 export const spacing = {
@@ -37,8 +40,8 @@ export const spacing = {
 export const radius = {
   sm: 10,
   md: 16,
-  lg: 24,
-  xl: 32,
+  lg: 22,
+  xl: 28,
   pill: 999
 };
 
@@ -51,27 +54,27 @@ export const typography = {
   button: 17
 };
 
-/** RN shadow presets (design: card / button / soft). */
+/** RN shadow presets — warm obsidian-tinted subtle elevations. */
 export const shadows = {
   card: {
-    shadowColor: '#2F6BFF',
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.1,
-    shadowRadius: 16,
-    elevation: 8
+    shadowColor: '#111318',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.06,
+    shadowRadius: 18,
+    elevation: 4
   },
   button: {
-    shadowColor: '#2F6BFF',
-    shadowOffset: { width: 0, height: 16 },
-    shadowOpacity: 0.22,
-    shadowRadius: 20,
-    elevation: 10
+    shadowColor: '#2557FF',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.16,
+    shadowRadius: 16,
+    elevation: 5
   },
   soft: {
-    shadowColor: '#0B1B34',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.08,
-    shadowRadius: 14,
-    elevation: 4
+    shadowColor: '#111318',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 2
   }
 };

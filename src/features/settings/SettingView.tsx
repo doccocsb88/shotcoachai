@@ -102,7 +102,7 @@ export function SettingView({
                 onPress={onClose}
                 style={({ pressed }) => [styles.settingsCloseButton, pressed && styles.pressed]}
               >
-                <X size={32} color={colors.text} weight="bold" />
+                <X size={20} color={colors.text} weight="bold" />
               </Pressable>
             </View>
 
@@ -119,7 +119,7 @@ export function SettingView({
             <SettingsSection>
               <SettingsRow icon="star" title="Review App" onPress={() => { void TrackingManager.settings.action('review'); void openReview(); }} />
               <SettingsRow icon="mail" title="Contact us" onPress={() => { void TrackingManager.settings.action('contact'); void openUrl(`mailto:${SUPPORT_EMAIL}`); }} />
-              <SettingsRow icon="share" title="Share our app with friend" onPress={() => { void TrackingManager.settings.action('share'); void shareApp(); }} />
+              <SettingsRow icon="share" title="Share with friends" onPress={() => { void TrackingManager.settings.action('share'); void shareApp(); }} />
               <SettingsRow
                 icon="shield"
                 title="Privacy Policy"
@@ -176,7 +176,7 @@ function SettingsRow({
       <Text style={styles.settingsRowTitle} numberOfLines={1}>
         {title}
       </Text>
-      <CaretRight size={24} color={colors.textTertiary} weight="bold" />
+      <CaretRight size={18} color={colors.textTertiary} weight="bold" />
     </Pressable>
   );
 }
@@ -187,19 +187,19 @@ function SettingsIcon({ name }: { name: string }) {
   return (
     <View style={styles.settingsIconWrap}>
       {name === 'store' ? (
-        <Storefront size={26} color={stroke} weight="regular" />
+        <Storefront size={21} color={stroke} weight="duotone" />
       ) : name === 'crown' ? (
-        <Crown size={26} color={stroke} weight="regular" />
+        <Crown size={21} color={stroke} weight="duotone" />
       ) : name === 'star' ? (
-        <Star size={26} color={stroke} weight="regular" />
+        <Star size={21} color={stroke} weight="duotone" />
       ) : name === 'mail' ? (
-        <Envelope size={26} color={stroke} weight="regular" />
+        <Envelope size={21} color={stroke} weight="duotone" />
       ) : name === 'share' ? (
-        <ShareNetwork size={26} color={stroke} weight="regular" />
+        <ShareNetwork size={21} color={stroke} weight="duotone" />
       ) : name === 'document' ? (
-        <FileText size={26} color={stroke} weight="regular" />
+        <FileText size={21} color={stroke} weight="duotone" />
       ) : (
-        <ShieldCheck size={26} color={stroke} weight="regular" />
+        <ShieldCheck size={21} color={stroke} weight="duotone" />
       )}
     </View>
   );
@@ -218,24 +218,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 28,
+    marginBottom: 24,
     paddingBottom: navBarBottomPadding
   },
   headerSideSlot: {
-    height: 44,
-    width: 44
+    height: 40,
+    width: 40
   },
   settingsTitle: {
     color: colors.text,
-    fontSize: 24,
-    fontWeight: '900',
-    letterSpacing: -0.5
+    fontSize: 20,
+    fontWeight: '800',
+    letterSpacing: -0.4
   },
   settingsCloseButton: {
     alignItems: 'center',
-    height: 44,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    height: 40,
     justifyContent: 'center',
-    width: 44
+    width: 40
   },
   settingsCloseText: {
     color: colors.text,
@@ -245,20 +249,22 @@ const styles = StyleSheet.create({
   },
   settingsSection: {
     backgroundColor: colors.surface,
+    borderColor: colors.border,
     borderRadius: radius.lg,
-    marginBottom: 22,
+    borderWidth: 1,
+    marginBottom: 18,
     overflow: 'hidden',
-    shadowColor: '#0B1B34',
+    shadowColor: '#111318',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.045,
+    shadowOpacity: 0.04,
     shadowRadius: 10,
     elevation: 2
   },
   settingsRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    minHeight: 64,
-    paddingHorizontal: 22
+    minHeight: 62,
+    paddingHorizontal: 18
   },
   settingsRowBorder: {
     borderBottomColor: colors.border,
@@ -266,16 +272,18 @@ const styles = StyleSheet.create({
   },
   settingsIconWrap: {
     alignItems: 'center',
-    height: 30,
+    backgroundColor: colors.primaryLight,
+    borderRadius: 10,
+    height: 36,
     justifyContent: 'center',
-    marginRight: 16,
-    width: 30
+    marginRight: 14,
+    width: 36
   },
   settingsRowTitle: {
     color: colors.text,
     flex: 1,
-    fontSize: 17,
-    fontWeight: '800'
+    fontSize: 16,
+    fontWeight: '700'
   },
   settingsChevron: {
     color: colors.textTertiary,

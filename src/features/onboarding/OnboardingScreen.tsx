@@ -131,7 +131,7 @@ export function OnboardingScreen({ onDone }: Props) {
                 resizeMode="cover"
               />
               <LinearGradient
-                colors={['rgba(247, 250, 255, 0)', colors.background]}
+                colors={['rgba(246, 245, 241, 0)', colors.background]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 0, y: 1 }}
                 style={[styles.heroFade, { height: heroFadeHeight }]}
@@ -274,14 +274,14 @@ const styles = StyleSheet.create({
     width: 24
   },
   dotInactive: {
-    backgroundColor: '#C5CEDC'
+    backgroundColor: '#D5D2C8'
   },
   continueBtn: {
     alignItems: 'center',
     backgroundColor: colors.primary,
-    borderRadius: radius.lg,
+    borderRadius: radius.pill,
     justifyContent: 'center',
-    minHeight: 58,
+    minHeight: 56,
     ...shadows.button
   },
   continueBtnIpad: {

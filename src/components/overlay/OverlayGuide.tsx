@@ -64,7 +64,7 @@ export function OverlayGuide({ width, height, overlayData }: Props) {
           fill={colors.white}
           fontSize="14"
           fontWeight="700"
-          stroke="#000000"
+          stroke={colors.darkCanvas}
           strokeWidth={0.25}
         >
           {note.text}

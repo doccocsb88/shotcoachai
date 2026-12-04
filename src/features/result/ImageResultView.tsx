@@ -3,6 +3,7 @@ import { Alert, Image, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useNavBarTopInset } from '../../constants/layout';
+import { colors } from '../../constants/theme';
 import { AnalysisResult } from '../../models/analysis';
 import { ChevronLeftIcon, DownloadOutlineIcon, ShareOutlineIcon } from '../../components/icons/ResultActionIcons';
 import { saveImageToLibrary, shareImage } from '../../services/share/shareGuide';
@@ -68,7 +69,7 @@ export function ImageResultView({ result, onBack }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000'
+    backgroundColor: colors.darkCanvas
   },
   header: {
     flexDirection: 'row',

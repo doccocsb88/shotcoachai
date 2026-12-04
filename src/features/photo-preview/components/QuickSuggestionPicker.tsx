@@ -1,11 +1,37 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  AirplaneTilt,
+  Aperture,
+  Crosshair,
+  DeviceMobile,
+  FilmSlate,
+  GridFour,
+  type IconProps,
+  Leaf,
+  MagnifyingGlassPlus,
+  Scales,
+  Sparkle,
+  UserCircle,
+  UserFocus
+} from 'phosphor-react-native';
 
 import { colors, radius, shadows } from '../../../constants/theme';
 import { PhotoAiTool } from '../../../models/photoAiTool';
-import {
-  compositionSuggestionIconSources,
-  enhanceSuggestionIconSources
-} from '../photoPreviewConfig';
+
+const SUGGESTION_ICON_MAP: Record<string, React.ComponentType<IconProps>> = {
+  'Professional look': Aperture,
+  'Natural detail': Leaf,
+  'Sharper photo': MagnifyingGlassPlus,
+  'Rule of Thirds': GridFour,
+  Symmetrical: Scales,
+  'Subject Focus': Crosshair,
+  'Centered Portrait': UserFocus,
+  'Cinematic Framing': FilmSlate,
+  'Social Media Ready': DeviceMobile,
+  'Travel Photography': AirplaneTilt,
+  'Professional Portrait': UserCircle
+};
 
 interface QuickSuggestionPickerProps {
   tool: PhotoAiTool;
@@ -20,12 +46,12 @@ export function QuickSuggestionPicker({
 }: QuickSuggestionPickerProps) {
   const suggestions = tool.quickSuggestions ?? [];
 
-  if (tool.id === 'enhance_photo') {
+  if (tool.id === 'enhance_photo' || tool.id === 'better_composition') {
     return (
       <View style={styles.compositionSuggestionGrid}>
         {suggestions.map(suggestion => {
           const selected = selectedSuggestion === suggestion;
-          const iconSource = enhanceSuggestionIconSources[suggestion];
+          const IconComponent = SUGGESTION_ICON_MAP[suggestion] ?? Sparkle;
           return (
             <Pressable
               accessibilityRole="button"
@@ -37,51 +63,17 @@ export function QuickSuggestionPicker({
                 pressed && styles.pressed
               ]}
             >
-              {iconSource ? (
-                <Image source={iconSource} style={styles.compositionSuggestionIcon} resizeMode="contain" />
-              ) : null}
+              <View style={[styles.iconWell, selected && styles.iconWellSelected]}>
+                <IconComponent
+                  size={20}
+                  color={selected ? colors.primary : colors.text}
+                  weight="duotone"
+                />
+              </View>
               <Text
                 adjustsFontSizeToFit
-                minimumFontScale={0.7}
-                numberOfLines={1}
-                style={[
-                  styles.compositionSuggestionText,
-                  selected && styles.compositionSuggestionTextSelected
-                ]}
-              >
-                {suggestion}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-    );
-  }
-
-  if (tool.id === 'better_composition') {
-    return (
-      <View style={styles.compositionSuggestionGrid}>
-        {suggestions.map(suggestion => {
-          const selected = selectedSuggestion === suggestion;
-          const iconSource = compositionSuggestionIconSources[suggestion];
-          return (
-            <Pressable
-              accessibilityRole="button"
-              key={suggestion}
-              onPress={() => onSelect(suggestion)}
-              style={({ pressed }) => [
-                styles.compositionSuggestionCard,
-                selected && styles.compositionSuggestionCardSelected,
-                pressed && styles.pressed
-              ]}
-            >
-              {iconSource ? (
-                <Image source={iconSource} style={styles.compositionSuggestionIcon} resizeMode="contain" />
-              ) : null}
-              <Text
-                adjustsFontSizeToFit
-                minimumFontScale={0.7}
-                numberOfLines={1}
+                minimumFontScale={0.75}
+                numberOfLines={2}
                 style={[
                   styles.compositionSuggestionText,
                   selected && styles.compositionSuggestionTextSelected
@@ -125,18 +117,18 @@ const styles = StyleSheet.create({
   compositionSuggestionGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 14
+    gap: 10,
+    marginBottom: 16
   },
   compositionSuggestionCard: {
     alignItems: 'center',
     backgroundColor: colors.surface,
     borderColor: colors.border,
-    borderRadius: 24,
+    borderRadius: radius.lg,
     borderWidth: 1,
     flexDirection: 'row',
-    minHeight: 62,
-    paddingHorizontal: 8,
+    minHeight: 60,
+    paddingHorizontal: 10,
     paddingVertical: 8,
     width: '48%',
     ...shadows.soft
@@ -145,18 +137,24 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryLight,
     borderColor: colors.primary
   },
-  compositionSuggestionIcon: {
-    borderRadius: 10,
-    height: 38,
-    marginRight: 7,
-    width: 38
+  iconWell: {
+    alignItems: 'center',
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: 12,
+    height: 36,
+    justifyContent: 'center',
+    marginRight: 9,
+    width: 36
+  },
+  iconWellSelected: {
+    backgroundColor: colors.white
   },
   compositionSuggestionText: {
     color: colors.text,
     flex: 1,
-    fontSize: 11.5,
-    fontWeight: '900',
-    lineHeight: 14
+    fontSize: 12.5,
+    fontWeight: '700',
+    lineHeight: 16
   },
   compositionSuggestionTextSelected: {
     color: colors.primary
@@ -168,7 +166,7 @@ const styles = StyleSheet.create({
     marginBottom: 16
   },
   quickSuggestion: {
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: colors.surface,
     borderColor: colors.border,
     borderRadius: radius.pill,
     borderWidth: 1,
@@ -176,13 +174,13 @@ const styles = StyleSheet.create({
     paddingVertical: 12
   },
   quickSuggestionSelected: {
-    backgroundColor: '#E8F4FF',
-    borderColor: '#E8F4FF'
+    backgroundColor: colors.primaryLight,
+    borderColor: colors.primary
   },
   quickSuggestionText: {
     color: colors.text,
-    fontSize: 12,
-    fontWeight: '800'
+    fontSize: 12.5,
+    fontWeight: '700'
   },
   quickSuggestionTextSelected: {
     color: colors.primary

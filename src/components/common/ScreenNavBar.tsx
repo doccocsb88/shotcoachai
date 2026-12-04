@@ -1,9 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { CaretLeft } from 'phosphor-react-native';
 
 import { useNavBarTopInset } from '../../constants/layout';
 import { colors, spacing, typography } from '../../constants/theme';
 
-const sideSlotMinWidth = 56;
+const sideSlotMinWidth = 64;
 
 interface Props {
   title: string;
@@ -20,9 +21,10 @@ interface Props {
  */
 export function ScreenNavBar({ title, leadingLabel, onLeadingPress, trailingLabel, trailingColor, onTrailingPress }: Props) {
   const navBarTopInset = useNavBarTopInset();
+  const isBackAction = leadingLabel.toLowerCase() === 'back';
 
   return (
-    <View style={[styles.bar, { paddingTop: navBarTopInset, minHeight: navBarTopInset + 52 }]}>
+    <View style={[styles.bar, { paddingTop: navBarTopInset, minHeight: navBarTopInset + 54 }]}>
       <View style={styles.sideSlot}>
         <Pressable
           accessibilityRole="button"
@@ -30,6 +32,7 @@ export function ScreenNavBar({ title, leadingLabel, onLeadingPress, trailingLabe
           onPress={onLeadingPress}
           style={({ pressed }) => [styles.leadingPressable, pressed && styles.pressed]}
         >
+          {isBackAction ? <CaretLeft size={18} color={colors.primary} weight="bold" /> : null}
           <Text style={styles.leadingLabel}>{leadingLabel}</Text>
         </Pressable>
       </View>
@@ -55,7 +58,7 @@ export function ScreenNavBar({ title, leadingLabel, onLeadingPress, trailingLabe
 const styles = StyleSheet.create({
   bar: {
     alignItems: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: colors.background,
     borderBottomColor: colors.border,
     borderBottomWidth: 1,
     flexDirection: 'row',
@@ -65,31 +68,35 @@ const styles = StyleSheet.create({
     minWidth: sideSlotMinWidth
   },
   leadingPressable: {
+    alignItems: 'center',
     alignSelf: 'flex-start',
-    paddingVertical: 4
+    flexDirection: 'row',
+    gap: 2,
+    paddingVertical: 6
   },
   leadingLabel: {
     color: colors.primary,
-    fontSize: typography.body,
+    fontSize: 15,
     fontWeight: '700'
   },
   sideSlotRight: {
-    alignItems: 'flex-end',
+    alignItems: 'flex-end'
   },
   trailingPressable: {
     alignSelf: 'flex-end',
-    paddingVertical: 4
+    paddingVertical: 6
   },
   trailingLabel: {
     color: colors.primary,
-    fontSize: typography.body,
+    fontSize: 15,
     fontWeight: '700'
   },
   title: {
     color: colors.text,
     flex: 1,
-    fontSize: 20,
-    fontWeight: '900',
+    fontSize: 18,
+    fontWeight: '800',
+    letterSpacing: -0.3,
     textAlign: 'center'
   },
   pressed: {

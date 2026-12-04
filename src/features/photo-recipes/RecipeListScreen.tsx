@@ -70,15 +70,17 @@ const styles = StyleSheet.create({
     flex: 1
   },
   content: {
-    paddingBottom: 24,
-    paddingHorizontal: 12,
+    paddingBottom: 28,
+    paddingHorizontal: 16,
     paddingTop: 14
   },
   recipeGridRow: {
+    gap: 12,
     justifyContent: 'space-between',
     marginBottom: 12
   },
   gridItem: {
-    width: '48%'
+    flex: 1,
+    maxWidth: '48.5%'
   }
 });

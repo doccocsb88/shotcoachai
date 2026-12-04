@@ -1,4 +1,5 @@
 import { Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Crown } from 'phosphor-react-native';
 
 import { Screen } from '../../components/common/Screen';
 import { ScreenNavBar } from '../../components/common/ScreenNavBar';
@@ -61,7 +62,7 @@ export function AnalysisResultScreen({ result, onBack, onOpenPaywall, onSelectSu
                     <View style={styles.suggestionHeaderRight}>
                       {isLocked ? (
                         <View style={styles.premiumBadge}>
-                          <Text style={styles.premiumBadgeIcon}>★</Text>
+                          <Crown size={15} color={colors.accentDark} weight="fill" />
                         </View>
                       ) : null}
                       {hasSavedEdit ? <Text style={styles.savedBadge}>Saved</Text> : null}
@@ -159,16 +160,11 @@ const styles = StyleSheet.create({
   },
   premiumBadge: {
     alignItems: 'center',
-    backgroundColor: colors.primaryLight,
+    backgroundColor: colors.accentSoft,
     borderRadius: radius.pill,
     height: 30,
     justifyContent: 'center',
     width: 30
-  },
-  premiumBadgeIcon: {
-    color: colors.primary,
-    fontSize: 15,
-    fontWeight: '900'
   },
   suggestionTitle: {
     color: colors.text,

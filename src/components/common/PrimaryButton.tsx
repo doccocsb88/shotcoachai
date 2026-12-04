@@ -47,9 +47,9 @@ const styles = StyleSheet.create({
   base: {
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 56,
+    minHeight: 54,
     paddingHorizontal: spacing.lg,
-    paddingVertical: 16
+    paddingVertical: 15
   },
   contentRow: {
     flexDirection: 'row',
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
   },
   primary: {
     backgroundColor: colors.primary,
-    borderRadius: radius.lg
+    borderRadius: radius.pill
   },
   primaryShadow: {
     ...shadows.button
@@ -69,13 +69,13 @@ const styles = StyleSheet.create({
   secondary: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
-    borderRadius: radius.lg,
+    borderRadius: radius.pill,
     borderWidth: 1,
     ...shadows.soft
   },
   ghost: {
     backgroundColor: 'transparent',
-    borderRadius: radius.lg
+    borderRadius: radius.pill
   },
   disabled: {
     opacity: 0.45
@@ -85,7 +85,8 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: typography.button,
-    fontWeight: '800'
+    fontWeight: '800',
+    letterSpacing: -0.2
   },
   textOnPrimary: {
     color: colors.white
