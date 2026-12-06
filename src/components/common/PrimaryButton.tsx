@@ -1,7 +1,8 @@
 import { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, ViewStyle, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
 
-import { colors, radius, shadows, spacing, typography } from '../../constants/theme';
+import { radius, spacing } from '../../constants/theme';
+import { useV3Theme } from '../../core/store/studioThemeStore';
 
 interface Props {
   title: string;
@@ -12,15 +13,54 @@ interface Props {
   icon?: ReactNode;
 }
 
-export function PrimaryButton({ title, onPress, variant = 'primary', disabled, style, icon }: Props) {
+export function PrimaryButton({
+  title,
+  onPress,
+  variant = 'primary',
+  disabled,
+  style,
+  icon
+}: Props) {
+  const { tokens, cardShadow } = useV3Theme();
+
+  const variantStyle: ViewStyle =
+    variant === 'primary'
+      ? {
+          backgroundColor: tokens.accent,
+          borderRadius: radius.pill,
+          shadowColor: tokens.accent,
+          shadowOffset: { width: 0, height: 8 },
+          shadowOpacity: 0.22,
+          shadowRadius: 14,
+          elevation: 4
+        }
+      : variant === 'secondary'
+        ? {
+            backgroundColor: tokens.chipBg,
+            borderColor: tokens.chipBorder,
+            borderRadius: radius.pill,
+            borderWidth: 1,
+            ...cardShadow
+          }
+        : {
+            backgroundColor: 'transparent',
+            borderRadius: radius.pill
+          };
+
+  const textColor =
+    variant === 'primary'
+      ? tokens.onAccent
+      : variant === 'secondary'
+        ? tokens.text
+        : tokens.accentText;
+
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       style={({ pressed }) => [
         styles.base,
-        styles[variant],
-        variant === 'primary' && styles.primaryShadow,
+        variantStyle,
         disabled && styles.disabled,
         pressed && !disabled && styles.pressed,
         style
@@ -28,16 +68,7 @@ export function PrimaryButton({ title, onPress, variant = 'primary', disabled, s
     >
       <View style={styles.contentRow}>
         {icon ? <View style={styles.iconWrap}>{icon}</View> : null}
-        <Text
-          style={[
-            styles.text,
-            variant === 'primary' && styles.textOnPrimary,
-            variant === 'secondary' && styles.textSecondary,
-            variant === 'ghost' && styles.textGhost
-          ]}
-        >
-          {title}
-        </Text>
+        <Text style={[styles.text, { color: textColor }]}>{title}</Text>
       </View>
     </Pressable>
   );
@@ -47,54 +78,28 @@ const styles = StyleSheet.create({
   base: {
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 54,
+    minHeight: 48,
     paddingHorizontal: spacing.lg,
-    paddingVertical: 15
+    paddingVertical: 12
   },
   contentRow: {
-    flexDirection: 'row',
     alignItems: 'center',
+    flexDirection: 'row',
     justifyContent: 'center'
   },
   iconWrap: {
     marginRight: 8
   },
-  primary: {
-    backgroundColor: colors.primary,
-    borderRadius: radius.pill
-  },
-  primaryShadow: {
-    ...shadows.button
-  },
-  secondary: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    ...shadows.soft
-  },
-  ghost: {
-    backgroundColor: 'transparent',
-    borderRadius: radius.pill
-  },
   disabled: {
     opacity: 0.45
   },
   pressed: {
-    opacity: 0.88
+    opacity: 0.88,
+    transform: [{ scale: 0.98 }]
   },
   text: {
-    fontSize: typography.button,
+    fontSize: 14,
     fontWeight: '800',
     letterSpacing: -0.2
-  },
-  textOnPrimary: {
-    color: colors.white
-  },
-  textSecondary: {
-    color: colors.text
-  },
-  textGhost: {
-    color: colors.primary
   }
 });

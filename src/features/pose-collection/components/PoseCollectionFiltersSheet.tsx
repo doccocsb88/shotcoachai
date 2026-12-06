@@ -1,7 +1,18 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { Animated, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Animated,
+  Modal,
+  PanResponder,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View
+} from 'react-native';
 
-import { colors, radius, spacing } from '../../../constants/theme';
+import { IslandButton } from '../../../components/v3/IslandButton';
+import { radius, spacing } from '../../../constants/theme';
+import { useV3Theme } from '../../../core/store/studioThemeStore';
 import { PoseLocationTab } from '../../../models/pose';
 
 const LOCATION_LABELS: Record<PoseLocationTab, string> = {
@@ -43,6 +54,7 @@ export function PoseCollectionFiltersSheet({
   onToggleQuickFilter,
   onClearAll
 }: Props) {
+  const { tokens } = useV3Theme();
   const translateY = useRef(new Animated.Value(420)).current;
 
   const activeFilterCount = useMemo(() => {
@@ -95,26 +107,48 @@ export function PoseCollectionFiltersSheet({
   }, [translateY, visible]);
 
   return (
-    <Modal animationType="none" transparent visible={visible} onRequestClose={closeWithAnimation} statusBarTranslucent>
+    <Modal
+      animationType="none"
+      transparent
+      visible={visible}
+      onRequestClose={closeWithAnimation}
+      statusBarTranslucent
+    >
       <View style={styles.root}>
-        <Pressable accessibilityLabel="Close filters" accessibilityRole="button" onPress={closeWithAnimation} style={styles.backdrop} />
-        <Animated.View style={[styles.sheet, { transform: [{ translateY }] }]}>
+        <Pressable
+          accessibilityLabel="Close filters"
+          accessibilityRole="button"
+          onPress={closeWithAnimation}
+          style={styles.backdrop}
+        />
+        <Animated.View
+          style={[
+            styles.sheet,
+            {
+              backgroundColor: tokens.bg,
+              borderColor: tokens.cardBorder,
+              transform: [{ translateY }]
+            }
+          ]}
+        >
           <View {...panResponder.panHandlers} style={styles.dragArea}>
-            <View style={styles.handle} />
+            <View style={[styles.handle, { backgroundColor: tokens.cardBorder }]} />
           </View>
           <View style={styles.header}>
             <View>
-              <Text style={styles.title}>Filters</Text>
-              <Text style={styles.subtitle}>
+              <Text style={[styles.title, { color: tokens.text }]}>Pose Filters</Text>
+              <Text style={[styles.subtitle, { color: tokens.muted }]}>
                 {activeFilterCount === 0 ? 'No filters applied' : `${activeFilterCount} active`}
               </Text>
             </View>
             <Pressable onPress={onClearAll} style={styles.clearButton}>
-              <Text style={styles.clearButtonText}>Clear all</Text>
+              <Text style={[styles.clearButtonText, { color: tokens.accentText }]}>
+                Clear all
+              </Text>
             </Pressable>
           </View>
           <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-            <Text style={styles.sectionTitle}>Location</Text>
+            <Text style={[styles.sectionTitle, { color: tokens.text }]}>Location</Text>
             <View style={styles.chipRow}>
               {locationTabs.map(locationTab => {
                 const selected = locationTab === selectedLocation;
@@ -122,16 +156,33 @@ export function PoseCollectionFiltersSheet({
                   <Pressable
                     key={locationTab}
                     onPress={() => onSelectLocation(locationTab)}
-                    style={[styles.chip, selected && styles.chipSelected]}
+                    style={[
+                      styles.chip,
+                      selected
+                        ? {
+                            backgroundColor: tokens.accentSoft,
+                            borderColor: tokens.accentBorder
+                          }
+                        : {
+                            backgroundColor: tokens.chipBg,
+                            borderColor: tokens.chipBorder
+                          }
+                    ]}
                   >
-                    <Text style={[styles.chipLabel, selected && styles.chipLabelSelected]}>
+                    <Text
+                      style={[
+                        styles.chipLabel,
+                        { color: selected ? tokens.accentText : tokens.muted }
+                      ]}
+                    >
                       {LOCATION_LABELS[locationTab]}
                     </Text>
                   </Pressable>
                 );
               })}
             </View>
-            <Text style={styles.sectionTitle}>Pose type</Text>
+
+            <Text style={[styles.sectionTitle, { color: tokens.text }]}>Pose type</Text>
             <View style={styles.chipRow}>
               {QUICK_FILTERS.map(filter => {
                 const selected = activeQuickFilters.includes(filter.id);
@@ -139,17 +190,36 @@ export function PoseCollectionFiltersSheet({
                   <Pressable
                     key={filter.id}
                     onPress={() => onToggleQuickFilter(filter.id)}
-                    style={[styles.chip, selected && styles.chipSelected]}
+                    style={[
+                      styles.chip,
+                      selected
+                        ? {
+                            backgroundColor: tokens.accentSoft,
+                            borderColor: tokens.accentBorder
+                          }
+                        : {
+                            backgroundColor: tokens.chipBg,
+                            borderColor: tokens.chipBorder
+                          }
+                    ]}
                   >
-                    <Text style={[styles.chipLabel, selected && styles.chipLabelSelected]}>{filter.label}</Text>
+                    <Text
+                      style={[
+                        styles.chipLabel,
+                        { color: selected ? tokens.accentText : tokens.muted }
+                      ]}
+                    >
+                      {filter.label}
+                    </Text>
                   </Pressable>
                 );
               })}
             </View>
           </ScrollView>
-          <Pressable onPress={closeWithAnimation} style={styles.applyButton}>
-            <Text style={styles.applyButtonText}>Show results</Text>
-          </Pressable>
+
+          <View style={styles.footerWrap}>
+            <IslandButton title="Show Results" onPress={closeWithAnimation} />
+          </View>
         </Animated.View>
       </View>
     </Modal>
@@ -170,12 +240,12 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(17, 19, 24, 0.45)'
+    backgroundColor: 'rgba(6, 8, 12, 0.56)'
   },
   sheet: {
-    backgroundColor: colors.surface,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
+    borderTopWidth: 1,
     maxHeight: '72%',
     paddingBottom: spacing.lg
   },
@@ -184,7 +254,6 @@ const styles = StyleSheet.create({
     paddingTop: 10
   },
   handle: {
-    backgroundColor: colors.border,
     borderRadius: radius.pill,
     height: 4,
     width: 40
@@ -193,17 +262,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
+    paddingHorizontal: 18,
     paddingTop: 8
   },
   title: {
-    color: colors.text,
-    fontSize: 20,
-    fontWeight: '900'
+    fontSize: 18,
+    fontWeight: '800'
   },
   subtitle: {
-    color: colors.textMuted,
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: '600',
     marginTop: 2
   },
@@ -212,20 +279,18 @@ const styles = StyleSheet.create({
     paddingVertical: 6
   },
   clearButtonText: {
-    color: colors.primary,
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '800'
   },
   content: {
     paddingBottom: 12,
-    paddingHorizontal: 20,
-    paddingTop: 16
+    paddingHorizontal: 18,
+    paddingTop: 14
   },
   sectionTitle: {
-    color: colors.text,
-    fontSize: 14,
-    fontWeight: '900',
-    marginBottom: 10,
+    fontSize: 13,
+    fontWeight: '800',
+    marginBottom: 8,
     marginTop: 8
   },
   chipRow: {
@@ -234,36 +299,17 @@ const styles = StyleSheet.create({
     gap: 8
   },
   chip: {
-    backgroundColor: colors.white,
-    borderColor: colors.border,
     borderRadius: radius.pill,
     borderWidth: 1,
-    paddingHorizontal: 12,
+    paddingHorizontal: 13,
     paddingVertical: 8
   },
-  chipSelected: {
-    backgroundColor: colors.primaryLight,
-    borderColor: colors.primary
-  },
   chipLabel: {
-    color: colors.textMuted,
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: '700'
   },
-  chipLabelSelected: {
-    color: colors.primary
-  },
-  applyButton: {
-    alignItems: 'center',
-    backgroundColor: colors.primary,
-    borderRadius: radius.pill,
-    marginHorizontal: 20,
-    marginTop: 8,
-    paddingVertical: 14
-  },
-  applyButtonText: {
-    color: colors.white,
-    fontSize: 16,
-    fontWeight: '800'
+  footerWrap: {
+    paddingHorizontal: 18,
+    paddingTop: 8
   }
 });

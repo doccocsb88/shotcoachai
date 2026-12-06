@@ -1,11 +1,13 @@
-import { Image, Platform, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Screen } from '../../components/common/Screen';
-import { ScreenNavBar } from '../../components/common/ScreenNavBar';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
+import { Screen } from '../../components/common/Screen';
 import { PoseOverlay } from '../../components/overlay/PoseOverlay';
+import { DoubleBezel } from '../../components/v3/DoubleBezel';
+import { IslandButton } from '../../components/v3/IslandButton';
+import { SubHeader } from '../../components/v3/SubHeader';
 import { useAnalysisStore } from '../../core/store/analysisStore';
-import { colors, radius, shadows, spacing, typography } from '../../constants/theme';
+import { useV3Theme } from '../../core/store/studioThemeStore';
 
 type TemplateId = 'pose_1' | 'pose_2' | 'pose_3';
 
@@ -15,7 +17,14 @@ const templates: Array<{ id: TemplateId; title: string; subtitle: string }> = [
   { id: 'pose_3', title: 'Pose 3', subtitle: 'Arms up, follow-through' }
 ];
 
-export function PoseAssistScreen({ onBack, onContinue }: { onBack: () => void; onContinue: () => void }) {
+export function PoseAssistScreen({
+  onBack,
+  onContinue
+}: {
+  onBack: () => void;
+  onContinue: () => void;
+}) {
+  const { tokens, cardShadow } = useV3Theme();
   const photo = useAnalysisStore(state => state.currentPhoto);
   const selected = useAnalysisStore(state => state.poseAiSelectedTemplateId);
   const setSelected = useAnalysisStore(state => state.setPoseAiSelectedTemplateId);
@@ -23,10 +32,10 @@ export function PoseAssistScreen({ onBack, onContinue }: { onBack: () => void; o
   if (!photo) {
     return (
       <Screen scroll={false}>
-        <View style={styles.root}>
-          <ScreenNavBar title="AI Pose" leadingLabel="Back" onLeadingPress={onBack} />
+        <View style={[styles.root, { backgroundColor: tokens.bg }]}>
+          <SubHeader title="AI Pose Guide" subtitle="OVERLAY SELECTOR" onBack={onBack} />
           <View style={styles.empty}>
-            <Text style={styles.emptyText}>No photo selected</Text>
+            <Text style={[styles.emptyText, { color: tokens.muted }]}>No photo selected</Text>
             <PrimaryButton title="Back" onPress={onBack} variant="secondary" />
           </View>
         </View>
@@ -38,15 +47,15 @@ export function PoseAssistScreen({ onBack, onContinue }: { onBack: () => void; o
 
   return (
     <Screen scroll={false}>
-      <View style={styles.root}>
-        <ScreenNavBar title="AI Pose" leadingLabel="Back" onLeadingPress={onBack} />
+      <View style={[styles.root, { backgroundColor: tokens.bg }]}>
+        <SubHeader title="AI Pose Guide" subtitle="OVERLAY SELECTOR" onBack={onBack} />
         <View style={styles.content}>
-          <Text style={styles.subtitle}>Pick an overlay guide, then continue to analysis.</Text>
-
-          <View style={styles.imageFrame}>
-            <Image source={{ uri: photo.uri }} style={styles.image} resizeMode="cover" />
-            <PoseOverlay templateId={activeTemplate} />
-          </View>
+          <DoubleBezel coreStyle={styles.bezelCore}>
+            <View style={styles.imageFrame}>
+              <Image source={{ uri: photo.uri }} style={styles.image} resizeMode="cover" />
+              <PoseOverlay templateId={activeTemplate} />
+            </View>
+          </DoubleBezel>
 
           <View style={styles.templatesRow}>
             {templates.map(t => {
@@ -57,15 +66,29 @@ export function PoseAssistScreen({ onBack, onContinue }: { onBack: () => void; o
                   onPress={() => setSelected(t.id)}
                   style={({ pressed }) => [
                     styles.templateCard,
-                    isActive && styles.templateCardActive,
+                    isActive
+                      ? {
+                          backgroundColor: tokens.accentSoft,
+                          borderColor: tokens.accentBorder
+                        }
+                      : {
+                          backgroundColor: tokens.card,
+                          borderColor: tokens.cardBorder
+                        },
+                    !isActive && cardShadow,
                     pressed && styles.pressed
                   ]}
                 >
-                  <View style={styles.templatePreview}>
+                  <View style={[styles.templatePreview, { backgroundColor: tokens.chipBg }]}>
                     <PoseOverlay templateId={t.id} opacity={0.65} />
                   </View>
-                  <Text style={styles.templateTitle}>{t.title}</Text>
-                  <Text style={styles.templateSubtitle} numberOfLines={1}>
+                  <Text style={[styles.templateTitle, { color: tokens.text }]}>
+                    {t.title}
+                  </Text>
+                  <Text
+                    style={[styles.templateSubtitle, { color: tokens.muted }]}
+                    numberOfLines={1}
+                  >
                     {t.subtitle}
                   </Text>
                 </Pressable>
@@ -73,7 +96,7 @@ export function PoseAssistScreen({ onBack, onContinue }: { onBack: () => void; o
             })}
           </View>
 
-          <PrimaryButton title="Continue" onPress={onContinue} />
+          <IslandButton title="Continue" onPress={onContinue} />
         </View>
       </View>
     </Screen>
@@ -82,30 +105,24 @@ export function PoseAssistScreen({ onBack, onContinue }: { onBack: () => void; o
 
 const styles = StyleSheet.create({
   root: {
-    flex: 1,
-    paddingTop: Platform.select({ android: StatusBar.currentHeight ?? 0, ios: 0 })
+    flex: 1
   },
   content: {
     flex: 1,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm
+    gap: 14,
+    paddingHorizontal: 16,
+    paddingTop: 4
   },
-  subtitle: {
-    color: colors.textMuted,
-    fontSize: typography.body,
-    lineHeight: 22,
-    marginBottom: spacing.md
+  bezelCore: {
+    padding: 8
   },
   imageFrame: {
-    alignSelf: 'center',
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    height: 420,
+    backgroundColor: '#000000',
+    borderCurve: 'continuous',
+    borderRadius: 16,
+    height: 360,
     overflow: 'hidden',
-    width: '100%',
-    ...shadows.card
+    width: '100%'
   },
   image: {
     height: '100%',
@@ -113,39 +130,29 @@ const styles = StyleSheet.create({
   },
   templatesRow: {
     flexDirection: 'row',
-    gap: 10,
-    marginBottom: spacing.lg,
-    marginTop: spacing.md
+    gap: 8
   },
   templateCard: {
-    backgroundColor: colors.card,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
+    borderCurve: 'continuous',
+    borderRadius: 18,
     borderWidth: 1,
     flex: 1,
-    padding: 10,
-    ...shadows.soft
-  },
-  templateCardActive: {
-    borderColor: colors.primary
+    padding: 10
   },
   templatePreview: {
-    backgroundColor: colors.primaryLight,
-    borderRadius: radius.md,
-    height: 72,
+    borderRadius: 12,
+    height: 68,
     overflow: 'hidden',
     width: '100%'
   },
   templateTitle: {
-    color: colors.text,
-    fontSize: 13,
-    fontWeight: '900',
-    marginTop: 8
+    fontSize: 12.5,
+    fontWeight: '800',
+    marginTop: 7
   },
   templateSubtitle: {
-    color: colors.textMuted,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     marginTop: 2
   },
   empty: {
@@ -156,12 +163,10 @@ const styles = StyleSheet.create({
     padding: 24
   },
   emptyText: {
-    color: colors.textMuted,
-    fontSize: typography.body,
+    fontSize: 15,
     textAlign: 'center'
   },
   pressed: {
     opacity: 0.75
   }
 });
-

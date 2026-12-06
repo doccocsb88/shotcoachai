@@ -1,6 +1,6 @@
 import { Platform, StyleSheet, Text, View } from 'react-native';
 
-import { colors, shadows, typography } from '../../constants/theme';
+import { useV3Theme } from '../../core/store/studioThemeStore';
 
 interface Props {
   message?: string;
@@ -13,14 +13,34 @@ export function ForegroundToast({
   message = 'Creating your photo...',
   subtitle = 'Please keep this screen open until your result is ready.'
 }: Props) {
+  const { tokens, cardShadow } = useV3Theme();
+
   return (
-    <View pointerEvents="none" style={styles.toast}>
+    <View
+      pointerEvents="none"
+      style={[
+        styles.toast,
+        {
+          backgroundColor: tokens.card,
+          borderColor: tokens.cardBorder
+        },
+        cardShadow
+      ]}
+    >
       <View style={styles.textContainer}>
-        <Text style={styles.message} numberOfLines={isIOS ? 1 : undefined} adjustsFontSizeToFit={isIOS}>
+        <Text
+          style={[styles.message, { color: tokens.text }]}
+          numberOfLines={isIOS ? 1 : undefined}
+          adjustsFontSizeToFit={isIOS}
+        >
           {message}
         </Text>
         {subtitle ? (
-          <Text style={styles.subtitle} numberOfLines={isIOS ? 2 : undefined} adjustsFontSizeToFit={isIOS}>
+          <Text
+            style={[styles.subtitle, { color: tokens.muted }]}
+            numberOfLines={isIOS ? 2 : undefined}
+            adjustsFontSizeToFit={isIOS}
+          >
             {subtitle}
           </Text>
         ) : null}
@@ -33,31 +53,26 @@ const styles = StyleSheet.create({
   toast: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: 'rgba(255,255,255,0.9)',
-    borderColor: 'rgba(255,255,255,0.98)',
-    borderRadius: 24,
+    borderRadius: 20,
     borderWidth: 1,
     flexDirection: 'column',
     maxWidth: '95%',
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-    ...shadows.button
+    paddingHorizontal: 16,
+    paddingVertical: 12
   },
   textContainer: {
     alignItems: 'center',
-    gap: 3
+    gap: 2
   },
   message: {
-    color: colors.text,
-    fontSize: 14,
-    fontWeight: '900',
-    lineHeight: 19,
+    fontSize: 13,
+    fontWeight: '800',
+    lineHeight: 18,
     textAlign: 'center'
   },
   subtitle: {
-    color: colors.textMuted,
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 11.5,
+    fontWeight: '600',
     lineHeight: 16,
     textAlign: 'center'
   }

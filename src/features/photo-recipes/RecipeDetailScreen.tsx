@@ -1,95 +1,272 @@
+import { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ReactNode } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Check, Crown, X } from 'phosphor-react-native';
 
 import { Screen } from '../../components/common/Screen';
-import { ScreenNavBar } from '../../components/common/ScreenNavBar';
-import { colors, radius, shadows, typography } from '../../constants/theme';
-import { XIcon } from '../../components/icons/ResultActionIcons';
+import { DoubleBezel } from '../../components/v3/DoubleBezel';
+import { IslandButton } from '../../components/v3/IslandButton';
+import {
+  getRecipeClaritySummary,
+  getRecipeDisplayTitle,
+  getRecipeDynamicRange,
+  getRecipeGrainSummary,
+  getRecipeStockLabel,
+  getRecipeSwatches,
+  getRecipeToneSummary,
+  getRecipeWhiteBalanceSummary
+} from '../../components/v3/recipeUiHelpers';
+import { SubHeader } from '../../components/v3/SubHeader';
+import { monoFont, radius } from '../../constants/theme';
+import { useV3Theme } from '../../core/store/studioThemeStore';
 import { PhotoRecipe } from '../../models/photoRecipe';
-import { translateRecipeParameters } from '../../services/photo-recipes/recipeTranslator';
+import { UserAccessState, UserManager } from '../../services/user/UserManager';
 
 interface Props {
   recipe: PhotoRecipe;
   onBack: () => void;
   onGenerate: (recipe: PhotoRecipe) => void | Promise<void>;
+  onShootWithRecipe?: (recipe: PhotoRecipe) => void;
+  onOpenPaywall?: () => void;
   showGenerateAction?: boolean;
   asSheet?: boolean;
   onClose?: () => void;
 }
 
-export function RecipeDetailScreen({ recipe, onBack, onGenerate, showGenerateAction = true, asSheet, onClose }: Props) {
-  const visualIntent = translateRecipeParameters(recipe.recipeParameters);
+/**
+ * Screen 10 · Film Recipe EXIF Spec Sheet:
+ * Double-Bezel Sample Frame + 2x3 Optical Camera Dial Spec Grid + Identity Lock + Dual CTA.
+ */
+export function RecipeDetailScreen({
+  recipe,
+  onBack,
+  onGenerate,
+  onShootWithRecipe,
+  onOpenPaywall,
+  showGenerateAction = true,
+  asSheet = false,
+  onClose
+}: Props) {
+  const insets = useSafeAreaInsets();
+  const { tokens, cardShadow } = useV3Theme();
+  const [_accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
+
+  useEffect(() => {
+    const unsubscribe = UserManager.subscribe(setAccessState);
+    void UserManager.refresh();
+    return unsubscribe;
+  }, []);
+
+  const title = getRecipeDisplayTitle(recipe);
+  const stock = getRecipeStockLabel(recipe);
+  const dr = getRecipeDynamicRange(recipe);
+  const wb = getRecipeWhiteBalanceSummary(recipe);
+  const tone = getRecipeToneSummary(recipe);
+  const grain = getRecipeGrainSummary(recipe);
+  const clarity = getRecipeClaritySummary(recipe);
+  const swatches = getRecipeSwatches(recipe);
+  const moodDescription =
+    recipe.description ??
+    recipe.mood ??
+    recipe.subtitle ??
+    'Curated analog color profile with natural skin roll-off.';
+
+  const isLocked = !UserManager.canUseRecipe(recipe.id);
+
+  const dials: Array<[string, string]> = [
+    ['FILM STOCK', stock],
+    ['DYNAMIC RANGE', dr],
+    ['WHITE BALANCE', wb],
+    ['TONE CURVE', tone],
+    ['GRAIN', grain],
+    ['CLARITY', clarity]
+  ];
+
+  const handleApplyPress = () => {
+    if (isLocked && onOpenPaywall) {
+      onOpenPaywall();
+      return;
+    }
+    void onGenerate(recipe);
+  };
+
+  const handleShootPress = () => {
+    if (isLocked && onOpenPaywall) {
+      onOpenPaywall();
+      return;
+    }
+    if (onShootWithRecipe) {
+      onShootWithRecipe(recipe);
+      return;
+    }
+    void onGenerate(recipe);
+  };
 
   const content = (
-    <View style={asSheet ? styles.sheetContainer : styles.root}>
+    <View
+      style={[
+        asSheet ? styles.sheetContainer : styles.root,
+        { backgroundColor: tokens.bg }
+      ]}
+    >
       {asSheet ? (
-        <View style={styles.sheetHeader}>
-          <Text style={styles.sheetTitle} numberOfLines={1}>{recipe.title}</Text>
-          <Pressable onPress={onClose} style={({ pressed }) => [styles.closeButton, pressed && styles.pressed]}>
-            <XIcon size={24} color={colors.text} />
+        <View style={[styles.sheetHeader, { borderBottomColor: tokens.cardBorder }]}>
+          <View style={styles.sheetTitleCol}>
+            <Text numberOfLines={1} style={[styles.sheetTitle, { color: tokens.text }]}>
+              {title}
+            </Text>
+            <Text style={[styles.sheetStockSub, { color: tokens.muted }]}>
+              {stock.toUpperCase()}
+            </Text>
+          </View>
+          <Pressable
+            onPress={onClose ?? onBack}
+            style={({ pressed }) => [
+              styles.closeButton,
+              {
+                backgroundColor: tokens.card,
+                borderColor: tokens.cardBorder
+              },
+              pressed && styles.pressed
+            ]}
+          >
+            <X size={16} color={tokens.text} weight="bold" />
           </Pressable>
         </View>
       ) : (
-        <ScreenNavBar title={recipe.title} leadingLabel="Back" onLeadingPress={onBack} />
+        <SubHeader title={title} subtitle={stock.toUpperCase()} onBack={onBack} />
       )}
+
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={[styles.content, !showGenerateAction && styles.contentWithoutAction]}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: Math.max(insets.bottom, 20) + 12 }
+        ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.heroCard}>
-          <View style={styles.heroHeader}>
-            <Image source={recipe.thumbnail} style={styles.heroThumbnail} resizeMode="cover" />
-            <View style={styles.heroTextWrap}>
-              <Text style={styles.title}>{recipe.title}</Text>
-              <Text style={styles.subtitle}>{recipe.subtitle}</Text>
+        {/* Double-Bezel Sample Frame */}
+        <DoubleBezel coreStyle={styles.sampleCore}>
+          <View style={styles.sampleStage}>
+            {recipe.thumbnail ? (
+              <Image
+                source={recipe.thumbnail}
+                style={styles.sampleImage}
+                resizeMode="cover"
+              />
+            ) : null}
+
+            <View style={styles.swatchOverlayPill}>
+              {swatches.map((hex, i) => (
+                <View
+                  key={`${recipe.id}-detail-sw-${i}`}
+                  style={[styles.swatchDot, { backgroundColor: hex }]}
+                />
+              ))}
+              <Text style={styles.swatchDrText}>{dr}</Text>
             </View>
           </View>
-          <Text style={styles.description}>{recipe.description}</Text>
-          <View style={styles.tagRow}>
-            {recipe.tags.map(tag => (
-              <Text key={tag} style={styles.tag}>{tag}</Text>
+
+          <Text style={[styles.moodText, { color: tokens.muted }]}>
+            {moodDescription}
+          </Text>
+        </DoubleBezel>
+
+        {/* 2x3 Optical Camera Dial Spec Grid */}
+        <View style={styles.dialSection}>
+          <Text style={[styles.dialSectionHeader, { color: tokens.muted }]}>
+            OPTICAL DIAL PARAMETERS
+          </Text>
+
+          <View style={styles.dialGrid}>
+            {dials.map(([label, val]) => (
+              <View
+                key={label}
+                style={[
+                  styles.dialCell,
+                  {
+                    backgroundColor: tokens.card,
+                    borderColor: tokens.cardBorder
+                  },
+                  cardShadow
+                ]}
+              >
+                <Text style={[styles.dialLabel, { color: tokens.muted }]}>
+                  {label}
+                </Text>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.dialValue, { color: tokens.text }]}
+                >
+                  {val}
+                </Text>
+              </View>
             ))}
           </View>
         </View>
 
-        <RecipeSection title="Look">
-          <InfoRow label="Mood" value={recipe.promptPreset.mood} />
-          <InfoRow label="Palette" value={recipe.promptPreset.colorPalette} />
-          <InfoRow label="Lighting" value={recipe.promptPreset.lighting} />
-          <InfoRow label="Contrast" value={recipe.promptPreset.contrast} />
-          <InfoRow label="Saturation" value={recipe.promptPreset.saturation} />
-          <InfoRow label="Grain" value={recipe.promptPreset.grainDescription} />
-        </RecipeSection>
-
-        <RecipeSection title="Translated Intent">
-          <InfoRow label="Highlights" value={visualIntent.highlightIntent} />
-          <InfoRow label="Shadows" value={visualIntent.shadowIntent} />
-          <InfoRow label="Color" value={visualIntent.colorIntent} />
-          <InfoRow label="Sharpness" value={visualIntent.sharpnessIntent} />
-          <InfoRow label="Clarity" value={visualIntent.clarityIntent} />
-        </RecipeSection>
-
-        <RecipeSection title="Safety">
-          <Text style={styles.safetyText}>
-            Preserves identity, outfit, pose, camera angle, composition, and background. Applies only the selected recipe look.
+        {/* Identity Safety Guarantee */}
+        <View
+          style={[
+            styles.safetyCard,
+            {
+              backgroundColor: tokens.chipBg,
+              borderColor: tokens.chipBorder
+            }
+          ]}
+        >
+          <View
+            style={[
+              styles.safetyCheckCircle,
+              {
+                backgroundColor: tokens.accentSoft,
+                borderColor: tokens.accentBorder
+              }
+            ]}
+          >
+            <Check size={13} color={tokens.accentText} weight="bold" />
+          </View>
+          <Text style={[styles.safetyCopy, { color: tokens.muted }]}>
+            Preserves face identity, outfit, pose, and lens geometry — grades color &amp; grain
+            only.
           </Text>
-        </RecipeSection>
-      </ScrollView>
+        </View>
 
+        {/* Dual Action CTA Row */}
         {showGenerateAction ? (
-          <View style={styles.actions}>
+          <View style={styles.ctaRow}>
             <Pressable
               accessibilityRole="button"
-              onPress={() => onGenerate(recipe)}
-              style={({ pressed }) => [styles.generateButton, pressed && styles.pressed]}
+              onPress={handleApplyPress}
+              style={({ pressed }) => [
+                styles.secondaryCta,
+                {
+                  backgroundColor: tokens.chipBg,
+                  borderColor: tokens.chipBorder
+                },
+                pressed && styles.pressed
+              ]}
             >
-              <Text style={styles.generateButtonText}>Apply Recipe</Text>
+              {isLocked ? (
+                <Crown size={14} color={tokens.accentText} weight="fill" />
+              ) : null}
+              <Text style={[styles.secondaryCtaText, { color: tokens.text }]}>
+                {isLocked ? 'PRO Lock' : 'Apply Photo'}
+              </Text>
             </Pressable>
+
+            <View style={styles.primaryCtaCol}>
+              <IslandButton
+                compact
+                title={isLocked ? 'Unlock Recipe' : 'Shoot with Look'}
+                onPress={handleShootPress}
+              />
+            </View>
           </View>
         ) : null}
-      </View>
+      </ScrollView>
+    </View>
   );
 
   if (asSheet) {
@@ -99,30 +276,11 @@ export function RecipeDetailScreen({ recipe, onBack, onGenerate, showGenerateAct
   return <Screen scroll={false}>{content}</Screen>;
 }
 
-function RecipeSection({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      {children}
-    </View>
-  );
-}
-
-function InfoRow({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.infoRow}>
-      <Text style={styles.infoLabel}>{label}</Text>
-      <Text style={styles.infoValue}>{value}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   root: {
     flex: 1
   },
   sheetContainer: {
-    backgroundColor: colors.background,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
     flex: 1,
@@ -130,151 +288,170 @@ const styles = StyleSheet.create({
   },
   sheetHeader: {
     alignItems: 'center',
-    borderBottomColor: colors.border,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 14
+    paddingHorizontal: 16,
+    paddingVertical: 13
+  },
+  sheetTitleCol: {
+    flex: 1,
+    marginRight: 10
   },
   sheetTitle: {
-    color: colors.text,
-    fontSize: typography.headline,
-    fontWeight: '900'
+    fontSize: 17,
+    fontWeight: '800'
+  },
+  sheetStockSub: {
+    fontFamily: monoFont,
+    fontSize: 11,
+    fontWeight: '600',
+    marginTop: 2
   },
   closeButton: {
-    padding: 4
+    alignItems: 'center',
+    borderRadius: 18,
+    borderWidth: 1,
+    height: 36,
+    justifyContent: 'center',
+    width: 36
   },
   scroll: {
     flex: 1
   },
-  content: {
-    paddingBottom: 120,
-    paddingHorizontal: 20,
-    paddingTop: 18
+  scrollContent: {
+    gap: 16,
+    paddingHorizontal: 16,
+    paddingTop: 6
   },
-  contentWithoutAction: {
-    paddingBottom: 28
+  sampleCore: {
+    gap: 10,
+    padding: 9
   },
-  heroCard: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    marginBottom: 16,
-    padding: 18,
-    ...shadows.soft
+  sampleStage: {
+    backgroundColor: '#000000',
+    borderCurve: 'continuous',
+    borderRadius: 16,
+    height: 194,
+    overflow: 'hidden',
+    position: 'relative'
   },
-  heroHeader: {
+  sampleImage: {
+    height: '100%',
+    width: '100%'
+  },
+  swatchOverlayPill: {
     alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.66)',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: 999,
+    borderWidth: 1,
+    bottom: 10,
     flexDirection: 'row',
-    marginBottom: 14
+    gap: 5,
+    left: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    position: 'absolute'
   },
-  heroThumbnail: {
-    borderRadius: radius.md,
-    height: 90,
-    marginRight: 14,
-    width: 64
+  swatchDot: {
+    borderColor: 'rgba(255,255,255,0.45)',
+    borderRadius: 6,
+    borderWidth: 1,
+    height: 12,
+    width: 12
   },
-  heroTextWrap: {
-    flex: 1
-  },
-  title: {
-    color: colors.text,
-    fontSize: typography.headline,
-    fontWeight: '900',
-    marginBottom: 4
-  },
-  subtitle: {
-    color: colors.textMuted,
-    fontSize: 14,
-    fontWeight: '800',
-    lineHeight: 20
-  },
-  description: {
-    color: colors.textMuted,
-    fontSize: 15,
+  swatchDrText: {
+    color: '#FFFFFF',
+    fontFamily: monoFont,
+    fontSize: 11,
     fontWeight: '700',
-    lineHeight: 22,
-    marginBottom: 14
+    marginLeft: 3
   },
-  tagRow: {
+  moodText: {
+    fontSize: 12.5,
+    lineHeight: 18,
+    paddingHorizontal: 4
+  },
+  dialSection: {
+    gap: 8
+  },
+  dialSectionHeader: {
+    fontFamily: monoFont,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.4
+  },
+  dialGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8
   },
-  tag: {
-    backgroundColor: colors.primaryLight,
-    borderRadius: radius.pill,
-    color: colors.primary,
-    fontSize: 12,
-    fontWeight: '900',
-    overflow: 'hidden',
-    paddingHorizontal: 10,
-    paddingVertical: 6
-  },
-  section: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
+  dialCell: {
+    borderCurve: 'continuous',
+    borderRadius: 16,
     borderWidth: 1,
-    marginBottom: 14,
-    padding: 16,
-    ...shadows.soft
+    gap: 4,
+    padding: 12,
+    width: '48.6%'
   },
-  sectionTitle: {
-    color: colors.text,
-    fontSize: 17,
-    fontWeight: '900',
-    marginBottom: 12
+  dialLabel: {
+    fontFamily: monoFont,
+    fontSize: 10.5,
+    fontWeight: '700'
   },
-  infoRow: {
-    marginBottom: 12
+  dialValue: {
+    fontFamily: monoFont,
+    fontSize: 12.5,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '800'
   },
-  infoLabel: {
-    color: colors.text,
-    fontSize: 13,
-    fontWeight: '900',
-    marginBottom: 4
-  },
-  infoValue: {
-    color: colors.textMuted,
-    fontSize: 14,
-    fontWeight: '700',
-    lineHeight: 20
-  },
-  safetyText: {
-    color: colors.textMuted,
-    fontSize: 14,
-    fontWeight: '700',
-    lineHeight: 20
-  },
-  actions: {
-    backgroundColor: colors.background,
-    borderTopColor: colors.border,
-    borderTopWidth: 1,
-    bottom: 0,
-    left: 0,
-    paddingBottom: 10,
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    position: 'absolute',
-    right: 0
-  },
-  generateButton: {
+  safetyCard: {
     alignItems: 'center',
-    backgroundColor: colors.primary,
-    borderRadius: radius.pill,
-    minHeight: 58,
-    justifyContent: 'center',
-    ...shadows.button
+    borderCurve: 'continuous',
+    borderRadius: 16,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 10,
+    padding: 12
   },
-  generateButtonText: {
-    color: colors.white,
-    fontSize: typography.button,
-    fontWeight: '900'
+  safetyCheckCircle: {
+    alignItems: 'center',
+    borderRadius: 12,
+    borderWidth: 1,
+    height: 24,
+    justifyContent: 'center',
+    width: 24
+  },
+  safetyCopy: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 17
+  },
+  ctaRow: {
+    flexDirection: 'row',
+    gap: 8
+  },
+  secondaryCta: {
+    alignItems: 'center',
+    borderRadius: 999,
+    borderWidth: 1,
+    flex: 5,
+    flexDirection: 'row',
+    gap: 6,
+    justifyContent: 'center',
+    minHeight: 46,
+    paddingHorizontal: 12
+  },
+  secondaryCtaText: {
+    fontSize: 12.5,
+    fontWeight: '800'
+  },
+  primaryCtaCol: {
+    flex: 7
   },
   pressed: {
-    opacity: 0.72
+    opacity: 0.75,
+    transform: [{ scale: 0.97 }]
   }
 });

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 
 import { LEGAL_DOCUMENT_MODULES, LEGAL_URLS, type LegalDocumentKey } from '../../constants/legal';
-import { colors } from '../../constants/theme';
+import { useV3Theme } from '../../core/store/studioThemeStore';
 import { ScreenNavBar } from './ScreenNavBar';
 
 interface AppWebViewProps {
@@ -44,6 +44,7 @@ async function resolveWebViewContent(documentKey?: LegalDocumentKey, url?: strin
 
 export function AppWebView({ title, documentKey, url, visible, onClose }: AppWebViewProps) {
   const insets = useSafeAreaInsets();
+  const { tokens } = useV3Theme();
   const [contentSource, setContentSource] = useState<WebViewContent | null>(null);
 
   useEffect(() => {
@@ -66,7 +67,7 @@ export function AppWebView({ title, documentKey, url, visible, onClose }: AppWeb
 
   return (
     <Modal animationType="slide" visible={visible} onRequestClose={onClose}>
-      <View style={[styles.root, { paddingBottom: insets.bottom }]}>
+      <View style={[styles.root, { backgroundColor: tokens.bg, paddingBottom: insets.bottom }]}>
         <ScreenNavBar title={title} leadingLabel="Back" onLeadingPress={onClose} />
         {contentSource ? (
           <WebView
@@ -74,7 +75,7 @@ export function AppWebView({ title, documentKey, url, visible, onClose }: AppWeb
             allowFileAccessFromFileURLs
             originWhitelist={['*']}
             source={contentSource}
-            style={styles.webView}
+            style={[styles.webView, { backgroundColor: tokens.bg }]}
           />
         ) : null}
       </View>
@@ -84,11 +85,9 @@ export function AppWebView({ title, documentKey, url, visible, onClose }: AppWeb
 
 const styles = StyleSheet.create({
   root: {
-    backgroundColor: colors.background,
     flex: 1
   },
   webView: {
-    backgroundColor: colors.background,
     flex: 1
   }
 });

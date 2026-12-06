@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius } from '../../constants/theme';
+import { useV3Theme } from '../../core/store/studioThemeStore';
 
 export function SegmentedSwitch<T extends string>({
   value,
@@ -11,8 +11,19 @@ export function SegmentedSwitch<T extends string>({
   options: Array<{ value: T; label: string }>;
   onChange: (next: T) => void;
 }) {
+  const { tokens } = useV3Theme();
+
   return (
-    <View style={styles.root} accessibilityRole="tablist">
+    <View
+      style={[
+        styles.root,
+        {
+          backgroundColor: tokens.chipBg,
+          borderColor: tokens.chipBorder
+        }
+      ]}
+      accessibilityRole="tablist"
+    >
       {options.map(option => {
         const active = option.value === value;
         return (
@@ -21,9 +32,19 @@ export function SegmentedSwitch<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             onPress={() => onChange(option.value)}
-            style={({ pressed }) => [styles.item, active && styles.itemActive, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.item,
+              active && { backgroundColor: tokens.accent },
+              pressed && styles.pressed
+            ]}
           >
-            <Text style={[styles.label, active && styles.labelActive]} numberOfLines={1}>
+            <Text
+              style={[
+                styles.label,
+                { color: active ? tokens.onAccent : tokens.muted }
+              ]}
+              numberOfLines={1}
+            >
               {option.label}
             </Text>
           </Pressable>
@@ -35,35 +56,25 @@ export function SegmentedSwitch<T extends string>({
 
 const styles = StyleSheet.create({
   root: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radius.pill,
+    borderRadius: 16,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 6,
-    padding: 6
+    gap: 4,
+    padding: 4
   },
   item: {
     alignItems: 'center',
-    borderRadius: radius.pill,
+    borderRadius: 12,
     flex: 1,
     justifyContent: 'center',
-    minHeight: 30,
+    minHeight: 36,
     paddingHorizontal: 10
   },
-  itemActive: {
-    backgroundColor: colors.primaryLight
-  },
   label: {
-    color: colors.textMuted,
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: '800'
   },
-  labelActive: {
-    color: colors.primary
-  },
   pressed: {
-    opacity: 0.75
+    opacity: 0.78
   }
 });
-

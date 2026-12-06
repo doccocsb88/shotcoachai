@@ -1,7 +1,9 @@
-import { ImageBackground, Pressable, StyleSheet, Text, View, StyleProp, ViewStyle } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Image, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { ArrowRight } from 'phosphor-react-native';
 
-import { colors, radius, shadows } from '../../../constants/theme';
+import { DoubleBezel } from '../../../components/v3/DoubleBezel';
+import { monoFont } from '../../../constants/theme';
+import { useV3Theme } from '../../../core/store/studioThemeStore';
 import { PoseAsset } from '../../../models/pose';
 
 interface Props {
@@ -9,110 +11,145 @@ interface Props {
   subtitle: string;
   poseCount: number;
   coverImage: PoseAsset;
+  outlineImage?: PoseAsset;
   kindLabel: string;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
 }
 
-export function CollectionCard({ title, subtitle, poseCount, coverImage, kindLabel, onPress, style }: Props) {
+export function CollectionCard({
+  title,
+  subtitle,
+  poseCount,
+  coverImage,
+  outlineImage,
+  kindLabel,
+  onPress,
+  style
+}: Props) {
+  const { tokens } = useV3Theme();
+
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.card, style, pressed && styles.pressed]}
+      style={({ pressed }) => [style, pressed && styles.pressed]}
     >
-      <ImageBackground source={coverImage.source} style={styles.image} imageStyle={styles.imageInner}>
-        <View style={styles.badgeRow}>
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{kindLabel}</Text>
-          </View>
-          <View style={styles.countBadge}>
-            <Text style={styles.countText}>{poseCount}</Text>
-          </View>
+      <DoubleBezel coreStyle={styles.bezelCore}>
+        <View style={styles.thumbFrame}>
+          <Image source={coverImage.source} style={styles.thumbImage} resizeMode="cover" />
+          {outlineImage ? (
+            <Image
+              source={outlineImage.source}
+              style={styles.outlineImage}
+              resizeMode="cover"
+            />
+          ) : null}
         </View>
-        <LinearGradient
-          colors={['transparent', 'rgba(10, 12, 16, 0.34)', 'rgba(10, 12, 16, 0.88)']}
-          locations={[0, 0.45, 1]}
-          style={styles.overlay}
+
+        <View style={styles.metaCol}>
+          <View
+            style={[
+              styles.kindPill,
+              {
+                backgroundColor: tokens.accentSoft,
+                borderColor: tokens.accentBorder
+              }
+            ]}
+          >
+            <Text style={[styles.kindPillText, { color: tokens.accentText }]}>
+              {kindLabel.toUpperCase()}
+            </Text>
+          </View>
+
+          <Text numberOfLines={1} style={[styles.title, { color: tokens.text }]}>
+            {title}
+          </Text>
+
+          <Text numberOfLines={1} style={[styles.subtitle, { color: tokens.muted }]}>
+            {poseCount} poses · {subtitle}
+          </Text>
+        </View>
+
+        <View
+          style={[
+            styles.arrowCircle,
+            {
+              backgroundColor: tokens.chipBg,
+              borderColor: tokens.chipBorder
+            }
+          ]}
         >
-          <Text style={styles.title} numberOfLines={1}>{title}</Text>
-          <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text>
-        </LinearGradient>
-      </ImageBackground>
+          <ArrowRight size={15} color={tokens.text} weight="bold" />
+        </View>
+      </DoubleBezel>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    aspectRatio: 0.72,
-    backgroundColor: colors.darkCanvas,
-    borderRadius: 20,
-    overflow: 'hidden',
-    ...shadows.card
-  },
-  image: {
-    flex: 1,
-    justifyContent: 'space-between'
-  },
-  imageInner: {
-    borderRadius: 20
-  },
-  badgeRow: {
+  bezelCore: {
+    alignItems: 'center',
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: 12,
     padding: 10
   },
-  badge: {
-    backgroundColor: 'rgba(17, 19, 24, 0.60)',
-    borderColor: 'rgba(255, 255, 255, 0.18)',
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 4
+  thumbFrame: {
+    backgroundColor: '#000000',
+    borderCurve: 'continuous',
+    borderRadius: 16,
+    height: 96,
+    overflow: 'hidden',
+    position: 'relative',
+    width: 80
   },
-  badgeText: {
-    color: colors.white,
-    fontSize: 10.5,
-    fontWeight: '700'
+  thumbImage: {
+    height: '100%',
+    width: '100%'
   },
-  countBadge: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(17, 19, 24, 0.64)',
-    borderColor: 'rgba(255, 255, 255, 0.18)',
-    borderRadius: radius.pill,
+  outlineImage: {
+    ...StyleSheet.absoluteFillObject,
+    height: '100%',
+    opacity: 0.9,
+    width: '100%'
+  },
+  metaCol: {
+    flex: 1,
+    gap: 4,
+    minWidth: 0
+  },
+  kindPill: {
+    alignSelf: 'flex-start',
+    borderRadius: 999,
     borderWidth: 1,
-    justifyContent: 'center',
-    minWidth: 28,
     paddingHorizontal: 8,
-    paddingVertical: 4
+    paddingVertical: 2
   },
-  countText: {
-    color: colors.white,
-    fontSize: 11,
-    fontVariant: ['tabular-nums'],
+  kindPillText: {
+    fontFamily: monoFont,
+    fontSize: 10.5,
     fontWeight: '800'
   },
-  overlay: {
-    paddingBottom: 12,
-    paddingHorizontal: 12,
-    paddingTop: 34
-  },
   title: {
-    color: colors.white,
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '800',
     letterSpacing: -0.2,
-    lineHeight: 18,
-    marginBottom: 2
+    marginTop: 2
   },
   subtitle: {
-    color: 'rgba(255, 255, 255, 0.80)',
-    fontSize: 11,
-    fontWeight: '500',
-    lineHeight: 14.5
+    fontSize: 12
+  },
+  arrowCircle: {
+    alignItems: 'center',
+    borderRadius: 18,
+    borderWidth: 1,
+    height: 36,
+    justifyContent: 'center',
+    marginRight: 2,
+    width: 36
   },
   pressed: {
-    opacity: 0.82
+    opacity: 0.9,
+    transform: [{ scale: 0.985 }]
   }
 });

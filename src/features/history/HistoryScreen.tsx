@@ -1,39 +1,86 @@
-import { ReactElement, useCallback, useMemo, useState } from 'react';
-import { Alert, Dimensions, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import {
+  Alert,
+  FlatList,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View
+} from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Images } from 'phosphor-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Check, Images } from 'phosphor-react-native';
 
-import { useAnalysisStore } from '../../core/store/analysisStore';
+import { SegmentedSwitch } from '../../components/common/SegmentedSwitch';
 import { Screen } from '../../components/common/Screen';
-import { ScreenNavBar } from '../../components/common/ScreenNavBar';
-import { colors, radius, shadows } from '../../constants/theme';
+import { DoubleBezel } from '../../components/v3/DoubleBezel';
+import { FloatingBottomDock, type V3DockTab } from '../../components/v3/FloatingBottomDock';
+import { getRecipeStockLabel } from '../../components/v3/recipeUiHelpers';
+import { SubHeader } from '../../components/v3/SubHeader';
+import { monoFont } from '../../constants/theme';
+import { useAnalysisStore } from '../../core/store/analysisStore';
+import { useV3Theme } from '../../core/store/studioThemeStore';
 import { AnalysisResult, FlowType, getFlowType } from '../../models/analysis';
-import { CheckCircleIcon, CircleIcon, DocumentIcon, SlidersIcon, SparklesIcon } from '../../components/icons/ResultActionIcons';
+import { getPhotoAiTool, PhotoAiToolId } from '../../models/photoAiTool';
+import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary';
 
 interface Props {
   onBack: () => void;
   onOpenResult: (result: AnalysisResult) => void;
+  onOpenCoachCamera?: () => void;
+  onSelectDockTab?: (tab: V3DockTab) => void;
 }
 
-const TABS: { id: FlowType; label: string; icon: (props: { size: number; color: string }) => ReactElement }[] = [
-  { id: 'aiCoach', label: 'AI Coach', icon: SparklesIcon },
-  { id: 'editingTool', label: 'Editing Tools', icon: SlidersIcon },
-  { id: 'photoRecipe', label: 'Photo Recipes', icon: DocumentIcon }
-];
-
-const { width } = Dimensions.get('window');
 const COLUMN_COUNT = 3;
 const GRID_SPACING = 8;
 const GRID_PADDING = 16;
-const CARD_WIDTH = (width - (GRID_PADDING * 2) - (GRID_SPACING * (COLUMN_COUNT - 1))) / COLUMN_COUNT;
 
-export function HistoryScreen({ onBack, onOpenResult }: Props) {
+function getHistoryCardTag(item: AnalysisResult): string {
+  const flow = getFlowType(item);
+  const rawId = item.sourceAnalysisId ?? item.analysisId;
+  if (flow === 'photoRecipe' && rawId.startsWith('recipe:')) {
+    const recId = rawId.split(':')[1];
+    const rec = recId ? getPhotoRecipe(recId) : undefined;
+    if (rec) return getRecipeStockLabel(rec).toUpperCase();
+    return 'FILM STOCK';
+  }
+  if (flow === 'editingTool' && rawId.startsWith('direct:')) {
+    const toolId = rawId.split(':')[1] as PhotoAiToolId | undefined;
+    if (toolId) return getPhotoAiTool(toolId).shortTitle.toUpperCase();
+    return 'DARKROOM';
+  }
+  const score =
+    item.coachAnalysisV2?.scores?.overall_aesthetic_score ??
+    item.productionAnalysis?.scores?.overall_aesthetic_score;
+  if (typeof score === 'number' && Number.isFinite(score)) {
+    const pct = score <= 10 ? Math.round(score * 10) : Math.round(score);
+    return `${pct} PTS`;
+  }
+  return 'AI COACH';
+}
+
+export function HistoryScreen({
+  onBack,
+  onOpenResult,
+  onOpenCoachCamera,
+  onSelectDockTab
+}: Props) {
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const { tokens, showToast } = useV3Theme();
+
   const recentResults = useAnalysisStore(state => state.recentResults);
   const removeRecentResult = useAnalysisStore(state => state.removeRecentResult);
 
   const [activeTab, setActiveTab] = useState<FlowType>('aiCoach');
   const [isEditMode, setIsEditMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+
+  const cardWidth = Math.floor(
+    (width - GRID_PADDING * 2 - GRID_SPACING * (COLUMN_COUNT - 1)) / COLUMN_COUNT
+  );
 
   const filteredResults = useMemo(() => {
     return recentResults.filter(r => getFlowType(r) === activeTab);
@@ -48,7 +95,7 @@ export function HistoryScreen({ onBack, onOpenResult }: Props) {
     });
   }, []);
 
-  const handleTrailingPress = useCallback(() => {
+  const handleToggleEditMode = useCallback(() => {
     if (isEditMode) {
       setIsEditMode(false);
       setSelectedIds(new Set());
@@ -58,82 +105,139 @@ export function HistoryScreen({ onBack, onOpenResult }: Props) {
   }, [isEditMode]);
 
   const confirmDelete = useCallback(() => {
+    const count = selectedIds.size;
     Alert.alert(
       'Delete selected items?',
-      `Are you sure you want to delete ${selectedIds.size} item(s)?`,
+      `Are you sure you want to delete ${count} item${count === 1 ? '' : 's'}?`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Delete',
           style: 'destructive',
           onPress: () => {
-            selectedIds.forEach(id => removeRecentResult(id));
+            selectedIds.forEach(id => {
+              void removeRecentResult(id);
+            });
             setIsEditMode(false);
             setSelectedIds(new Set());
+            showToast(`Deleted ${count} item${count === 1 ? '' : 's'}`);
           }
         }
       ]
     );
-  }, [selectedIds, removeRecentResult]);
+  }, [selectedIds, removeRecentResult, showToast]);
+
+  const dockClearance = Math.max(insets.bottom, 12) + 98;
 
   return (
     <Screen scroll={false}>
-      <View style={styles.container}>
-        <ScreenNavBar 
-          title="History" 
-          leadingLabel="Back" 
-          onLeadingPress={onBack} 
-          trailingLabel={filteredResults.length > 0 ? (isEditMode ? 'Cancel' : 'Edit') : undefined}
-          trailingColor={isEditMode ? colors.textMuted : colors.primary}
-          onTrailingPress={handleTrailingPress}
-        />
-        
-        {/* Tab Bar */}
-        <View style={styles.tabContainer}>
-          {TABS.map(tab => {
-            const isActive = activeTab === tab.id;
-            const Icon = tab.icon;
-            return (
+      <View style={[styles.container, { backgroundColor: tokens.bg }]}>
+        <SubHeader
+          title="Saved Studio"
+          subtitle="RECENT CAPTURES & EDITS"
+          onBack={onBack}
+          rightSlot={
+            filteredResults.length > 0 ? (
               <Pressable
-                key={tab.id}
-                style={[styles.tab, isActive && styles.tabActive]}
-                onPress={() => {
-                  setActiveTab(tab.id);
-                  if (isEditMode) {
-                    setIsEditMode(false);
-                    setSelectedIds(new Set());
-                  }
-                }}
+                accessibilityRole="button"
+                onPress={handleToggleEditMode}
+                style={({ pressed }) => [
+                  styles.selectPill,
+                  {
+                    backgroundColor: tokens.accentSoft,
+                    borderColor: tokens.accentBorder
+                  },
+                  pressed && styles.pressed
+                ]}
               >
-                <Icon size={16} color={isActive ? colors.primary : colors.textMuted} />
-                <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]} numberOfLines={1}>
-                  {tab.label}
+                <Text style={[styles.selectPillText, { color: tokens.accentText }]}>
+                  {isEditMode ? 'Done' : 'Select'}
                 </Text>
               </Pressable>
-            );
-          })}
+            ) : undefined
+          }
+        />
+
+        {/* 3 Category Segmented Tabs */}
+        <View style={styles.tabWrap}>
+          <SegmentedSwitch<FlowType>
+            value={activeTab}
+            options={[
+              { value: 'aiCoach', label: 'AI Coach' },
+              { value: 'editingTool', label: 'Darkroom' },
+              { value: 'photoRecipe', label: 'Films' }
+            ]}
+            onChange={next => {
+              setActiveTab(next);
+              if (isEditMode) {
+                setIsEditMode(false);
+                setSelectedIds(new Set());
+              }
+            }}
+          />
         </View>
 
-        {/* Grid */}
+        {/* Body: Composed Empty State or 3-Col Grid */}
         <View style={styles.bodyWrap}>
           {filteredResults.length === 0 ? (
-            <View style={styles.empty}>
-              <View style={styles.emptyIconWrap}>
-                <Images size={28} color={colors.primary} weight="duotone" />
-              </View>
-              <Text style={styles.emptyTitle}>No analyses yet</Text>
-              <Text style={styles.emptyBody}>Your edits and AI Coach shots for this category will appear here.</Text>
+            <View style={[styles.emptyOuter, { paddingBottom: dockClearance }]}>
+              <DoubleBezel coreStyle={styles.emptyCore}>
+                <View
+                  style={[
+                    styles.emptyIconBox,
+                    {
+                      backgroundColor: tokens.accentSoft,
+                      borderColor: tokens.accentBorder
+                    }
+                  ]}
+                >
+                  <Images size={22} color={tokens.accentText} weight="bold" />
+                </View>
+
+                <Text style={[styles.emptyTitle, { color: tokens.text }]}>
+                  Your darkroom roll is empty
+                </Text>
+
+                <Text style={[styles.emptyBody, { color: tokens.muted }]}>
+                  Coached captures, 1-tap retouches, and analog film edits are automatically
+                  archived here for non-destructive re-export.
+                </Text>
+
+                {onOpenCoachCamera ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={onOpenCoachCamera}
+                    style={({ pressed }) => [
+                      styles.emptyCta,
+                      { backgroundColor: tokens.accent },
+                      pressed && styles.pressed
+                    ]}
+                  >
+                    <Text style={[styles.emptyCtaText, { color: tokens.onAccent }]}>
+                      Take First Coached Shot →
+                    </Text>
+                  </Pressable>
+                ) : null}
+              </DoubleBezel>
             </View>
           ) : (
             <FlatList
               data={filteredResults}
               keyExtractor={item => item.analysisId}
               numColumns={COLUMN_COUNT}
-              contentContainerStyle={styles.list}
+              contentContainerStyle={[
+                styles.list,
+                { paddingBottom: dockClearance + (isEditMode ? 54 : 0) }
+              ]}
               columnWrapperStyle={styles.columnWrapper}
+              showsVerticalScrollIndicator={false}
               renderItem={({ item }) => (
                 <HistoryGridItem
                   item={item}
+                  cardWidth={cardWidth}
+                  borderColor={tokens.cardBorder}
+                  accent={tokens.accent}
+                  onAccent={tokens.onAccent}
                   isEditMode={isEditMode}
                   isSelected={selectedIds.has(item.analysisId)}
                   onToggleSelection={() => toggleSelection(item.analysisId)}
@@ -143,66 +247,100 @@ export function HistoryScreen({ onBack, onOpenResult }: Props) {
             />
           )}
         </View>
-        
-        {/* Floating Action Button */}
-        {isEditMode && selectedIds.size > 0 && (
-          <View style={styles.fabContainer}>
-            <Pressable style={styles.fab} onPress={confirmDelete}>
-              <Text style={styles.fabText}>Delete {selectedIds.size} items</Text>
+
+        {/* Delete Selected Bar */}
+        {isEditMode && selectedIds.size > 0 ? (
+          <View style={[styles.deleteBarWrap, { bottom: dockClearance - 6 }]}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={confirmDelete}
+              style={({ pressed }) => [
+                styles.deleteBtn,
+                { backgroundColor: tokens.danger },
+                pressed && styles.pressed
+              ]}
+            >
+              <Text style={styles.deleteBtnText}>
+                Delete Selected ({selectedIds.size})
+              </Text>
             </Pressable>
           </View>
-        )}
+        ) : null}
+
+        {onSelectDockTab && onOpenCoachCamera ? (
+          <FloatingBottomDock
+            activeTab="saved"
+            onSelectTab={onSelectDockTab}
+            onPressShutter={onOpenCoachCamera}
+          />
+        ) : null}
       </View>
     </Screen>
   );
 }
+
 function HistoryGridItem({
   item,
+  cardWidth,
+  borderColor,
+  accent,
+  onAccent,
   isEditMode,
   isSelected,
   onToggleSelection,
   onOpen
 }: {
   item: AnalysisResult;
+  cardWidth: number;
+  borderColor: string;
+  accent: string;
+  onAccent: string;
   isEditMode: boolean;
   isSelected: boolean;
   onToggleSelection: () => void;
   onOpen: () => void;
 }) {
   const thumbnailUri = item.generatedImageUri ?? item.originalImageUri;
-  const dateStr = new Date(item.createdAt).toLocaleString(undefined, {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false
-  });
+  const tag = getHistoryCardTag(item);
 
   return (
     <Pressable
+      accessibilityRole="button"
       onPress={isEditMode ? onToggleSelection : onOpen}
-      style={[styles.card, isSelected && styles.cardSelected]}
+      style={({ pressed }) => [
+        styles.card,
+        {
+          borderColor,
+          height: Math.round(cardWidth / 0.78),
+          width: cardWidth
+        },
+        pressed && styles.pressed
+      ]}
     >
-      <Image source={{ uri: thumbnailUri }} style={styles.cardImage} />
-      
-      <View style={styles.cardOverlay}>
-        <LinearGradient
-          colors={['transparent', 'rgba(10, 12, 16, 0.72)']}
-          style={styles.cardGradient}
-        />
-        <Text style={styles.cardDate} numberOfLines={1}>{dateStr}</Text>
-      </View>
+      <Image source={{ uri: thumbnailUri }} style={styles.cardImage} resizeMode="cover" />
 
-      {isEditMode && (
-        <View style={styles.selectionCircle}>
-          {isSelected ? (
-            <CheckCircleIcon size={24} color={colors.primary} />
-          ) : (
-            <CircleIcon size={24} color="#FFFFFF" />
-          )}
+      <LinearGradient
+        colors={['transparent', 'rgba(0,0,0,0.82)']}
+        locations={[0.45, 1]}
+        style={StyleSheet.absoluteFill}
+      />
+
+      {isEditMode ? (
+        <View
+          style={[
+            styles.selectionCircle,
+            isSelected
+              ? { backgroundColor: accent, borderColor: accent }
+              : styles.selectionCircleIdle
+          ]}
+        >
+          {isSelected ? <Check size={12} color={onAccent} weight="bold" /> : null}
         </View>
-      )}
+      ) : null}
+
+      <Text numberOfLines={1} style={styles.cardTag}>
+        {tag}
+      </Text>
     </Pressable>
   );
 }
@@ -212,137 +350,132 @@ const styles = StyleSheet.create({
     flex: 1,
     position: 'relative'
   },
-  bodyWrap: {
-    flex: 1,
+  selectPill: {
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingHorizontal: 11,
+    paddingVertical: 6
   },
-  tabContainer: {
-    backgroundColor: colors.surfaceMuted,
-    borderRadius: radius.pill,
-    flexDirection: 'row',
-    gap: 4,
-    marginHorizontal: GRID_PADDING,
-    marginVertical: 12,
-    padding: 4
-  },
-  tab: {
-    alignItems: 'center',
-    borderRadius: radius.pill,
-    flex: 1,
-    flexDirection: 'row',
-    gap: 5,
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-    paddingVertical: 9
-  },
-  tabActive: {
-    backgroundColor: colors.surface,
-    ...shadows.soft
-  },
-  tabLabel: {
-    color: colors.textMuted,
+  selectPillText: {
     fontSize: 12,
-    fontWeight: '700'
+    fontWeight: '800'
   },
-  tabLabelActive: {
-    color: colors.primary
+  tabWrap: {
+    paddingBottom: 8,
+    paddingHorizontal: GRID_PADDING,
+    paddingTop: 4
+  },
+  bodyWrap: {
+    flex: 1
+  },
+  emptyOuter: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: GRID_PADDING
+  },
+  emptyCore: {
+    alignItems: 'center',
+    gap: 12,
+    padding: 24
+  },
+  emptyIconBox: {
+    alignItems: 'center',
+    borderCurve: 'continuous',
+    borderRadius: 16,
+    borderWidth: 1,
+    height: 48,
+    justifyContent: 'center',
+    width: 48
+  },
+  emptyTitle: {
+    fontSize: 16.5,
+    fontWeight: '800',
+    letterSpacing: -0.2,
+    textAlign: 'center'
+  },
+  emptyBody: {
+    fontSize: 12.5,
+    lineHeight: 18.5,
+    textAlign: 'center'
+  },
+  emptyCta: {
+    alignItems: 'center',
+    borderRadius: 999,
+    justifyContent: 'center',
+    marginTop: 4,
+    minHeight: 42,
+    paddingHorizontal: 20
+  },
+  emptyCtaText: {
+    fontSize: 12.5,
+    fontWeight: '800'
   },
   list: {
-    padding: GRID_PADDING,
-    paddingBottom: 80 // Leave space for FAB
+    paddingHorizontal: GRID_PADDING,
+    paddingTop: 6
   },
   columnWrapper: {
     gap: GRID_SPACING,
     marginBottom: GRID_SPACING
   },
   card: {
-    width: CARD_WIDTH,
-    height: CARD_WIDTH * 1.35,
-    borderRadius: radius.md,
+    backgroundColor: '#000000',
+    borderCurve: 'continuous',
+    borderRadius: 16,
+    borderWidth: 1,
+    justifyContent: 'flex-end',
     overflow: 'hidden',
-    position: 'relative',
-    backgroundColor: colors.surface
-  },
-  cardSelected: {
-    opacity: 0.7
+    padding: 7,
+    position: 'relative'
   },
   cardImage: {
-    width: '100%',
-    height: '100%',
-    resizeMode: 'cover'
-  },
-  cardOverlay: {
     ...StyleSheet.absoluteFillObject,
-    justifyContent: 'flex-end',
-    padding: 8
-  },
-  cardGradient: {
-    bottom: 0,
-    height: '36%',
-    left: 0,
-    position: 'absolute',
-    right: 0
-  },
-  cardDate: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontVariant: ['tabular-nums'],
-    fontWeight: '700',
-    zIndex: 1
+    height: '100%',
+    width: '100%'
   },
   selectionCircle: {
+    alignItems: 'center',
+    borderRadius: 11,
+    borderWidth: 1.5,
+    height: 22,
+    justifyContent: 'center',
     position: 'absolute',
-    top: 6,
-    right: 6,
-    zIndex: 2,
-    backgroundColor: 'rgba(0,0,0,0.2)',
-    borderRadius: 12
+    right: 7,
+    top: 7,
+    width: 22,
+    zIndex: 2
   },
-  empty: {
-    alignItems: 'center',
-    flex: 1,
-    justifyContent: 'center',
-    padding: 32
+  selectionCircleIdle: {
+    backgroundColor: 'rgba(0,0,0,0.58)',
+    borderColor: 'rgba(255,255,255,0.6)'
   },
-  emptyIconWrap: {
-    alignItems: 'center',
-    backgroundColor: colors.primaryLight,
-    borderRadius: radius.pill,
-    height: 64,
-    justifyContent: 'center',
-    marginBottom: 16,
-    width: 64
-  },
-  emptyTitle: {
-    color: colors.text,
-    fontSize: 20,
+  cardTag: {
+    color: '#FFFFFF',
+    fontFamily: monoFont,
+    fontSize: 10,
+    fontVariant: ['tabular-nums'],
     fontWeight: '800',
-    letterSpacing: -0.3,
-    marginBottom: 8
+    zIndex: 1
   },
-  emptyBody: {
-    color: colors.textMuted,
-    fontSize: 14.5,
-    lineHeight: 21,
-    maxWidth: 260,
-    textAlign: 'center'
-  },
-  fabContainer: {
+  deleteBarWrap: {
+    left: GRID_PADDING,
     position: 'absolute',
-    bottom: 20,
-    left: 0,
-    right: 0,
-    alignItems: 'center'
+    right: GRID_PADDING,
+    zIndex: 25
   },
-  fab: {
-    backgroundColor: colors.danger,
-    paddingHorizontal: 24,
-    paddingVertical: 14,
-    borderRadius: 30,
-    ...shadows.button
+  deleteBtn: {
+    alignItems: 'center',
+    borderRadius: 999,
+    justifyContent: 'center',
+    minHeight: 44
   },
-  fabText: {
-    color: colors.white,
-    fontWeight: '700',
-    fontSize: 16
+  deleteBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '800'
+  },
+  pressed: {
+    opacity: 0.78,
+    transform: [{ scale: 0.97 }]
   }
 });

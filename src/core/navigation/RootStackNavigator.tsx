@@ -1,28 +1,28 @@
 import { RouteProp, useRoute } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { HomeScreen } from '../../features/home/HomeScreen';
-import { CameraScreen } from '../../features/camera/CameraScreen';
-import { PoseAssistScreen } from '../../features/pose-assist/PoseAssistScreen';
 import { AnalyzingScreen } from '../../features/analysis/AnalyzingScreen';
+import { CameraScreen } from '../../features/camera/CameraScreen';
+import { HistoryScreen } from '../../features/history/HistoryScreen';
+import { HomeScreen } from '../../features/home/HomeScreen';
+import { PhotoPreviewScreen } from '../../features/photo-preview/PhotoPreviewScreen';
+import { RecipeDetailScreen } from '../../features/photo-recipes/RecipeDetailScreen';
+import { RecipeListScreen } from '../../features/photo-recipes/RecipeListScreen';
+import { PoseAssistScreen } from '../../features/pose-assist/PoseAssistScreen';
+import { PoseCameraScreen } from '../../features/pose-collection/PoseCameraScreen';
+import { PoseCapturePreviewScreen } from '../../features/pose-collection/PoseCapturePreviewScreen';
+import { PoseCollectionDetailScreen } from '../../features/pose-collection/PoseCollectionDetailScreen';
+import { PoseCollectionScreen } from '../../features/pose-collection/PoseCollectionScreen';
 import { AnalysisResultScreen } from '../../features/result/AnalysisResultScreen';
 import { GeneratedResultScreen } from '../../features/result/GeneratedResultScreen';
 import { ImageResultView } from '../../features/result/ImageResultView';
-import { HistoryScreen } from '../../features/history/HistoryScreen';
-import { RecipeDetailScreen } from '../../features/photo-recipes/RecipeDetailScreen';
-import { RecipeListScreen } from '../../features/photo-recipes/RecipeListScreen';
-import { PoseCollectionScreen } from '../../features/pose-collection/PoseCollectionScreen';
-import { PoseCollectionDetailScreen } from '../../features/pose-collection/PoseCollectionDetailScreen';
-import { PoseCameraScreen } from '../../features/pose-collection/PoseCameraScreen';
-import { PoseCapturePreviewScreen } from '../../features/pose-collection/PoseCapturePreviewScreen';
-import { PhotoPreviewScreen } from '../../features/photo-preview/PhotoPreviewScreen';
 import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
-import { getRecipeFromResult } from './createFlowResult';
+import { useV3Theme } from '../store/studioThemeStore';
 import { useAppNavigation } from './AppNavigationProvider';
-import { colors } from '../../constants/theme';
-import { RootStackParamList } from './navigationTypes';
+import { getRecipeFromResult } from './createFlowResult';
 import { goBack, navigate } from './navigationRef';
+import { RootStackParamList } from './navigationTypes';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -38,15 +38,18 @@ function HomeRouteScreen() {
   return (
     <HomeScreen
       onOpenCamera={navigation.openCamera}
+      onImportPhoto={navigation.importPhotoToStudio}
       onOpenMenu={() => {
         void TrackingManager.settings.opened();
         navigation.openMenu();
       }}
-      onOpenHistory={navigation.openHistory}
+      onOpenHistory={() => navigation.selectDockTab('saved')}
       onOpenPaywall={navigation.openPaywall}
-      onOpenRecipeList={() => navigation.openRecipeList('home')}
-      onOpenPoseCollection={() => navigation.openPoseCollection('home')}
+      onOpenRecipeList={() => navigation.selectDockTab('films')}
+      onOpenRecipeDetail={recipe => navigation.openRecipeDetail(recipe, 'home')}
+      onOpenPoseCollection={() => navigation.selectDockTab('poses')}
       onOpenPose={navigation.openFeaturedPose}
+      onSelectDockTab={navigation.selectDockTab}
     />
   );
 }
@@ -64,6 +67,8 @@ function CameraRouteScreen() {
       onPhotoSelected={navigation.handlePhotoSelected}
       onCoachReferenceCreated={navigation.handleCoachReferenceCreated}
       onOpenPaywall={navigation.openPaywall}
+      onSwitchToPose={navigation.switchCameraToPose}
+      onOpenPoseCollections={() => navigation.openPoseCollection('home')}
       referenceImageUri={
         route.params.intent?.type === 'coach'
           ? navigation.coachReferenceUri
@@ -76,7 +81,14 @@ function CameraRouteScreen() {
 
 function HistoryRouteScreen() {
   const navigation = useAppNavigation();
-  return <HistoryScreen onBack={goBack} onOpenResult={navigation.openResultFromHistory} />;
+  return (
+    <HistoryScreen
+      onBack={goBack}
+      onOpenResult={navigation.openResultFromHistory}
+      onOpenCoachCamera={() => navigation.openCamera({ type: 'coach' }, 'home')}
+      onSelectDockTab={navigation.selectDockTab}
+    />
+  );
 }
 
 function PoseAssistRouteScreen() {
@@ -160,8 +172,10 @@ function RecipeListRouteScreen() {
   return (
     <RecipeListScreen
       onBack={goBack}
-      onSelectRecipe={navigation.handleSelectRecipeFromList}
+      onSelectRecipe={recipe => navigation.openRecipeDetail(recipe, 'recipe_list')}
       onOpenPaywall={() => navigation.openPaywall('Store')}
+      onOpenCoachCamera={() => navigation.openCamera({ type: 'coach' }, 'home')}
+      onSelectDockTab={navigation.selectDockTab}
     />
   );
 }
@@ -175,26 +189,22 @@ function RecipeDetailRouteScreen() {
     return null;
   }
 
+  const isFromResult = Boolean(route.params.returnToGeneratedResult);
+
   return (
     <RecipeDetailScreen
       recipe={recipe}
       onBack={() => {
-        if (route.params.returnToGeneratedResult) {
+        if (isFromResult) {
           goBack();
-          return;
-        }
-        if (navigation.currentResult && getRecipeFromResult(navigation.currentResult)) {
-          navigate('GeneratedResult', {
-            suggestionIndex: 0,
-            openedFromHistory: false,
-            canReturnToAnalysis: false
-          });
           return;
         }
         goBack();
       }}
-      onGenerate={navigation.generateRecipe}
-      showGenerateAction={false}
+      onGenerate={navigation.importAndGenerateRecipe}
+      onShootWithRecipe={navigation.handleSelectRecipeFromList}
+      onOpenPaywall={() => navigation.openPaywall('Store', 'recipe_detail')}
+      showGenerateAction={!isFromResult}
     />
   );
 }
@@ -206,6 +216,8 @@ function PoseCollectionRouteScreen() {
       onBack={goBack}
       onOpenCollection={navigation.openPoseCollectionDetail}
       onOpenPose={pose => navigation.openPoseFromBrowse(pose, 'collection')}
+      onOpenCoachCamera={() => navigation.openCamera({ type: 'coach' }, 'home')}
+      onSelectDockTab={navigation.selectDockTab}
     />
   );
 }
@@ -241,6 +253,8 @@ function PoseCameraRouteScreen() {
         void TrackingManager.flow.abandon();
         goBack();
       }}
+      onSwitchToCoach={navigation.switchPoseToCoachCamera}
+      onOpenCollections={() => navigation.openPoseCollection('collection')}
       onCaptured={navigation.openPoseCapturePreview}
     />
   );
@@ -277,6 +291,8 @@ function ImageViewerRouteScreen() {
 }
 
 export function RootStackNavigator() {
+  const { tokens } = useV3Theme();
+
   return (
     <Stack.Navigator
       initialRouteName="Home"
@@ -286,7 +302,7 @@ export function RootStackNavigator() {
         gestureEnabled: true,
         fullScreenGestureEnabled: true,
         contentStyle: {
-          backgroundColor: colors.background,
+          backgroundColor: tokens.bg,
           flex: 1
         }
       }}

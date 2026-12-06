@@ -1,14 +1,26 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  View
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useAnalysisStore } from '../../core/store/analysisStore';
 import { ForegroundToast } from '../../components/common/ForegroundToast';
 import { PrimaryButton } from '../../components/common/PrimaryButton';
 import { Screen } from '../../components/common/Screen';
-import { colors, radius, typography } from '../../constants/theme';
-import { getPhotoAiTool } from '../../models/photoAiTool';
-import { useAnalyzePhoto } from './useAnalyzePhoto';
+import { DoubleBezel } from '../../components/v3/DoubleBezel';
+import { SubHeader } from '../../components/v3/SubHeader';
+import { monoFont } from '../../constants/theme';
+import { useAnalysisStore } from '../../core/store/analysisStore';
+import { useV3Theme } from '../../core/store/studioThemeStore';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
+import { useAnalyzePhoto } from './useAnalyzePhoto';
 
 interface Props {
   onComplete: () => void;
@@ -16,31 +28,70 @@ interface Props {
   onCancel: () => void;
 }
 
-/** Cosmetic progress only — advances on a timer. Must match what `analyze()` actually does (see `useAnalyzePhoto` / `analyzePhoto`). */
 const statuses = [
-  'Preparing your photo',
-  'Running photo analysis',
-  'Scoring composition, lighting, and pose',
-  'Creating coaching directions',
-  'Saving analysis'
+  'Preparing full-resolution frame',
+  'Mapping subject posture & horizon geometry',
+  'Scoring exposure, shadows & color balance',
+  'Synthesizing 3 identity-safe studio directions',
+  'Archiving telemetry scorecard'
 ];
 
-const statusScheduleMs = [0, 2800, 16000, 34000, 56000];
+const statusScheduleMs = [0, 2800, 14000, 30000, 50000];
+const SCAN_STAGE_HEIGHT = 248;
 
 export function AnalyzingScreen({ onComplete, onBack, onCancel }: Props) {
+  const insets = useSafeAreaInsets();
+  const { tokens, cardShadow } = useV3Theme();
+
   const photo = useAnalysisStore(state => state.currentPhoto);
   const error = useAnalysisStore(state => state.error);
   const setError = useAnalysisStore(state => state.setError);
-  const selectedToolId = useAnalysisStore(state => state.selectedPhotoAiTool);
   const { analyze } = useAnalyzePhoto();
-  const { height: windowHeight, width: windowWidth } = useWindowDimensions();
+
   const [step, setStep] = useState(0);
   const [attempt, setAttempt] = useState(0);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const scanAnim = useRef(new Animated.Value(0)).current;
 
-  const status = useMemo(() => statuses[Math.min(step, statuses.length - 1)], [step]);
-  const selectedTool = getPhotoAiTool(selectedToolId);
-  const previewHeight = Math.round(windowHeight * 0.5);
-  const previewWidth = Math.min(windowWidth - 48, Math.round(previewHeight * 0.78));
+  useEffect(() => {
+    let active = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(enabled => {
+        if (active) setReduceMotion(Boolean(enabled));
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (error || reduceMotion) {
+      scanAnim.stopAnimation();
+      scanAnim.setValue(0.45);
+      return;
+    }
+
+    scanAnim.setValue(0);
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(scanAnim, {
+          toValue: 1,
+          duration: 2100,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: true
+        }),
+        Animated.timing(scanAnim, {
+          toValue: 0,
+          duration: 2100,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: true
+        })
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [error, reduceMotion, scanAnim]);
 
   useEffect(() => {
     if (error) return undefined;
@@ -83,110 +134,393 @@ export function AnalyzingScreen({ onComplete, onBack, onCancel }: Props) {
 
   if (!photo) {
     return (
-      <Screen>
-        <Text style={styles.title}>No photo selected</Text>
-        <PrimaryButton title="Back" onPress={onBack} variant="secondary" />
+      <Screen scroll={false}>
+        <View style={[styles.root, { backgroundColor: tokens.bg }]}>
+          <SubHeader
+            title="Optical Analysis"
+            subtitle="NO FRAME LOADED"
+            onBack={onBack}
+          />
+          <View style={styles.emptyWrap}>
+            <Text style={[styles.emptyTitle, { color: tokens.text }]}>
+              No photo selected
+            </Text>
+            <PrimaryButton title="Back" onPress={onBack} variant="secondary" />
+          </View>
+        </View>
       </Screen>
     );
   }
 
+  const scanTranslateY = scanAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [10, SCAN_STAGE_HEIGHT - 16]
+  });
+
+  const progressPct = Math.min(96, 18 + step * 20);
+
   return (
     <Screen scroll={false}>
-      <View style={styles.container}>
-        <View pointerEvents="none" style={styles.heroAtmosphere}>
-          <View style={styles.heroGlowTop} />
-          <View style={styles.heroGlowSide} />
+      <View
+        style={[
+          styles.root,
+          {
+            backgroundColor: tokens.bg,
+            paddingBottom: Math.max(insets.bottom, 20)
+          }
+        ]}
+      >
+        <SubHeader
+          title="Optical Analysis"
+          subtitle={error ? 'CONNECTION INTERRUPTED' : 'PROCESSING FRAME'}
+          onBack={() => {
+            setError(undefined);
+            onBack();
+          }}
+        />
+
+        <View style={styles.contentWrap}>
+          {/* Optical Laser Scan Stage */}
+          <DoubleBezel coreStyle={styles.scanBezelCore}>
+            <View style={styles.scanStage}>
+              <Image
+                source={{ uri: photo.uri }}
+                style={[
+                  styles.scanImage,
+                  error ? styles.scanImageError : styles.scanImageActive
+                ]}
+                resizeMode="cover"
+              />
+
+              {!error ? (
+                <Animated.View
+                  pointerEvents="none"
+                  style={[
+                    styles.scanBeam,
+                    {
+                      backgroundColor: tokens.accent,
+                      shadowColor: tokens.accent,
+                      transform: [{ translateY: scanTranslateY }]
+                    }
+                  ]}
+                />
+              ) : null}
+
+              <View style={styles.statusOverlayPill}>
+                <Text style={styles.statusOverlayText}>
+                  {error ? 'ERR_INTERRUPTED' : `SCANNING · ${progressPct}%`}
+                </Text>
+              </View>
+            </View>
+          </DoubleBezel>
+
+          {error ? (
+            /* Composed Error State */
+            <View
+              style={[
+                styles.machinedCard,
+                styles.errorCard,
+                {
+                  backgroundColor: tokens.card,
+                  borderColor: tokens.cardBorder
+                },
+                cardShadow
+              ]}
+            >
+              <Text style={[styles.errorTitle, { color: tokens.text }]}>
+                Connection interrupted
+              </Text>
+              <Text style={[styles.errorBody, { color: tokens.muted }]} selectable>
+                {error ||
+                  "We couldn't complete the optical analysis. Your photo is untouched and ready to retry."}
+              </Text>
+
+              <View style={styles.errorActionsRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    setError(undefined);
+                    onBack();
+                  }}
+                  style={({ pressed }) => [
+                    styles.secondaryHalfBtn,
+                    {
+                      backgroundColor: tokens.chipBg,
+                      borderColor: tokens.chipBorder
+                    },
+                    pressed && styles.pressed
+                  ]}
+                >
+                  <Text style={[styles.secondaryHalfText, { color: tokens.text }]}>
+                    Back to Photo
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={retry}
+                  style={({ pressed }) => [
+                    styles.primaryHalfBtn,
+                    { backgroundColor: tokens.accent },
+                    pressed && styles.pressed
+                  ]}
+                >
+                  <Text style={[styles.primaryHalfText, { color: tokens.onAccent }]}>
+                    Retry Scan
+                  </Text>
+                </Pressable>
+              </View>
+
+              <Pressable
+                accessibilityRole="button"
+                hitSlop={8}
+                onPress={() => {
+                  setError(undefined);
+                  onCancel();
+                }}
+              >
+                <Text style={[styles.cancelLink, { color: tokens.muted }]}>
+                  Return to Studio Home
+                </Text>
+              </Pressable>
+            </View>
+          ) : (
+            <>
+              {/* Telemetry Progress Checklist */}
+              <View
+                style={[
+                  styles.machinedCard,
+                  {
+                    backgroundColor: tokens.card,
+                    borderColor: tokens.cardBorder
+                  },
+                  cardShadow
+                ]}
+              >
+                {statuses.map((label, idx) => {
+                  const done = idx < step;
+                  const current = idx === step;
+                  return (
+                    <View key={label} style={styles.stepRow}>
+                      <View
+                        style={[
+                          styles.stepCircle,
+                          done
+                            ? {
+                                backgroundColor: tokens.accent,
+                                borderColor: tokens.accent
+                              }
+                            : current
+                              ? {
+                                  backgroundColor: tokens.accentSoft,
+                                  borderColor: tokens.accentBorder
+                                }
+                              : {
+                                  backgroundColor: tokens.chipBg,
+                                  borderColor: tokens.chipBorder
+                                }
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.stepCircleText,
+                            {
+                              color: done
+                                ? tokens.onAccent
+                                : current
+                                  ? tokens.accentText
+                                  : tokens.muted
+                            }
+                          ]}
+                        >
+                          {done ? '✓' : `${idx + 1}`}
+                        </Text>
+                      </View>
+
+                      <Text
+                        numberOfLines={1}
+                        style={[
+                          styles.stepLabel,
+                          {
+                            color: done || current ? tokens.text : tokens.muted,
+                            fontWeight: done || current ? '700' : '500'
+                          }
+                        ]}
+                      >
+                        {label}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+
+              <ForegroundToast
+                message="Running Optical AI Coach…"
+                subtitle="Keep ShotCoach open while your 3 directions are synthesized."
+              />
+            </>
+          )}
         </View>
-        <Image source={{ uri: photo.uri }} style={[styles.thumbnail, { height: previewHeight, width: previewWidth }]} />
-        {error ? (
-          <>
-            <Text style={styles.title}>Analysis failed</Text>
-            <Text style={styles.subtitle}>{error}</Text>
-            <View style={styles.errorActions}>
-              <PrimaryButton title="Try again" onPress={retry} />
-              <PrimaryButton title="Back to preview" onPress={() => { setError(undefined); onBack(); }} variant="secondary" />
-              <PrimaryButton title="Go home" onPress={() => { setError(undefined); onCancel(); }} variant="ghost" />
-            </View>
-          </>
-        ) : (
-          <>
-            <ActivityIndicator color={colors.primary} size="large" />
-            <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit>
-              {selectedTool.id === 'ai_coach' ? 'Finding Better Shot Ideas...' : `Running ${selectedTool.title}`}
-            </Text>
-            <Text style={styles.subtitle}>{status}</Text>
-            <View style={styles.toastDock}>
-              <ForegroundToast />
-            </View>
-          </>
-        )}
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    backgroundColor: colors.background,
+  root: {
+    flex: 1
+  },
+  contentWrap: {
     flex: 1,
-    justifyContent: 'center',
+    gap: 16,
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingTop: 4
+  },
+  scanBezelCore: {
+    padding: 9
+  },
+  scanStage: {
+    backgroundColor: '#000000',
+    borderCurve: 'continuous',
+    borderRadius: 16,
+    height: SCAN_STAGE_HEIGHT,
     overflow: 'hidden',
-    padding: 24
+    position: 'relative'
   },
-  heroAtmosphere: {
-    ...StyleSheet.absoluteFillObject
-  },
-  heroGlowTop: {
-    backgroundColor: '#E8F4FF',
-    borderBottomLeftRadius: 180,
-    borderBottomRightRadius: 180,
-    height: 280,
-    left: -40,
-    opacity: 0.95,
-    position: 'absolute',
-    right: -40,
-    top: -70
-  },
-  heroGlowSide: {
-    backgroundColor: 'rgba(110, 168, 255, 0.18)',
-    borderRadius: 220,
-    height: 340,
-    position: 'absolute',
-    right: -120,
-    top: 180,
-    width: 340
-  },
-  thumbnail: {
-    backgroundColor: 'rgba(255,255,255,0.58)',
-    borderColor: 'rgba(255,255,255,0.9)',
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    marginBottom: 28,
-    resizeMode: 'cover'
-  },
-  title: {
-    color: colors.text,
-    fontSize: 24,
-    fontWeight: '900',
-    marginBottom: 10,
-    textAlign: 'center'
-  },
-  subtitle: {
-    color: colors.textMuted,
-    fontSize: typography.body,
-    lineHeight: 23,
-    marginBottom: 22,
-    textAlign: 'center'
-  },
-  errorActions: {
-    gap: 12,
+  scanImage: {
+    height: '100%',
     width: '100%'
   },
-  toastDock: {
-    bottom: 24,
-    left: 24,
+  scanImageActive: {
+    opacity: 0.86
+  },
+  scanImageError: {
+    opacity: 0.42
+  },
+  scanBeam: {
+    height: 3.5,
+    left: 0,
     position: 'absolute',
-    right: 24
+    right: 0,
+    top: 0,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.95,
+    shadowRadius: 10,
+    elevation: 6
+  },
+  statusOverlayPill: {
+    backgroundColor: 'rgba(0, 0, 0, 0.72)',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: 999,
+    borderWidth: 1,
+    left: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    position: 'absolute',
+    top: 12
+  },
+  statusOverlayText: {
+    color: '#FFFFFF',
+    fontFamily: monoFont,
+    fontSize: 11,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '700'
+  },
+  machinedCard: {
+    borderCurve: 'continuous',
+    borderRadius: 22,
+    borderWidth: 1,
+    gap: 11,
+    padding: 15
+  },
+  stepRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 10
+  },
+  stepCircle: {
+    alignItems: 'center',
+    borderRadius: 11,
+    borderWidth: 1,
+    height: 22,
+    justifyContent: 'center',
+    width: 22
+  },
+  stepCircleText: {
+    fontFamily: monoFont,
+    fontSize: 11,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '800'
+  },
+  stepLabel: {
+    flex: 1,
+    fontSize: 12.5
+  },
+  errorCard: {
+    alignItems: 'center',
+    gap: 12,
+    padding: 18
+  },
+  errorTitle: {
+    fontSize: 17,
+    fontWeight: '800',
+    textAlign: 'center'
+  },
+  errorBody: {
+    fontSize: 13,
+    lineHeight: 19,
+    textAlign: 'center'
+  },
+  errorActionsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    paddingTop: 4,
+    width: '100%'
+  },
+  secondaryHalfBtn: {
+    alignItems: 'center',
+    borderRadius: 999,
+    borderWidth: 1,
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingHorizontal: 12
+  },
+  secondaryHalfText: {
+    fontSize: 13,
+    fontWeight: '800'
+  },
+  primaryHalfBtn: {
+    alignItems: 'center',
+    borderRadius: 999,
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingHorizontal: 12
+  },
+  primaryHalfText: {
+    fontSize: 13,
+    fontWeight: '800'
+  },
+  cancelLink: {
+    fontSize: 12,
+    fontWeight: '700',
+    paddingTop: 4,
+    textDecorationLine: 'underline'
+  },
+  emptyWrap: {
+    alignItems: 'center',
+    flex: 1,
+    gap: 16,
+    justifyContent: 'center',
+    padding: 24
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: '700'
+  },
+  pressed: {
+    opacity: 0.75
   }
 });

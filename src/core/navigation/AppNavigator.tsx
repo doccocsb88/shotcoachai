@@ -3,11 +3,11 @@ import { Modal, StyleSheet, View } from 'react-native';
 import { NavigationContainer, type NavigationState } from '@react-navigation/native';
 import { enableScreens } from 'react-native-screens';
 
-import { PaywallScreen } from '../../features/paywall/PaywallScreen';
-import { colors } from '../../constants/theme';
-import { SettingView } from '../../features/settings/SettingView';
 import { AppWebView } from '../../components/common/AppWebView';
+import { PaywallScreen } from '../../features/paywall/PaywallScreen';
+import { SettingView } from '../../features/settings/SettingView';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
+import { useV3Theme } from '../store/studioThemeStore';
 import { AppNavigationProvider, useAppNavigation } from './AppNavigationProvider';
 import { navigationRef } from './navigationRef';
 import { RootStackNavigator } from './RootStackNavigator';
@@ -73,9 +73,11 @@ function NavigationOverlays() {
 }
 
 function AppNavigationShell({ launchPaywallSource }: { launchPaywallSource?: LaunchPaywallSource | null }) {
+  const { tokens } = useV3Theme();
+
   return (
     <AppNavigationProvider launchPaywallSource={launchPaywallSource}>
-      <View style={styles.navigationShell}>
+      <View style={[styles.navigationShell, { backgroundColor: tokens.bg }]}>
         <RootStackNavigator />
       </View>
       <NavigationOverlays />
@@ -107,7 +109,6 @@ export function AppNavigator({ launchPaywallSource = null }: { launchPaywallSour
 
 const styles = StyleSheet.create({
   navigationShell: {
-    backgroundColor: colors.background,
     flex: 1
   }
 });

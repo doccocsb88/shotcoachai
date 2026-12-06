@@ -7,15 +7,12 @@ import {
   Text,
   View
 } from 'react-native';
-import { BlurView } from 'expo-blur';
-import { CaretLeft, CaretRight } from 'phosphor-react-native';
 
-import { colors, radius, shadows } from '../../constants/theme';
+import { monoFont } from '../../constants/theme';
+import { useV3Theme } from '../../core/store/studioThemeStore';
 
-const SPLIT_MIN = 0.06;
-const SPLIT_MAX = 0.94;
-const glassBlue = '#2F6BFF';
-const glassBorder = 'rgba(255, 255, 255, 0.72)';
+const SPLIT_MIN = 0.05;
+const SPLIT_MAX = 0.95;
 
 export interface BeforeAfterSliderProps {
   beforeUri: string;
@@ -23,13 +20,18 @@ export interface BeforeAfterSliderProps {
   isLoadingAfter: boolean;
 }
 
-export function BeforeAfterSlider({ beforeUri, afterUri, isLoadingAfter }: BeforeAfterSliderProps) {
+export function BeforeAfterSlider({
+  beforeUri,
+  afterUri,
+  isLoadingAfter
+}: BeforeAfterSliderProps) {
+  const { tokens, cardShadow } = useV3Theme();
   const [layout, setLayout] = useState({ width: 0, height: 0 });
-  const [splitRatio, setSplitRatio] = useState(0.5);
+  const [splitRatio, setSplitRatio] = useState(0.54);
 
   useEffect(() => {
     if (afterUri && !isLoadingAfter) {
-      setSplitRatio(0.5);
+      setSplitRatio(0.54);
     }
   }, [afterUri, isLoadingAfter]);
 
@@ -74,6 +76,7 @@ export function BeforeAfterSlider({ beforeUri, afterUri, isLoadingAfter }: Befor
     >
       {layout.width > 0 ? (
         <>
+          {/* AFTER Image (Full Enhanced/Graded) */}
           <View style={[StyleSheet.absoluteFill, styles.comparisonImageClip]}>
             {afterUri && !isLoadingAfter ? (
               <Image
@@ -82,10 +85,20 @@ export function BeforeAfterSlider({ beforeUri, afterUri, isLoadingAfter }: Befor
                 resizeMode="cover"
               />
             ) : (
-              <View style={[styles.afterLoadingFill, { width: layout.width, height: layout.height }]} />
+              <View
+                style={[
+                  styles.afterLoadingFill,
+                  {
+                    backgroundColor: tokens.chipBg,
+                    width: layout.width,
+                    height: layout.height
+                  }
+                ]}
+              />
             )}
           </View>
 
+          {/* BEFORE Image (Clipped to left splitRatio) */}
           <View
             style={[
               styles.beforeClip,
@@ -103,58 +116,73 @@ export function BeforeAfterSlider({ beforeUri, afterUri, isLoadingAfter }: Befor
             />
           </View>
 
+          {/* BEFORE / AFTER Monospace Pills */}
           <View style={[styles.badgePill, styles.badgeBefore]} pointerEvents="none">
-            <Text style={styles.badgeBeforeText}>Before</Text>
+            <Text style={styles.badgeBeforeText}>BEFORE</Text>
           </View>
-          <View style={[styles.badgePill, styles.badgeAfterPill]} pointerEvents="none">
-            <Text style={styles.badgeAfterText}>After</Text>
+          <View
+            style={[
+              styles.badgePill,
+              styles.badgeAfter,
+              { backgroundColor: tokens.accent }
+            ]}
+            pointerEvents="none"
+          >
+            <Text style={[styles.badgeAfterText, { color: tokens.onAccent }]}>AFTER</Text>
           </View>
 
           {isLoadingAfter ? (
             <View
               pointerEvents="none"
-              style={[styles.loadingOverlay, { width: layout.width, height: layout.height }]}
+              style={[
+                styles.loadingOverlay,
+                { width: layout.width, height: layout.height }
+              ]}
             >
-              <BlurView intensity={72} tint="light" style={styles.loadingCard}>
-                <View style={styles.loadingCardContent}>
-                  <ActivityIndicator size="large" color={glassBlue} />
-                  <Text style={styles.afterLoadingCaption}>Making your photo look better…</Text>
-                  <Text style={styles.afterLoadingCode}>This usually takes a moment</Text>
-                </View>
-              </BlurView>
+              <View
+                style={[
+                  styles.loadingCard,
+                  {
+                    backgroundColor: tokens.card,
+                    borderColor: tokens.cardBorder
+                  },
+                  cardShadow
+                ]}
+              >
+                <ActivityIndicator size="large" color={tokens.accent} />
+                <Text style={[styles.afterLoadingCaption, { color: tokens.text }]}>
+                  Rendering studio grade…
+                </Text>
+                <Text style={[styles.afterLoadingCode, { color: tokens.accentText }]}>
+                  IDENTITY LOCKED · RAW PIPELINE
+                </Text>
+              </View>
             </View>
           ) : null}
 
-          {layout.width > 0 ? (
-            <>
-              <View
-                pointerEvents="none"
-                style={[
-                  styles.dividerLine,
-                  {
-                    left: splitPx - 1.5,
-                    height: layout.height
-                  }
-                ]}
-              />
-              <View
-                pointerEvents="none"
-                style={[
-                  styles.dividerHandle,
-                  {
-                    left: splitPx - 24,
-                    top: layout.height / 2 - 24
-                  }
-                ]}
-              >
-                <View style={styles.dividerHandleLine} />
-                <View style={styles.dividerHandleArrows}>
-                  <CaretLeft size={13} color={glassBlue} weight="bold" />
-                  <CaretRight size={13} color={glassBlue} weight="bold" />
-                </View>
-              </View>
-            </>
-          ) : null}
+          {/* Vertical Divider Line + Handle */}
+          <View
+            pointerEvents="none"
+            style={[
+              styles.dividerLine,
+              {
+                left: splitPx - 1,
+                height: layout.height
+              }
+            ]}
+          />
+          <View
+            pointerEvents="none"
+            style={[
+              styles.dividerHandle,
+              {
+                left: splitPx - 17,
+                top: layout.height / 2 - 17
+              }
+            ]}
+          >
+            <Text style={styles.dividerHandleSymbol}>↔</Text>
+          </View>
         </>
       ) : null}
     </View>
@@ -177,116 +205,96 @@ const styles = StyleSheet.create({
     top: 0
   },
   afterLoadingFill: {
-    backgroundColor: '#EEF5FF',
-    borderLeftColor: 'rgba(255,255,255,0.7)',
+    borderLeftColor: 'rgba(255,255,255,0.4)',
     borderLeftWidth: 1
   },
   loadingOverlay: {
     alignItems: 'center',
     justifyContent: 'center',
+    left: 0,
+    padding: 20,
     position: 'absolute',
     top: 0,
-    left: 0,
-    zIndex: 5,
-    transform: [{ translateY: -52 }]
+    zIndex: 5
   },
   loadingCard: {
-    backgroundColor: 'rgba(255,255,255,0.68)',
-    borderColor: glassBorder,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    maxWidth: 300,
-    overflow: 'hidden',
-    ...shadows.soft
-  },
-  loadingCardContent: {
     alignItems: 'center',
-    paddingHorizontal: 28,
-    paddingVertical: 24
+    borderCurve: 'continuous',
+    borderRadius: 22,
+    borderWidth: 1,
+    gap: 8,
+    maxWidth: 280,
+    paddingHorizontal: 22,
+    paddingVertical: 20
   },
   afterLoadingCaption: {
-    color: colors.text,
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '800',
-    marginTop: 12,
+    marginTop: 4,
     textAlign: 'center'
   },
   afterLoadingCode: {
-    color: colors.primary,
-    fontSize: 10,
-    fontWeight: '700',
-    marginTop: 10,
+    fontFamily: monoFont,
+    fontSize: 10.5,
+    fontWeight: '800',
     textAlign: 'center'
   },
   badgePill: {
-    borderRadius: 999,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    borderRadius: 7,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
     position: 'absolute',
     top: 12,
     zIndex: 4
   },
   badgeBefore: {
-    backgroundColor: 'rgba(255,255,255,0.78)',
-    borderColor: glassBorder,
+    backgroundColor: 'rgba(0, 0, 0, 0.68)',
     left: 12
   },
-  badgeAfterPill: {
-    backgroundColor: colors.primary,
-    borderColor: 'rgba(47, 107, 255, 0.35)',
+  badgeAfter: {
     right: 12
   },
   badgeBeforeText: {
-    color: colors.text,
+    color: '#FFFFFF',
+    fontFamily: monoFont,
     fontSize: 11,
-    fontWeight: '900',
-    letterSpacing: 0.4,
-    textTransform: 'uppercase'
+    fontWeight: '700'
   },
   badgeAfterText: {
-    color: colors.white,
+    fontFamily: monoFont,
     fontSize: 11,
-    fontWeight: '900',
-    letterSpacing: 1,
-    textTransform: 'uppercase'
+    fontWeight: '800'
   },
   dividerLine: {
-    backgroundColor: 'rgba(255,255,255,0.95)',
+    backgroundColor: '#FFFFFF',
     position: 'absolute',
     top: 0,
-    width: 3,
-    zIndex: 3
+    width: 2,
+    zIndex: 3,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.55,
+    shadowRadius: 6
   },
   dividerHandle: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    borderColor: glassBorder,
-    borderRadius: 24,
-    borderWidth: 1,
-    height: 46,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 17,
+    height: 34,
     justifyContent: 'center',
-    overflow: 'hidden',
     position: 'absolute',
-    width: 46,
-    zIndex: 4
+    width: 34,
+    zIndex: 4,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6
   },
-  dividerHandleLine: {
-    backgroundColor: 'rgba(255,255,255,0.95)',
-    bottom: 0,
-    left: 21.5,
-    position: 'absolute',
-    top: 0,
-    width: 3
-  },
-  dividerHandleArrows: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 4
-  },
-  dividerHandleArrow: {
-    color: glassBlue,
-    fontSize: 12,
+  dividerHandleSymbol: {
+    color: '#0F172A',
+    fontFamily: monoFont,
+    fontSize: 13,
     fontWeight: '900'
   }
 });

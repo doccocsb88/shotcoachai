@@ -1,31 +1,259 @@
+import { Platform, ViewStyle } from 'react-native';
+
 /**
- * ShotCoach AI — Direction A: Editorial Studio Light design tokens.
- * Warm alabaster canvas, crisp white surfaces, obsidian ink, optical cobalt & warm amber accents.
+ * ShotCoach AI — Version 3 Design System Tokens
+ * 4 Hardware Camera Body Finishes (3A Silver Cobalt, 3B Leica Red, 3C Zeiss Cyan, 3D Carbon Emerald)
  */
 
+export type V3PaletteId = 'silver_cobalt' | 'leica_silver_red' | 'zeiss_cyan' | 'alpha_emerald';
+
+export interface V3PaletteMeta {
+  id: V3PaletteId;
+  name: string;
+  short: string;
+  desc: string;
+  isDark: boolean;
+  swatchBg: string;
+  accent: string;
+}
+
+export interface V3ThemeTokens {
+  id: V3PaletteId;
+  isDark: boolean;
+  bg: string;
+  tray: string;
+  trayBorder: string;
+  core: string;
+  coreInset: string;
+  card: string;
+  cardBorder: string;
+  chipBg: string;
+  chipBorder: string;
+  secondaryBtn: string;
+  filmHead: string;
+  text: string;
+  muted: string;
+  tertiary: string;
+  accent: string;
+  accentText: string;
+  accentSoft: string;
+  accentBorder: string;
+  onAccent: string;
+  reticle: string;
+  dockBg: string;
+  dockBorder: string;
+  fadeFrom: string;
+  fadeTransparent: string;
+  swatchBg: string;
+  success: string;
+  warning: string;
+  danger: string;
+  darkSensor: string;
+}
+
+export const V3_PALETTE_META: Record<V3PaletteId, V3PaletteMeta> = {
+  silver_cobalt: {
+    id: 'silver_cobalt',
+    name: '3A · Silver Chrome & Cobalt',
+    short: 'Silver Cobalt',
+    desc: 'Brushed silver & optical cobalt (Default)',
+    isDark: false,
+    swatchBg: '#EEF1F6',
+    accent: '#2557FF'
+  },
+  leica_silver_red: {
+    id: 'leica_silver_red',
+    name: '3B · Pewter & Leica Red',
+    short: 'Leica Red',
+    desc: 'Warm titanium pewter & vermilion shutter red',
+    isDark: false,
+    swatchBg: '#F1F0EC',
+    accent: '#DC2626'
+  },
+  zeiss_cyan: {
+    id: 'zeiss_cyan',
+    name: '3C · Zeiss Gunmetal & Cyan',
+    short: 'Zeiss Cyan',
+    desc: 'Deep gunmetal steel & digital ice cyan',
+    isDark: true,
+    swatchBg: '#0B1018',
+    accent: '#38BDF8'
+  },
+  alpha_emerald: {
+    id: 'alpha_emerald',
+    name: '3D · Alpha Carbon & Emerald',
+    short: 'Carbon Emerald',
+    desc: 'Matte carbon & focus-lock viewfinder emerald',
+    isDark: true,
+    swatchBg: '#0A0F0D',
+    accent: '#10B981'
+  }
+};
+
+export const V3_THEMES: Record<V3PaletteId, V3ThemeTokens> = {
+  silver_cobalt: {
+    id: 'silver_cobalt',
+    isDark: false,
+    bg: '#EEF1F6',
+    tray: '#E1E6F0',
+    trayBorder: '#CFD7E6',
+    core: '#FFFFFF',
+    coreInset: 'rgba(255, 255, 255, 0.95)',
+    card: '#FFFFFF',
+    cardBorder: '#DCE3EE',
+    chipBg: '#F5F7FB',
+    chipBorder: '#DCE3EE',
+    secondaryBtn: '#F1F4F9',
+    filmHead: '#F4F6FA',
+    text: '#0F172A',
+    muted: '#475569',
+    tertiary: '#64748B',
+    accent: '#2557FF',
+    accentText: '#1D4ED8',
+    accentSoft: 'rgba(37, 87, 255, 0.11)',
+    accentBorder: 'rgba(37, 87, 255, 0.28)',
+    onAccent: '#FFFFFF',
+    reticle: '#60A5FA',
+    dockBg: 'rgba(255, 255, 255, 0.88)',
+    dockBorder: 'rgba(15, 23, 42, 0.09)',
+    fadeFrom: '#EEF1F6',
+    fadeTransparent: 'rgba(238, 241, 246, 0)',
+    swatchBg: '#EEF1F6',
+    success: '#10B981',
+    warning: '#D97706',
+    danger: '#DC2626',
+    darkSensor: '#06080C'
+  },
+  leica_silver_red: {
+    id: 'leica_silver_red',
+    isDark: false,
+    bg: '#F1F0EC',
+    tray: '#E4E2DA',
+    trayBorder: '#D3D0C5',
+    core: '#FFFFFF',
+    coreInset: 'rgba(255, 255, 255, 0.95)',
+    card: '#FFFFFF',
+    cardBorder: '#E2E0D8',
+    chipBg: '#F7F6F2',
+    chipBorder: '#E2E0D8',
+    secondaryBtn: '#F3F2EE',
+    filmHead: '#F6F5F1',
+    text: '#141413',
+    muted: '#57534E',
+    tertiary: '#78716C',
+    accent: '#DC2626',
+    accentText: '#B91C1C',
+    accentSoft: 'rgba(220, 38, 38, 0.10)',
+    accentBorder: 'rgba(220, 38, 38, 0.28)',
+    onAccent: '#FFFFFF',
+    reticle: '#F87171',
+    dockBg: 'rgba(255, 255, 255, 0.88)',
+    dockBorder: 'rgba(20, 20, 19, 0.09)',
+    fadeFrom: '#F1F0EC',
+    fadeTransparent: 'rgba(241, 240, 236, 0)',
+    swatchBg: '#F1F0EC',
+    success: '#10B981',
+    warning: '#D97706',
+    danger: '#DC2626',
+    darkSensor: '#06080C'
+  },
+  zeiss_cyan: {
+    id: 'zeiss_cyan',
+    isDark: true,
+    bg: '#0B1018',
+    tray: 'rgba(148, 163, 184, 0.08)',
+    trayBorder: 'rgba(148, 163, 184, 0.16)',
+    core: '#121A26',
+    coreInset: 'rgba(255, 255, 255, 0.08)',
+    card: '#141E2C',
+    cardBorder: 'rgba(148, 163, 184, 0.15)',
+    chipBg: '#182334',
+    chipBorder: 'rgba(148, 163, 184, 0.16)',
+    secondaryBtn: '#1B2738',
+    filmHead: '#0D141E',
+    text: '#F1F5F9',
+    muted: '#94A3B8',
+    tertiary: '#64748B',
+    accent: '#38BDF8',
+    accentText: '#38BDF8',
+    accentSoft: 'rgba(56, 189, 248, 0.15)',
+    accentBorder: 'rgba(56, 189, 248, 0.36)',
+    onAccent: '#07111E',
+    reticle: '#38BDF8',
+    dockBg: 'rgba(15, 22, 33, 0.88)',
+    dockBorder: 'rgba(148, 163, 184, 0.18)',
+    fadeFrom: '#0B1018',
+    fadeTransparent: 'rgba(11, 16, 24, 0)',
+    swatchBg: '#0B1018',
+    success: '#34D399',
+    warning: '#FBBF24',
+    danger: '#EF4444',
+    darkSensor: '#06080C'
+  },
+  alpha_emerald: {
+    id: 'alpha_emerald',
+    isDark: true,
+    bg: '#0A0F0D',
+    tray: 'rgba(255, 255, 255, 0.055)',
+    trayBorder: 'rgba(255, 255, 255, 0.11)',
+    core: '#121916',
+    coreInset: 'rgba(255, 255, 255, 0.08)',
+    card: '#141C18',
+    cardBorder: 'rgba(255, 255, 255, 0.11)',
+    chipBg: '#18221D',
+    chipBorder: 'rgba(255, 255, 255, 0.12)',
+    secondaryBtn: '#1B2621',
+    filmHead: '#0C120F',
+    text: '#F2F7F4',
+    muted: '#93A69C',
+    tertiary: '#687D72',
+    accent: '#10B981',
+    accentText: '#34D399',
+    accentSoft: 'rgba(16, 185, 129, 0.16)',
+    accentBorder: 'rgba(16, 185, 129, 0.36)',
+    onAccent: '#05130D',
+    reticle: '#34D399',
+    dockBg: 'rgba(14, 20, 17, 0.88)',
+    dockBorder: 'rgba(255, 255, 255, 0.14)',
+    fadeFrom: '#0A0F0D',
+    fadeTransparent: 'rgba(10, 15, 13, 0)',
+    swatchBg: '#0A0F0D',
+    success: '#34D399',
+    warning: '#FBBF24',
+    danger: '#EF4444',
+    darkSensor: '#06080C'
+  }
+};
+
+export const monoFont = Platform.select({
+  ios: 'Menlo',
+  android: 'monospace',
+  default: 'monospace'
+});
+
+/** Static fallback tokens (3A Silver Cobalt) for legacy callers. */
 export const colors = {
-  background: '#F6F5F1',
-  surface: '#FFFFFF',
-  surfaceMuted: '#EDEBE4',
-  primary: '#2557FF',
-  primaryLight: '#E8EEFF',
-  secondary: '#5B84FF',
+  background: V3_THEMES.silver_cobalt.bg,
+  surface: V3_THEMES.silver_cobalt.card,
+  surfaceMuted: V3_THEMES.silver_cobalt.chipBg,
+  primary: V3_THEMES.silver_cobalt.accent,
+  primaryLight: 'rgba(37, 87, 255, 0.11)',
+  secondary: '#60A5FA',
   accent: '#D97706',
   accentSoft: '#FEF3C7',
   accentDark: '#B45309',
-  text: '#111318',
-  textMuted: '#636773',
-  textTertiary: '#9598A3',
-  border: '#E5E3DC',
-  card: '#FFFFFF',
+  text: V3_THEMES.silver_cobalt.text,
+  textMuted: V3_THEMES.silver_cobalt.muted,
+  textTertiary: V3_THEMES.silver_cobalt.tertiary,
+  border: V3_THEMES.silver_cobalt.cardBorder,
+  card: V3_THEMES.silver_cobalt.card,
   white: '#FFFFFF',
-  darkCanvas: '#0B0C10',
-  scrimDark: 'rgba(10, 12, 16, 0.84)',
-  success: '#16A34A',
+  darkCanvas: '#06080C',
+  scrimDark: 'rgba(6, 8, 12, 0.86)',
+  success: '#10B981',
   warning: '#D97706',
   danger: '#DC2626',
-  /** Legacy name — line overlays / arrows; maps to secondary blue. */
-  cyan: '#5B84FF'
+  cyan: '#60A5FA'
 };
 
 export const spacing = {
@@ -41,37 +269,54 @@ export const radius = {
   sm: 10,
   md: 16,
   lg: 22,
-  xl: 28,
+  xl: 26,
   pill: 999
 };
 
 export const typography = {
-  largeTitle: 34,
-  title: 28,
-  headline: 22,
-  body: 16,
-  caption: 13,
-  button: 17
+  largeTitle: 32,
+  title: 26,
+  headline: 20,
+  body: 15,
+  caption: 12,
+  button: 15
 };
 
-/** RN shadow presets — warm obsidian-tinted subtle elevations. */
+export function getMachinedShadow(isDark: boolean): ViewStyle {
+  return isDark
+    ? {
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.42,
+        shadowRadius: 16,
+        elevation: 5
+      }
+    : {
+        shadowColor: '#0F172A',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.07,
+        shadowRadius: 14,
+        elevation: 3
+      };
+}
+
 export const shadows = {
   card: {
-    shadowColor: '#111318',
+    shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.06,
+    shadowOpacity: 0.07,
     shadowRadius: 18,
     elevation: 4
   },
   button: {
-    shadowColor: '#2557FF',
-    shadowOffset: { width: 0, height: 10 },
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.16,
-    shadowRadius: 16,
+    shadowRadius: 14,
     elevation: 5
   },
   soft: {
-    shadowColor: '#111318',
+    shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
     shadowRadius: 10,

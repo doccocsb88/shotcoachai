@@ -1,13 +1,14 @@
-import type { ReactNode } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BlurView } from 'expo-blur';
-
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
-  CameraOutlineIcon,
-  DownloadOutlineIcon,
-  ShareOutlineIcon
-} from '../icons/ResultActionIcons';
-import { colors, shadows } from '../../constants/theme';
+  ArrowCounterClockwise,
+  Check,
+  Export,
+  Sliders
+} from 'phosphor-react-native';
+
+import { useV3Theme } from '../../core/store/studioThemeStore';
 
 export type PhotoResultActionDockVariant = 'light' | 'immersive';
 
@@ -17,14 +18,16 @@ interface Props {
   retakeDisabled?: boolean;
   saveDisabled?: boolean;
   shareDisabled?: boolean;
+  secondaryLabel?: string;
+  onSecondaryPress?: () => void;
   onRetake: () => void;
   onSave: () => void;
   onShare: () => void;
 }
 
 /**
- * Retake / Save / Share dock shared by GeneratedResultScreen and pose Your shot preview.
- * Icons and sizes stay identical; immersive variant uses glass buttons on dark photo chrome.
+ * Version 3 Machined Result Action Dock:
+ * 3 or 4 machined buttons (Retake · [Angles/Details] · Share · Solid Accent Save).
  */
 export function PhotoResultActionDock({
   variant = 'light',
@@ -32,39 +35,43 @@ export function PhotoResultActionDock({
   retakeDisabled = false,
   saveDisabled = false,
   shareDisabled = false,
+  secondaryLabel,
+  onSecondaryPress,
   onRetake,
   onSave,
   onShare
 }: Props) {
+  const insets = useSafeAreaInsets();
+  const { tokens, cardShadow } = useV3Theme();
   const isImmersive = variant === 'immersive';
-  const sideIconColor = isImmersive ? colors.white : colors.text;
+
   const retakeBlocked = retakeDisabled || busy;
   const saveBlocked = saveDisabled || busy;
   const shareBlocked = shareDisabled || busy;
 
-  const renderSideAction = (
+  const renderMachinedBtn = (
     label: string,
-    accessibilityLabel: string,
-    icon: ReactNode,
+    IconComponent: typeof ArrowCounterClockwise,
     onPress: () => void,
     disabled: boolean
   ) => {
     if (isImmersive) {
       return (
         <Pressable
-          accessibilityLabel={accessibilityLabel}
+          key={label}
+          accessibilityLabel={label}
           accessibilityRole="button"
           disabled={disabled}
           onPress={onPress}
           style={({ pressed }) => [
-            styles.glassActionOuter,
-            disabled && styles.actionDisabled,
+            styles.immersiveOuter,
+            disabled && styles.disabled,
             pressed && !disabled && styles.pressed
           ]}
         >
-          <BlurView intensity={48} tint="dark" style={styles.glassActionButton}>
-            {icon}
-            <Text style={styles.immersiveSideActionLabel}>{label}</Text>
+          <BlurView intensity={48} tint="dark" style={styles.immersiveInner}>
+            <IconComponent size={18} color="#FFFFFF" weight="bold" />
+            <Text style={styles.immersiveLabel}>{label}</Text>
           </BlurView>
         </Pressable>
       );
@@ -72,32 +79,45 @@ export function PhotoResultActionDock({
 
     return (
       <Pressable
-        accessibilityLabel={accessibilityLabel}
+        key={label}
+        accessibilityLabel={label}
         accessibilityRole="button"
         disabled={disabled}
         onPress={onPress}
         style={({ pressed }) => [
-          styles.sideActionButton,
-          disabled && styles.actionDisabled,
+          styles.machinedBtn,
+          {
+            backgroundColor: tokens.card,
+            borderColor: tokens.cardBorder
+          },
+          cardShadow,
+          disabled && styles.disabled,
           pressed && !disabled && styles.pressed
         ]}
       >
-        {icon}
-        <Text style={styles.sideActionLabel}>{label}</Text>
+        <IconComponent size={17} color={tokens.text} weight="bold" />
+        <Text style={[styles.machinedLabel, { color: tokens.text }]} numberOfLines={1}>
+          {label}
+        </Text>
       </Pressable>
     );
   };
 
   return (
-    <View style={[styles.actionDock, isImmersive && styles.actionDockImmersive]}>
-      <View style={styles.bottomActionsRow}>
-        {renderSideAction(
-          'Retake',
-          'Retake photo',
-          <CameraOutlineIcon size={20} color={sideIconColor} />,
-          onRetake,
-          retakeBlocked
-        )}
+    <View
+      style={[
+        styles.dockContainer,
+        { paddingBottom: Math.max(insets.bottom, 16) }
+      ]}
+    >
+      <View style={styles.row}>
+        {renderMachinedBtn('Retake', ArrowCounterClockwise, onRetake, retakeBlocked)}
+
+        {secondaryLabel && onSecondaryPress
+          ? renderMachinedBtn(secondaryLabel, Sliders, onSecondaryPress, busy)
+          : null}
+
+        {renderMachinedBtn('Share', Export, onShare, shareBlocked)}
 
         <Pressable
           accessibilityLabel="Save photo"
@@ -105,113 +125,98 @@ export function PhotoResultActionDock({
           disabled={saveBlocked}
           onPress={onSave}
           style={({ pressed }) => [
-            styles.saveFab,
-            saveBlocked && styles.saveButtonDisabled,
+            styles.saveBtn,
+            {
+              backgroundColor: tokens.accent,
+              shadowColor: tokens.accent
+            },
+            saveBlocked && styles.disabled,
             pressed && !saveBlocked && styles.pressed
           ]}
         >
           {busy ? (
-            <ActivityIndicator color={colors.white} size="small" />
+            <ActivityIndicator color={tokens.onAccent} size="small" />
           ) : (
             <>
-              <DownloadOutlineIcon size={22} color={colors.white} />
-              <Text style={styles.saveFabLabel}>Save</Text>
+              <Check size={18} color={tokens.onAccent} weight="bold" />
+              <Text style={[styles.saveLabel, { color: tokens.onAccent }]}>Save</Text>
             </>
           )}
         </Pressable>
-
-        {renderSideAction(
-          'Share',
-          'Share photo',
-          <ShareOutlineIcon size={20} color={sideIconColor} />,
-          onShare,
-          shareBlocked
-        )}
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  actionDock: {
-    paddingBottom: Platform.OS === 'ios' ? 34 : 12,
+  dockContainer: {
     paddingHorizontal: 16,
     paddingTop: 4
   },
-  actionDockImmersive: {
-    paddingBottom: Platform.OS === 'ios' ? 34 : 16,
-    paddingTop: 0
-  },
-  bottomActionsRow: {
+  row: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 6,
-    justifyContent: 'space-between'
+    gap: 8
   },
-  sideActionButton: {
+  machinedBtn: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.88)',
-    borderColor: 'rgba(255,255,255,0.96)',
-    borderRadius: 18,
+    borderCurve: 'continuous',
+    borderRadius: 16,
     borderWidth: 1,
     flex: 1,
-    gap: 3,
+    gap: 4,
     justifyContent: 'center',
-    maxWidth: 88,
-    minHeight: 62,
-    paddingVertical: 8,
-    ...shadows.soft
+    minHeight: 54,
+    paddingVertical: 8
   },
-  sideActionLabel: {
-    color: colors.text,
-    fontSize: 10,
+  machinedLabel: {
+    fontSize: 11.5,
     fontWeight: '700'
   },
-  glassActionOuter: {
-    borderRadius: 18,
+  immersiveOuter: {
+    borderRadius: 16,
     flex: 1,
-    maxWidth: 88,
     overflow: 'hidden'
   },
-  glassActionButton: {
+  immersiveInner: {
     alignItems: 'center',
     borderColor: 'rgba(255,255,255,0.22)',
-    borderRadius: 18,
+    borderRadius: 16,
     borderWidth: 1,
-    gap: 3,
+    gap: 4,
     justifyContent: 'center',
-    minHeight: 62,
+    minHeight: 54,
     overflow: 'hidden',
     paddingVertical: 8
   },
-  immersiveSideActionLabel: {
-    color: colors.white,
-    fontSize: 10,
+  immersiveLabel: {
+    color: '#FFFFFF',
+    fontSize: 11.5,
     fontWeight: '700'
   },
-  saveFab: {
+  saveBtn: {
     alignItems: 'center',
-    backgroundColor: colors.primary,
-    borderRadius: 31,
-    height: 62,
+    borderCurve: 'continuous',
+    borderRadius: 16,
+    flex: 1,
+    gap: 4,
     justifyContent: 'center',
-    marginHorizontal: 2,
-    width: 62,
-    ...shadows.button
+    minHeight: 54,
+    paddingVertical: 8,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    elevation: 5
   },
-  saveFabLabel: {
-    color: colors.white,
-    fontSize: 10,
-    fontWeight: '800',
-    marginTop: 2
+  saveLabel: {
+    fontSize: 11.5,
+    fontWeight: '800'
   },
-  saveButtonDisabled: {
-    opacity: 0.45
-  },
-  actionDisabled: {
+  disabled: {
     opacity: 0.45
   },
   pressed: {
-    opacity: 0.65
+    opacity: 0.78,
+    transform: [{ scale: 0.96 }]
   }
 });

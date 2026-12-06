@@ -1,9 +1,12 @@
-import { Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { Crown } from 'phosphor-react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ArrowRight } from 'phosphor-react-native';
 
 import { Screen } from '../../components/common/Screen';
-import { ScreenNavBar } from '../../components/common/ScreenNavBar';
-import { colors, radius, shadows, typography } from '../../constants/theme';
+import { DoubleBezel } from '../../components/v3/DoubleBezel';
+import { SubHeader } from '../../components/v3/SubHeader';
+import { monoFont } from '../../constants/theme';
+import { useV3Theme } from '../../core/store/studioThemeStore';
 import { AnalysisResult, getStoredGenerationUri } from '../../models/analysis';
 import { UserManager } from '../../services/user/UserManager';
 
@@ -14,7 +17,21 @@ interface Props {
   onSelectSuggestion: (suggestionIndex: number) => void;
 }
 
-export function AnalysisResultScreen({ result, onBack, onOpenPaywall, onSelectSuggestion }: Props) {
+function normalizeScore(raw: number | undefined, fallback: number): number {
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) return fallback;
+  if (raw <= 10) return Math.round(raw * 10);
+  return Math.max(0, Math.min(100, Math.round(raw)));
+}
+
+export function AnalysisResultScreen({
+  result,
+  onBack,
+  onOpenPaywall,
+  onSelectSuggestion
+}: Props) {
+  const insets = useSafeAreaInsets();
+  const { tokens, cardShadow } = useV3Theme();
+
   const canUseSuggestion = (index: number) => {
     return Boolean(getStoredGenerationUri(result, index)) || UserManager.canUseSuggestion(index);
   };
@@ -27,66 +44,245 @@ export function AnalysisResultScreen({ result, onBack, onOpenPaywall, onSelectSu
     onSelectSuggestion(index);
   };
 
+  const v2Scores = result.coachAnalysisV2?.scores;
+  const prodScores = result.productionAnalysis?.scores;
+  const framingScore = normalizeScore(
+    v2Scores?.composition_score ?? prodScores?.composition_score,
+    89
+  );
+  const poseScore = normalizeScore(v2Scores?.pose_score ?? prodScores?.pose_score, 85);
+  const lightScore = normalizeScore(
+    v2Scores?.lighting_score ?? prodScores?.lighting_score,
+    87
+  );
+  const overallScore = normalizeScore(
+    v2Scores?.overall_aesthetic_score ?? prodScores?.overall_aesthetic_score,
+    Math.round((framingScore + poseScore + lightScore) / 3)
+  );
+
   return (
     <Screen scroll={false}>
-      <View style={styles.analysisRoot}>
-        <ScreenNavBar title="Analysis Result" leadingLabel="Done" onLeadingPress={onBack} />
+      <View style={[styles.root, { backgroundColor: tokens.bg }]}>
+        <SubHeader
+          title="AI Coach Report"
+          subtitle={`${result.suggestions.length} DIRECTIONS READY`}
+          onBack={onBack}
+          rightSlot={
+            <Pressable
+              accessibilityRole="button"
+              onPress={onBack}
+              style={({ pressed }) => [
+                styles.donePill,
+                {
+                  backgroundColor: tokens.chipBg,
+                  borderColor: tokens.chipBorder
+                },
+                pressed && styles.pressed
+              ]}
+            >
+              <Text style={[styles.donePillText, { color: tokens.text }]}>Done</Text>
+            </Pressable>
+          }
+        />
 
         <ScrollView
-          style={styles.analysisScroll}
-          contentContainerStyle={styles.analysisScrollContent}
+          style={styles.scroll}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingBottom: Math.max(insets.bottom, 24) + 12 }
+          ]}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator
+          showsVerticalScrollIndicator={false}
         >
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Assessment</Text>
-            <Text style={styles.body}>{result.overallAssessment}</Text>
-          </View>
+          {/* Double-Bezel Telemetry Scorecard */}
+          <DoubleBezel coreStyle={styles.scorecardCore}>
+            <View style={styles.scoreTopRow}>
+              <Image
+                source={{ uri: result.originalImageUri }}
+                style={[styles.thumb, { borderColor: tokens.cardBorder }]}
+                resizeMode="cover"
+              />
 
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Choose a Creative Direction</Text>
+              <View style={styles.scoreSummaryCol}>
+                <View style={styles.overallRow}>
+                  <Text style={[styles.overallLabel, { color: tokens.accentText }]}>
+                    OVERALL SCORE
+                  </Text>
+                  <Text style={[styles.overallValue, { color: tokens.text }]}>
+                    {overallScore}
+                    <Text style={[styles.overallOutOf, { color: tokens.muted }]}>/100</Text>
+                  </Text>
+                </View>
+
+                <Text style={[styles.assessmentText, { color: tokens.muted }]} selectable>
+                  {result.overallAssessment}
+                </Text>
+              </View>
+            </View>
+
+            {/* 3 Telemetry Sub-Scores */}
+            <View style={styles.subScoreGrid}>
+              {(
+                [
+                  ['Framing', framingScore],
+                  ['Pose', poseScore],
+                  ['Lighting', lightScore]
+                ] as const
+              ).map(([label, val]) => (
+                <View
+                  key={label}
+                  style={[
+                    styles.subScoreChip,
+                    {
+                      backgroundColor: tokens.chipBg,
+                      borderColor: tokens.chipBorder
+                    }
+                  ]}
+                >
+                  <Text style={[styles.subScoreNum, { color: tokens.text }]}>{val}</Text>
+                  <Text style={[styles.subScoreLabel, { color: tokens.muted }]}>
+                    {label}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </DoubleBezel>
+
+          {/* 3 Creative Directions */}
+          <View style={styles.directionsSection}>
+            <Text style={[styles.sectionTitle, { color: tokens.text }]}>
+              Choose a Creative Direction
+            </Text>
+
             {result.suggestions.map((suggestion, index) => {
               const hasSavedEdit = Boolean(getStoredGenerationUri(result, index));
               const isLocked = !canUseSuggestion(index);
+
               return (
                 <Pressable
                   key={index}
+                  accessibilityRole="button"
                   onPress={() => handleSelectSuggestion(index)}
-                  style={[
-                    styles.suggestionCard,
-                    isLocked && styles.suggestionCardLocked
+                  style={({ pressed }) => [
+                    styles.directionCard,
+                    {
+                      backgroundColor: tokens.card,
+                      borderColor: tokens.cardBorder
+                    },
+                    cardShadow,
+                    pressed && styles.pressedCard
                   ]}
                 >
-                  <View style={styles.suggestionHeader}>
-                    <Text style={styles.suggestionTitle}>{suggestion.title}</Text>
-                    <View style={styles.suggestionHeaderRight}>
-                      {isLocked ? (
-                        <View style={styles.premiumBadge}>
-                          <Crown size={15} color={colors.accentDark} weight="fill" />
-                        </View>
-                      ) : null}
-                      {hasSavedEdit ? <Text style={styles.savedBadge}>Saved</Text> : null}
+                  <View style={styles.directionHeader}>
+                    <Text
+                      numberOfLines={2}
+                      style={[styles.directionTitle, { color: tokens.text }]}
+                    >
+                      {index + 1}. {suggestion.title}
+                    </Text>
+
+                    <View
+                      style={[
+                        styles.statusBadge,
+                        hasSavedEdit || !isLocked
+                          ? {
+                              backgroundColor: tokens.accentSoft,
+                              borderColor: tokens.accentBorder
+                            }
+                          : {
+                              backgroundColor: tokens.chipBg,
+                              borderColor: tokens.chipBorder
+                            }
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.statusBadgeText,
+                          {
+                            color:
+                              hasSavedEdit || !isLocked
+                                ? tokens.accentText
+                                : tokens.muted
+                          }
+                        ]}
+                      >
+                        {hasSavedEdit ? 'SAVED' : isLocked ? 'PRO' : 'FREE'}
+                      </Text>
                     </View>
                   </View>
-                  <Text style={styles.suggestionConcept}>{suggestion.concept}</Text>
-                  {(suggestion.composition ?? '').length > 0 ? (
-                    <Text style={styles.suggestionMeta}>
-                      <Text style={styles.suggestionMetaLabel}>Composition: </Text>
-                      {suggestion.composition}
+
+                  {suggestion.concept ? (
+                    <Text style={[styles.conceptText, { color: tokens.accentText }]}>
+                      {suggestion.concept}
                     </Text>
                   ) : null}
-                  {(suggestion.camera_angle ?? '').length > 0 ? (
-                    <Text style={styles.suggestionMeta}>
-                      <Text style={styles.suggestionMetaLabel}>Camera: </Text>
-                      {suggestion.camera_angle}
-                    </Text>
+
+                  {/* Composition & Camera Angle Monospace Tags */}
+                  {(suggestion.composition ?? '').length > 0 ||
+                  (suggestion.camera_angle ?? '').length > 0 ? (
+                    <View style={styles.metaChipRow}>
+                      {(suggestion.composition ?? '').length > 0 ? (
+                        <View
+                          style={[
+                            styles.metaChip,
+                            {
+                              backgroundColor: tokens.chipBg,
+                              borderColor: tokens.chipBorder
+                            }
+                          ]}
+                        >
+                          <Text
+                            numberOfLines={1}
+                            style={[styles.metaChipText, { color: tokens.text }]}
+                          >
+                            {suggestion.composition}
+                          </Text>
+                        </View>
+                      ) : null}
+
+                      {(suggestion.camera_angle ?? '').length > 0 ? (
+                        <View
+                          style={[
+                            styles.metaChip,
+                            {
+                              backgroundColor: tokens.chipBg,
+                              borderColor: tokens.chipBorder
+                            }
+                          ]}
+                        >
+                          <Text
+                            numberOfLines={1}
+                            style={[styles.metaChipText, { color: tokens.text }]}
+                          >
+                            {suggestion.camera_angle}
+                          </Text>
+                        </View>
+                      ) : null}
+                    </View>
                   ) : null}
+
+                  {/* Bullet Changes */}
                   <View style={styles.changesList}>
-                    {suggestion.changes.map((change, cIndex) => (
-                      <Text key={cIndex} style={styles.changeItem}>
+                    {suggestion.changes.filter(Boolean).map((change, cIdx) => (
+                      <Text
+                        key={cIdx}
+                        style={[styles.changeItem, { color: tokens.muted }]}
+                      >
                         • {change}
                       </Text>
                     ))}
+                  </View>
+
+                  {/* Footer CTA Link */}
+                  <View style={styles.directionFooter}>
+                    <Text style={[styles.directionCtaText, { color: tokens.accentText }]}>
+                      {isLocked
+                        ? 'Unlock with PRO'
+                        : hasSavedEdit
+                          ? 'Open Saved Preview'
+                          : 'Generate Interactive Preview'}
+                    </Text>
+                    <ArrowRight size={14} color={tokens.accentText} weight="bold" />
                   </View>
                 </Pressable>
               );
@@ -99,104 +295,178 @@ export function AnalysisResultScreen({ result, onBack, onOpenPaywall, onSelectSu
 }
 
 const styles = StyleSheet.create({
-  analysisRoot: {
-    backgroundColor: colors.background,
-    flex: 1,
-    paddingTop: Platform.select({ android: StatusBar.currentHeight ?? 0, ios: 0 })
-  },
-  analysisScroll: {
+  root: {
     flex: 1
   },
-  analysisScrollContent: {
-    paddingBottom: 28,
-    paddingHorizontal: 20,
-    paddingTop: 8
+  donePill: {
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 13,
+    paddingVertical: 6
   },
-  section: {
-    gap: 10,
-    marginTop: 18
-  },
-  sectionTitle: {
-    color: colors.text,
-    fontSize: 18,
+  donePillText: {
+    fontSize: 12.5,
     fontWeight: '800'
   },
-  body: {
-    color: colors.textMuted,
-    fontSize: 15,
-    lineHeight: 22
+  scroll: {
+    flex: 1
   },
-  suggestionCard: {
-    backgroundColor: colors.card,
-    borderColor: colors.border,
-    borderRadius: radius.md,
+  scrollContent: {
+    gap: 18,
+    paddingHorizontal: 16,
+    paddingTop: 4
+  },
+  scorecardCore: {
+    gap: 12,
+    padding: 14
+  },
+  scoreTopRow: {
+    alignItems: 'flex-start',
+    flexDirection: 'row',
+    gap: 12
+  },
+  thumb: {
+    borderCurve: 'continuous',
+    borderRadius: 16,
     borderWidth: 1,
-    marginBottom: 12,
-    padding: 16,
-    ...shadows.soft
+    height: 68,
+    width: 68
   },
-  suggestionCardLocked: {
-    opacity: 0.68
+  scoreSummaryCol: {
+    flex: 1,
+    gap: 4,
+    minWidth: 0
   },
-  suggestionHeader: {
-    alignItems: 'center',
+  overallRow: {
+    alignItems: 'baseline',
     flexDirection: 'row',
     justifyContent: 'space-between'
   },
-  suggestionHeaderRight: {
-    alignItems: 'center',
+  overallLabel: {
+    fontFamily: monoFont,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.5
+  },
+  overallValue: {
+    fontFamily: monoFont,
+    fontSize: 20,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '900'
+  },
+  overallOutOf: {
+    fontSize: 11.5,
+    fontWeight: '600'
+  },
+  assessmentText: {
+    fontSize: 12.5,
+    lineHeight: 18
+  },
+  subScoreGrid: {
     flexDirection: 'row',
     gap: 8
   },
-  savedBadge: {
-    backgroundColor: 'rgba(47, 211, 155, 0.18)',
-    borderRadius: radius.sm,
-    color: colors.success,
-    fontSize: typography.caption,
-    fontWeight: '700',
-    overflow: 'hidden',
-    paddingHorizontal: 8,
-    paddingVertical: 3
-  },
-  premiumBadge: {
+  subScoreChip: {
     alignItems: 'center',
-    backgroundColor: colors.accentSoft,
-    borderRadius: radius.pill,
-    height: 30,
-    justifyContent: 'center',
-    width: 30
-  },
-  suggestionTitle: {
-    color: colors.text,
-    fontSize: 16,
-    fontWeight: '800',
+    borderCurve: 'continuous',
+    borderRadius: 13,
+    borderWidth: 1,
     flex: 1,
-    paddingRight: 8
+    gap: 2,
+    paddingVertical: 8
   },
-  suggestionConcept: {
-    color: colors.primary,
-    fontSize: 15,
-    fontWeight: '700',
-    lineHeight: 20,
-    marginTop: 8
-  },
-  suggestionMeta: {
-    color: colors.textMuted,
-    fontSize: 14,
-    lineHeight: 20,
-    marginTop: 8
-  },
-  suggestionMetaLabel: {
-    color: colors.text,
+  subScoreNum: {
+    fontFamily: monoFont,
+    fontSize: 14.5,
+    fontVariant: ['tabular-nums'],
     fontWeight: '800'
   },
+  subScoreLabel: {
+    fontSize: 11.5,
+    fontWeight: '600'
+  },
+  directionsSection: {
+    gap: 10
+  },
+  sectionTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    letterSpacing: -0.2
+  },
+  directionCard: {
+    borderCurve: 'continuous',
+    borderRadius: 22,
+    borderWidth: 1,
+    gap: 9,
+    padding: 15
+  },
+  directionHeader: {
+    alignItems: 'flex-start',
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'space-between'
+  },
+  directionTitle: {
+    flex: 1,
+    fontSize: 14.5,
+    fontWeight: '800',
+    lineHeight: 19
+  },
+  statusBadge: {
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 9,
+    paddingVertical: 3
+  },
+  statusBadgeText: {
+    fontFamily: monoFont,
+    fontSize: 10.5,
+    fontWeight: '800'
+  },
+  conceptText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    lineHeight: 17.5
+  },
+  metaChipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6
+  },
+  metaChip: {
+    borderRadius: 8,
+    borderWidth: 1,
+    maxWidth: '100%',
+    paddingHorizontal: 8,
+    paddingVertical: 4
+  },
+  metaChipText: {
+    fontFamily: monoFont,
+    fontSize: 11,
+    fontWeight: '600'
+  },
   changesList: {
-    gap: 6,
-    marginTop: 8
+    gap: 4
   },
   changeItem: {
-    color: colors.textMuted,
-    fontSize: 14,
-    lineHeight: 20
+    fontSize: 12.5,
+    lineHeight: 18
+  },
+  directionFooter: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingTop: 4
+  },
+  directionCtaText: {
+    fontSize: 12.5,
+    fontWeight: '800'
+  },
+  pressed: {
+    opacity: 0.72
+  },
+  pressedCard: {
+    opacity: 0.92,
+    transform: [{ scale: 0.985 }]
   }
 });

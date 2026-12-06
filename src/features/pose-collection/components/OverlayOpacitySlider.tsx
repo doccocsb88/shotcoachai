@@ -1,11 +1,12 @@
 import { useCallback, useRef, useState } from 'react';
 import { LayoutChangeEvent, PanResponder, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius } from '../../../constants/theme';
+import { monoFont, radius } from '../../../constants/theme';
+import { useV3Theme } from '../../../core/store/studioThemeStore';
 
-const MIN_OPACITY = 0.25;
-const MAX_OPACITY = 0.85;
-const THUMB_SIZE = 22;
+const MIN_OPACITY = 0.15;
+const MAX_OPACITY = 1.0;
+const THUMB_SIZE = 20;
 const THUMB_RADIUS = THUMB_SIZE / 2;
 
 interface Props {
@@ -26,6 +27,7 @@ function opacityFromRatio(ratio: number): number {
 }
 
 export function OverlayOpacitySlider({ value, onChange }: Props) {
+  const { tokens } = useV3Theme();
   const trackWrapRef = useRef<View>(null);
   const trackMetricsRef = useRef({ pageX: 0, width: 0 });
   const onChangeRef = useRef(onChange);
@@ -78,7 +80,7 @@ export function OverlayOpacitySlider({ value, onChange }: Props) {
 
   return (
     <View style={styles.row}>
-      <Text style={styles.label}>Opacity</Text>
+      <Text style={styles.label}>Guide</Text>
       <View
         ref={trackWrapRef}
         collapsable={false}
@@ -87,12 +89,22 @@ export function OverlayOpacitySlider({ value, onChange }: Props) {
         {...panResponder.panHandlers}
       >
         <View style={styles.track}>
-          <View style={[styles.fill, trackWidth > 0 ? { width: fillRatio * trackWidth } : { width: `${fillRatio * 100}%` }]} />
+          <View
+            style={[
+              styles.fill,
+              { backgroundColor: tokens.accent },
+              trackWidth > 0
+                ? { width: fillRatio * trackWidth }
+                : { width: `${fillRatio * 100}%` }
+            ]}
+          />
         </View>
         <View
           style={[
             styles.thumb,
-            trackWidth > 0 ? { transform: [{ translateX: thumbOffset }] } : { left: `${fillRatio * 100}%`, marginLeft: -THUMB_RADIUS }
+            trackWidth > 0
+              ? { transform: [{ translateX: thumbOffset }] }
+              : { left: `${fillRatio * 100}%`, marginLeft: -THUMB_RADIUS }
           ]}
         />
       </View>
@@ -110,38 +122,39 @@ const styles = StyleSheet.create({
     minWidth: 0
   },
   label: {
-    color: 'rgba(255,255,255,0.72)',
-    fontSize: 12,
-    fontWeight: '700',
-    width: 48
+    color: 'rgba(255,255,255,0.82)',
+    fontFamily: monoFont,
+    fontSize: 11.5,
+    fontWeight: '700'
   },
   trackWrap: {
     flex: 1,
-    height: 36,
+    height: 32,
     justifyContent: 'center'
   },
   track: {
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    backgroundColor: 'rgba(255,255,255,0.22)',
     borderRadius: radius.pill,
     height: 4,
     overflow: 'hidden'
   },
   fill: {
-    backgroundColor: colors.primary,
     height: '100%'
   },
   thumb: {
-    backgroundColor: colors.white,
+    backgroundColor: '#FFFFFF',
     borderRadius: THUMB_RADIUS,
     height: THUMB_SIZE,
     left: 0,
     position: 'absolute',
-    top: 7,
+    top: 6,
     width: THUMB_SIZE
   },
   value: {
-    color: colors.white,
-    fontSize: 12,
+    color: '#FFFFFF',
+    fontFamily: monoFont,
+    fontSize: 11.5,
+    fontVariant: ['tabular-nums'],
     fontWeight: '800',
     textAlign: 'right',
     width: 36

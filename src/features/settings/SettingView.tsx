@@ -1,12 +1,36 @@
-import { ReactNode } from 'react';
-import { Alert, Linking, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
-import { Storefront, Crown, Star, Envelope, ShareNetwork, ShieldCheck, FileText, CaretRight, X } from 'phosphor-react-native';
+import { ReactNode, useEffect, useState } from 'react';
+import {
+  Alert,
+  Linking,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  Share,
+  StyleSheet,
+  Text,
+  View
+} from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { ArrowRight, CaretRight } from 'phosphor-react-native';
 
+import { DoubleBezel } from '../../components/v3/DoubleBezel';
+import { StudioToast } from '../../components/v3/StudioToast';
+import { SubHeader } from '../../components/v3/SubHeader';
 import { SUPPORT_EMAIL, type LegalDocumentKey } from '../../constants/legal';
-import { navBarBottomPadding, useNavBarTopInset } from '../../constants/layout';
-import { colors, radius, spacing } from '../../constants/theme';
+import {
+  monoFont,
+  V3_PALETTE_META,
+  type V3PaletteId
+} from '../../constants/theme';
+import {
+  type OpticalPrefKey,
+  useV3Theme
+} from '../../core/store/studioThemeStore';
+import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { PurchaseService } from '../../services/purchase/PurchaseService';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
+import { UserAccessState, UserManager } from '../../services/user/UserManager';
 
 const APP_STORE_ID = '6773058480';
 const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
@@ -24,6 +48,35 @@ type Props = {
   children?: ReactNode;
 };
 
+const PALETTE_IDS: V3PaletteId[] = [
+  'silver_cobalt',
+  'leica_silver_red',
+  'zeiss_cyan',
+  'alpha_emerald'
+];
+
+const OPTICAL_TOGGLES: Array<{
+  key: OpticalPrefKey;
+  title: string;
+  subtitle: string;
+}> = [
+  {
+    key: 'prefGrid',
+    title: 'Rule-of-Thirds Optical Grid',
+    subtitle: 'Show reticle & level lines in camera'
+  },
+  {
+    key: 'prefHaptic',
+    title: 'Machined Shutter Haptics',
+    subtitle: 'Tactile feedback on horizon lock'
+  },
+  {
+    key: 'prefVoice',
+    title: 'Spoken Coaching Cues',
+    subtitle: 'Hands-free audio tips when posing'
+  }
+];
+
 export function SettingView({
   visible,
   onClose,
@@ -31,7 +84,33 @@ export function SettingView({
   onOpenLegal,
   children
 }: Props) {
-  const navBarTopInset = useNavBarTopInset();
+  const {
+    palette,
+    tokens,
+    isDark,
+    cardShadow,
+    prefGrid,
+    prefHaptic,
+    prefVoice,
+    setPalette,
+    togglePref,
+    showToast
+  } = useV3Theme();
+  const [accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
+
+  useEffect(() => {
+    const unsubscribe = UserManager.subscribe(setAccessState);
+    if (visible) {
+      void UserManager.refresh();
+    }
+    return unsubscribe;
+  }, [visible]);
+
+  const prefValues: Record<OpticalPrefKey, boolean> = {
+    prefGrid,
+    prefHaptic,
+    prefVoice
+  };
 
   const openUrl = async (url: string, fallbackUrl?: string) => {
     try {
@@ -42,7 +121,7 @@ export function SettingView({
           await Linking.openURL(fallbackUrl);
           return;
         } catch {
-          // Show one user-facing failure after the fallback is rejected too.
+          // Show one user-facing failure after fallback fails too.
         }
       }
       Alert.alert('Could not open link', 'Please try again later.');
@@ -55,7 +134,7 @@ export function SettingView({
         await PurchaseService.manageSubscriptions();
         return;
       } catch {
-        // Fall back to the App Store URL if the StoreKit sheet cannot open.
+        // Fall back to App Store URL
       }
     }
 
@@ -79,219 +158,503 @@ export function SettingView({
   };
 
   const shareApp = async () => {
-    const url = Platform.OS === 'ios' ? APP_STORE_URL : 'https://play.google.com/store/apps/details?id=co.q7labs.shotcoachai';
+    const url =
+      Platform.OS === 'ios'
+        ? APP_STORE_URL
+        : 'https://play.google.com/store/apps/details?id=co.q7labs.shotcoachai';
     await Share.share({
       message: `Try ShotCoach AI for photo and pose coaching.\n${url}`,
-      url: url
+      url
     });
   };
 
+  const remainingFree = Math.max(
+    0,
+    accessState.freeCaptureLimit - accessState.freeCaptureCount
+  );
+
+  const supportRows: Array<{ label: string; onPress: () => void }> = [
+    {
+      label: 'ShotCoach PRO Store',
+      onPress: () => {
+        void TrackingManager.settings.action('store');
+        onOpenPaywall();
+      }
+    },
+    {
+      label: 'Manage Subscription',
+      onPress: () => {
+        void TrackingManager.settings.action('manage_subscription');
+        void openSubscriptionManager();
+      }
+    },
+    {
+      label: 'Rate ShotCoach on App Store',
+      onPress: () => {
+        void TrackingManager.settings.action('review');
+        void openReview();
+      }
+    },
+    {
+      label: 'Share with Friends',
+      onPress: () => {
+        void TrackingManager.settings.action('share');
+        void shareApp();
+      }
+    },
+    {
+      label: 'Contact Studio Support',
+      onPress: () => {
+        void TrackingManager.settings.action('contact');
+        void openUrl(`mailto:${SUPPORT_EMAIL}`);
+      }
+    },
+    {
+      label: 'Privacy Policy',
+      onPress: () => {
+        void TrackingManager.settings.action('privacy_policy');
+        onOpenLegal({
+          title: 'Privacy Policy',
+          documentKey: 'privacyPolicy'
+        });
+      }
+    },
+    {
+      label: 'Terms of Use',
+      onPress: () => {
+        void TrackingManager.settings.action('terms_of_use');
+        onOpenLegal({
+          title: 'Terms of Use',
+          documentKey: 'termsOfUse'
+        });
+      }
+    }
+  ];
+
   return (
-    <Modal animationType="fade" transparent visible={visible} onRequestClose={onClose} statusBarTranslucent>
-      <View style={styles.settingsRoot}>
+    <Modal
+      animationType="slide"
+      transparent={false}
+      visible={visible}
+      onRequestClose={onClose}
+      statusBarTranslucent
+    >
+      <View style={[styles.root, { backgroundColor: tokens.bg }]}>
+        <StatusBar style={isDark ? 'light' : 'dark'} />
+
+        <SubHeader
+          title="Studio Settings"
+          subtitle="APPEARANCE & CAMERA PREFS"
+          onBack={onClose}
+        />
+
         <ScrollView
-          contentContainerStyle={styles.settingsContent}
+          contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          <View style={[styles.settingsHeader, { paddingTop: navBarTopInset }]}>
-              <View style={styles.headerSideSlot} />
-              <Text style={styles.settingsTitle}>Settings</Text>
-              <Pressable
-                accessibilityLabel="Close settings"
-                accessibilityRole="button"
-                onPress={onClose}
-                style={({ pressed }) => [styles.settingsCloseButton, pressed && styles.pressed]}
-              >
-                <X size={20} color={colors.text} weight="bold" />
-              </Pressable>
+          {/* PRO Studio Banner inside Double-Bezel */}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              void TrackingManager.settings.action('store');
+              onOpenPaywall();
+            }}
+            style={({ pressed }) => [pressed && styles.pressedCard]}
+          >
+            <DoubleBezel coreStyle={styles.proBannerCore}>
+              <View style={styles.proBannerTextCol}>
+                <View
+                  style={[
+                    styles.proBadge,
+                    {
+                      backgroundColor: tokens.accentSoft,
+                      borderColor: tokens.accentBorder
+                    }
+                  ]}
+                >
+                  <Text style={[styles.proBadgeText, { color: tokens.accentText }]}>
+                    {accessState.isPremium ? 'PRO ACTIVE' : `${remainingFree} FREE LEFT`}
+                  </Text>
+                </View>
+
+                <Text style={[styles.proBannerTitle, { color: tokens.text }]}>
+                  {accessState.isPremium
+                    ? 'ShotCoach PRO Studio'
+                    : 'Upgrade to ShotCoach PRO'}
+                </Text>
+                <Text style={[styles.proBannerSub, { color: tokens.muted }]}>
+                  Unlimited AI Coach, {PHOTO_RECIPES.length} Film Stocks &amp; 4K Upscale.
+                </Text>
+              </View>
+
+              <View style={[styles.proArrowCircle, { backgroundColor: tokens.accent }]}>
+                <ArrowRight size={15} color={tokens.onAccent} weight="bold" />
+              </View>
+            </DoubleBezel>
+          </Pressable>
+
+          {/* THE 4-COLOR CAMERA BODY FINISH MECHANISM */}
+          <View
+            style={[
+              styles.machinedCard,
+              {
+                backgroundColor: tokens.card,
+                borderColor: tokens.cardBorder
+              },
+              cardShadow
+            ]}
+          >
+            <View style={styles.finishHeader}>
+              <Text style={[styles.cardSectionTitle, { color: tokens.text }]}>
+                Camera Body Finish (4 Themes)
+              </Text>
+              <Text style={[styles.liveSyncText, { color: tokens.accentText }]}>
+                Live Sync
+              </Text>
             </View>
 
-            <SettingsSection>
-              <SettingsRow icon="store" title="Store" onPress={() => { void TrackingManager.settings.action('store'); onOpenPaywall(); }} />
-              <SettingsRow
-                icon="crown"
-                title="Manage Subscription"
-                onPress={() => { void TrackingManager.settings.action('manage_subscription'); void openSubscriptionManager(); }}
-                isLast
-              />
-            </SettingsSection>
+            <View style={styles.finishGrid}>
+              {PALETTE_IDS.map(pid => {
+                const p = V3_PALETTE_META[pid];
+                const active = palette === pid;
+                return (
+                  <Pressable
+                    key={pid}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: active }}
+                    onPress={() => {
+                      void setPalette(pid);
+                      showToast(`Finish: ${p.short}`);
+                    }}
+                    style={({ pressed }) => [
+                      styles.finishOption,
+                      active
+                        ? {
+                            backgroundColor: tokens.accentSoft,
+                            borderColor: tokens.accentBorder
+                          }
+                        : {
+                            backgroundColor: tokens.chipBg,
+                            borderColor: tokens.chipBorder
+                          },
+                      pressed && styles.pressed
+                    ]}
+                  >
+                    <View style={styles.swatchPair}>
+                      <View
+                        style={[
+                          styles.swatchCircle,
+                          {
+                            backgroundColor: p.swatchBg,
+                            borderColor: 'rgba(15,23,42,0.22)'
+                          }
+                        ]}
+                      />
+                      <View
+                        style={[
+                          styles.swatchCircle,
+                          styles.swatchCircleOverlap,
+                          {
+                            backgroundColor: p.accent,
+                            borderColor: 'rgba(255,255,255,0.72)'
+                          }
+                        ]}
+                      />
+                    </View>
 
-            <SettingsSection>
-              <SettingsRow icon="star" title="Review App" onPress={() => { void TrackingManager.settings.action('review'); void openReview(); }} />
-              <SettingsRow icon="mail" title="Contact us" onPress={() => { void TrackingManager.settings.action('contact'); void openUrl(`mailto:${SUPPORT_EMAIL}`); }} />
-              <SettingsRow icon="share" title="Share with friends" onPress={() => { void TrackingManager.settings.action('share'); void shareApp(); }} />
-              <SettingsRow
-                icon="shield"
-                title="Privacy Policy"
-                onPress={() => {
-                  void TrackingManager.settings.action('privacy_policy');
-                  onOpenLegal({
-                    title: 'Privacy Policy',
-                    documentKey: 'privacyPolicy'
-                  });
-                }}
-              />
-              <SettingsRow
-                icon="document"
-                title="Terms of Use"
-                onPress={() => {
-                  void TrackingManager.settings.action('terms_of_use');
-                  onOpenLegal({
-                    title: 'Terms of Use',
-                    documentKey: 'termsOfUse'
-                  });
-                }}
-                isLast
-              />
-            </SettingsSection>
+                    <Text
+                      numberOfLines={1}
+                      style={[
+                        styles.finishOptionLabel,
+                        {
+                          color: active ? tokens.accentText : tokens.text,
+                          fontWeight: active ? '800' : '600'
+                        }
+                      ]}
+                    >
+                      {p.short}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* Optical Viewfinder Toggles */}
+          <View
+            style={[
+              styles.machinedListCard,
+              {
+                backgroundColor: tokens.card,
+                borderColor: tokens.cardBorder
+              },
+              cardShadow
+            ]}
+          >
+            {OPTICAL_TOGGLES.map((item, idx) => {
+              const checked = prefValues[item.key];
+              const isLast = idx === OPTICAL_TOGGLES.length - 1;
+              return (
+                <View
+                  key={item.key}
+                  style={[
+                    styles.toggleRow,
+                    !isLast && {
+                      borderBottomColor: tokens.cardBorder,
+                      borderBottomWidth: StyleSheet.hairlineWidth
+                    }
+                  ]}
+                >
+                  <View style={styles.toggleTextCol}>
+                    <Text style={[styles.rowTitle, { color: tokens.text }]}>
+                      {item.title}
+                    </Text>
+                    <Text style={[styles.rowSubtitle, { color: tokens.muted }]}>
+                      {item.subtitle}
+                    </Text>
+                  </View>
+
+                  <Pressable
+                    accessibilityRole="switch"
+                    accessibilityState={{ checked }}
+                    onPress={() => {
+                      void togglePref(item.key);
+                    }}
+                    style={[
+                      styles.switchTrack,
+                      checked
+                        ? {
+                            backgroundColor: tokens.accent,
+                            borderColor: tokens.accent,
+                            justifyContent: 'flex-end'
+                          }
+                        : {
+                            backgroundColor: tokens.chipBg,
+                            borderColor: tokens.chipBorder,
+                            justifyContent: 'flex-start'
+                          }
+                    ]}
+                  >
+                    <View style={styles.switchThumb} />
+                  </Pressable>
+                </View>
+              );
+            })}
+          </View>
+
+          {/* Support & Legal */}
+          <View
+            style={[
+              styles.machinedListCard,
+              {
+                backgroundColor: tokens.card,
+                borderColor: tokens.cardBorder
+              },
+              cardShadow
+            ]}
+          >
+            {supportRows.map((row, idx) => {
+              const isLast = idx === supportRows.length - 1;
+              return (
+                <Pressable
+                  key={row.label}
+                  accessibilityRole="button"
+                  onPress={row.onPress}
+                  style={({ pressed }) => [
+                    styles.supportRow,
+                    !isLast && {
+                      borderBottomColor: tokens.cardBorder,
+                      borderBottomWidth: StyleSheet.hairlineWidth
+                    },
+                    pressed && styles.pressed
+                  ]}
+                >
+                  <Text style={[styles.supportRowText, { color: tokens.text }]}>
+                    {row.label}
+                  </Text>
+                  <CaretRight size={15} color={tokens.muted} weight="bold" />
+                </Pressable>
+              );
+            })}
+          </View>
         </ScrollView>
+
+        <StudioToast />
+        {children}
       </View>
-      {children}
     </Modal>
   );
 }
 
-function SettingsSection({ children }: { children: ReactNode }) {
-  return <View style={styles.settingsSection}>{children}</View>;
-}
-
-function SettingsRow({
-  icon,
-  title,
-  onPress,
-  isLast = false
-}: {
-  icon: string;
-  title: string;
-  onPress: () => void;
-  isLast?: boolean;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.settingsRow, !isLast && styles.settingsRowBorder, pressed && styles.pressed]}
-    >
-      <SettingsIcon name={icon} />
-      <Text style={styles.settingsRowTitle} numberOfLines={1}>
-        {title}
-      </Text>
-      <CaretRight size={18} color={colors.textTertiary} weight="bold" />
-    </Pressable>
-  );
-}
-
-function SettingsIcon({ name }: { name: string }) {
-  const stroke = colors.primary;
-
-  return (
-    <View style={styles.settingsIconWrap}>
-      {name === 'store' ? (
-        <Storefront size={21} color={stroke} weight="duotone" />
-      ) : name === 'crown' ? (
-        <Crown size={21} color={stroke} weight="duotone" />
-      ) : name === 'star' ? (
-        <Star size={21} color={stroke} weight="duotone" />
-      ) : name === 'mail' ? (
-        <Envelope size={21} color={stroke} weight="duotone" />
-      ) : name === 'share' ? (
-        <ShareNetwork size={21} color={stroke} weight="duotone" />
-      ) : name === 'document' ? (
-        <FileText size={21} color={stroke} weight="duotone" />
-      ) : (
-        <ShieldCheck size={21} color={stroke} weight="duotone" />
-      )}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  settingsRoot: {
-    backgroundColor: colors.background,
+  root: {
     flex: 1
   },
-  settingsContent: {
-    paddingBottom: 34,
-    paddingHorizontal: spacing.lg
+  scrollContent: {
+    gap: 16,
+    paddingBottom: 40,
+    paddingHorizontal: 16,
+    paddingTop: 4
   },
-  settingsHeader: {
+  proBannerCore: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 12,
+    justifyContent: 'space-between',
+    padding: 14
+  },
+  proBannerTextCol: {
+    flex: 1,
+    minWidth: 0
+  },
+  proBadge: {
+    alignSelf: 'flex-start',
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 9,
+    paddingVertical: 3
+  },
+  proBadgeText: {
+    fontFamily: monoFont,
+    fontSize: 11,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '800'
+  },
+  proBannerTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    marginTop: 7
+  },
+  proBannerSub: {
+    fontSize: 12,
+    lineHeight: 17,
+    marginTop: 2
+  },
+  proArrowCircle: {
+    alignItems: 'center',
+    borderRadius: 17,
+    height: 34,
+    justifyContent: 'center',
+    width: 34
+  },
+  machinedCard: {
+    borderCurve: 'continuous',
+    borderRadius: 22,
+    borderWidth: 1,
+    gap: 12,
+    padding: 14
+  },
+  finishHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between'
+  },
+  cardSectionTitle: {
+    fontSize: 13,
+    fontWeight: '800'
+  },
+  liveSyncText: {
+    fontFamily: monoFont,
+    fontSize: 11.5,
+    fontWeight: '700'
+  },
+  finishGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8
+  },
+  finishOption: {
+    alignItems: 'center',
+    borderCurve: 'continuous',
+    borderRadius: 14,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 8,
+    minHeight: 44,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    width: '48.6%'
+  },
+  swatchPair: {
+    alignItems: 'center',
+    flexDirection: 'row'
+  },
+  swatchCircle: {
+    borderRadius: 9,
+    borderWidth: 1,
+    height: 18,
+    width: 18
+  },
+  swatchCircleOverlap: {
+    marginLeft: -5
+  },
+  finishOptionLabel: {
+    flex: 1,
+    fontSize: 12.5
+  },
+  machinedListCard: {
+    borderCurve: 'continuous',
+    borderRadius: 22,
+    borderWidth: 1,
+    overflow: 'hidden'
+  },
+  toggleRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 12,
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 13
+  },
+  toggleTextCol: {
+    flex: 1,
+    gap: 2
+  },
+  rowTitle: {
+    fontSize: 13,
+    fontWeight: '800'
+  },
+  rowSubtitle: {
+    fontSize: 12,
+    lineHeight: 16
+  },
+  switchTrack: {
+    alignItems: 'center',
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    height: 26,
+    paddingHorizontal: 2,
+    width: 46
+  },
+  switchThumb: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 10,
+    height: 20,
+    width: 20,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    elevation: 2
+  },
+  supportRow: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 24,
-    paddingBottom: navBarBottomPadding
+    minHeight: 48,
+    paddingHorizontal: 14,
+    paddingVertical: 12
   },
-  headerSideSlot: {
-    height: 40,
-    width: 40
-  },
-  settingsTitle: {
-    color: colors.text,
-    fontSize: 20,
-    fontWeight: '800',
-    letterSpacing: -0.4
-  },
-  settingsCloseButton: {
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    height: 40,
-    justifyContent: 'center',
-    width: 40
-  },
-  settingsCloseText: {
-    color: colors.text,
-    fontSize: 44,
-    fontWeight: '300',
-    lineHeight: 46
-  },
-  settingsSection: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    marginBottom: 18,
-    overflow: 'hidden',
-    shadowColor: '#111318',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 10,
-    elevation: 2
-  },
-  settingsRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    minHeight: 62,
-    paddingHorizontal: 18
-  },
-  settingsRowBorder: {
-    borderBottomColor: colors.border,
-    borderBottomWidth: StyleSheet.hairlineWidth
-  },
-  settingsIconWrap: {
-    alignItems: 'center',
-    backgroundColor: colors.primaryLight,
-    borderRadius: 10,
-    height: 36,
-    justifyContent: 'center',
-    marginRight: 14,
-    width: 36
-  },
-  settingsRowTitle: {
-    color: colors.text,
-    flex: 1,
-    fontSize: 16,
+  supportRowText: {
+    fontSize: 13,
     fontWeight: '700'
-  },
-  settingsChevron: {
-    color: colors.textTertiary,
-    fontSize: 30,
-    fontWeight: '300',
-    marginLeft: 10
   },
   pressed: {
     opacity: 0.72
+  },
+  pressedCard: {
+    opacity: 0.92,
+    transform: [{ scale: 0.985 }]
   }
 });

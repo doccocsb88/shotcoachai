@@ -1,12 +1,24 @@
 import { CameraView } from 'expo-camera';
-import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
-import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { CameraRotate, CaretLeft, Eye, EyeSlash, FlipHorizontal, Lightning, LightningSlash } from 'phosphor-react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  CameraRotate,
+  CaretLeft,
+  Eye,
+  EyeSlash,
+  FlipHorizontal,
+  Lightning,
+  LightningSlash,
+  UserFocus
+} from 'phosphor-react-native';
 
 import { Screen } from '../../components/common/Screen';
-import { colors, radius, spacing } from '../../constants/theme';
+import { useNavBarTopInset } from '../../constants/layout';
+import { monoFont, radius } from '../../constants/theme';
+import { useV3Theme } from '../../core/store/studioThemeStore';
 import { Pose } from '../../models/pose';
 import { useDeviceCamera } from '../camera/useDeviceCamera';
 import { OverlayOpacitySlider } from './components/OverlayOpacitySlider';
@@ -18,13 +30,25 @@ interface Props {
   onBack: () => void;
   onCaptured: (photoUri: string) => void;
   onPoseChange?: (pose: Pose) => void;
+  onSwitchToCoach?: () => void;
+  onOpenCollections?: () => void;
 }
 
-const DEFAULT_OVERLAY_OPACITY = 0.5;
-const FLOAT_BOTTOM_PADDING = Platform.OS === 'ios' ? 28 : spacing.md;
-const CAMERA_FALLBACK_BACKGROUND = '#05070B';
+const DEFAULT_OVERLAY_OPACITY = 0.8;
+const CAMERA_SENSOR_BG = '#06080C';
 
-export function PoseCameraScreen({ pose, onBack, onCaptured, onPoseChange }: Props) {
+export function PoseCameraScreen({
+  pose,
+  onBack,
+  onCaptured,
+  onPoseChange,
+  onSwitchToCoach,
+  onOpenCollections
+}: Props) {
+  const topInset = useNavBarTopInset();
+  const insets = useSafeAreaInsets();
+  const { tokens, prefGrid } = useV3Theme();
+
   const {
     cameraRef,
     cameraPermission,
@@ -73,7 +97,7 @@ export function PoseCameraScreen({ pose, onBack, onCaptured, onPoseChange }: Pro
       logPreviewBranch('preparing-permission');
       return (
         <View style={styles.fallback}>
-          <Text style={styles.fallbackBody}>Preparing camera…</Text>
+          <Text style={styles.fallbackBody}>Preparing optical sensor…</Text>
         </View>
       );
     }
@@ -84,8 +108,13 @@ export function PoseCameraScreen({ pose, onBack, onCaptured, onPoseChange }: Pro
         <View style={styles.fallback}>
           <Text style={styles.fallbackTitle}>Camera Permission Required</Text>
           <Text style={styles.fallbackBody}>Allow camera access to match this pose guide.</Text>
-          <Pressable onPress={openSettings} style={styles.settingsButton}>
-            <Text style={styles.settingsButtonText}>Open Settings</Text>
+          <Pressable
+            onPress={openSettings}
+            style={[styles.settingsButton, { backgroundColor: tokens.accent }]}
+          >
+            <Text style={[styles.settingsButtonText, { color: tokens.onAccent }]}>
+              Open Settings
+            </Text>
           </Pressable>
         </View>
       );
@@ -95,7 +124,7 @@ export function PoseCameraScreen({ pose, onBack, onCaptured, onPoseChange }: Pro
       logPreviewBranch('inactive');
       return (
         <View style={styles.fallback}>
-          <Text style={styles.fallbackBody}>Resuming camera…</Text>
+          <Text style={styles.fallbackBody}>Resuming optical sensor…</Text>
         </View>
       );
     }
@@ -117,13 +146,66 @@ export function PoseCameraScreen({ pose, onBack, onCaptured, onPoseChange }: Pro
     );
   };
 
+  const bottomPadding = Math.max(insets.bottom, 18);
+  const cueText = pose.howToPose || pose.cameraGuidance || pose.title;
+
   return (
-    <Screen scroll={false}>
+    <Screen scroll={false} darkSurface>
+      <StatusBar style="light" />
       <View style={styles.root}>
         {renderPreview()}
 
+        <LinearGradient
+          colors={['rgba(6,8,12,0.62)', 'transparent', 'rgba(6,8,12,0.90)']}
+          locations={[0, 0.45, 1]}
+          pointerEvents="none"
+          style={StyleSheet.absoluteFill}
+        />
+
+        {/* Rule-of-Thirds Optical Grid */}
+        {prefGrid ? (
+          <View
+            pointerEvents="none"
+            style={[
+              styles.gridBox,
+              {
+                top: topInset + 98,
+                bottom: bottomPadding + (showPoseStrip ? 216 : 168)
+              }
+            ]}
+          >
+            <View style={[styles.gridVLine, { left: '33.33%' }]} />
+            <View style={[styles.gridVLine, { left: '66.66%' }]} />
+            <View style={[styles.gridHLine, { top: '33.33%' }]} />
+            <View style={[styles.gridHLine, { top: '66.66%' }]} />
+
+            <View
+              style={[styles.cornerMark, styles.cornerTL, { borderColor: tokens.accent }]}
+            />
+            <View
+              style={[styles.cornerMark, styles.cornerTR, { borderColor: tokens.accent }]}
+            />
+            <View
+              style={[styles.cornerMark, styles.cornerBL, { borderColor: tokens.accent }]}
+            />
+            <View
+              style={[styles.cornerMark, styles.cornerBR, { borderColor: tokens.accent }]}
+            />
+          </View>
+        ) : null}
+
+        {/* Live Pose Silhouette Overlay */}
         {!isOverlayHidden && pose.overlayImage ? (
-          <View pointerEvents="none" style={styles.overlayLayer}>
+          <View
+            pointerEvents="none"
+            style={[
+              styles.overlayLayer,
+              {
+                top: topInset + 98,
+                bottom: bottomPadding + (showPoseStrip ? 216 : 168)
+              }
+            ]}
+          >
             <Image
               key={pose.overlayImage.assetKey}
               source={pose.overlayImage.source}
@@ -139,83 +221,178 @@ export function PoseCameraScreen({ pose, onBack, onCaptured, onPoseChange }: Pro
           </View>
         ) : null}
 
-        <LinearGradient
-          colors={['transparent', 'rgba(5,7,11,0.35)', 'rgba(5,7,11,0.88)']}
-          locations={[0, 0.55, 1]}
-          pointerEvents="none"
-          style={styles.previewFade}
-        />
+        {/* Top Optical Controls */}
+        <View style={[styles.topControlsWrap, { paddingTop: topInset + 4 }]}>
+          <View style={styles.topRow}>
+            <Pressable
+              onPress={onBack}
+              style={({ pressed }) => [styles.glassCircleBtn, pressed && styles.pressed]}
+              accessibilityLabel="Go back"
+            >
+              <CaretLeft size={20} color="#FFFFFF" weight="bold" />
+            </Pressable>
 
-        <View style={styles.topBar}>
-          <Pressable onPress={onBack} style={styles.roundButton} accessibilityLabel="Go back">
-            <CaretLeft size={24} color={colors.white} weight="bold" />
-          </Pressable>
-          <View style={styles.titlePill}>
-            <Text style={styles.titlePillText} numberOfLines={1}>
-              {pose.title}
-            </Text>
-          </View>
-          <Pressable onPress={toggleFlash} style={styles.roundButton} accessibilityLabel="Toggle flash">
-            {flashMode === 'on' ? (
-              <Lightning size={20} color={colors.white} weight="fill" />
+            {onSwitchToCoach ? (
+              <View style={styles.modeSwitcherPill}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={onSwitchToCoach}
+                  style={({ pressed }) => [styles.modeOption, pressed && styles.pressed]}
+                >
+                  <Text style={styles.modeOptionInactiveText}>AI Coach</Text>
+                </Pressable>
+                <View style={[styles.modeOption, { backgroundColor: tokens.accent }]}>
+                  <Text style={[styles.modeOptionText, { color: tokens.onAccent }]}>
+                    Pose Guide
+                  </Text>
+                </View>
+              </View>
             ) : (
-              <LightningSlash size={20} color={colors.white} weight="bold" />
+              <View style={styles.titlePill}>
+                <Text style={styles.titlePillText} numberOfLines={1}>
+                  {pose.title}
+                </Text>
+              </View>
             )}
-          </Pressable>
-        </View>
 
-        <View style={[styles.floatingControls, { paddingBottom: FLOAT_BOTTOM_PADDING }]}>
-          {showPoseStrip ? (
-            <View style={styles.stripPillOuter}>
-              <BlurView intensity={48} tint="dark" style={styles.stripPill}>
-                <PoseCameraPoseStrip
-                  poses={collectionPoses}
-                  selectedPoseId={pose.id}
-                  onSelectPose={handleSelectPose}
+            <View style={styles.topRightActions}>
+              <Pressable
+                onPress={toggleFlash}
+                style={({ pressed }) => [
+                  styles.smallGlassCircleBtn,
+                  flashMode === 'on' && {
+                    backgroundColor: tokens.accent,
+                    borderColor: tokens.accent
+                  },
+                  pressed && styles.pressed
+                ]}
+                accessibilityLabel="Toggle flash"
+              >
+                {flashMode === 'on' ? (
+                  <Lightning size={16} color={tokens.onAccent} weight="fill" />
+                ) : (
+                  <LightningSlash size={16} color="#FFFFFF" weight="bold" />
+                )}
+              </Pressable>
+
+              <Pressable
+                onPress={() => setIsOverlayMirrored(current => !current)}
+                style={({ pressed }) => [
+                  styles.smallGlassCircleBtn,
+                  isOverlayMirrored && {
+                    backgroundColor: tokens.accentSoft,
+                    borderColor: tokens.accent
+                  },
+                  pressed && styles.pressed
+                ]}
+                accessibilityLabel="Mirror Guide"
+              >
+                <FlipHorizontal
+                  size={16}
+                  color={isOverlayMirrored ? tokens.accent : '#FFFFFF'}
+                  weight="bold"
                 />
-              </BlurView>
-            </View>
-          ) : null}
-
-          <BlurView intensity={42} tint="dark" style={styles.toolsBar}>
-            <OverlayOpacitySlider value={overlayOpacity} onChange={setOverlayOpacity} />
-            <Pressable
-              onPress={() => setIsOverlayMirrored(current => !current)}
-              style={[styles.toolButton, isOverlayMirrored && styles.toolButtonActive]}
-              accessibilityLabel="Mirror overlay"
-            >
-              <FlipHorizontal size={18} color={isOverlayMirrored ? colors.accent : colors.white} weight="bold" />
-            </Pressable>
-            <Pressable
-              onPress={() => setIsOverlayHidden(current => !current)}
-              style={[styles.toolButton, isOverlayHidden && styles.toolButtonActive]}
-              accessibilityLabel={isOverlayHidden ? 'Show overlay' : 'Hide overlay'}
-            >
-              {isOverlayHidden ? (
-                <EyeSlash size={18} color={colors.accent} weight="bold" />
-              ) : (
-                <Eye size={18} color={colors.white} weight="bold" />
-              )}
-            </Pressable>
-          </BlurView>
-
-          <View style={styles.shutterRow}>
-            <View style={styles.shutterSide} />
-            <Pressable
-              disabled={isCapturing}
-              onPress={() => void handleCapture()}
-              style={[styles.shutter, isCapturing && styles.pressed]}
-              accessibilityLabel="Capture photo"
-            >
-              <View style={styles.shutterInner} />
-            </Pressable>
-            <View style={styles.shutterSide}>
-              <Pressable onPress={swapCamera} style={styles.roundButton} accessibilityLabel="Flip camera">
-                <CameraRotate size={22} color={colors.white} weight="bold" />
               </Pressable>
             </View>
           </View>
+
+          {/* Live Telemetry Cue */}
+          <View style={styles.telemetryRow}>
+            <View style={styles.telemetryPill}>
+              <View style={styles.emeraldPulseDot} />
+              <Text numberOfLines={1} style={styles.telemetryText}>
+                {cueText}
+              </Text>
+            </View>
+          </View>
         </View>
+
+        <View style={styles.spacer} pointerEvents="none" />
+
+        {/* Bottom Camera Deck */}
+        <LinearGradient
+          colors={['transparent', 'rgba(6,8,12,0.88)', '#06080C']}
+          locations={[0, 0.35, 1]}
+          style={[styles.bottomDeck, { paddingBottom: bottomPadding }]}
+        >
+          {/* Guide Opacity Slider + Hide Eye Button */}
+          <View style={styles.sliderRow}>
+            <View style={styles.sliderPill}>
+              <OverlayOpacitySlider value={overlayOpacity} onChange={setOverlayOpacity} />
+            </View>
+
+            <Pressable
+              onPress={() => setIsOverlayHidden(current => !current)}
+              style={({ pressed }) => [
+                styles.eyeBtn,
+                isOverlayHidden && {
+                  backgroundColor: tokens.accentSoft,
+                  borderColor: tokens.accent
+                },
+                pressed && styles.pressed
+              ]}
+              accessibilityLabel={isOverlayHidden ? 'Show overlay' : 'Hide overlay'}
+            >
+              {isOverlayHidden ? (
+                <EyeSlash size={18} color={tokens.accent} weight="bold" />
+              ) : (
+                <Eye size={18} color="#FFFFFF" weight="bold" />
+              )}
+            </Pressable>
+          </View>
+
+          {/* Quick Pose Strip */}
+          {showPoseStrip ? (
+            <PoseCameraPoseStrip
+              poses={collectionPoses}
+              selectedPoseId={pose.id}
+              onSelectPose={handleSelectPose}
+            />
+          ) : null}
+
+          {/* Primary Shutter Row */}
+          <View style={styles.shutterBar}>
+            {onOpenCollections ? (
+              <Pressable
+                onPress={onOpenCollections}
+                style={({ pressed }) => [styles.deckSquareBtn, pressed && styles.pressed]}
+                accessibilityLabel="Pose Collections"
+              >
+                <UserFocus size={21} color="#FFFFFF" weight="bold" />
+              </Pressable>
+            ) : (
+              <View style={styles.deckSquareSpacer} />
+            )}
+
+            <Pressable
+              disabled={isCapturing}
+              onPress={() => void handleCapture()}
+              style={({ pressed }) => [
+                styles.shutterOuter,
+                { borderColor: tokens.accent },
+                (pressed || isCapturing) && styles.shutterPressed
+              ]}
+              accessibilityLabel="Capture photo"
+            >
+              <View style={styles.shutterInnerWhite}>
+                <View
+                  style={[
+                    styles.shutterCenterDot,
+                    { backgroundColor: tokens.accent }
+                  ]}
+                />
+              </View>
+            </Pressable>
+
+            <Pressable
+              onPress={swapCamera}
+              style={({ pressed }) => [styles.deckSquareBtn, pressed && styles.pressed]}
+              accessibilityLabel="Flip camera"
+            >
+              <CameraRotate size={21} color="#FFFFFF" weight="bold" />
+            </Pressable>
+          </View>
+        </LinearGradient>
       </View>
     </Screen>
   );
@@ -223,165 +400,288 @@ export function PoseCameraScreen({ pose, onBack, onCaptured, onPoseChange }: Pro
 
 const styles = StyleSheet.create({
   root: {
-    backgroundColor: CAMERA_FALLBACK_BACKGROUND,
+    backgroundColor: CAMERA_SENSOR_BG,
     flex: 1,
+    justifyContent: 'space-between',
     overflow: 'hidden'
   },
-  overlayLayer: {
+  fallback: {
     ...StyleSheet.absoluteFillObject,
-    overflow: 'hidden',
-    paddingBottom: 210,
+    alignItems: 'center',
+    backgroundColor: CAMERA_SENSOR_BG,
+    justifyContent: 'center',
+    paddingHorizontal: 28
+  },
+  fallbackTitle: {
+    color: '#FFFFFF',
+    fontSize: 19,
+    fontWeight: '800',
+    marginBottom: 8
+  },
+  fallbackBody: {
+    color: 'rgba(255,255,255,0.78)',
+    fontFamily: monoFont,
+    fontSize: 13,
+    textAlign: 'center'
+  },
+  settingsButton: {
+    borderRadius: radius.pill,
+    marginTop: 18,
     paddingHorizontal: 20,
-    paddingTop: 96
+    paddingVertical: 11
+  },
+  settingsButtonText: {
+    fontSize: 14,
+    fontWeight: '800'
+  },
+  gridBox: {
+    borderColor: 'rgba(255,255,255,0.16)',
+    borderCurve: 'continuous',
+    borderRadius: 20,
+    borderWidth: 1,
+    left: 16,
+    position: 'absolute',
+    right: 16
+  },
+  gridVLine: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    bottom: 0,
+    position: 'absolute',
+    top: 0,
+    width: 1
+  },
+  gridHLine: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    height: 1,
+    left: 0,
+    position: 'absolute',
+    right: 0
+  },
+  cornerMark: {
+    height: 16,
+    position: 'absolute',
+    width: 16
+  },
+  cornerTL: {
+    borderLeftWidth: 2,
+    borderTopLeftRadius: 4,
+    borderTopWidth: 2,
+    left: 10,
+    top: 10
+  },
+  cornerTR: {
+    borderRightWidth: 2,
+    borderTopRightRadius: 4,
+    borderTopWidth: 2,
+    right: 10,
+    top: 10
+  },
+  cornerBL: {
+    borderBottomLeftRadius: 4,
+    borderBottomWidth: 2,
+    borderLeftWidth: 2,
+    bottom: 10,
+    left: 10
+  },
+  cornerBR: {
+    borderBottomRightRadius: 4,
+    borderBottomWidth: 2,
+    borderRightWidth: 2,
+    bottom: 10,
+    right: 10
+  },
+  overlayLayer: {
+    left: 16,
+    overflow: 'hidden',
+    position: 'absolute',
+    right: 16
   },
   overlayImage: {
     height: '100%',
     width: '100%'
   },
-  previewFade: {
-    bottom: 0,
-    height: '46%',
-    left: 0,
-    position: 'absolute',
-    right: 0
+  topControlsWrap: {
+    gap: 10,
+    paddingHorizontal: 16,
+    zIndex: 20
   },
-  topBar: {
+  topRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    left: 16,
-    position: 'absolute',
-    right: 16,
-    top: 54,
-    zIndex: 2
+    justifyContent: 'space-between'
   },
-  titlePill: {
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    borderRadius: radius.pill,
-    flex: 1,
-    marginHorizontal: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 8
-  },
-  titlePillText: {
-    color: colors.white,
-    fontSize: 14,
-    fontWeight: '800',
-    textAlign: 'center'
-  },
-  roundButton: {
+  glassCircleBtn: {
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: 'rgba(0, 0, 0, 0.56)',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
     borderRadius: 22,
+    borderWidth: 1,
     height: 44,
     justifyContent: 'center',
     width: 44
   },
-  toolButton: {
+  topRightActions: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 18,
-    height: 36,
+    flexDirection: 'row',
+    gap: 6
+  },
+  smallGlassCircleBtn: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.56)',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: 20,
+    borderWidth: 1,
+    height: 40,
     justifyContent: 'center',
-    width: 36
+    width: 40
   },
-  toolButtonActive: {
-    backgroundColor: 'rgba(55, 214, 176, 0.18)',
-    borderColor: 'rgba(55, 214, 176, 0.45)',
-    borderWidth: 1
-  },
-  floatingControls: {
-    bottom: 0,
-    gap: 10,
-    left: 0,
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    position: 'absolute',
-    right: 0,
-    zIndex: 3
-  },
-  toolsBar: {
+  modeSwitcherPill: {
     alignItems: 'center',
-    borderColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 14,
+    backgroundColor: 'rgba(0, 0, 0, 0.62)',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 4,
+    padding: 4
+  },
+  modeOption: {
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6
+  },
+  modeOptionText: {
+    fontSize: 12,
+    fontWeight: '800'
+  },
+  modeOptionInactiveText: {
+    color: 'rgba(255,255,255,0.78)',
+    fontSize: 12,
+    fontWeight: '700'
+  },
+  titlePill: {
+    backgroundColor: 'rgba(0, 0, 0, 0.62)',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: 999,
+    borderWidth: 1,
+    maxWidth: '54%',
+    paddingHorizontal: 14,
+    paddingVertical: 7
+  },
+  titlePillText: {
+    color: '#FFFFFF',
+    fontSize: 12.5,
+    fontWeight: '800',
+    textAlign: 'center'
+  },
+  telemetryRow: {
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  telemetryPill: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.70)',
+    borderColor: 'rgba(255, 255, 255, 0.15)',
+    borderRadius: 999,
     borderWidth: 1,
     flexDirection: 'row',
     gap: 8,
-    overflow: 'hidden',
-    paddingHorizontal: 12,
-    paddingVertical: 8
+    maxWidth: '94%',
+    paddingHorizontal: 14,
+    paddingVertical: 6
   },
-  stripPillOuter: {
-    borderRadius: 16,
-    overflow: 'hidden'
+  emeraldPulseDot: {
+    backgroundColor: '#34D399',
+    borderRadius: 4,
+    height: 7,
+    width: 7
   },
-  stripPill: {
-    borderColor: 'rgba(255,255,255,0.08)',
+  telemetryText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '600'
+  },
+  spacer: {
+    flex: 1
+  },
+  bottomDeck: {
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingTop: 22,
+    zIndex: 20
+  },
+  sliderRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8
+  },
+  sliderPill: {
+    backgroundColor: 'rgba(255,255,255,0.10)',
+    borderColor: 'rgba(255,255,255,0.16)',
+    borderRadius: 999,
+    borderWidth: 1,
+    flex: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 4
+  },
+  eyeBtn: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.10)',
+    borderColor: 'rgba(255,255,255,0.16)',
+    borderRadius: 20,
+    borderWidth: 1,
+    height: 40,
+    justifyContent: 'center',
+    width: 40
+  },
+  shutterBar: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    paddingTop: 2
+  },
+  deckSquareBtn: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.10)',
+    borderColor: 'rgba(255,255,255,0.22)',
+    borderCurve: 'continuous',
     borderRadius: 16,
     borderWidth: 1,
-    overflow: 'hidden',
-    paddingHorizontal: 10,
-    paddingVertical: 8
-  },
-  fallback: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: 'center',
-    backgroundColor: CAMERA_FALLBACK_BACKGROUND,
+    height: 48,
     justifyContent: 'center',
-    paddingHorizontal: 28
+    width: 48
   },
-  fallbackTitle: {
-    color: colors.white,
-    fontSize: 20,
-    fontWeight: '900',
-    marginBottom: 8
-  },
-  fallbackBody: {
-    color: 'rgba(255,255,255,0.78)',
-    fontSize: 15,
-    textAlign: 'center'
-  },
-  settingsButton: {
-    backgroundColor: colors.primary,
-    borderRadius: radius.pill,
-    marginTop: 18,
-    paddingHorizontal: 18,
-    paddingVertical: 10
-  },
-  settingsButtonText: {
-    color: colors.white,
-    fontSize: 15,
-    fontWeight: '800'
-  },
-  shutterRow: {
-    alignItems: 'center',
-    flexDirection: 'row'
-  },
-  shutterSide: {
-    alignItems: 'center',
-    flex: 1,
-    justifyContent: 'center'
-  },
-  shutter: {
-    alignItems: 'center',
-    borderColor: colors.white,
-    borderRadius: 32,
-    borderWidth: 4,
-    height: 64,
-    justifyContent: 'center',
-    shadowColor: colors.darkCanvas,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.35,
-    shadowRadius: 16,
-    width: 64
-  },
-  shutterInner: {
-    backgroundColor: colors.white,
-    borderRadius: 24,
+  deckSquareSpacer: {
     height: 48,
     width: 48
   },
+  shutterOuter: {
+    alignItems: 'center',
+    borderRadius: 36,
+    borderWidth: 3,
+    height: 72,
+    justifyContent: 'center',
+    padding: 4,
+    width: 72
+  },
+  shutterInnerWhite: {
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 30,
+    height: '100%',
+    justifyContent: 'center',
+    width: '100%'
+  },
+  shutterCenterDot: {
+    borderRadius: 10,
+    height: 20,
+    width: 20
+  },
   pressed: {
-    opacity: 0.7
+    opacity: 0.74
+  },
+  shutterPressed: {
+    opacity: 0.85,
+    transform: [{ scale: 0.95 }]
   }
 });

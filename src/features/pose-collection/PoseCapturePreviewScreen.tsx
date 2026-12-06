@@ -1,19 +1,15 @@
 import { useState } from 'react';
-import { Alert, Image, Platform, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { BlurView } from 'expo-blur';
-import { LinearGradient } from 'expo-linear-gradient';
-import { CaretLeft } from 'phosphor-react-native';
+import { Alert, Image, StyleSheet, Text, View } from 'react-native';
 
 import { PhotoResultActionDock } from '../../components/common/PhotoResultActionDock';
 import { Screen } from '../../components/common/Screen';
-import { useNavBarTopInset } from '../../constants/layout';
-import { colors, radius } from '../../constants/theme';
+import { DoubleBezel } from '../../components/v3/DoubleBezel';
+import { SubHeader } from '../../components/v3/SubHeader';
+import { monoFont } from '../../constants/theme';
+import { useV3Theme } from '../../core/store/studioThemeStore';
 import { Pose } from '../../models/pose';
 import { saveImageToLibrary, shareImage } from '../../services/share/shareGuide';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
-
-const IMMERSIVE_BACKGROUND = '#05070B';
-const FLOAT_BOTTOM_PADDING = Platform.OS === 'ios' ? 28 : 16;
 
 interface Props {
   pose: Pose;
@@ -23,7 +19,7 @@ interface Props {
 }
 
 export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: Props) {
-  const navBarTopInset = useNavBarTopInset();
+  const { tokens, showToast } = useV3Theme();
   const [busy, setBusy] = useState(false);
 
   const handleRetake = () => {
@@ -38,9 +34,12 @@ export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: P
       await saveImageToLibrary(photoUri);
       void TrackingManager.flow.resultSaved('pose');
       void TrackingManager.pose.previewUsed(pose.id);
-      Alert.alert('Saved', 'Photo saved to your library.');
+      showToast('Saved photo to Library ✓');
     } catch (error) {
-      Alert.alert('Save failed', error instanceof Error ? error.message : 'Could not save this photo.');
+      Alert.alert(
+        'Save failed',
+        error instanceof Error ? error.message : 'Could not save this photo.'
+      );
     } finally {
       setBusy(false);
     }
@@ -54,7 +53,10 @@ export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: P
       void TrackingManager.flow.resultShared('pose');
       void TrackingManager.pose.previewUsed(pose.id);
     } catch (error) {
-      Alert.alert('Share failed', error instanceof Error ? error.message : 'Could not share this photo.');
+      Alert.alert(
+        'Share failed',
+        error instanceof Error ? error.message : 'Could not share this photo.'
+      );
     } finally {
       setBusy(false);
     }
@@ -62,55 +64,40 @@ export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: P
 
   return (
     <Screen scroll={false}>
-      <StatusBar barStyle="light-content" />
-      <View style={styles.root}>
-        <Image source={{ uri: photoUri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-
-        <LinearGradient
-          colors={['rgba(5,7,11,0.72)', 'rgba(5,7,11,0.2)', 'transparent']}
-          locations={[0, 0.65, 1]}
-          pointerEvents="none"
-          style={styles.topFade}
-        />
-        <LinearGradient
-          colors={['transparent', 'rgba(5,7,11,0.35)', 'rgba(5,7,11,0.95)']}
-          locations={[0, 0.45, 1]}
-          pointerEvents="none"
-          style={styles.bottomFade}
+      <View style={[styles.root, { backgroundColor: tokens.bg }]}>
+        <SubHeader
+          title="Pose Capture"
+          subtitle="SILHOUETTE MATCHED FRAME"
+          onBack={onBack}
         />
 
-        <View style={[styles.topBar, { top: navBarTopInset + 8 }]}>
-          <Pressable
-            accessibilityLabel="Go back"
-            accessibilityRole="button"
-            onPress={onBack}
-            style={({ pressed }) => [styles.roundButton, pressed && styles.pressed]}
-          >
-            <CaretLeft size={24} color={colors.white} weight="bold" />
-          </Pressable>
-          <Text style={styles.headerTitle} numberOfLines={1}>Your shot</Text>
-          <View style={styles.headerSpacer} />
+        <View style={styles.stageWrap}>
+          <DoubleBezel style={styles.bezel} coreStyle={styles.bezelCore}>
+            <View style={styles.imageClip}>
+              <Image source={{ uri: photoUri }} style={styles.image} resizeMode="cover" />
+              <View style={[styles.poseBadge, { backgroundColor: tokens.accent }]}>
+                <Text style={[styles.poseBadgeText, { color: tokens.onAccent }]}>
+                  POSE LOCK
+                </Text>
+              </View>
+            </View>
+            <View style={styles.metaRow}>
+              <Text numberOfLines={1} style={[styles.poseTitle, { color: tokens.text }]}>
+                {pose.title}
+              </Text>
+              <Text style={[styles.metaRight, { color: tokens.muted }]}>
+                Full Resolution
+              </Text>
+            </View>
+          </DoubleBezel>
         </View>
 
-        <View style={[styles.bottomChrome, { paddingBottom: FLOAT_BOTTOM_PADDING }]}>
-          <View style={styles.poseChipOuter}>
-            <BlurView intensity={42} tint="dark" style={styles.poseChip}>
-              <Text style={styles.poseChipText} numberOfLines={1}>{pose.title}</Text>
-            </BlurView>
-          </View>
-
-          <PhotoResultActionDock
-            variant="immersive"
-            busy={busy}
-            onRetake={handleRetake}
-            onSave={() => {
-              void handleSave();
-            }}
-            onShare={() => {
-              void handleShare();
-            }}
-          />
-        </View>
+        <PhotoResultActionDock
+          busy={busy}
+          onRetake={handleRetake}
+          onSave={() => void handleSave()}
+          onShare={() => void handleShare()}
+        />
       </View>
     </Screen>
   );
@@ -118,80 +105,64 @@ export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: P
 
 const styles = StyleSheet.create({
   root: {
-    backgroundColor: IMMERSIVE_BACKGROUND,
     flex: 1,
-    overflow: 'hidden'
+    justifyContent: 'space-between'
   },
-  topFade: {
-    height: 140,
-    left: 0,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-    zIndex: 1
-  },
-  bottomFade: {
-    bottom: 0,
-    height: '52%',
-    left: 0,
-    position: 'absolute',
-    right: 0,
-    zIndex: 1
-  },
-  topBar: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    left: 16,
-    position: 'absolute',
-    right: 16,
-    zIndex: 3
-  },
-  roundButton: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.42)',
-    borderRadius: 22,
-    height: 44,
-    justifyContent: 'center',
-    width: 44
-  },
-  headerTitle: {
-    color: colors.white,
+  stageWrap: {
     flex: 1,
-    fontSize: 20,
-    fontWeight: '900',
-    textAlign: 'center'
+    paddingBottom: 10,
+    paddingHorizontal: 16,
+    paddingTop: 4
   },
-  headerSpacer: {
-    width: 44
+  bezel: {
+    flex: 1
   },
-  bottomChrome: {
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-    right: 0,
-    zIndex: 3
+  bezelCore: {
+    flex: 1,
+    gap: 10,
+    padding: 8
   },
-  poseChipOuter: {
-    alignSelf: 'flex-start',
-    borderRadius: radius.pill,
-    marginBottom: 10,
-    marginHorizontal: 16,
-    overflow: 'hidden'
-  },
-  poseChip: {
-    borderColor: 'rgba(255,255,255,0.12)',
-    borderRadius: radius.pill,
-    borderWidth: 1,
+  imageClip: {
+    backgroundColor: '#000000',
+    borderCurve: 'continuous',
+    borderRadius: 16,
+    flex: 1,
     overflow: 'hidden',
-    paddingHorizontal: 14,
-    paddingVertical: 8
+    position: 'relative'
   },
-  poseChipText: {
-    color: colors.white,
-    fontSize: 12,
+  image: {
+    height: '100%',
+    width: '100%'
+  },
+  poseBadge: {
+    borderRadius: 8,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    position: 'absolute',
+    right: 12,
+    top: 12
+  },
+  poseBadgeText: {
+    fontFamily: monoFont,
+    fontSize: 10.5,
     fontWeight: '800'
   },
-  pressed: {
-    opacity: 0.7
+  metaRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingBottom: 4,
+    paddingHorizontal: 6
+  },
+  poseTitle: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '800',
+    marginRight: 8
+  },
+  metaRight: {
+    fontFamily: monoFont,
+    fontSize: 11.5,
+    fontWeight: '600'
   }
 });

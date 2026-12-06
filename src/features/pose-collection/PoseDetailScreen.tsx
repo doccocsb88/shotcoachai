@@ -1,10 +1,11 @@
-import { Image, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { PrimaryButton } from '../../components/common/PrimaryButton';
 import { Screen } from '../../components/common/Screen';
-import { colors, radius, spacing } from '../../constants/theme';
+import { DoubleBezel } from '../../components/v3/DoubleBezel';
+import { IslandButton } from '../../components/v3/IslandButton';
+import { SubHeader } from '../../components/v3/SubHeader';
+import { useV3Theme } from '../../core/store/studioThemeStore';
 import { Pose } from '../../models/pose';
-import { PoseDetailScreenHeader } from './components/PoseDetailScreenHeader';
 import { getCollectionById } from './poseCollectionCatalog';
 
 interface Props {
@@ -20,6 +21,7 @@ function chipLabel(value: string): string {
 
 export function PoseDetailScreen({ pose, onBack, onOpenCollection, onUsePose }: Props) {
   const { height: windowHeight } = useWindowDimensions();
+  const { tokens, cardShadow } = useV3Theme();
   const heroHeight = Math.min(280, Math.round(windowHeight * 0.34));
   const collection = pose.collectionId ? getCollectionById(pose.collectionId) : undefined;
   const breadcrumbLabel = collection
@@ -37,43 +39,100 @@ export function PoseDetailScreen({ pose, onBack, onOpenCollection, onUsePose }: 
 
   return (
     <Screen scroll={false}>
-      <View style={styles.root}>
-        <PoseDetailScreenHeader
+      <View style={[styles.root, { backgroundColor: tokens.bg }]}>
+        <SubHeader
           title={pose.title}
-          breadcrumbLabel={breadcrumbLabel}
+          subtitle={breadcrumbLabel.toUpperCase()}
           onBack={onBack}
-          onOpenCollection={onOpenCollection}
+          rightSlot={
+            onOpenCollection ? (
+              <Pressable
+                onPress={onOpenCollection}
+                style={[
+                  styles.collectionBtn,
+                  {
+                    backgroundColor: tokens.chipBg,
+                    borderColor: tokens.chipBorder
+                  }
+                ]}
+              >
+                <Text style={[styles.collectionBtnText, { color: tokens.accentText }]}>
+                  Collection
+                </Text>
+              </Pressable>
+            ) : undefined
+          }
         />
-        <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <View style={[styles.heroFrame, { height: heroHeight }]}>
-            <Image source={pose.browsingImage.source} style={styles.hero} resizeMode="cover" />
-          </View>
+
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
+          <DoubleBezel coreStyle={styles.bezelCore}>
+            <View style={[styles.heroFrame, { height: heroHeight }]}>
+              <Image source={pose.browsingImage.source} style={styles.hero} resizeMode="cover" />
+              {pose.overlayImage ? (
+                <Image
+                  source={pose.overlayImage.source}
+                  style={styles.heroOverlay}
+                  resizeMode="contain"
+                />
+              ) : null}
+            </View>
+          </DoubleBezel>
+
           <View style={styles.chipRow}>
             {chips.map(chip => (
-              <View key={chip} style={styles.chip}>
-                <Text style={styles.chipText}>{chip}</Text>
+              <View
+                key={chip}
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: tokens.accentSoft,
+                    borderColor: tokens.accentBorder
+                  }
+                ]}
+              >
+                <Text style={[styles.chipText, { color: tokens.accentText }]}>{chip}</Text>
               </View>
             ))}
           </View>
 
-          <Text style={styles.sectionTitle}>How to pose</Text>
-          <Text style={styles.sectionBody}>{pose.howToPose}</Text>
+          <View
+            style={[
+              styles.infoCard,
+              {
+                backgroundColor: tokens.card,
+                borderColor: tokens.cardBorder
+              },
+              cardShadow
+            ]}
+          >
+            <Text style={[styles.sectionTitle, { color: tokens.text }]}>How to pose</Text>
+            <Text style={[styles.sectionBody, { color: tokens.muted }]}>{pose.howToPose}</Text>
+          </View>
 
-          <Text style={styles.sectionTitle}>Camera</Text>
-          <Text style={styles.sectionBody}>{pose.cameraGuidance}</Text>
-
-          {pose.overlayImage ? (
-            <View style={styles.overlayPreviewWrap}>
-              <Text style={styles.sectionTitle}>Overlay guide</Text>
-              <View style={styles.overlayPreview}>
-                <Image source={pose.overlayImage.source} style={styles.overlayImage} resizeMode="contain" />
-              </View>
-            </View>
-          ) : null}
+          <View
+            style={[
+              styles.infoCard,
+              {
+                backgroundColor: tokens.card,
+                borderColor: tokens.cardBorder
+              },
+              cardShadow
+            ]}
+          >
+            <Text style={[styles.sectionTitle, { color: tokens.text }]}>Camera guidance</Text>
+            <Text style={[styles.sectionBody, { color: tokens.muted }]}>
+              {pose.cameraGuidance}
+            </Text>
+          </View>
         </ScrollView>
+
         <View style={styles.footer}>
-          <PrimaryButton
-            title={pose.overlayImage ? 'Use this pose' : 'Guide coming soon'}
+          <IslandButton
+            title={pose.overlayImage ? 'Open in Pose Camera' : 'Guide Coming Soon'}
             onPress={() => onUsePose(pose)}
             disabled={!pose.overlayImage}
           />
@@ -87,70 +146,79 @@ const styles = StyleSheet.create({
   root: {
     flex: 1
   },
+  collectionBtn: {
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 11,
+    paddingVertical: 6
+  },
+  collectionBtnText: {
+    fontSize: 12,
+    fontWeight: '700'
+  },
   scroll: {
     flex: 1
   },
   content: {
+    gap: 14,
     paddingBottom: 24,
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     paddingTop: 4
   },
+  bezelCore: {
+    padding: 8
+  },
   heroFrame: {
-    backgroundColor: colors.surfaceMuted,
-    borderRadius: radius.lg,
+    backgroundColor: '#000000',
+    borderCurve: 'continuous',
+    borderRadius: 16,
     overflow: 'hidden',
+    position: 'relative',
     width: '100%'
   },
   hero: {
     height: '100%',
     width: '100%'
   },
+  heroOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    height: '100%',
+    opacity: 0.9,
+    width: '100%'
+  },
   chipRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 16
+    gap: 7
   },
   chip: {
-    backgroundColor: colors.primaryLight,
-    borderRadius: radius.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 6
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 11,
+    paddingVertical: 5
   },
   chipText: {
-    color: colors.primary,
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '800'
   },
+  infoCard: {
+    borderCurve: 'continuous',
+    borderRadius: 20,
+    borderWidth: 1,
+    gap: 6,
+    padding: 14
+  },
   sectionTitle: {
-    color: colors.text,
-    fontSize: 16,
-    fontWeight: '900',
-    marginTop: 20
+    fontSize: 14,
+    fontWeight: '800'
   },
   sectionBody: {
-    color: colors.textMuted,
-    fontSize: 16,
-    lineHeight: 24,
-    marginTop: 6
-  },
-  overlayPreviewWrap: {
-    marginTop: 4
-  },
-  overlayPreview: {
-    backgroundColor: '#111827',
-    borderRadius: radius.md,
-    height: 160,
-    marginTop: 10,
-    overflow: 'hidden'
-  },
-  overlayImage: {
-    height: '100%',
-    width: '100%'
+    fontSize: 13.5,
+    lineHeight: 19.5
   },
   footer: {
-    paddingBottom: spacing.lg,
-    paddingHorizontal: 20,
+    paddingBottom: 24,
+    paddingHorizontal: 16,
     paddingTop: 8
   }
 });

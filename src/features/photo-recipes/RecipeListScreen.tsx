@@ -1,9 +1,15 @@
-import { useEffect, useState } from 'react';
-import { FlatList, ImageBackground, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppScreenHeader } from '../../components/common/AppScreenHeader';
 import { Screen } from '../../components/common/Screen';
-import { colors, radius } from '../../constants/theme';
+import { FloatingBottomDock, type V3DockTab } from '../../components/v3/FloatingBottomDock';
+import {
+  matchesRecipeFilterTab,
+  type RecipeFilterTab
+} from '../../components/v3/recipeUiHelpers';
+import { SubHeader } from '../../components/v3/SubHeader';
+import { useV3Theme } from '../../core/store/studioThemeStore';
 import { PhotoRecipe } from '../../models/photoRecipe';
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
@@ -13,11 +19,28 @@ interface Props {
   onBack: () => void;
   onSelectRecipe: (recipe: PhotoRecipe) => void;
   onOpenPaywall: () => void;
+  onOpenCoachCamera?: () => void;
+  onSelectDockTab?: (tab: V3DockTab) => void;
 }
 
+const FILTER_TABS: Array<{ id: RecipeFilterTab; label: string }> = [
+  { id: 'all', label: `All ${PHOTO_RECIPES.length}` },
+  { id: 'daylight', label: 'Daylight' },
+  { id: 'portrait', label: 'Portrait' },
+  { id: 'night', label: 'Night' },
+  { id: 'street', label: 'Street' }
+];
 
-export function RecipeListScreen({ onBack, onSelectRecipe, onOpenPaywall }: Props) {
-  const [accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
+export function RecipeListScreen({
+  onBack,
+  onSelectRecipe,
+  onOpenCoachCamera,
+  onSelectDockTab
+}: Props) {
+  const insets = useSafeAreaInsets();
+  const { tokens } = useV3Theme();
+  const [_accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
+  const [activeCat, setActiveCat] = useState<RecipeFilterTab>('all');
 
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
@@ -25,20 +48,70 @@ export function RecipeListScreen({ onBack, onSelectRecipe, onOpenPaywall }: Prop
     return unsubscribe;
   }, []);
 
-  const handleSelectRecipe = (recipe: PhotoRecipe) => {
-    if (!UserManager.canUseRecipe(recipe.id)) {
-      onOpenPaywall();
-      return;
-    }
-    onSelectRecipe(recipe);
-  };
+  const filteredRecipes = useMemo(
+    () => PHOTO_RECIPES.filter(r => matchesRecipeFilterTab(r, activeCat)),
+    [activeCat]
+  );
+
+  const bottomPad = Math.max(insets.bottom, 12) + 96;
 
   return (
     <Screen scroll={false}>
-      <View style={styles.root}>
-        <AppScreenHeader title="Photo Recipes" onBack={onBack} />
+      <View style={[styles.root, { backgroundColor: tokens.bg }]}>
+        <SubHeader
+          title="Film Simulations"
+          subtitle={`${PHOTO_RECIPES.length} OPTICAL PROFILES`}
+          onBack={onBack}
+        />
+
+        {/* Category Filter Pills */}
+        <View style={styles.filterBarWrap}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filterRow}
+          >
+            {FILTER_TABS.map(tab => {
+              const active = activeCat === tab.id;
+              return (
+                <Pressable
+                  key={tab.id}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => setActiveCat(tab.id)}
+                  style={({ pressed }) => [
+                    styles.filterPill,
+                    active
+                      ? {
+                          backgroundColor: tokens.accent,
+                          borderColor: tokens.accent
+                        }
+                      : {
+                          backgroundColor: tokens.chipBg,
+                          borderColor: tokens.chipBorder
+                        },
+                    pressed && styles.pressed
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.filterPillText,
+                      {
+                        color: active ? tokens.onAccent : tokens.muted,
+                        fontWeight: active ? '800' : '600'
+                      }
+                    ]}
+                  >
+                    {tab.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </View>
+
         <FlatList
-          data={PHOTO_RECIPES}
+          data={filteredRecipes}
           keyExtractor={item => item.id}
           numColumns={2}
           columnWrapperStyle={styles.recipeGridRow}
@@ -46,41 +119,70 @@ export function RecipeListScreen({ onBack, onSelectRecipe, onOpenPaywall }: Prop
             <RecipeCard
               recipe={item}
               isLocked={!UserManager.canUseRecipe(item.id)}
-              onPress={() => handleSelectRecipe(item)}
+              onPress={() => onSelectRecipe(item)}
               style={styles.gridItem}
             />
           )}
           style={styles.scroll}
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[styles.content, { paddingBottom: bottomPad }]}
           keyboardShouldPersistTaps="handled"
-          nestedScrollEnabled
           showsVerticalScrollIndicator={false}
         />
+
+        {onSelectDockTab && onOpenCoachCamera ? (
+          <FloatingBottomDock
+            activeTab="films"
+            onSelectTab={onSelectDockTab}
+            onPressShutter={onOpenCoachCamera}
+          />
+        ) : null}
       </View>
     </Screen>
   );
 }
 
-
 const styles = StyleSheet.create({
   root: {
     flex: 1
+  },
+  filterBarWrap: {
+    paddingBottom: 6,
+    paddingTop: 2
+  },
+  filterRow: {
+    gap: 6,
+    paddingHorizontal: 16
+  },
+  filterPill: {
+    alignItems: 'center',
+    borderRadius: 999,
+    borderWidth: 1,
+    justifyContent: 'center',
+    minHeight: 34,
+    paddingHorizontal: 13,
+    paddingVertical: 5
+  },
+  filterPillText: {
+    fontSize: 12
   },
   scroll: {
     flex: 1
   },
   content: {
-    paddingBottom: 28,
     paddingHorizontal: 16,
-    paddingTop: 14
+    paddingTop: 8
   },
   recipeGridRow: {
-    gap: 12,
+    gap: 10,
     justifyContent: 'space-between',
-    marginBottom: 12
+    marginBottom: 10
   },
   gridItem: {
     flex: 1,
-    maxWidth: '48.5%'
+    maxWidth: '48.6%'
+  },
+  pressed: {
+    opacity: 0.75,
+    transform: [{ scale: 0.97 }]
   }
 });

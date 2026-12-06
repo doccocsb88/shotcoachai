@@ -6,14 +6,20 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
   useWindowDimensions,
   View
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors, radius, shadows } from '../../constants/theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { DoubleBezel } from '../../components/v3/DoubleBezel';
+import { IslandButton } from '../../components/v3/IslandButton';
+import { useNavBarTopInset } from '../../constants/layout';
+import { monoFont } from '../../constants/theme';
+import { useV3Theme } from '../../core/store/studioThemeStore';
+import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { prepareAdsTrackingForOnboarding } from '../../services/ads/mobileAds';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 
@@ -26,6 +32,7 @@ interface Props {
 }
 
 interface OnboardingPage {
+  step: string;
   title: string;
   subtitle: string;
   hero: ReturnType<typeof require>;
@@ -33,27 +40,34 @@ interface OnboardingPage {
 
 const ONBOARDING_PAGES: OnboardingPage[] = [
   {
-    title: 'Live coaching with pose references',
-    subtitle: 'Get framing cues and AI pose ideas right in your camera while you shoot.',
+    step: '01 / 03',
+    title: 'Live camera coaching while you shoot',
+    subtitle:
+      'Real-time horizon, framing, and angle cues right inside your optical viewfinder.',
     hero: HERO_PAGE_1
   },
   {
-    title: 'Browse pose collections',
-    subtitle: 'Explore curated pose demos and match your shot to an on-screen outline.',
+    step: '02 / 03',
+    title: 'Match 120+ solo & couple silhouettes',
+    subtitle:
+      'Overlay clean pose guides onto your live camera so nobody ever feels awkward.',
     hero: HERO_PAGE_2
   },
   {
-    title: 'Photo Recipes for consistent looks',
-    subtitle: 'Pick a recipe mood and apply a polished grade while keeping your composition and identity.',
+    step: '03 / 03',
+    title: `${PHOTO_RECIPES.length} optical film stocks, identity locked`,
+    subtitle:
+      'Apply authentic Classic Neg & Kodachrome tones without altering faces or poses.',
     hero: HERO_PAGE_3
   }
 ];
 
-const bottomSafePadding = Platform.select({ ios: 28, android: 16, default: 16 }) ?? 16;
-const statusBarInset = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0;
-
 export function OnboardingScreen({ onDone }: Props) {
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const topInset = useNavBarTopInset();
+  const insets = useSafeAreaInsets();
+  const { tokens } = useV3Theme();
+
   const scrollRef = useRef<ScrollView>(null);
   const [pageIndex, setPageIndex] = useState(0);
 
@@ -67,22 +81,27 @@ export function OnboardingScreen({ onDone }: Props) {
     void TrackingManager.onboarding.pageViewed(pageIndex, ONBOARDING_PAGES.length);
   }, [pageIndex]);
 
+  const isIpad = Platform.OS === 'ios' && windowWidth >= 768;
+  const horizontalPadding = isIpad ? 140 : 16;
+  const stageWidth = Math.max(240, windowWidth - horizontalPadding * 2 - 28);
+  const stageHeight = Math.min(Math.max(windowHeight * 0.46, 300), 460);
+
   const goToPage = useCallback(
     (index: number) => {
       const clamped = Math.max(0, Math.min(ONBOARDING_PAGES.length - 1, index));
-      scrollRef.current?.scrollTo({ x: clamped * windowWidth, animated: true });
+      scrollRef.current?.scrollTo({ x: clamped * stageWidth, animated: true });
       setPageIndex(clamped);
     },
-    [windowWidth]
+    [stageWidth]
   );
 
   const onScrollEnd = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
       const x = e.nativeEvent.contentOffset.x;
-      const next = Math.round(x / windowWidth);
+      const next = Math.round(x / stageWidth);
       setPageIndex(Math.max(0, Math.min(ONBOARDING_PAGES.length - 1, next)));
     },
-    [windowWidth]
+    [stageWidth]
   );
 
   const handleContinue = useCallback(() => {
@@ -93,90 +112,128 @@ export function OnboardingScreen({ onDone }: Props) {
     goToPage(pageIndex + 1);
   }, [goToPage, onDone, pageIndex]);
 
-  const isIpad = Platform.OS === 'ios' && windowWidth >= 768;
-  const horizontalPadding = isIpad ? 180 : Math.min(28, Math.max(20, windowWidth * 0.06));
-  const continueButtonWidth = isIpad ? Math.min(windowWidth * 0.5, 680) : undefined;
-  const heroHeight = Math.min(Math.max(windowHeight * 0.62, 440), 620);
-  const heroFadeHeight = Math.max(96, Math.round(heroHeight * 0.18));
-  const skipTop = statusBarInset + (Platform.OS === 'ios' ? 12 : 8);
-  const activePage = ONBOARDING_PAGES[pageIndex];
+  const activePage = ONBOARDING_PAGES[pageIndex] ?? ONBOARDING_PAGES[0];
 
   return (
-    <View style={styles.safe}>
-      <Pressable
-        accessibilityRole="button"
-        onPress={onDone}
-        style={({ pressed }) => [styles.skipButton, { right: horizontalPadding, top: skipTop }, pressed && styles.pressed]}
-      >
-        <Text style={styles.skipText}>Skip</Text>
-      </Pressable>
-
-      <View style={styles.column}>
-        <ScrollView
-          ref={scrollRef}
-          horizontal
-          pagingEnabled
-          showsHorizontalScrollIndicator={false}
-          style={[styles.horizontalPager, { height: heroHeight }]}
-          onMomentumScrollEnd={onScrollEnd}
+    <View
+      style={[
+        styles.root,
+        {
+          backgroundColor: tokens.bg,
+          paddingBottom: Math.max(insets.bottom, 20),
+          paddingHorizontal: horizontalPadding,
+          paddingTop: topInset + 8
+        }
+      ]}
+    >
+      {/* Top Row: Step Pill + Skip */}
+      <View style={styles.topRow}>
+        <View
+          style={[
+            styles.stepPill,
+            {
+              backgroundColor: tokens.accentSoft,
+              borderColor: tokens.accentBorder
+            }
+          ]}
         >
-          {ONBOARDING_PAGES.map((page) => (
-            <View key={page.title} style={[styles.heroPage, { width: windowWidth, height: heroHeight }]}>
-              <Image
-                source={page.hero}
-                style={[
-                  styles.heroImage,
-                  isIpad ? { marginHorizontal: horizontalPadding, borderRadius: radius.lg } : null
-                ]}
-                resizeMode="cover"
-              />
-              <LinearGradient
-                colors={['rgba(246, 245, 241, 0)', colors.background]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 0, y: 1 }}
-                style={[styles.heroFade, { height: heroFadeHeight }]}
-                pointerEvents="none"
-              />
-            </View>
-          ))}
-        </ScrollView>
+          <Text style={[styles.stepPillText, { color: tokens.accentText }]}>
+            {activePage.step}
+          </Text>
+        </View>
 
-        <View style={styles.contentArea}>
-          <View style={[styles.copyBlock, { paddingHorizontal: horizontalPadding }]}>
-            <Text style={styles.title}>{activePage.title}</Text>
-            <Text style={styles.subtitle}>{activePage.subtitle}</Text>
-          </View>
+        <Pressable
+          accessibilityRole="button"
+          onPress={onDone}
+          style={({ pressed }) => [
+            styles.skipPill,
+            {
+              backgroundColor: tokens.chipBg,
+              borderColor: tokens.chipBorder
+            },
+            pressed && styles.pressed
+          ]}
+        >
+          <Text style={[styles.skipText, { color: tokens.text }]}>Skip</Text>
+        </Pressable>
+      </View>
 
-          <View style={styles.contentSpacer} />
-
-          <View
-            style={[
-              styles.footerPanel,
-              { paddingBottom: Math.max(12, bottomSafePadding), paddingHorizontal: horizontalPadding }
-            ]}
+      {/* Double-Bezel Hero Pager */}
+      <DoubleBezel coreStyle={styles.bezelCore}>
+        <View style={[styles.stageClip, { height: stageHeight }]}>
+          <ScrollView
+            ref={scrollRef}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={onScrollEnd}
           >
-            <View style={styles.dotsRow}>
-              {ONBOARDING_PAGES.map((_, i) => (
-                <Pressable key={i} onPress={() => goToPage(i)} style={styles.dotHit}>
-                  <View style={[styles.dot, i === pageIndex ? styles.dotActive : styles.dotInactive]} />
-                </Pressable>
-              ))}
-            </View>
+            {ONBOARDING_PAGES.map(page => (
+              <View
+                key={page.step}
+                style={{ width: stageWidth, height: stageHeight }}
+              >
+                <Image
+                  source={page.hero}
+                  style={styles.heroImage}
+                  resizeMode="cover"
+                />
+                <LinearGradient
+                  colors={['transparent', 'rgba(0,0,0,0.68)']}
+                  locations={[0.45, 1]}
+                  pointerEvents="none"
+                  style={StyleSheet.absoluteFill}
+                />
+              </View>
+            ))}
+          </ScrollView>
+        </View>
+      </DoubleBezel>
 
-            <Pressable
-              onPress={handleContinue}
-              style={({ pressed }) => [
-                styles.continueBtn,
-                isIpad && styles.continueBtnIpad,
-                continueButtonWidth ? { width: continueButtonWidth } : null,
-                pressed && styles.pressed
-              ]}
-            >
-              <Text style={styles.continueBtnText}>
-                {pageIndex === ONBOARDING_PAGES.length - 1 ? 'Get Started' : 'Next'}
-              </Text>
-            </Pressable>
+      {/* Copy & Thumb-Zone Footer */}
+      <View style={styles.bottomBlock}>
+        <View style={styles.copyBlock}>
+          <Text style={[styles.title, { color: tokens.text }]}>
+            {activePage.title}
+          </Text>
+          <Text style={[styles.subtitle, { color: tokens.muted }]}>
+            {activePage.subtitle}
+          </Text>
+        </View>
+
+        <View style={styles.footerRow}>
+          <View style={styles.dotsRow}>
+            {ONBOARDING_PAGES.map((_, idx) => {
+              const active = idx === pageIndex;
+              return (
+                <Pressable
+                  key={idx}
+                  accessibilityLabel={`Slide ${idx + 1}`}
+                  accessibilityRole="button"
+                  hitSlop={8}
+                  onPress={() => goToPage(idx)}
+                  style={[
+                    styles.dot,
+                    active
+                      ? {
+                          backgroundColor: tokens.accent,
+                          width: 24
+                        }
+                      : {
+                          backgroundColor: tokens.chipBorder,
+                          width: 8
+                        }
+                  ]}
+                />
+              );
+            })}
           </View>
+
+          <IslandButton
+            title={pageIndex < ONBOARDING_PAGES.length - 1 ? 'Continue' : 'Enter Studio'}
+            onPress={handleContinue}
+            style={styles.ctaButton}
+          />
         </View>
       </View>
     </View>
@@ -184,116 +241,85 @@ export function OnboardingScreen({ onDone }: Props) {
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    backgroundColor: colors.background,
-    flex: 1
+  root: {
+    flex: 1,
+    justifyContent: 'space-between'
   },
-  skipButton: {
-    backgroundColor: 'rgba(255, 255, 255, 0.88)',
-    borderRadius: radius.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    position: 'absolute',
-    zIndex: 10
+  topRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between'
+  },
+  stepPill: {
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 11,
+    paddingVertical: 5
+  },
+  stepPillText: {
+    fontFamily: monoFont,
+    fontSize: 11.5,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '800'
+  },
+  skipPill: {
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 13,
+    paddingVertical: 5
   },
   skipText: {
-    color: colors.textMuted,
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: '700'
   },
-  column: {
-    flex: 1
+  bezelCore: {
+    padding: 8
   },
-  horizontalPager: {
-    flexGrow: 0
-  },
-  heroPage: {
-    overflow: 'hidden',
-    position: 'relative'
+  stageClip: {
+    backgroundColor: '#000000',
+    borderCurve: 'continuous',
+    borderRadius: 17,
+    overflow: 'hidden'
   },
   heroImage: {
     height: '100%',
     width: '100%'
   },
-  heroFade: {
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-    right: 0
+  bottomBlock: {
+    gap: 18
   },
   copyBlock: {
-    alignItems: 'center',
-    paddingBottom: 4,
-    paddingHorizontal: 6,
-    paddingTop: 6
+    gap: 8
   },
   title: {
-    color: colors.text,
-    fontSize: 28,
+    fontSize: 23,
     fontWeight: '800',
     letterSpacing: -0.6,
-    lineHeight: 32,
-    textAlign: 'center'
+    lineHeight: 27
   },
   subtitle: {
-    color: colors.textMuted,
-    fontSize: 15,
-    fontWeight: '600',
-    lineHeight: 22,
-    marginTop: 10,
-    textAlign: 'center'
+    fontSize: 13.5,
+    lineHeight: 19.5
   },
-  contentArea: {
-    flex: 1
-  },
-  contentSpacer: {
-    flex: 1,
-    minHeight: 8
-  },
-  footerPanel: {
-    flexGrow: 0
+  footerRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 14,
+    justifyContent: 'space-between'
   },
   dotsRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 8,
-    justifyContent: 'center',
-    paddingBottom: 16,
-    paddingTop: 8
-  },
-  dotHit: {
-    padding: 6
+    gap: 6
   },
   dot: {
     borderRadius: 999,
-    height: 8,
-    width: 8
+    height: 8
   },
-  dotActive: {
-    backgroundColor: colors.primary,
-    width: 24
-  },
-  dotInactive: {
-    backgroundColor: '#D5D2C8'
-  },
-  continueBtn: {
-    alignItems: 'center',
-    backgroundColor: colors.primary,
-    borderRadius: radius.pill,
-    justifyContent: 'center',
-    minHeight: 56,
-    ...shadows.button
-  },
-  continueBtnIpad: {
-    alignSelf: 'center',
-    paddingHorizontal: 36
-  },
-  continueBtnText: {
-    color: colors.white,
-    fontSize: 17,
-    fontWeight: '800'
+  ctaButton: {
+    minWidth: 168
   },
   pressed: {
-    opacity: 0.9
+    opacity: 0.72
   }
 });

@@ -107,7 +107,7 @@ target 'AIPhotoCoach' do
     fmt_base_header = File.join(__dir__, 'Pods/fmt/include/fmt/base.h')
     if File.exist?(fmt_base_header)
       header_contents = File.read(fmt_base_header)
-      unless header_contents.include?('Allow Xcode 26 builds to force this off')
+      unless header_contents.include?('#ifndef FMT_USE_CONSTEVAL')
         header_contents.sub!(
           "// Detect consteval, C++20 constexpr extensions and std::is_constant_evaluated.\n",
           "// Detect consteval, C++20 constexpr extensions and std::is_constant_evaluated.\n#ifndef FMT_USE_CONSTEVAL\n"
@@ -116,6 +116,7 @@ target 'AIPhotoCoach' do
           "#  define FMT_USE_CONSTEVAL 0\n#endif\n#if FMT_USE_CONSTEVAL",
           "#  define FMT_USE_CONSTEVAL 0\n#endif\n#endif\n#if FMT_USE_CONSTEVAL"
         )
+        File.chmod(0o644, fmt_base_header) unless File.writable?(fmt_base_header)
         File.write(fmt_base_header, header_contents)
       end
     end

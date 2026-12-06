@@ -1,15 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { BlurView } from 'expo-blur';
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View
+} from 'react-native';
+import { X } from 'phosphor-react-native';
 
 import { BeforeAfterSlider } from '../../components/beforeAfter/BeforeAfterSlider';
 import { PhotoResultActionDock } from '../../components/common/PhotoResultActionDock';
-import {
-  ChevronLeftIcon,
-  XIcon
-} from '../../components/icons/ResultActionIcons';
 import { Screen } from '../../components/common/Screen';
-import { colors, radius, shadows, typography } from '../../constants/theme';
+import { DoubleBezel } from '../../components/v3/DoubleBezel';
+import { getRecipeStockLabel } from '../../components/v3/recipeUiHelpers';
+import { SubHeader } from '../../components/v3/SubHeader';
+import { monoFont } from '../../constants/theme';
+import { useAnalysisStore } from '../../core/store/analysisStore';
+import { useV3Theme } from '../../core/store/studioThemeStore';
 import {
   AnalysisResult,
   createGeneratedHistoryResult,
@@ -18,22 +29,29 @@ import {
   mergeSuggestionGeneration
 } from '../../models/analysis';
 import { PHOTO_AI_TOOLS, PhotoAiToolId } from '../../models/photoAiTool';
+import {
+  applyRecipeWithBackend,
+  generateToolEditedImageWithBackend,
+  isBackendApiError
+} from '../../services/api/shotCoachBackendService';
 import { generateEditedImage } from '../../services/openai/generateImage';
-import { saveImageToLibrary, shareImage } from '../../services/share/shareGuide';
-import { useAnalysisStore } from '../../core/store/analysisStore';
-import { UserManager } from '../../services/user/UserManager';
-import { TrackingManager, TrackingFlowType } from '../../services/tracking/TrackingManager';
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
-import { RecipeDetailScreen } from '../photo-recipes/RecipeDetailScreen';
-import { applyRecipeWithBackend, generateToolEditedImageWithBackend, isBackendApiError } from '../../services/api/shotCoachBackendService';
+import { saveImageToLibrary, shareImage } from '../../services/share/shareGuide';
+import { TrackingFlowType, TrackingManager } from '../../services/tracking/TrackingManager';
+import { UserManager } from '../../services/user/UserManager';
 import { withTimeout } from '../../utils/async';
+import { RecipeDetailScreen } from '../photo-recipes/RecipeDetailScreen';
 
 const IMAGE_GENERATION_TIMEOUT_MS = 300_000;
-const GENERATE_EDIT_ERROR_MESSAGE = 'We could not create your AI edit right now. Please check your connection and try again.';
+const GENERATE_EDIT_ERROR_MESSAGE =
+  'We could not create your AI edit right now. Please check your connection and try again.';
 
-function getDirectToolId(analysisId: string): PhotoAiToolId | undefined {
+type DirectBackendToolId = Exclude<PhotoAiToolId, 'ai_coach' | 'photo_recipe'>;
+
+function getDirectToolId(analysisId: string): DirectBackendToolId | undefined {
   if (!analysisId.startsWith('direct:')) return undefined;
   const toolId = analysisId.split(':')[1] as PhotoAiToolId | undefined;
+  if (!toolId || toolId === 'ai_coach' || toolId === 'photo_recipe') return undefined;
   return PHOTO_AI_TOOLS.some(tool => tool.id === toolId) ? toolId : undefined;
 }
 
@@ -42,7 +60,6 @@ function getGenerationToolId(result: AnalysisResult): PhotoAiToolId {
   if (flowType === 'photoRecipe') {
     return 'photo_recipe';
   }
-
   return getDirectToolId(result.analysisId) ?? 'ai_coach';
 }
 
@@ -67,6 +84,8 @@ export function GeneratedResultScreen({
   openedFromHistory = false,
   canReturnToAnalysis = true
 }: Props) {
+  const { tokens, cardShadow, showToast } = useV3Theme();
+
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedImageUri, setGeneratedImageUri] = useState<string | null>(null);
   const [generationError, setGenerationError] = useState<string | null>(null);
@@ -77,27 +96,40 @@ export function GeneratedResultScreen({
   const activeGenerationKeyRef = useRef<string | null>(null);
   const generationAbortRef = useRef<AbortController | null>(null);
 
+  const setCurrentResult = useAnalysisStore(state => state.setCurrentResult);
+  const addRecentResult = useAnalysisStore(state => state.addRecentResult);
+  const coachPreferences = useAnalysisStore(state => state.coachPreferences);
+
+  const flowType = getFlowType(result);
+  const trackingFlowType: TrackingFlowType =
+    flowType === 'aiCoach'
+      ? 'ai_coach'
+      : flowType === 'editingTool'
+        ? 'editing_tool'
+        : 'photo_recipe';
+  const isDirectToolResult = flowType === 'editingTool';
+  const isPhotoRecipeResult = flowType === 'photoRecipe';
+  const directToolId = getDirectToolId(result.analysisId);
+  const generationToolId = getGenerationToolId(result);
+
+  const targetAnalysisId =
+    result.sourceAnalysisId &&
+    (result.sourceAnalysisId.startsWith('recipe:') ||
+      result.sourceAnalysisId.startsWith('direct:'))
+      ? result.sourceAnalysisId
+      : result.analysisId;
+  const recipeId =
+    isPhotoRecipeResult && targetAnalysisId.startsWith('recipe:')
+      ? targetAnalysisId.split(':')[1]
+      : undefined;
+  const recipe = recipeId ? PHOTO_RECIPES.find(r => r.id === recipeId) : undefined;
+
   const startGeneration = (targetSuggestionIndex: number) => {
     generationAbortRef.current?.abort();
     const abortController = new AbortController();
     generationAbortRef.current = abortController;
     void generateSuggestion(targetSuggestionIndex, abortController.signal);
   };
-
-  const setCurrentResult = useAnalysisStore(state => state.setCurrentResult);
-  const addRecentResult = useAnalysisStore(state => state.addRecentResult);
-  const coachPreferences = useAnalysisStore(state => state.coachPreferences);
-  const flowType = getFlowType(result);
-  const trackingFlowType: TrackingFlowType =
-    flowType === 'aiCoach' ? 'ai_coach' : flowType === 'editingTool' ? 'editing_tool' : 'photo_recipe';
-  const isDirectToolResult = flowType === 'editingTool';
-  const isPhotoRecipeResult = flowType === 'photoRecipe';
-  const directToolId = getDirectToolId(result.analysisId);
-  const generationToolId = getGenerationToolId(result);
-
-  const targetAnalysisId = result.sourceAnalysisId && (result.sourceAnalysisId.startsWith('recipe:') || result.sourceAnalysisId.startsWith('direct:')) ? result.sourceAnalysisId : result.analysisId;
-  const recipeId = isPhotoRecipeResult && targetAnalysisId.startsWith('recipe:') ? targetAnalysisId.split(':')[1] : undefined;
-  const recipe = recipeId ? PHOTO_RECIPES.find(r => r.id === recipeId) : undefined;
 
   useEffect(() => {
     setGenerationError(null);
@@ -123,10 +155,10 @@ export function GeneratedResultScreen({
     };
   }, [result.analysisId, suggestionIndex]);
 
-  const generateSuggestion = async (suggestionIndex: number, signal?: AbortSignal) => {
-    const selected = result.suggestions[suggestionIndex];
+  const generateSuggestion = async (targetIdx: number, signal?: AbortSignal) => {
+    const selected = result.suggestions[targetIdx];
     if (!selected) return;
-    const stored = getStoredGenerationUri(result, suggestionIndex);
+    const stored = getStoredGenerationUri(result, targetIdx);
     setGenerationError(null);
     setRetrySuggestionIndex(null);
     if (stored) {
@@ -143,12 +175,13 @@ export function GeneratedResultScreen({
       setIsGenerating(true);
       void TrackingManager.flow.generationStarted({
         flow_type: trackingFlowType,
-        suggestion_index: suggestionIndex,
+        suggestion_index: targetIdx,
         analysis_id: result.analysisId
       });
+
       let uri: string;
       if (flowType === 'aiCoach' && result.analysisId.startsWith('direct_coach:')) {
-        const coachMode = result.analysisId.split(':')[1] as any;
+        const coachMode = result.analysisId.split(':')[1] as never;
         const { DirectCoachService } = require('../../services/coach/DirectCoachService');
         uri = await withTimeout(
           DirectCoachService.generateCoachImage(
@@ -160,86 +193,86 @@ export function GeneratedResultScreen({
           IMAGE_GENERATION_TIMEOUT_MS,
           'The AI edit is taking too long. Please check your connection and try again.'
         );
+      } else if (flowType === 'photoRecipe' && recipe) {
+        uri = await withTimeout(
+          applyRecipeWithBackend({
+            recipe,
+            originalImageUri: result.originalImageUri,
+            originalImageMimeType: result.originalImageMimeType,
+            signal
+          }).then(item => item.generatedImageUri),
+          IMAGE_GENERATION_TIMEOUT_MS,
+          'The AI edit is taking too long. Please check your connection and try again.'
+        );
+      } else if (isDirectToolResult && directToolId) {
+        const instruction = selected.changes
+          .find(change => change.startsWith('User instruction: '))
+          ?.replace('User instruction: ', '');
+        uri = await withTimeout(
+          generateToolEditedImageWithBackend({
+            toolId: directToolId,
+            instruction,
+            originalImageUri: result.originalImageUri,
+            originalImageMimeType: result.originalImageMimeType,
+            signal
+          }).then(item => item.generatedImageUri),
+          IMAGE_GENERATION_TIMEOUT_MS,
+          'The AI edit is taking too long. Please check your connection and try again.'
+        );
       } else {
-        if (flowType === 'photoRecipe' && recipe) {
-          uri = await withTimeout(
-            applyRecipeWithBackend({
-              recipe,
-              originalImageUri: result.originalImageUri,
-              originalImageMimeType: result.originalImageMimeType,
-              signal
-            }).then(item => item.generatedImageUri),
-            IMAGE_GENERATION_TIMEOUT_MS,
-            'The AI edit is taking too long. Please check your connection and try again.'
-          );
-        } else if (isDirectToolResult && directToolId && directToolId !== 'photo_recipe') {
-          const instruction = selected.changes.find(change => change.startsWith('User instruction: '))?.replace('User instruction: ', '');
-          uri = await withTimeout(
-            generateToolEditedImageWithBackend({
-              toolId: directToolId,
-              instruction,
-              originalImageUri: result.originalImageUri,
-              originalImageMimeType: result.originalImageMimeType,
-              signal
-            }).then(item => item.generatedImageUri),
-            IMAGE_GENERATION_TIMEOUT_MS,
-            'The AI edit is taking too long. Please check your connection and try again.'
-          );
-        } else {
-          uri = await withTimeout(
-            generateEditedImage(
-              selected.image_prompt,
-              result.originalImageUri,
-              result.originalImageMimeType,
-              generationToolId
-            ),
-            IMAGE_GENERATION_TIMEOUT_MS,
-            'The AI edit is taking too long. Please check your connection and try again.'
-          );
-        }
+        uri = await withTimeout(
+          generateEditedImage(
+            selected.image_prompt,
+            result.originalImageUri,
+            result.originalImageMimeType,
+            generationToolId
+          ),
+          IMAGE_GENERATION_TIMEOUT_MS,
+          'The AI edit is taking too long. Please check your connection and try again.'
+        );
       }
 
       setGeneratedImageUri(uri);
 
       if (isDirectToolResult && directToolId) {
         void UserManager.trackAiToolUsed(directToolId);
-      } else if (isPhotoRecipeResult) {
-        if (recipeId) {
-          void UserManager.trackRecipeUsed(recipeId);
-        }
+      } else if (isPhotoRecipeResult && recipeId) {
+        void UserManager.trackRecipeUsed(recipeId);
       }
 
-      const updatedResult = mergeSuggestionGeneration(result, suggestionIndex, uri);
-      const historyResult = createGeneratedHistoryResult(updatedResult, suggestionIndex, uri);
+      const updatedResult = mergeSuggestionGeneration(result, targetIdx, uri);
+      const historyResult = createGeneratedHistoryResult(updatedResult, targetIdx, uri);
       setCurrentResult(updatedResult);
       await addRecentResult(historyResult);
       void TrackingManager.flow.generationCompleted({
         flow_type: trackingFlowType,
-        suggestion_index: suggestionIndex,
+        suggestion_index: targetIdx,
         analysis_id: result.analysisId
       });
     } catch (error) {
-      if (signal?.aborted || (isBackendApiError(error) && error.status === 0 && error.message === 'Request aborted.')) {
+      if (
+        signal?.aborted ||
+        (isBackendApiError(error) && error.status === 0 && error.message === 'Request aborted.')
+      ) {
         return;
       }
 
       console.warn('[ShotCoach][Result][generation-error]', {
         analysisId: result.analysisId,
         flowType,
-        suggestionIndex,
+        suggestionIndex: targetIdx,
         toolId: directToolId ?? generationToolId,
         recipeId,
-        message: error instanceof Error ? error.message : String(error),
-        error
+        message: error instanceof Error ? error.message : String(error)
       });
       setGeneratedImageUri(null);
       setGenerationError(GENERATE_EDIT_ERROR_MESSAGE);
-      setRetrySuggestionIndex(suggestionIndex);
+      setRetrySuggestionIndex(targetIdx);
       void TrackingManager.flow.generationFailed(
         error instanceof Error ? error.message : GENERATE_EDIT_ERROR_MESSAGE,
         {
           flow_type: trackingFlowType,
-          suggestion_index: suggestionIndex,
+          suggestion_index: targetIdx,
           analysis_id: result.analysisId
         }
       );
@@ -247,7 +280,6 @@ export function GeneratedResultScreen({
       if (signal?.aborted) {
         return;
       }
-
       activeGenerationKeyRef.current = null;
       setIsGenerating(false);
     }
@@ -259,9 +291,12 @@ export function GeneratedResultScreen({
       setBusy(true);
       await saveImageToLibrary(generatedImageUri);
       void TrackingManager.flow.resultSaved(trackingFlowType);
-      Alert.alert('Saved', 'AI edited image saved to your library.');
+      showToast('Saved high-res photo to Library ✓');
     } catch (error) {
-      Alert.alert('Save failed', error instanceof Error ? error.message : 'Could not save this image.');
+      Alert.alert(
+        'Save failed',
+        error instanceof Error ? error.message : 'Could not save this image.'
+      );
     } finally {
       setBusy(false);
     }
@@ -274,7 +309,10 @@ export function GeneratedResultScreen({
       await shareImage(generatedImageUri);
       void TrackingManager.flow.resultShared(trackingFlowType);
     } catch (error) {
-      Alert.alert('Share failed', error instanceof Error ? error.message : 'Could not share this image.');
+      Alert.alert(
+        'Share failed',
+        error instanceof Error ? error.message : 'Could not share this image.'
+      );
     } finally {
       setBusy(false);
     }
@@ -288,42 +326,13 @@ export function GeneratedResultScreen({
 
   const selectedSuggestion = result.suggestions[suggestionIndex];
 
-  const tipCardTitle = isGenerating ? 'Applying tip…' : 'Tip Applied';
-  const tipCardDescription = useMemo(() => {
-    if (isGenerating) {
-      return 'Hang tight while we apply your chosen direction.';
-    }
-    if (selectedSuggestion?.concept?.trim()) {
-      return selectedSuggestion.concept.trim();
-    }
-    if (selectedSuggestion?.changes?.length) {
-      return selectedSuggestion.changes.join(' ');
-    }
-    return 'Natural light, warmer tones, improved contrast.';
-  }, [isGenerating, selectedSuggestion]);
-
-  const saveDisabled = busy || isGenerating || !generatedImageUri;
-  const shareDisabled = busy || isGenerating || !generatedImageUri;
-  const headerActionsDisabled = isGenerating;
-  const showComparisonSlider = Boolean(generatedImageUri);
-
-  const returnToSuggestionPicker = () => {
-    if (openedFromHistory || !canReturnToAnalysis) {
-      onBack();
-      return;
-    }
-    onBackToAnalysis();
-  };
-
   const tipDetailBody = useMemo(() => {
-    if (!selectedSuggestion) return tipCardDescription;
-    const parts = [selectedSuggestion.concept, ...(selectedSuggestion.changes ?? [])].filter(Boolean);
-    return parts.length ? parts.join('\n\n') : tipCardDescription;
-  }, [selectedSuggestion, tipCardDescription]);
-
-  const openTipDetail = () => {
-    setTipSheetVisible(true);
-  };
+    if (!selectedSuggestion) return 'Natural light, balanced tones, identity preserved.';
+    const parts = [selectedSuggestion.concept, ...(selectedSuggestion.changes ?? [])].filter(
+      Boolean
+    );
+    return parts.length ? parts.join('\n\n') : 'Studio adjustment applied.';
+  }, [selectedSuggestion]);
 
   const openHeaderDetail = () => {
     if (isPhotoRecipeResult) {
@@ -334,606 +343,498 @@ export function GeneratedResultScreen({
       }
       return;
     }
-    openTipDetail();
+    setTipSheetVisible(true);
   };
 
   const retryGeneration = () => {
-    if (retrySuggestionIndex === null || isGenerating) {
-      return;
-    }
+    if (retrySuggestionIndex === null || isGenerating) return;
     startGeneration(retrySuggestionIndex);
   };
 
   const closeGenerationError = () => {
     setGenerationError(null);
     setRetrySuggestionIndex(null);
-    if (!canReturnToAnalysis) {
+    if (!canReturnToAnalysis || openedFromHistory) {
       onBack();
       return;
     }
     onBackToAnalysis();
   };
 
+  const saveDisabled = busy || isGenerating || !generatedImageUri;
+  const shareDisabled = busy || isGenerating || !generatedImageUri;
+  const headerActionsDisabled = isGenerating;
+  const showComparisonSlider = Boolean(generatedImageUri);
+
+  const appliedLabel =
+    recipe?.title ??
+    recipe?.name ??
+    selectedSuggestion?.title ??
+    'Studio Grade';
+
+  const headerPillLabel = recipe
+    ? getRecipeStockLabel(recipe)
+    : flowType === 'aiCoach'
+      ? 'COACH'
+      : 'STUDIO';
+
   return (
     <Screen scroll={false}>
-      <View style={styles.resultChromeRoot}>
-          <View pointerEvents="none" style={styles.heroAtmosphere}>
-            <View style={styles.heroGlowTop} />
-            <View style={styles.heroGlowSide} />
-          </View>
-          <View style={styles.resultHeader}>
+      <View style={[styles.root, { backgroundColor: tokens.bg }]}>
+        <SubHeader
+          title="Studio Result"
+          subtitle={
+            isGenerating
+              ? 'RENDERING STUDIO GRADE...'
+              : 'DRAG TO COMPARE BEFORE / AFTER'
+          }
+          onBack={onBack}
+          backDisabled={headerActionsDisabled}
+          rightSlot={
             <Pressable
-              accessibilityLabel="Back"
               accessibilityRole="button"
               disabled={headerActionsDisabled}
-              onPress={onBack}
+              onPress={openHeaderDetail}
               style={({ pressed }) => [
-                styles.headerIconCircle,
-                headerActionsDisabled && styles.headerIconDisabled,
-                pressed && !headerActionsDisabled && styles.pressed
+                styles.stockPill,
+                {
+                  backgroundColor: tokens.accentSoft,
+                  borderColor: tokens.accentBorder
+                },
+                headerActionsDisabled && styles.disabled,
+                pressed && styles.pressed
               ]}
             >
-              <ChevronLeftIcon size={20} color={colors.text} />
+              <Text style={[styles.stockPillText, { color: tokens.accentText }]}>
+                {headerPillLabel}
+              </Text>
             </Pressable>
-            <Text style={styles.resultHeaderTitle} numberOfLines={1}>
-              ShotCoach AI
-            </Text>
-            <View style={styles.headerIconPlaceholder} />
-          </View>
+          }
+        />
 
-          <View style={styles.comparisonSection}>
-            <View style={styles.comparisonCard}>
-              <View style={styles.comparisonSliderHost}>
-                {showComparisonSlider ? (
-                  <BeforeAfterSlider
-                    beforeUri={result.originalImageUri}
-                    afterUri={generatedImageUri}
-                    isLoadingAfter={false}
+        {/* Interactive Before / After Split Enclosure */}
+        <View style={styles.stageSection}>
+          <DoubleBezel style={styles.bezelOuter} coreStyle={styles.bezelCore}>
+            <View style={styles.comparisonClip}>
+              {showComparisonSlider ? (
+                <BeforeAfterSlider
+                  beforeUri={result.originalImageUri}
+                  afterUri={generatedImageUri}
+                  isLoadingAfter={false}
+                />
+              ) : (
+                <View style={styles.loadingHost}>
+                  <Image
+                    source={{ uri: result.originalImageUri }}
+                    style={StyleSheet.absoluteFill}
+                    resizeMode="cover"
                   />
-                ) : (
-                  <View style={styles.comparisonLoadingHost}>
-                    <Image
-                      source={{ uri: result.originalImageUri }}
-                      style={styles.comparisonLoadingImage}
-                      resizeMode="cover"
-                    />
-                    <View style={styles.comparisonLoadingOverlay}>
-                      <BlurView intensity={72} tint="light" style={styles.comparisonLoadingCard}>
-                        <View style={styles.comparisonLoadingCardContent}>
-                          <ActivityIndicator size="large" color={colors.primary} />
-                          <Text style={styles.comparisonLoadingTitle}>Making your photo look better…</Text>
-                          <Text style={styles.comparisonLoadingSubtitle}>This usually takes a moment</Text>
-                        </View>
-                      </BlurView>
+                  <View style={styles.loadingScrim}>
+                    <View
+                      style={[
+                        styles.loadingCard,
+                        {
+                          backgroundColor: tokens.card,
+                          borderColor: tokens.cardBorder
+                        },
+                        cardShadow
+                      ]}
+                    >
+                      <ActivityIndicator size="large" color={tokens.accent} />
+                      <Text style={[styles.loadingTitle, { color: tokens.text }]}>
+                        Synthesizing studio frame…
+                      </Text>
+                      <Text
+                        style={[styles.loadingSubtitle, { color: tokens.accentText }]}
+                      >
+                        IDENTITY LOCKED · NON-DESTRUCTIVE
+                      </Text>
                     </View>
                   </View>
-                )}
-                {generationError ? (
-                  <View style={styles.generationErrorOverlay}>
-                    <View style={styles.generationErrorCard}>
-                      <Text style={styles.generationErrorTitle}>AI edit failed</Text>
-                      <Text style={styles.generationErrorBody}>{generationError}</Text>
-                      <View style={styles.generationErrorActions}>
-                        <Pressable
-                          accessibilityLabel="Close AI edit error"
-                          accessibilityRole="button"
-                          disabled={isGenerating}
-                          onPress={closeGenerationError}
-                          style={({ pressed }) => [
-                            styles.closeErrorButton,
-                            isGenerating && styles.retryButtonDisabled,
-                            pressed && !isGenerating && styles.pressed
-                          ]}
-                        >
-                          <Text style={styles.closeErrorButtonText}>Close</Text>
-                        </Pressable>
-                        <Pressable
-                          accessibilityLabel="Retry AI edit"
-                          accessibilityRole="button"
-                          disabled={isGenerating || retrySuggestionIndex === null}
-                          onPress={retryGeneration}
-                          style={({ pressed }) => [
-                            styles.retryButton,
-                            (isGenerating || retrySuggestionIndex === null) && styles.retryButtonDisabled,
-                            pressed && !isGenerating && styles.pressed
-                          ]}
-                        >
-                          {isGenerating ? (
-                            <ActivityIndicator color={colors.white} size="small" />
-                          ) : (
-                            <Text style={styles.retryButtonText}>Retry</Text>
-                          )}
-                        </Pressable>
-                      </View>
-                    </View>
-                  </View>
-                ) : null}
-              </View>
-            </View>
-          </View>
-
-          <PhotoResultActionDock
-            busy={busy}
-            retakeDisabled={headerActionsDisabled}
-            saveDisabled={saveDisabled}
-            shareDisabled={shareDisabled}
-            onRetake={handleRetake}
-            onSave={() => {
-              void handleSave();
-            }}
-            onShare={() => {
-              void handleShare();
-            }}
-          />
-
-          <Modal animationType="slide" transparent visible={recipeSheetVisible} onRequestClose={() => setRecipeSheetVisible(false)}>
-            <View style={styles.sheetOverlay}>
-              <Pressable style={styles.sheetBackdrop} onPress={() => setRecipeSheetVisible(false)} />
-              <View style={styles.sheetContentWrap}>
-                {recipe && (
-                  <RecipeDetailScreen 
-                    recipe={recipe} 
-                    onBack={() => setRecipeSheetVisible(false)} 
-                    onGenerate={() => {}} 
-                    showGenerateAction={false} 
-                    asSheet={true} 
-                    onClose={() => setRecipeSheetVisible(false)} 
-                  />
-                )}
-              </View>
-            </View>
-          </Modal>
-
-          <Modal animationType="slide" transparent visible={tipSheetVisible} onRequestClose={() => setTipSheetVisible(false)}>
-            <View style={styles.sheetOverlay}>
-              <Pressable style={styles.sheetBackdrop} onPress={() => setTipSheetVisible(false)} />
-              <View style={[styles.sheetContentWrap, styles.tipSheetWrap]}>
-                <View style={styles.sheetHeader}>
-                  <Text style={styles.sheetTitle} numberOfLines={1}>{selectedSuggestion?.title ?? tipCardTitle}</Text>
-                  <Pressable onPress={() => setTipSheetVisible(false)} style={({ pressed }) => [styles.closeButton, pressed && styles.pressed]}>
-                    <XIcon size={24} color={colors.text} />
-                  </Pressable>
                 </View>
-                <ScrollView contentContainerStyle={styles.tipSheetContent}>
-                  <Text style={styles.tipSheetBody}>{tipDetailBody}</Text>
-                </ScrollView>
-              </View>
+              )}
+
+              {generationError ? (
+                <View style={styles.errorOverlay}>
+                  <View
+                    style={[
+                      styles.errorCard,
+                      {
+                        backgroundColor: tokens.card,
+                        borderColor: tokens.cardBorder
+                      },
+                      cardShadow
+                    ]}
+                  >
+                    <Text style={[styles.errorTitle, { color: tokens.text }]}>
+                      Studio render interrupted
+                    </Text>
+                    <Text
+                      style={[styles.errorBody, { color: tokens.muted }]}
+                      selectable
+                    >
+                      {generationError}
+                    </Text>
+                    <View style={styles.errorActions}>
+                      <Pressable
+                        accessibilityRole="button"
+                        disabled={isGenerating}
+                        onPress={closeGenerationError}
+                        style={({ pressed }) => [
+                          styles.closeErrBtn,
+                          {
+                            backgroundColor: tokens.chipBg,
+                            borderColor: tokens.chipBorder
+                          },
+                          pressed && styles.pressed
+                        ]}
+                      >
+                        <Text style={[styles.closeErrText, { color: tokens.text }]}>
+                          Close
+                        </Text>
+                      </Pressable>
+
+                      <Pressable
+                        accessibilityRole="button"
+                        disabled={isGenerating || retrySuggestionIndex === null}
+                        onPress={retryGeneration}
+                        style={({ pressed }) => [
+                          styles.retryBtn,
+                          { backgroundColor: tokens.accent },
+                          pressed && styles.pressed
+                        ]}
+                      >
+                        <Text style={[styles.retryBtnText, { color: tokens.onAccent }]}>
+                          Retry
+                        </Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                </View>
+              ) : null}
             </View>
-          </Modal>
+
+            <Pressable
+              accessibilityRole="button"
+              onPress={openHeaderDetail}
+              style={styles.bezelFooterRow}
+            >
+              <Text
+                numberOfLines={1}
+                style={[styles.appliedText, { color: tokens.text }]}
+              >
+                Applied: {appliedLabel}
+              </Text>
+              <Text style={[styles.identityMeta, { color: tokens.muted }]}>
+                Identity 100% Preserved
+              </Text>
+            </Pressable>
+          </DoubleBezel>
+        </View>
+
+        {/* 4-Button Machined Result Action Dock */}
+        <PhotoResultActionDock
+          busy={busy}
+          retakeDisabled={headerActionsDisabled}
+          saveDisabled={saveDisabled}
+          shareDisabled={shareDisabled}
+          secondaryLabel={canReturnToAnalysis && !openedFromHistory ? 'Angles' : 'Specs'}
+          onSecondaryPress={
+            canReturnToAnalysis && !openedFromHistory
+              ? onBackToAnalysis
+              : openHeaderDetail
+          }
+          onRetake={handleRetake}
+          onSave={() => void handleSave()}
+          onShare={() => void handleShare()}
+        />
+
+        {/* Recipe Spec Sheet Modal */}
+        <Modal
+          animationType="slide"
+          transparent
+          visible={recipeSheetVisible}
+          onRequestClose={() => setRecipeSheetVisible(false)}
+        >
+          <View style={styles.sheetOverlay}>
+            <Pressable
+              style={styles.sheetBackdrop}
+              onPress={() => setRecipeSheetVisible(false)}
+            />
+            <View style={[styles.sheetContentWrap, { backgroundColor: tokens.bg }]}>
+              {recipe ? (
+                <RecipeDetailScreen
+                  recipe={recipe}
+                  onBack={() => setRecipeSheetVisible(false)}
+                  onGenerate={() => undefined}
+                  showGenerateAction={false}
+                  asSheet
+                  onClose={() => setRecipeSheetVisible(false)}
+                />
+              ) : null}
+            </View>
+          </View>
+        </Modal>
+
+        {/* Tip / Direction Spec Sheet Modal */}
+        <Modal
+          animationType="slide"
+          transparent
+          visible={tipSheetVisible}
+          onRequestClose={() => setTipSheetVisible(false)}
+        >
+          <View style={styles.sheetOverlay}>
+            <Pressable
+              style={styles.sheetBackdrop}
+              onPress={() => setTipSheetVisible(false)}
+            />
+            <View
+              style={[
+                styles.tipSheetWrap,
+                {
+                  backgroundColor: tokens.bg,
+                  borderColor: tokens.cardBorder
+                }
+              ]}
+            >
+              <View
+                style={[
+                  styles.tipSheetHeader,
+                  { borderBottomColor: tokens.cardBorder }
+                ]}
+              >
+                <Text
+                  numberOfLines={1}
+                  style={[styles.tipSheetTitle, { color: tokens.text }]}
+                >
+                  {selectedSuggestion?.title ?? 'Studio Notes'}
+                </Text>
+                <Pressable
+                  onPress={() => setTipSheetVisible(false)}
+                  style={({ pressed }) => [
+                    styles.tipCloseBtn,
+                    {
+                      backgroundColor: tokens.card,
+                      borderColor: tokens.cardBorder
+                    },
+                    pressed && styles.pressed
+                  ]}
+                >
+                  <X size={16} color={tokens.text} weight="bold" />
+                </Pressable>
+              </View>
+              <ScrollView contentContainerStyle={styles.tipSheetContent}>
+                <Text style={[styles.tipSheetBody, { color: tokens.muted }]} selectable>
+                  {tipDetailBody}
+                </Text>
+              </ScrollView>
+            </View>
+          </View>
+        </Modal>
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  resultChromeRoot: {
-    backgroundColor: colors.background,
+  root: {
     flex: 1,
-    overflow: 'hidden'
+    justifyContent: 'space-between'
   },
-  heroAtmosphere: {
-    ...StyleSheet.absoluteFillObject
+  stockPill: {
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 11,
+    paddingVertical: 5
   },
-  heroGlowTop: {
-    backgroundColor: '#E8F4FF',
-    borderBottomLeftRadius: 180,
-    borderBottomRightRadius: 180,
-    height: 280,
-    left: -40,
-    opacity: 0.95,
-    position: 'absolute',
-    right: -40,
-    top: -70
+  stockPillText: {
+    fontFamily: monoFont,
+    fontSize: 11,
+    fontWeight: '800'
   },
-  heroGlowSide: {
-    backgroundColor: 'rgba(110, 168, 255, 0.22)',
-    borderRadius: 220,
-    height: 360,
-    position: 'absolute',
-    right: -120,
-    top: 130,
-    width: 360
-  },
-  resultHeader: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingBottom: 6,
+  stageSection: {
+    flex: 1,
+    minHeight: 220,
+    paddingBottom: 10,
     paddingHorizontal: 16,
-    paddingTop: Platform.OS === 'ios' ? 54 : (StatusBar.currentHeight ?? 0) + 4
+    paddingTop: 2
   },
-  headerIconCircle: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.88)',
-    borderColor: 'rgba(255,255,255,0.92)',
-    borderRadius: 20,
-    borderWidth: 1,
-    height: 40,
-    justifyContent: 'center',
-    width: 40,
-    ...shadows.soft
+  bezelOuter: {
+    flex: 1
   },
-  headerIconPlaceholder: {
-    height: 40,
-    width: 40
-  },
-  headerIconDisabled: {
-    opacity: 0.4
-  },
-  resultHeaderTitle: {
-    color: colors.text,
+  bezelCore: {
     flex: 1,
-    fontSize: 17,
-    fontWeight: '900',
-    marginHorizontal: 10,
-    textAlign: 'center'
+    gap: 10,
+    padding: 8
   },
-  comparisonSection: {
-    flex: 1,
-    marginBottom: 8,
-    minHeight: 200,
-    paddingHorizontal: 12
-  },
-  comparisonCard: {
-    backgroundColor: 'rgba(255,255,255,0.52)',
-    borderColor: 'rgba(255,255,255,0.82)',
-    borderRadius: 34,
-    borderWidth: 1,
+  comparisonClip: {
+    backgroundColor: '#000000',
+    borderCurve: 'continuous',
+    borderRadius: 16,
     flex: 1,
     overflow: 'hidden',
-    position: 'relative',
-    ...shadows.card
+    position: 'relative'
   },
-  comparisonSliderHost: {
+  loadingHost: {
     ...StyleSheet.absoluteFillObject
   },
-  comparisonLoadingHost: {
-    ...StyleSheet.absoluteFillObject,
-    overflow: 'hidden'
-  },
-  comparisonLoadingImage: {
-    ...StyleSheet.absoluteFillObject
-  },
-  comparisonLoadingOverlay: {
+  loadingScrim: {
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
-    backgroundColor: 'rgba(232, 244, 255, 0.42)',
+    backgroundColor: 'rgba(6, 8, 12, 0.48)',
     justifyContent: 'center',
-    padding: 22
+    padding: 20
   },
-  comparisonLoadingCard: {
-    backgroundColor: 'rgba(255,255,255,0.68)',
-    borderColor: 'rgba(255,255,255,0.82)',
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    maxWidth: 300,
-    overflow: 'hidden',
-    ...shadows.soft
-  },
-  comparisonLoadingCardContent: {
+  loadingCard: {
     alignItems: 'center',
-    paddingHorizontal: 28,
-    paddingVertical: 24
+    borderCurve: 'continuous',
+    borderRadius: 22,
+    borderWidth: 1,
+    gap: 8,
+    maxWidth: 280,
+    paddingHorizontal: 22,
+    paddingVertical: 20
   },
-  comparisonLoadingTitle: {
-    color: colors.text,
-    fontSize: 16,
+  loadingTitle: {
+    fontSize: 15,
     fontWeight: '800',
-    marginTop: 12,
+    marginTop: 4,
     textAlign: 'center'
   },
-  comparisonLoadingSubtitle: {
-    color: colors.primary,
-    fontSize: 10,
-    fontWeight: '700',
-    marginTop: 10,
+  loadingSubtitle: {
+    fontFamily: monoFont,
+    fontSize: 10.5,
+    fontWeight: '800',
     textAlign: 'center'
   },
-  generationErrorOverlay: {
+  errorOverlay: {
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
-    backgroundColor: 'rgba(232, 244, 255, 0.78)',
+    backgroundColor: 'rgba(6, 8, 12, 0.65)',
     justifyContent: 'center',
-    padding: 22
+    padding: 20
   },
-  generationErrorCard: {
+  errorCard: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.9)',
-    borderColor: 'rgba(255,255,255,0.96)',
-    borderRadius: radius.lg,
+    borderCurve: 'continuous',
+    borderRadius: 22,
     borderWidth: 1,
+    gap: 10,
     padding: 18,
-    width: '100%',
-    ...shadows.button
+    width: '100%'
   },
-  generationErrorTitle: {
-    color: colors.text,
-    fontSize: 18,
-    fontWeight: '900',
-    textAlign: 'center'
-  },
-  generationErrorBody: {
-    color: colors.textMuted,
-    fontSize: 14,
-    fontWeight: '600',
-    lineHeight: 20,
-    marginTop: 8,
-    textAlign: 'center'
-  },
-  generationErrorActions: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 14
-  },
-  closeErrorButton: {
-    alignItems: 'center',
-    backgroundColor: '#EAF3FF',
-    borderRadius: radius.pill,
-    flex: 1,
-    justifyContent: 'center',
-    minHeight: 44,
-    paddingHorizontal: 18
-  },
-  closeErrorButtonText: {
-    color: colors.text,
-    fontSize: 15,
-    fontWeight: '900'
-  },
-  retryButton: {
-    alignItems: 'center',
-    backgroundColor: '#2F6BFF',
-    borderRadius: radius.pill,
-    flex: 1,
-    justifyContent: 'center',
-    minHeight: 44,
-    paddingHorizontal: 18
-  },
-  retryButtonDisabled: {
-    opacity: 0.5
-  },
-  retryButtonText: {
-    color: colors.white,
-    fontSize: 15,
-    fontWeight: '900'
-  },
-  tipCardFloat: {
-    bottom: 14,
-    left: 14,
-    pointerEvents: 'box-none',
-    position: 'absolute',
-    right: 14
-  },
-  tipCard: {
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    ...shadows.soft
-  },
-  tipCardIconBubble: {
-    alignItems: 'center',
-    backgroundColor: colors.primaryLight,
-    borderRadius: 20,
-    height: 40,
-    justifyContent: 'center',
-    width: 40
-  },
-  tipCardIconSparkle: {
-    fontSize: 18
-  },
-  tipCardTextBlock: {
-    flex: 1,
-    gap: 2,
-    minWidth: 0
-  },
-  tipCardTitle: {
-    color: colors.text,
-    fontSize: typography.button,
-    fontWeight: '800'
-  },
-  tipCardBody: {
-    color: colors.textMuted,
-    fontSize: typography.caption,
-    fontWeight: '500',
-    lineHeight: 18
-  },
-  tipDetailLink: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 2,
-    paddingLeft: 4,
-    paddingVertical: 4
-  },
-  tipDetailLinkText: {
-    color: colors.primary,
-    fontSize: typography.caption,
-    fontWeight: '700'
-  },
-  tipDetailChevron: {
-    color: colors.primary,
-    fontSize: 16,
-    fontWeight: '700',
-    marginTop: -1
-  },
-  analysisRoot: {
-    backgroundColor: colors.background,
-    flex: 1
-  },
-  analysisScroll: {
-    flex: 1
-  },
-  analysisScrollContent: {
-    paddingBottom: 28,
-    paddingHorizontal: 20,
-    paddingTop: 8
-  },
-  section: {
-    gap: 10,
-    marginTop: 18
-  },
-  sectionTitle: {
-    color: colors.text,
-    fontSize: 18,
-    fontWeight: '800'
-  },
-  body: {
-    color: colors.textMuted,
-    fontSize: 15,
-    lineHeight: 22
-  },
-  suggestionCard: {
-    backgroundColor: colors.card,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    marginBottom: 12,
-    padding: 16,
-    ...shadows.soft
-  },
-  suggestionCardSelected: {
-    backgroundColor: 'rgba(47, 107, 255, 0.08)',
-    borderColor: colors.primary
-  },
-  suggestionCardLocked: {
-    opacity: 0.68
-  },
-  suggestionCardDisabled: {
-    opacity: 0.58
-  },
-  suggestionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center'
-  },
-  suggestionHeaderRight: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 8
-  },
-  savedBadge: {
-    backgroundColor: 'rgba(47, 211, 155, 0.18)',
-    borderRadius: radius.sm,
-    color: colors.success,
-    fontSize: typography.caption,
-    fontWeight: '800',
-    overflow: 'hidden',
-    paddingHorizontal: 8,
-    paddingVertical: 3
-  },
-  premiumBadge: {
-    alignItems: 'center',
-    backgroundColor: colors.primaryLight,
-    borderRadius: radius.pill,
-    height: 30,
-    justifyContent: 'center',
-    width: 30
-  },
-  premiumBadgeIcon: {
-    color: colors.primary,
-    fontSize: 15,
-    fontWeight: '900'
-  },
-  suggestionTitle: {
-    color: colors.text,
+  errorTitle: {
     fontSize: 16,
     fontWeight: '800',
-    flex: 1,
-    marginRight: 8
+    textAlign: 'center'
   },
-  textSelected: {
-    color: colors.primary
-  },
-  checkmark: {
-    color: colors.primary,
-    fontSize: 18,
-    fontWeight: 'bold'
-  },
-  suggestionConcept: {
-    color: colors.primary,
-    fontSize: 14,
-    fontWeight: '600',
-    marginBottom: 6,
-    marginTop: 4
-  },
-  suggestionMeta: {
-    color: colors.textMuted,
+  errorBody: {
     fontSize: 13,
-    lineHeight: 18,
-    marginBottom: 4
+    lineHeight: 19,
+    textAlign: 'center'
   },
-  suggestionMetaLabel: {
-    color: colors.text,
+  errorActions: {
+    flexDirection: 'row',
+    gap: 8,
+    paddingTop: 4,
+    width: '100%'
+  },
+  closeErrBtn: {
+    alignItems: 'center',
+    borderRadius: 999,
+    borderWidth: 1,
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: 42
+  },
+  closeErrText: {
+    fontSize: 13,
+    fontWeight: '800'
+  },
+  retryBtn: {
+    alignItems: 'center',
+    borderRadius: 999,
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: 42
+  },
+  retryBtnText: {
+    fontSize: 13,
+    fontWeight: '800'
+  },
+  bezelFooterRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'space-between',
+    paddingBottom: 4,
+    paddingHorizontal: 6
+  },
+  appliedText: {
+    flex: 1,
+    fontSize: 12.5,
     fontWeight: '700'
   },
-  changesList: {
-    gap: 4
-  },
-  changeItem: {
-    color: colors.textMuted,
-    fontSize: 14,
-    lineHeight: 20
-  },
-  pressed: {
-    opacity: 0.72
+  identityMeta: {
+    fontFamily: monoFont,
+    fontSize: 11,
+    fontWeight: '600'
   },
   sheetOverlay: {
+    backgroundColor: 'rgba(6, 8, 12, 0.56)',
     flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: 'rgba(11, 27, 52, 0.42)'
+    justifyContent: 'flex-end'
   },
   sheetBackdrop: {
     ...StyleSheet.absoluteFillObject
   },
   sheetContentWrap: {
-    height: '85%'
-  },
-  tipSheetWrap: {
-    height: '50%',
-    backgroundColor: colors.background,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    height: '82%',
     overflow: 'hidden'
   },
-  resultBottom: {
-    backgroundColor: colors.background,
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    paddingBottom: Platform.OS === 'ios' ? 38 : 20,
-    paddingHorizontal: 20,
-    paddingTop: 16
+  tipSheetWrap: {
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    borderTopWidth: 1,
+    maxHeight: '65%',
+    overflow: 'hidden',
+    paddingBottom: 28
   },
-  sheetHeader: {
+  tipSheetHeader: {
     alignItems: 'center',
-    borderBottomColor: colors.border,
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
+    paddingHorizontal: 18,
     paddingVertical: 14
   },
-  sheetTitle: {
-    color: colors.text,
-    fontSize: typography.headline,
-    fontWeight: '900',
+  tipSheetTitle: {
     flex: 1,
-    marginRight: 16
+    fontSize: 16,
+    fontWeight: '800',
+    marginRight: 10
   },
-  closeButton: {
-    padding: 4
+  tipCloseBtn: {
+    alignItems: 'center',
+    borderRadius: 18,
+    borderWidth: 1,
+    height: 36,
+    justifyContent: 'center',
+    width: 36
   },
   tipSheetContent: {
-    padding: 20,
-    paddingBottom: 40
+    padding: 18
   },
   tipSheetBody: {
-    color: colors.textMuted,
-    fontSize: 16,
-    lineHeight: 24,
-    fontWeight: '600'
+    fontSize: 14,
+    lineHeight: 21
+  },
+  disabled: {
+    opacity: 0.45
+  },
+  pressed: {
+    opacity: 0.75
   }
 });

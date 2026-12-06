@@ -1,3 +1,4 @@
+import * as ImagePicker from 'expo-image-picker';
 import {
   createContext,
   useCallback,
@@ -9,19 +10,22 @@ import {
 } from 'react';
 import { Alert } from 'react-native';
 
-import { DEFAULT_COACH_MODE, useAnalysisStore } from '../store/analysisStore';
+import { type V3DockTab } from '../../components/v3/FloatingBottomDock';
 import { PaywallType } from '../../features/paywall/PaywallScreen';
+import { getFeaturedPoses } from '../../features/pose-collection/poseLibrary';
 import { LegalDocument } from '../../features/settings/SettingView';
-import { AnalysisResult, getFlowType, getStoredGenerationUri } from '../../models/analysis';
-import { getPhotoAiTool } from '../../models/photoAiTool';
+import { AnalysisResult, getFlowType, getStoredGenerationUri, PickedPhoto } from '../../models/analysis';
+import { getPhotoAiTool, PhotoAiToolId } from '../../models/photoAiTool';
 import { PhotoRecipe } from '../../models/photoRecipe';
 import { Pose } from '../../models/pose';
+import { AdsManager } from '../../services/ads/AdsManager';
 import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary';
 import { getAiProcessingConsent, setAiProcessingConsent } from '../../services/storage/aiProcessingConsentStorage';
-import { AdsManager } from '../../services/ads/AdsManager';
-import { UserManager } from '../../services/user/UserManager';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { startTrackedCameraFlow, toTrackingFlowType } from '../../services/tracking/trackingFlow';
+import { getFreeCaptureLimit } from '../../services/user/usageLimits';
+import { UserManager } from '../../services/user/UserManager';
+import { DEFAULT_COACH_MODE, useAnalysisStore } from '../store/analysisStore';
 import {
   createDirectToolResult,
   createPhotoRecipeResult,
@@ -57,6 +61,7 @@ interface AppNavigationContextValue {
   currentResult: AnalysisResult | null;
   goHome: () => void;
   openHome: () => void;
+  selectDockTab: (tab: V3DockTab) => void;
   coachReferenceUri: string | null;
   handleCoachReferenceCreated: (uri: string) => void;
   openRetakeCapture: (referenceUri: string) => void;
@@ -68,6 +73,10 @@ interface AppNavigationContextValue {
   ) => void;
   openResultFromHistory: (result: AnalysisResult) => void;
   openCamera: (intent?: CameraIntent, source?: CameraSource) => void;
+  importPhotoToStudio: (initialToolId?: PhotoAiToolId) => Promise<void>;
+  importAndGenerateRecipe: (recipe: PhotoRecipe) => Promise<void>;
+  switchCameraToPose: () => void;
+  switchPoseToCoachCamera: () => void;
   openSelectedPreviewFlow: () => void;
   openHistory: () => void;
   openPreview: () => void;
@@ -137,6 +146,73 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     void UserManager.refresh();
   }, [hydrateHistory]);
 
+  const openPaywall = useCallback((type: PaywallType = 'DirectStore', source?: string) => {
+    void TrackingManager.paywall.opened(source ?? routeNameToTrackingScreen(getCurrentRouteName()), type);
+    setPaywallType(type);
+    setPaywallOpen(true);
+  }, []);
+
+  const ensureLibraryCaptureAllowed = useCallback(async (): Promise<boolean> => {
+    await UserManager.ensureReady();
+    if (!UserManager.canStartCapture()) {
+      const limit = getFreeCaptureLimit();
+      Alert.alert(
+        'Unlock unlimited captures',
+        `Free users can process up to ${limit} photos. Upgrade to ShotCoach PRO for unlimited studio access.`,
+        [
+          { text: 'Not now', style: 'cancel' },
+          { text: 'Upgrade', onPress: () => openPaywall('DirectStore', 'capture_limit') }
+        ]
+      );
+      return false;
+    }
+    return true;
+  }, [openPaywall]);
+
+  const pickGalleryPhoto = useCallback(async (): Promise<PickedPhoto | null> => {
+    if (!(await ensureLibraryCaptureAllowed())) {
+      return null;
+    }
+
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      void TrackingManager.flow.photoRejected('permission_denied');
+      Alert.alert('Permission needed', 'Please allow photo library access to import an image.');
+      return null;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      allowsEditing: false,
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      quality: 1
+    });
+
+    if (result.canceled || !result.assets?.[0]) {
+      return null;
+    }
+
+    const asset = result.assets[0];
+    if (asset.width < 512 || asset.height < 512) {
+      void TrackingManager.flow.photoRejected('too_small');
+      Alert.alert('Image too small', 'Please choose a photo at least 512px wide and tall.');
+      return null;
+    }
+
+    const picked: PickedPhoto = {
+      uri: asset.uri,
+      width: asset.width,
+      height: asset.height,
+      fileName: asset.fileName ?? undefined,
+      mimeType: asset.mimeType ?? 'image/jpeg',
+      fileSize: asset.fileSize
+    };
+
+    await UserManager.trackCaptureStarted();
+    void TrackingManager.flow.photoSelected('gallery');
+    useAnalysisStore.getState().setCurrentPhoto(picked);
+    return picked;
+  }, [ensureLibraryCaptureAllowed]);
+
   const goHome = useCallback(() => {
     void TrackingManager.flow.abandon();
     clearCurrent();
@@ -184,25 +260,42 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     navigate('ImageViewer');
   }, []);
 
-  const openCamera = useCallback((intent: CameraIntent = { type: 'coach' }, source: CameraSource = 'home') => {
-    console.log('[ShotCoach][Navigator][open-camera]', {
-      source,
-      intentType: intent.type,
-      recipeId: intent.type === 'recipe' ? intent.recipeId : undefined,
-      toolId: intent.type === 'tool' ? intent.toolId : undefined
-    });
-    if (intent.type === 'coach' && source === 'home') {
-      setCoachReferenceUri(null);
-    }
-    setCameraIntent(intent);
-    setCameraSource(source);
-    startTrackedCameraFlow(intent, source);
-    navigate('Camera', {
-      intent,
-      source,
-      referenceImageUri: intent.type === 'coach' ? coachReferenceUri : null
-    });
-  }, [coachReferenceUri]);
+  const openCamera = useCallback(
+    (intent: CameraIntent = { type: 'coach' }, source: CameraSource = 'home') => {
+      console.log('[ShotCoach][Navigator][open-camera]', {
+        source,
+        intentType: intent.type,
+        recipeId: intent.type === 'recipe' ? intent.recipeId : undefined,
+        toolId: intent.type === 'tool' ? intent.toolId : undefined
+      });
+      if (intent.type === 'coach' && source === 'home') {
+        setCoachReferenceUri(null);
+      }
+      setCameraIntent(intent);
+      setCameraSource(source);
+      startTrackedCameraFlow(intent, source);
+      navigate('Camera', {
+        intent,
+        source,
+        referenceImageUri: intent.type === 'coach' ? coachReferenceUri : null
+      });
+    },
+    [coachReferenceUri]
+  );
+
+  const importPhotoToStudio = useCallback(
+    async (initialToolId: PhotoAiToolId = 'ai_coach') => {
+      const picked = await pickGalleryPhoto();
+      if (!picked) return;
+      useAnalysisStore.getState().setSelectedPhotoAiTool(initialToolId);
+      setCameraIntent(
+        initialToolId === 'ai_coach' ? { type: 'coach' } : { type: 'tool', toolId: initialToolId }
+      );
+      setCameraSource('home');
+      navigate('Preview');
+    },
+    [pickGalleryPhoto]
+  );
 
   const handleCoachReferenceCreated = useCallback((uri: string) => {
     setCoachReferenceUri(uri);
@@ -312,7 +405,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
 
       Alert.alert(
         'AI Processing Notice',
-        'To apply Photo Recipes, the selected photo and recipe prompt will be securely sent to OpenAI for processing.',
+        'To apply Film Recipes, the selected photo and recipe parameters will be securely sent to OpenAI for processing.',
         [
           {
             text: 'Cancel',
@@ -335,13 +428,35 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     [startRecipeGeneration]
   );
 
+  const importAndGenerateRecipe = useCallback(
+    async (recipe: PhotoRecipe) => {
+      if (!UserManager.canUseRecipe(recipe.id)) {
+        openPaywall('Store', 'recipe_detail');
+        return;
+      }
+      const existingPhoto = useAnalysisStore.getState().currentPhoto;
+      if (existingPhoto) {
+        await generateRecipe(recipe);
+        return;
+      }
+      const picked = await pickGalleryPhoto();
+      if (!picked) return;
+      await generateRecipe(recipe);
+    },
+    [generateRecipe, openPaywall, pickGalleryPhoto]
+  );
+
   const handleSelectRecipeFromList = useCallback(
     (recipe: PhotoRecipe) => {
+      if (!UserManager.canUseRecipe(recipe.id)) {
+        openPaywall('Store', 'recipe_list');
+        return;
+      }
       void TrackingManager.flow.recipeSelected(recipe.id, 'recipe_list');
       clearCurrent();
       openCamera({ type: 'recipe', recipeId: recipe.id }, 'recipeList');
     },
-    [clearCurrent, openCamera]
+    [clearCurrent, openCamera, openPaywall]
   );
 
   const handlePhotoSelected = useCallback(() => {
@@ -351,9 +466,9 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       const capturedPhoto = analysisState.currentPhoto;
       const existingCoachResult = analysisState.currentResult;
       const coachReferenceImageUri =
-        coachReferenceUri
-        ?? (existingCoachResult ? getStoredGenerationUri(existingCoachResult, 0) : undefined)
-        ?? existingCoachResult?.generatedImageUri;
+        coachReferenceUri ??
+        (existingCoachResult ? getStoredGenerationUri(existingCoachResult, 0) : undefined) ??
+        existingCoachResult?.generatedImageUri;
 
       if (!capturedPhoto || !coachReferenceImageUri) {
         openHome();
@@ -396,7 +511,15 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
         if (recipe) startRecipeGeneration(recipe);
       }
     }
-  }, [cameraIntent, coachReferenceUri, openHome, openPreview, openRecipeList, setCurrentResult, startRecipeGeneration]);
+  }, [
+    cameraIntent,
+    coachReferenceUri,
+    openHome,
+    openPreview,
+    openRecipeList,
+    setCurrentResult,
+    startRecipeGeneration
+  ]);
 
   const handleGeneratedResultBack = useCallback(() => {
     goBack();
@@ -409,14 +532,53 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     navigate('PoseCollection', { source });
   }, []);
 
-  const openPoseCollectionDetail = useCallback((collectionId: string, initialPoseId?: string) => {
-    setInitialCollectionPoseId(initialPoseId ?? null);
-    navigate('PoseCollectionDetail', {
-      collectionId,
-      initialPoseId,
-      browseSource: poseBrowseSource
-    });
-  }, [poseBrowseSource]);
+  const selectDockTab = useCallback(
+    (tab: V3DockTab) => {
+      if (!navigationRef.isReady()) return;
+      if (tab === 'home') {
+        openHome();
+        return;
+      }
+      if (tab === 'poses') {
+        setInitialCollectionPoseId(null);
+        setPoseBrowseSource('home');
+        void TrackingManager.pose.collectionOpened('home');
+        navigationRef.reset({
+          index: 1,
+          routes: [{ name: 'Home' }, { name: 'PoseCollection', params: { source: 'home' } }]
+        });
+        return;
+      }
+      if (tab === 'films') {
+        void TrackingManager.flow.recipeListOpened('home');
+        navigationRef.reset({
+          index: 1,
+          routes: [{ name: 'Home' }, { name: 'RecipeList', params: { source: 'home' } }]
+        });
+        return;
+      }
+      if (tab === 'saved') {
+        void TrackingManager.history.opened();
+        navigationRef.reset({
+          index: 1,
+          routes: [{ name: 'Home' }, { name: 'History' }]
+        });
+      }
+    },
+    [openHome]
+  );
+
+  const openPoseCollectionDetail = useCallback(
+    (collectionId: string, initialPoseId?: string) => {
+      setInitialCollectionPoseId(initialPoseId ?? null);
+      navigate('PoseCollectionDetail', {
+        collectionId,
+        initialPoseId,
+        browseSource: poseBrowseSource
+      });
+    },
+    [poseBrowseSource]
+  );
 
   const returnFromPoseBrowse = useCallback(() => {
     if (poseBrowseSource === 'home') {
@@ -445,10 +607,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     }
     navigationRef.reset({
       index: 1,
-      routes: [
-        { name: 'Home' },
-        { name: 'PoseCollection', params: { source: 'collection' } }
-      ]
+      routes: [{ name: 'Home' }, { name: 'PoseCollection', params: { source: 'collection' } }]
     });
   }, [openHome, poseBrowseSource, selectedPose]);
 
@@ -466,6 +625,21 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     void TrackingManager.pose.cameraOpened(pose.id, source);
     navigate('PoseCamera', { browseSource: source });
   }, []);
+
+  const switchCameraToPose = useCallback(() => {
+    const fallbackPose = selectedPose ?? getFeaturedPoses(1)[0];
+    if (!fallbackPose) {
+      openPoseCollection('home');
+      return;
+    }
+    setSelectedPose(fallbackPose);
+    void TrackingManager.pose.cameraOpened(fallbackPose.id, 'home');
+    navigate('PoseCamera', { browseSource: 'home' });
+  }, [openPoseCollection, selectedPose]);
+
+  const switchPoseToCoachCamera = useCallback(() => {
+    openCamera({ type: 'coach' }, 'home');
+  }, [openCamera]);
 
   const openFeaturedPose = useCallback(
     (pose: Pose) => {
@@ -491,12 +665,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     void TrackingManager.flow.end('completed');
     returnFromPoseBrowse();
   }, [returnFromPoseBrowse, selectedPose]);
-
-  const openPaywall = useCallback((type: PaywallType = 'DirectStore', source?: string) => {
-    void TrackingManager.paywall.opened(source ?? routeNameToTrackingScreen(getCurrentRouteName()), type);
-    setPaywallType(type);
-    setPaywallOpen(true);
-  }, []);
 
   useEffect(() => {
     if (!launchPaywallSource) {
@@ -557,6 +725,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       currentResult: currentResult ?? null,
       goHome,
       openHome,
+      selectDockTab,
       coachReferenceUri,
       handleCoachReferenceCreated,
       openRetakeCapture,
@@ -564,6 +733,10 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       openGeneratedResult,
       openResultFromHistory,
       openCamera,
+      importPhotoToStudio,
+      importAndGenerateRecipe,
+      switchCameraToPose,
+      switchPoseToCoachCamera,
       openSelectedPreviewFlow,
       openHistory,
       openPreview,
@@ -607,6 +780,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       currentResult,
       goHome,
       openHome,
+      selectDockTab,
       coachReferenceUri,
       handleCoachReferenceCreated,
       openRetakeCapture,
@@ -614,6 +788,10 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       openGeneratedResult,
       openResultFromHistory,
       openCamera,
+      importPhotoToStudio,
+      importAndGenerateRecipe,
+      switchCameraToPose,
+      switchPoseToCoachCamera,
       openSelectedPreviewFlow,
       openHistory,
       openPreview,

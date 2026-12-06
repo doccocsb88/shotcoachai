@@ -1,11 +1,15 @@
 import { useState } from 'react';
-import { Alert, Image, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CaretLeft, Check, Export } from 'phosphor-react-native';
 
+import { BeforeAfterSlider } from '../../components/beforeAfter/BeforeAfterSlider';
+import { DoubleBezel } from '../../components/v3/DoubleBezel';
 import { useNavBarTopInset } from '../../constants/layout';
-import { colors } from '../../constants/theme';
+import { monoFont } from '../../constants/theme';
+import { useV3Theme } from '../../core/store/studioThemeStore';
 import { AnalysisResult } from '../../models/analysis';
-import { ChevronLeftIcon, DownloadOutlineIcon, ShareOutlineIcon } from '../../components/icons/ResultActionIcons';
 import { saveImageToLibrary, shareImage } from '../../services/share/shareGuide';
 
 interface Props {
@@ -17,13 +21,18 @@ export function ImageResultView({ result, onBack }: Props) {
   const [isSaving, setIsSaving] = useState(false);
   const navBarTopInset = useNavBarTopInset();
   const safeAreaInsets = useSafeAreaInsets();
-  const imageUri = result.generatedImageUri ?? result.originalImageUri;
+  const { tokens, isDark, cardShadow, showToast } = useV3Theme();
+
+  const generatedUri = result.generatedImageUri;
+  const imageUri = generatedUri ?? result.originalImageUri;
+  const hasBeforeAfter =
+    Boolean(generatedUri) && generatedUri !== result.originalImageUri;
 
   const handleShare = async () => {
     try {
       await shareImage(imageUri);
-    } catch (e: any) {
-      Alert.alert('Error', e.message || 'Could not share image');
+    } catch (e: unknown) {
+      Alert.alert('Error', e instanceof Error ? e.message : 'Could not share image');
     }
   };
 
@@ -32,34 +41,99 @@ export function ImageResultView({ result, onBack }: Props) {
     setIsSaving(true);
     try {
       await saveImageToLibrary(imageUri);
-      Alert.alert('Saved', 'Image saved to your library!');
-    } catch (e: any) {
-      Alert.alert('Error', e.message || 'Could not save image');
+      showToast('Saved high-res photo to Library ✓');
+    } catch (e: unknown) {
+      Alert.alert('Error', e instanceof Error ? e.message : 'Could not save image');
     } finally {
       setIsSaving(false);
     }
   };
 
   return (
-    <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: navBarTopInset + 8, minHeight: navBarTopInset + 52 }]}>
-        <Pressable onPress={onBack} hitSlop={12} style={styles.iconButton}>
-          <ChevronLeftIcon color="#fff" size={28} />
-        </Pressable>
-      </View>
-      
-      <Image 
-        source={{ uri: imageUri }} 
-        style={styles.image} 
-        resizeMode="contain" 
-      />
+    <View style={[styles.container, { backgroundColor: tokens.bg }]}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
 
-      <View style={[styles.footer, { paddingBottom: safeAreaInsets.bottom + 20 }]}>
-        <Pressable onPress={handleSave} style={styles.iconButton} hitSlop={12}>
-          <DownloadOutlineIcon color="#fff" size={26} />
+      <View style={[styles.header, { paddingTop: navBarTopInset + 6 }]}>
+        <Pressable
+          onPress={onBack}
+          hitSlop={10}
+          style={({ pressed }) => [
+            styles.backButton,
+            {
+              backgroundColor: tokens.card,
+              borderColor: tokens.cardBorder
+            },
+            cardShadow,
+            pressed && styles.pressed
+          ]}
+        >
+          <CaretLeft color={tokens.text} size={18} weight="bold" />
         </Pressable>
-        <Pressable onPress={handleShare} style={styles.iconButton} hitSlop={12}>
-          <ShareOutlineIcon color="#fff" size={26} />
+
+        <View style={styles.titleBlock}>
+          <Text numberOfLines={1} style={[styles.title, { color: tokens.text }]}>
+            Saved Archive
+          </Text>
+          <Text style={[styles.subtitle, { color: tokens.muted }]}>
+            {hasBeforeAfter ? 'DRAG TO COMPARE BEFORE / AFTER' : 'STUDIO CAPTURE'}
+          </Text>
+        </View>
+      </View>
+
+      <View style={styles.stageWrap}>
+        <DoubleBezel style={styles.bezel} coreStyle={styles.bezelCore}>
+          <View style={styles.imageStage}>
+            {hasBeforeAfter && generatedUri ? (
+              <BeforeAfterSlider
+                beforeUri={result.originalImageUri}
+                afterUri={generatedUri}
+                isLoadingAfter={false}
+              />
+            ) : (
+              <Image
+                source={{ uri: imageUri }}
+                style={styles.image}
+                resizeMode="cover"
+              />
+            )}
+          </View>
+        </DoubleBezel>
+      </View>
+
+      <View
+        style={[
+          styles.footer,
+          { paddingBottom: Math.max(safeAreaInsets.bottom, 18) }
+        ]}
+      >
+        <Pressable
+          onPress={() => void handleShare()}
+          style={({ pressed }) => [
+            styles.secondaryBtn,
+            {
+              backgroundColor: tokens.card,
+              borderColor: tokens.cardBorder
+            },
+            cardShadow,
+            pressed && styles.pressed
+          ]}
+        >
+          <Export color={tokens.text} size={18} weight="bold" />
+          <Text style={[styles.secondaryBtnText, { color: tokens.text }]}>Share</Text>
+        </Pressable>
+
+        <Pressable
+          onPress={() => void handleSave()}
+          style={({ pressed }) => [
+            styles.primaryBtn,
+            { backgroundColor: tokens.accent },
+            pressed && styles.pressed
+          ]}
+        >
+          <Check color={tokens.onAccent} size={18} weight="bold" />
+          <Text style={[styles.primaryBtnText, { color: tokens.onAccent }]}>
+            Save to Library
+          </Text>
         </Pressable>
       </View>
     </View>
@@ -69,32 +143,98 @@ export function ImageResultView({ result, onBack }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.darkCanvas
+    justifyContent: 'space-between'
   },
   header: {
+    alignItems: 'center',
     flexDirection: 'row',
-    paddingHorizontal: 20,
-    zIndex: 10,
+    gap: 10,
+    paddingBottom: 10,
+    paddingHorizontal: 16
+  },
+  backButton: {
+    alignItems: 'center',
+    borderRadius: 22,
+    borderWidth: 1,
+    height: 44,
+    justifyContent: 'center',
+    width: 44
+  },
+  titleBlock: {
+    flex: 1
+  },
+  title: {
+    fontSize: 17,
+    fontWeight: '800',
+    letterSpacing: -0.3
+  },
+  subtitle: {
+    fontFamily: monoFont,
+    fontSize: 11,
+    fontWeight: '600',
+    marginTop: 2
+  },
+  stageWrap: {
+    flex: 1,
+    paddingBottom: 12,
+    paddingHorizontal: 16,
+    paddingTop: 2
+  },
+  bezel: {
+    flex: 1
+  },
+  bezelCore: {
+    flex: 1,
+    padding: 8
+  },
+  imageStage: {
+    backgroundColor: '#000000',
+    borderCurve: 'continuous',
+    borderRadius: 16,
+    flex: 1,
+    overflow: 'hidden'
+  },
+  image: {
+    height: '100%',
+    width: '100%'
   },
   footer: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 40,
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    zIndex: 10,
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingTop: 4
   },
-  image: {
-    flex: 1,
-    width: '100%'
-  },
-  iconButton: {
-    padding: 8,
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    borderRadius: 24,
-    width: 44,
-    height: 44,
+  secondaryBtn: {
     alignItems: 'center',
-    justifyContent: 'center'
+    borderCurve: 'continuous',
+    borderRadius: 16,
+    borderWidth: 1,
+    flex: 1,
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'center',
+    minHeight: 52
+  },
+  secondaryBtnText: {
+    fontSize: 13.5,
+    fontWeight: '800'
+  },
+  primaryBtn: {
+    alignItems: 'center',
+    borderCurve: 'continuous',
+    borderRadius: 16,
+    flex: 1.3,
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'center',
+    minHeight: 52
+  },
+  primaryBtnText: {
+    fontSize: 13.5,
+    fontWeight: '800'
+  },
+  pressed: {
+    opacity: 0.75,
+    transform: [{ scale: 0.97 }]
   }
 });

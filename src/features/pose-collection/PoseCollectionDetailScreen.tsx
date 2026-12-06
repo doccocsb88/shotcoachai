@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Funnel, MagnifyingGlass } from 'phosphor-react-native';
 
-import { AppScreenHeader } from '../../components/common/AppScreenHeader';
 import { Screen } from '../../components/common/Screen';
-import { colors, radius } from '../../constants/theme';
+import { SubHeader } from '../../components/v3/SubHeader';
+import { useV3Theme } from '../../core/store/studioThemeStore';
 import { Pose, PoseLocationTab } from '../../models/pose';
 import {
   countActivePoseFilters,
@@ -12,7 +13,7 @@ import {
   PoseQuickFilterId
 } from './components/PoseCollectionFiltersSheet';
 import { PoseCard } from './components/PoseCard';
-import { getCollectionById, getPoseCountLabel } from './poseCollectionCatalog';
+import { getCollectionById } from './poseCollectionCatalog';
 
 interface Props {
   collectionId: string;
@@ -47,13 +48,19 @@ export function PoseCollectionDetailScreen({
   onBack,
   onOpenPose
 }: Props) {
+  const insets = useSafeAreaInsets();
+  const { tokens, cardShadow } = useV3Theme();
   const collection = getCollectionById(collectionId);
   const listRef = useRef<FlatList<Pose>>(null);
+
   const [searchText, setSearchText] = useState('');
   const [selectedLocation, setSelectedLocation] = useState<PoseLocationTab>('all');
   const [activeQuickFilters, setActiveQuickFilters] = useState<PoseQuickFilterId[]>([]);
   const [filtersVisible, setFiltersVisible] = useState(false);
-  const [highlightedPoseId, setHighlightedPoseId] = useState<string | null>(initialPoseId ?? null);
+  const [showOutlines, setShowOutlines] = useState(true);
+  const [highlightedPoseId, setHighlightedPoseId] = useState<string | null>(
+    initialPoseId ?? null
+  );
 
   const locationTabs = useMemo<PoseLocationTab[]>(() => {
     if (!collection) return ['all'];
@@ -117,9 +124,9 @@ export function PoseCollectionDetailScreen({
   if (!collection) {
     return (
       <Screen scroll={false}>
-        <View style={styles.root}>
-          <AppScreenHeader title="Collection" onBack={onBack} />
-          <Text style={styles.empty}>Collection not found.</Text>
+        <View style={[styles.root, { backgroundColor: tokens.bg }]}>
+          <SubHeader title="Collection" onBack={onBack} />
+          <Text style={[styles.empty, { color: tokens.muted }]}>Collection not found.</Text>
         </View>
       </Screen>
     );
@@ -127,38 +134,107 @@ export function PoseCollectionDetailScreen({
 
   return (
     <Screen scroll={false}>
-      <View style={styles.root}>
-        <AppScreenHeader title={collection.title} onBack={onBack} />
-        <Text style={styles.collectionSubtitle}>{collection.subtitle}</Text>
+      <View style={[styles.root, { backgroundColor: tokens.bg }]}>
+        <SubHeader
+          title={collection.title}
+          subtitle={`${poses.length} POSES · ${collection.subtitle.toUpperCase()}`}
+          onBack={onBack}
+          rightSlot={
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setShowOutlines(prev => !prev)}
+              style={({ pressed }) => [
+                styles.outlineTogglePill,
+                showOutlines
+                  ? {
+                      backgroundColor: tokens.accentSoft,
+                      borderColor: tokens.accentBorder
+                    }
+                  : {
+                      backgroundColor: tokens.chipBg,
+                      borderColor: tokens.chipBorder
+                    },
+                pressed && styles.pressed
+              ]}
+            >
+              <Text
+                style={[
+                  styles.outlineToggleText,
+                  {
+                    color: showOutlines ? tokens.accentText : tokens.muted,
+                    fontWeight: showOutlines ? '800' : '600'
+                  }
+                ]}
+              >
+                Outlines {showOutlines ? 'ON' : 'OFF'}
+              </Text>
+            </Pressable>
+          }
+        />
 
+        {/* Search + Filter Toolbar */}
         <View style={styles.toolbar}>
-          <View style={styles.searchWrap}>
-            <MagnifyingGlass size={18} color={colors.textMuted} weight="bold" />
+          <View
+            style={[
+              styles.searchWrap,
+              {
+                backgroundColor: tokens.card,
+                borderColor: tokens.cardBorder
+              },
+              cardShadow
+            ]}
+          >
+            <MagnifyingGlass size={16} color={tokens.muted} weight="bold" />
             <TextInput
               value={searchText}
               onChangeText={setSearchText}
-              placeholder="Search poses in collection"
-              placeholderTextColor={colors.textTertiary}
-              style={styles.searchInput}
+              placeholder="Search poses in collection..."
+              placeholderTextColor={tokens.tertiary}
+              style={[styles.searchInput, { color: tokens.text }]}
               autoCorrect={false}
               autoCapitalize="none"
               clearButtonMode="while-editing"
             />
           </View>
+
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Open filters"
             onPress={() => setFiltersVisible(true)}
-            style={styles.filterButton}
+            style={({ pressed }) => [
+              styles.filterButton,
+              activeFilterCount > 0
+                ? {
+                    backgroundColor: tokens.accentSoft,
+                    borderColor: tokens.accentBorder
+                  }
+                : {
+                    backgroundColor: tokens.card,
+                    borderColor: tokens.cardBorder
+                  },
+              cardShadow,
+              pressed && styles.pressed
+            ]}
           >
-            <Funnel size={18} color={activeFilterCount > 0 ? colors.primary : colors.textMuted} weight="bold" />
-            <Text style={[styles.filterButtonText, activeFilterCount > 0 && styles.filterButtonTextActive]}>
+            <Funnel
+              size={15}
+              color={activeFilterCount > 0 ? tokens.accentText : tokens.muted}
+              weight="bold"
+            />
+            <Text
+              style={[
+                styles.filterButtonText,
+                { color: activeFilterCount > 0 ? tokens.accentText : tokens.text }
+              ]}
+            >
               {activeFilterCount > 0 ? `Filters (${activeFilterCount})` : 'Filters'}
             </Text>
           </Pressable>
         </View>
 
-        <Text style={styles.countLabel}>{getPoseCountLabel(poses.length)}</Text>
+        <Text style={[styles.helperCaption, { color: tokens.muted }]}>
+          Tap any pose to open Live Camera with its silhouette pre-aligned.
+        </Text>
 
         <FlatList
           ref={listRef}
@@ -166,7 +242,10 @@ export function PoseCollectionDetailScreen({
           keyExtractor={item => item.id}
           numColumns={2}
           columnWrapperStyle={styles.gridRow}
-          contentContainerStyle={styles.grid}
+          contentContainerStyle={[
+            styles.grid,
+            { paddingBottom: Math.max(insets.bottom, 24) + 12 }
+          ]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           onScrollToIndexFailed={({ index, averageItemLength }) => {
@@ -175,10 +254,15 @@ export function PoseCollectionDetailScreen({
               offset: averageItemLength * Math.floor(index / 2)
             });
           }}
-          ListEmptyComponent={<Text style={styles.empty}>No poses match these filters.</Text>}
+          ListEmptyComponent={
+            <Text style={[styles.empty, { color: tokens.muted }]}>
+              No poses match these filters.
+            </Text>
+          }
           renderItem={({ item }) => (
             <PoseCard
               pose={item}
+              showOutline={showOutlines}
               isHighlighted={item.id === highlightedPoseId}
               onPress={() => {
                 setHighlightedPoseId(null);
@@ -208,85 +292,77 @@ const styles = StyleSheet.create({
   root: {
     flex: 1
   },
-  collectionSubtitle: {
-    color: colors.textMuted,
-    fontSize: 13.5,
-    fontWeight: '600',
-    marginTop: -2,
-    paddingHorizontal: 16,
-    textAlign: 'center'
+  outlineTogglePill: {
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 11,
+    paddingVertical: 6
+  },
+  outlineToggleText: {
+    fontSize: 12
   },
   toolbar: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 10,
+    gap: 8,
     marginHorizontal: 16,
-    marginTop: 12
+    marginTop: 4
   },
   searchWrap: {
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radius.pill,
+    borderCurve: 'continuous',
+    borderRadius: 16,
     borderWidth: 1,
     flex: 1,
     flexDirection: 'row',
     gap: 8,
-    height: 46,
-    paddingHorizontal: 14
+    minHeight: 42,
+    paddingHorizontal: 12
   },
   searchInput: {
-    color: colors.text,
     flex: 1,
-    fontSize: 15,
+    fontSize: 13.5,
     fontWeight: '600'
   },
   filterButton: {
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radius.pill,
+    borderCurve: 'continuous',
+    borderRadius: 16,
     borderWidth: 1,
     flexDirection: 'row',
     gap: 6,
-    height: 46,
-    paddingHorizontal: 14
+    minHeight: 42,
+    paddingHorizontal: 12
   },
   filterButtonText: {
-    color: colors.textMuted,
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: '700'
   },
-  filterButtonTextActive: {
-    color: colors.primary
-  },
-  countLabel: {
-    color: colors.textMuted,
-    fontSize: 12.5,
-    fontVariant: ['tabular-nums'],
-    fontWeight: '600',
+  helperCaption: {
+    fontSize: 12,
     paddingHorizontal: 16,
-    paddingTop: 12
+    paddingTop: 10
   },
   grid: {
-    paddingBottom: 28,
     paddingHorizontal: 16,
-    paddingTop: 12
+    paddingTop: 10
   },
   gridRow: {
-    gap: 12,
+    gap: 10,
     justifyContent: 'space-between',
-    marginBottom: 12
+    marginBottom: 10
   },
   gridItem: {
     flex: 1,
-    maxWidth: '48.5%'
+    maxWidth: '48.6%'
   },
   empty: {
-    color: colors.textMuted,
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '600',
     paddingTop: 40,
     textAlign: 'center'
+  },
+  pressed: {
+    opacity: 0.75
   }
 });

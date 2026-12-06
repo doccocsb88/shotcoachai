@@ -1,7 +1,18 @@
-import { ImageBackground, Pressable, StyleSheet, Text, View, StyleProp, ViewStyle } from 'react-native';
+import {
+  Image,
+  ImageBackground,
+  Pressable,
+  StyleProp,
+  StyleSheet,
+  Text,
+  View,
+  ViewStyle
+} from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { ArrowUpRight } from 'phosphor-react-native';
 
-import { colors, radius, shadows } from '../../../constants/theme';
+import { monoFont } from '../../../constants/theme';
+import { useV3Theme } from '../../../core/store/studioThemeStore';
 import { Pose } from '../../../models/pose';
 
 interface Props {
@@ -10,41 +21,83 @@ interface Props {
   style?: StyleProp<ViewStyle>;
   isHighlighted?: boolean;
   collectionLabel?: string;
+  showOutline?: boolean;
 }
 
-export function PoseCard({ pose, onPress, style, isHighlighted = false, collectionLabel }: Props) {
+function formatFramingLine(pose: Pose): string {
+  const framing = pose.framing.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  const angle = pose.cameraAngle.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  return `${framing} · ${angle}`;
+}
+
+export function PoseCard({
+  pose,
+  onPress,
+  style,
+  isHighlighted = false,
+  collectionLabel,
+  showOutline = true
+}: Props) {
+  const { tokens } = useV3Theme();
+
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.card, isHighlighted && styles.cardHighlighted, style, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.card,
+        {
+          borderColor: isHighlighted ? tokens.accent : tokens.cardBorder,
+          borderWidth: isHighlighted ? 2 : 1
+        },
+        style,
+        pressed && styles.pressed
+      ]}
     >
       <ImageBackground
         source={pose.browsingImage.source}
-        style={[styles.image, collectionLabel ? styles.imageWithChip : undefined]}
+        style={styles.image}
         imageStyle={styles.imageInner}
+        resizeMode="cover"
       >
-        {collectionLabel ? (
-          <View style={styles.chipRow}>
+        {showOutline && pose.overlayImage ? (
+          <Image
+            source={pose.overlayImage.source}
+            resizeMode="cover"
+            style={styles.outlineOverlay}
+          />
+        ) : null}
+
+        <LinearGradient
+          colors={['rgba(0,0,0,0.24)', 'transparent', 'rgba(0,0,0,0.90)']}
+          locations={[0, 0.44, 1]}
+          style={StyleSheet.absoluteFill}
+        />
+
+        <View style={styles.topRow}>
+          {collectionLabel ? (
             <View style={styles.collectionChip}>
               <Text style={styles.collectionChipText} numberOfLines={1}>
                 {collectionLabel}
               </Text>
             </View>
+          ) : (
+            <View />
+          )}
+
+          <View style={[styles.openBadge, { backgroundColor: tokens.accent }]}>
+            <ArrowUpRight size={14} color={tokens.onAccent} weight="bold" />
           </View>
-        ) : null}
-        <LinearGradient
-          colors={['transparent', 'rgba(10, 12, 16, 0.34)', 'rgba(10, 12, 16, 0.88)']}
-          locations={[0, 0.45, 1]}
-          style={styles.overlay}
-        >
-          <Text style={styles.title} numberOfLines={2}>
+        </View>
+
+        <View style={styles.bottomBlock}>
+          <Text style={styles.title} numberOfLines={1}>
             {pose.title}
           </Text>
-          <Text style={styles.subtitle} numberOfLines={2}>
-            {pose.subtitle}
+          <Text style={styles.framingMeta} numberOfLines={1}>
+            {formatFramingLine(pose)}
           </Text>
-        </LinearGradient>
+        </View>
       </ImageBackground>
     </Pressable>
   );
@@ -52,64 +105,69 @@ export function PoseCard({ pose, onPress, style, isHighlighted = false, collecti
 
 const styles = StyleSheet.create({
   card: {
-    aspectRatio: 0.72,
-    backgroundColor: colors.darkCanvas,
-    borderRadius: 20,
-    overflow: 'hidden',
-    ...shadows.card
-  },
-  cardHighlighted: {
-    borderColor: colors.primary,
-    borderWidth: 2
+    aspectRatio: 0.74,
+    backgroundColor: '#0F172A',
+    borderCurve: 'continuous',
+    borderRadius: 22,
+    overflow: 'hidden'
   },
   image: {
     flex: 1,
-    justifyContent: 'flex-end'
-  },
-  imageWithChip: {
-    justifyContent: 'space-between'
-  },
-  chipRow: {
+    justifyContent: 'space-between',
     padding: 10
   },
+  imageInner: {
+    borderRadius: 22
+  },
+  outlineOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    height: '100%',
+    opacity: 0.9,
+    width: '100%'
+  },
+  topRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between'
+  },
   collectionChip: {
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(17, 19, 24, 0.62)',
+    backgroundColor: 'rgba(0, 0, 0, 0.62)',
     borderColor: 'rgba(255, 255, 255, 0.18)',
-    borderRadius: radius.pill,
+    borderRadius: 999,
     borderWidth: 1,
-    maxWidth: '100%',
-    paddingHorizontal: 10,
-    paddingVertical: 4
+    maxWidth: '75%',
+    paddingHorizontal: 9,
+    paddingVertical: 3
   },
   collectionChipText: {
-    color: colors.white,
+    color: '#FFFFFF',
     fontSize: 10.5,
     fontWeight: '700'
   },
-  imageInner: {
-    borderRadius: 20
+  openBadge: {
+    alignItems: 'center',
+    borderRadius: 14,
+    height: 28,
+    justifyContent: 'center',
+    width: 28
   },
-  overlay: {
-    paddingBottom: 12,
-    paddingHorizontal: 12,
-    paddingTop: 34
+  bottomBlock: {
+    gap: 2
   },
   title: {
-    color: colors.white,
-    fontSize: 13.5,
+    color: '#FFFFFF',
+    fontSize: 13,
     fontWeight: '800',
-    letterSpacing: -0.2,
-    lineHeight: 17,
-    marginBottom: 3
+    letterSpacing: -0.2
   },
-  subtitle: {
-    color: 'rgba(255, 255, 255, 0.78)',
-    fontSize: 11,
-    fontWeight: '500',
-    lineHeight: 14.5
+  framingMeta: {
+    color: 'rgba(255, 255, 255, 0.76)',
+    fontFamily: monoFont,
+    fontSize: 10.5,
+    fontWeight: '600'
   },
   pressed: {
-    opacity: 0.82
+    opacity: 0.88,
+    transform: [{ scale: 0.98 }]
   }
 });

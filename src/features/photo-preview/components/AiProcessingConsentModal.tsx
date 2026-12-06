@@ -1,7 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { PrimaryButton } from '../../../components/common/PrimaryButton';
-import { colors, radius, shadows, typography } from '../../../constants/theme';
+import { DoubleBezel } from '../../../components/v3/DoubleBezel';
+import { IslandButton } from '../../../components/v3/IslandButton';
+import { useV3Theme } from '../../../core/store/studioThemeStore';
 
 interface AiProcessingConsentModalProps {
   visible: boolean;
@@ -14,10 +16,12 @@ export function AiProcessingConsentModal({
   onCancel,
   onContinue
 }: AiProcessingConsentModalProps) {
+  const { tokens } = useV3Theme();
+
   if (!visible) return null;
 
   return (
-    <View style={[StyleSheet.absoluteFill, { zIndex: 999, elevation: 999 }]}>
+    <View style={[StyleSheet.absoluteFill, styles.portal]}>
       <View style={styles.modalRoot}>
         <Pressable
           accessibilityLabel="Cancel AI processing consent"
@@ -25,106 +29,141 @@ export function AiProcessingConsentModal({
           onPress={onCancel}
           style={styles.modalBackdrop}
         />
-        <View style={styles.consentCard}>
-          <Text style={styles.consentTitle}>AI Processing Notice</Text>
-          <Text style={styles.consentBody}>
-            To provide AI-powered photo analysis and preview generation, selected photos will be securely sent to OpenAI for processing.
+
+        <DoubleBezel style={styles.bezelOuter} coreStyle={styles.consentCore}>
+          <Text style={[styles.consentTitle, { color: tokens.text }]}>
+            AI Processing Notice
+          </Text>
+          <Text style={[styles.consentBody, { color: tokens.muted }]}>
+            To provide AI-powered optical analysis and studio preview generation, selected photos
+            will be securely sent to OpenAI for processing.
           </Text>
 
           <View style={styles.consentSection}>
-            <Text style={styles.consentSectionTitle}>Data shared:</Text>
-            <ConsentBullet text="Selected photos" />
-            <ConsentBullet text="Photography instructions" />
+            <Text style={[styles.consentSectionTitle, { color: tokens.text }]}>
+              Data shared:
+            </Text>
+            <ConsentBullet
+              text="Selected photos"
+              accent={tokens.accent}
+              muted={tokens.muted}
+            />
+            <ConsentBullet
+              text="Photography instructions"
+              accent={tokens.accent}
+              muted={tokens.muted}
+            />
           </View>
 
           <View style={styles.consentSection}>
-            <Text style={styles.consentSectionTitle}>Purpose:</Text>
-            <ConsentBullet text="Photo analysis" />
-            <ConsentBullet text="Pose recommendations" />
-            <ConsentBullet text="AI-generated previews" />
+            <Text style={[styles.consentSectionTitle, { color: tokens.text }]}>
+              Purpose:
+            </Text>
+            <ConsentBullet
+              text="Optical framing & lighting analysis"
+              accent={tokens.accent}
+              muted={tokens.muted}
+            />
+            <ConsentBullet
+              text="Pose & composition recommendations"
+              accent={tokens.accent}
+              muted={tokens.muted}
+            />
+            <ConsentBullet
+              text="Identity-safe AI studio previews"
+              accent={tokens.accent}
+              muted={tokens.muted}
+            />
           </View>
 
-          <Text style={styles.consentBody}>By continuing, you consent to this processing.</Text>
+          <Text style={[styles.consentBody, { color: tokens.muted }]}>
+            By continuing, you consent to this processing.
+          </Text>
 
           <View style={styles.consentActions}>
-            <PrimaryButton title="Continue" onPress={onContinue} />
+            <IslandButton title="Continue" onPress={onContinue} />
             <PrimaryButton title="Cancel" onPress={onCancel} variant="secondary" />
           </View>
-        </View>
+        </DoubleBezel>
       </View>
     </View>
   );
 }
 
-function ConsentBullet({ text }: { text: string }) {
+function ConsentBullet({
+  text,
+  accent,
+  muted
+}: {
+  text: string;
+  accent: string;
+  muted: string;
+}) {
   return (
     <View style={styles.consentBulletRow}>
-      <Text style={styles.consentBullet}>•</Text>
-      <Text style={styles.consentBulletText}>{text}</Text>
+      <Text style={[styles.consentBullet, { color: accent }]}>•</Text>
+      <Text style={[styles.consentBulletText, { color: muted }]}>{text}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  portal: {
+    zIndex: 999,
+    elevation: 999
+  },
   modalRoot: {
     alignItems: 'center',
-    backgroundColor: 'rgba(17, 19, 24, 0.50)',
+    backgroundColor: 'rgba(6, 8, 12, 0.62)',
     flex: 1,
     justifyContent: 'center',
-    paddingHorizontal: 20
+    paddingHorizontal: 18
   },
   modalBackdrop: {
     ...StyleSheet.absoluteFillObject
   },
-  consentCard: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: radius.xl,
-    borderWidth: 1,
+  bezelOuter: {
     maxWidth: 420,
-    padding: 24,
-    width: '100%',
-    ...shadows.card
+    width: '100%'
+  },
+  consentCore: {
+    gap: 12,
+    padding: 20
   },
   consentTitle: {
-    color: colors.text,
-    fontSize: typography.headline,
-    fontWeight: '900',
-    marginBottom: 12
+    fontSize: 19,
+    fontWeight: '800',
+    letterSpacing: -0.3
   },
   consentBody: {
-    color: colors.textMuted,
-    fontSize: 15,
-    lineHeight: 22
+    fontSize: 13.5,
+    lineHeight: 19.5
   },
   consentSection: {
-    marginTop: 18
+    gap: 4
   },
   consentSectionTitle: {
-    color: colors.text,
-    fontSize: 15,
+    fontSize: 13.5,
     fontWeight: '800',
-    marginBottom: 8
+    marginBottom: 2
   },
   consentBulletRow: {
     alignItems: 'flex-start',
     flexDirection: 'row',
-    gap: 8,
-    marginBottom: 6
+    gap: 8
   },
   consentBullet: {
-    color: colors.primary,
-    fontSize: 18,
-    lineHeight: 22
+    fontSize: 16,
+    fontWeight: '800',
+    lineHeight: 19
   },
   consentBulletText: {
-    color: colors.textMuted,
     flex: 1,
-    fontSize: 15,
-    lineHeight: 22
+    fontSize: 13.5,
+    lineHeight: 19
   },
   consentActions: {
-    gap: 10,
-    marginTop: 22
+    gap: 8,
+    marginTop: 6
   }
 });

@@ -1,45 +1,66 @@
 import { CameraType, CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
+import { LinearGradient } from 'expo-linear-gradient';
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, ActivityIndicator, AppState, Image, Linking, Platform, Pressable, StatusBar, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { CaretLeft, Lightning, DotsThreeVertical, MagicWand, X, Images, CameraRotate, CameraSlash, LightningSlash } from 'phosphor-react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  AppState,
+  Image,
+  Linking,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  CameraRotate,
+  CameraSlash,
+  CaretLeft,
+  Images,
+  Lightning,
+  LightningSlash,
+  UserFocus,
+  X
+} from 'phosphor-react-native';
 
-import { DEFAULT_COACH_MODE, useAnalysisStore } from '../../core/store/analysisStore';
 import { Screen } from '../../components/common/Screen';
-import { colors, radius, shadows, spacing } from '../../constants/theme';
-import { PickedPhoto } from '../../models/analysis';
-import { UserAccessState, UserManager } from '../../services/user/UserManager';
-import { getFreeCaptureLimit } from '../../services/user/usageLimits';
+import { useNavBarTopInset } from '../../constants/layout';
+import { monoFont, radius } from '../../constants/theme';
 import { CameraIntent } from '../../core/navigation/navigationTypes';
+import { DEFAULT_COACH_MODE, useAnalysisStore } from '../../core/store/analysisStore';
+import { useV3Theme } from '../../core/store/studioThemeStore';
+import { PickedPhoto } from '../../models/analysis';
 import { getPhotoAiTool } from '../../models/photoAiTool';
-import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary';
-import { useAnalyzePhoto } from '../analysis/useAnalyzePhoto';
-import { generateEditedImage } from '../../services/openai/generateImage';
 import { DirectCoachService } from '../../services/coach/DirectCoachService';
+import { generateEditedImage } from '../../services/openai/generateImage';
+import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
+import { getFreeCaptureLimit } from '../../services/user/usageLimits';
+import { UserAccessState, UserManager } from '../../services/user/UserManager';
+import { useAnalyzePhoto } from '../analysis/useAnalyzePhoto';
 import { logCameraLifecycle, logCameraLifecycleError } from './cameraLifecycleLog';
 import { useCameraAppLifecycle } from './useCameraAppLifecycle';
 import { useCameraReadyWatchdog } from './useCameraReadyWatchdog';
 
 const USE_DIRECT_COACH_FLOW = true;
-const comprehensiveCoachImage = require('../../../assets/coaches/comprehensive.png');
-
+const CAMERA_SENSOR_BG = '#06080C';
+const supportsNativeLensSelection = Platform.OS === 'android';
 
 interface Props {
   onBack: () => void;
   onPhotoSelected: () => void;
   onCoachReferenceCreated?: (uri: string) => void;
   onOpenPaywall: () => void;
+  onSwitchToPose?: () => void;
+  onOpenPoseCollections?: () => void;
   referenceImageUri?: string | null;
   intent?: CameraIntent;
 }
-
-const navBarTopPadding = Platform.OS === 'ios' ? 52 : (StatusBar.currentHeight || 24) + spacing.md;
-const dockBottomPadding = Platform.OS === 'ios' ? 32 : spacing.sm;
-const cameraFallbackBackground = '#05070B';
-const focusTopInset = navBarTopPadding + 88;
-const focusBottomInset = dockBottomPadding + 132;
-const supportsNativeLensSelection = Platform.OS === 'android';
 
 function logCoachCamera(event: string, payload?: Record<string, unknown>) {
   logCameraLifecycle('coach', event, payload);
@@ -50,24 +71,38 @@ export function CameraScreen({
   onPhotoSelected,
   onCoachReferenceCreated,
   onOpenPaywall,
+  onSwitchToPose,
+  onOpenPoseCollections,
   referenceImageUri,
   intent
 }: Props) {
   const cameraRef = useRef<CameraView>(null);
   const { width } = useWindowDimensions();
+  const topInset = useNavBarTopInset();
+  const insets = useSafeAreaInsets();
+  const { tokens, prefGrid } = useV3Theme();
+
   const setCurrentPhoto = useAnalysisStore(state => state.setCurrentPhoto);
   const cameraMode = useAnalysisStore(state => state.cameraMode);
   const setPoseAiSelectedTemplateId = useAnalysisStore(state => state.setPoseAiSelectedTemplateId);
+  const setCurrentResult = useAnalysisStore(state => state.setCurrentResult);
+  const addRecentResult = useAnalysisStore(state => state.addRecentResult);
+  const coachPreferences = useAnalysisStore(state => state.coachPreferences);
+  const isAnalyzing = useAnalysisStore(state => state.isAnalyzing);
+  const { analyze } = useAnalyzePhoto();
+
   const [cameraPermission, requestCameraPermission, getCameraPermission] = useCameraPermissions();
   const intentType = intent?.type;
   const recipeId = intent?.type === 'recipe' ? intent.recipeId : undefined;
   const toolId = intent?.type === 'tool' ? intent.toolId : undefined;
+
   const { isCameraRuntimeActive, cameraSessionKey, bumpCameraSession } = useCameraAppLifecycle({
     scope: 'coach',
     intentType,
     recipeId,
     toolId
   });
+
   const [isCapturing, setIsCapturing] = useState(false);
   const [cameraFacing, setCameraFacing] = useState<CameraType>('back');
   const [lens, setLens] = useState<string | undefined>(undefined);
@@ -75,25 +110,33 @@ export function CameraScreen({
   const [activeZoomLevel, setActiveZoomLevel] = useState<'0.5' | '1' | '2'>('1');
   const [flashMode, setFlashMode] = useState<'off' | 'on'>('off');
   const [availableLenses, setAvailableLenses] = useState<string[]>([]);
-  
-  const findLensByKeywords = useCallback((keywords: string[]) => {
-    return availableLenses.find(item => {
-      const normalized = item.toLowerCase();
-      return keywords.some(keyword => normalized.includes(keyword));
-    });
-  }, [availableLenses]);
+  const [accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
+  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
+  const [realtimeGeneratedImageUri, setRealtimeGeneratedImageUri] = useState<string | null>(null);
+
+  const referenceWidth = Math.round((width * 2) / 5);
+  const mountErrorRetryCountRef = useRef(0);
+  const cameraPreviewEnabled = Boolean(cameraPermission?.granted && isCameraRuntimeActive);
+
+  const findLensByKeywords = useCallback(
+    (keywords: string[]) => {
+      return availableLenses.find(item => {
+        const normalized = item.toLowerCase();
+        return keywords.some(keyword => normalized.includes(keyword));
+      });
+    },
+    [availableLenses]
+  );
 
   const applyZoomPreset = useCallback((level: '0.5' | '1' | '2') => {
     if (level === '0.5') {
       setZoom(0);
       return;
     }
-
     if (level === '1') {
       setZoom(0.02);
       return;
     }
-
     setZoom(0.08);
   }, []);
 
@@ -108,13 +151,8 @@ export function CameraScreen({
 
     if (level === '0.5') {
       const ultraWideLens = findLensByKeywords(['ultra wide', 'ultrawide']);
-      if (ultraWideLens) {
-        setLens(ultraWideLens);
-        setZoom(0);
-      } else {
-        setLens(undefined);
-        setZoom(0);
-      }
+      setLens(ultraWideLens ?? undefined);
+      setZoom(0);
     } else if (level === '1') {
       const wideLens = findLensByKeywords(['back camera', 'wide']);
       setLens(wideLens);
@@ -131,18 +169,6 @@ export function CameraScreen({
       }
     }
   };
-  const setCurrentResult = useAnalysisStore(state => state.setCurrentResult);
-  const clearCurrent = useAnalysisStore(state => state.clearCurrent);
-  const addRecentResult = useAnalysisStore(state => state.addRecentResult);
-  const coachPreferences = useAnalysisStore(state => state.coachPreferences);
-  const isAnalyzing = useAnalysisStore(state => state.isAnalyzing);
-  const { analyze } = useAnalyzePhoto();
-  const [accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
-  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
-  const [realtimeGeneratedImageUri, setRealtimeGeneratedImageUri] = useState<string | null>(null);
-  const referenceWidth = Math.round((width * 2) / 5);
-  const mountErrorRetryCountRef = useRef(0);
-  const cameraPreviewEnabled = Boolean(cameraPermission?.granted && isCameraRuntimeActive);
 
   const retryCameraSession = useCallback(
     (reason: string) => {
@@ -184,17 +210,6 @@ export function CameraScreen({
     }
   });
 
-  logCoachCamera('render', {
-    intentType: intent?.type,
-    recipeId: intent?.type === 'recipe' ? intent.recipeId : undefined,
-    granted: cameraPermission?.granted,
-    status: cameraPermission?.status,
-    isCameraRuntimeActive,
-    cameraSessionKey,
-    lens,
-    availableLensesCount: availableLenses.length
-  });
-
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
     void UserManager.refresh();
@@ -208,17 +223,13 @@ export function CameraScreen({
   }, [intent?.type]);
 
   useEffect(() => {
-    if (intent?.type !== 'coach') {
-      return;
-    }
-
-    if (!referenceImageUri) {
+    if (intent?.type === 'coach' && !referenceImageUri) {
       setRealtimeGeneratedImageUri(null);
     }
   }, [intent?.type, referenceImageUri]);
 
   const coachReferencePreviewUri = referenceImageUri ?? realtimeGeneratedImageUri;
-  const isCoachIntent = intent?.type === 'coach';
+  const isCoachIntent = !intent || intent.type === 'coach';
   const hasCoachReference = Boolean(coachReferencePreviewUri);
 
   const clearRealtimeState = useCallback(() => {
@@ -237,42 +248,20 @@ export function CameraScreen({
   }, [cameraPermission, requestCameraPermission]);
 
   useEffect(() => {
-    logCoachCamera('permission-state', {
-      granted: cameraPermission?.granted,
-      canAskAgain: cameraPermission?.canAskAgain,
-      status: cameraPermission?.status,
-      expires: cameraPermission?.expires
-    });
-  }, [cameraPermission]);
-
-  useEffect(() => {
     if (AppState.currentState === 'active') {
       void getCameraPermission();
     }
   }, [getCameraPermission]);
 
   useEffect(() => {
-    if (!supportsNativeLensSelection) {
+    if (!supportsNativeLensSelection || availableLenses.length === 0) {
       return;
     }
-
-    if (availableLenses.length === 0) {
-      return;
-    }
-
     setLens(currentLens => {
       if (currentLens && availableLenses.includes(currentLens)) {
         return currentLens;
       }
-
-      const defaultWideLens = findLensByKeywords(['back camera', 'wide']);
-      const nextLens = defaultWideLens ?? undefined;
-      logCoachCamera('default-lens-selected', {
-        currentLens,
-        nextLens,
-        availableLenses
-      });
-      return nextLens;
+      return findLensByKeywords(['back camera', 'wide']) ?? undefined;
     });
   }, [availableLenses, findLensByKeywords]);
 
@@ -280,7 +269,10 @@ export function CameraScreen({
     try {
       await Linking.openSettings();
     } catch {
-      Alert.alert('Settings unavailable', 'Please open Settings and allow camera access for ShotCoach AI.');
+      Alert.alert(
+        'Settings unavailable',
+        'Please open Settings and allow camera access for ShotCoach AI.'
+      );
     }
   };
 
@@ -306,7 +298,6 @@ export function CameraScreen({
   };
 
   const choosePhoto = async () => {
-    if (isCoachIntent) return;
     if (!(await ensureCaptureAllowed())) return;
 
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -384,14 +375,16 @@ export function CameraScreen({
           analysisId: `direct_coach:${DEFAULT_COACH_MODE}`,
           flowType: 'aiCoach',
           overallAssessment: 'Visual guidance generated by AI Coach.',
-          suggestions: [{
-            title: 'Direct Image Coach',
-            concept: 'AI generated visual guidance overlay',
-            composition: '',
-            camera_angle: '',
-            changes: ['Visual overlay applied'],
-            image_prompt: ''
-          }],
+          suggestions: [
+            {
+              title: 'Direct Image Coach',
+              concept: 'AI generated visual guidance overlay',
+              composition: '',
+              camera_angle: '',
+              changes: ['Visual overlay applied'],
+              image_prompt: ''
+            }
+          ],
           createdAt: new Date().toISOString(),
           originalImageUri: picked.uri,
           originalImageMimeType: picked.mimeType,
@@ -404,11 +397,16 @@ export function CameraScreen({
         const imagePrompt = parsed.suggestions[0]?.image_prompt;
         if (imagePrompt) {
           setIsGeneratingImage(true);
-          const generatedUri = await generateEditedImage(imagePrompt, picked.uri, picked.mimeType, 'ai_coach');
+          const generatedUri = await generateEditedImage(
+            imagePrompt,
+            picked.uri,
+            picked.mimeType,
+            'ai_coach'
+          );
           setRealtimeGeneratedImageUri(generatedUri);
           const historyResult = { ...parsed };
           if (historyResult.suggestions?.[0]) {
-            (historyResult.suggestions[0] as any) = {
+            (historyResult.suggestions[0] as unknown as Record<string, unknown>) = {
               ...historyResult.suggestions[0],
               result_image_url: generatedUri
             };
@@ -449,7 +447,7 @@ export function CameraScreen({
       setPoseAiSelectedTemplateId(undefined);
     }
 
-    if (intent?.type === 'coach') {
+    if (isCoachIntent) {
       await handleCoachPhotoFlow(picked);
       return;
     }
@@ -479,7 +477,7 @@ export function CameraScreen({
       setPoseAiSelectedTemplateId(undefined);
     }
 
-    if (intent?.type === 'coach') {
+    if (isCoachIntent) {
       await handleCoachPhotoFlow(picked);
       return;
     }
@@ -489,42 +487,45 @@ export function CameraScreen({
 
   const renderCameraPreview = () => {
     if (!cameraPermission) {
-      logCoachCamera('render-fallback-preparing-permission', {
-        intentType,
-        recipeId,
-        toolId,
-        appState: AppState.currentState
-      });
       return (
         <View style={styles.cameraFallback}>
-          <Text style={styles.cameraFallbackText}>Preparing camera</Text>
+          <Text style={styles.cameraFallbackText}>Preparing optical sensor…</Text>
         </View>
       );
     }
 
     if (!cameraPermission.granted) {
-      logCoachCamera('render-fallback-no-permission', {
-        granted: cameraPermission.granted,
-        canAskAgain: cameraPermission.canAskAgain,
-        status: cameraPermission.status
-      });
       return (
         <View style={styles.cameraFallback}>
           <View style={styles.permissionCard}>
-            <View style={styles.permissionIconWrap}>
-              <CameraSlash size={34} color={colors.primary} weight="regular" />
+            <View
+              style={[
+                styles.permissionIconWrap,
+                {
+                  backgroundColor: tokens.accentSoft,
+                  borderColor: tokens.accentBorder
+                }
+              ]}
+            >
+              <CameraSlash size={30} color={tokens.accent} weight="bold" />
             </View>
             <Text style={styles.permissionTitle}>Camera Permission Required</Text>
             <Text style={styles.permissionSubtitle}>
-              Allow camera access to capture a photo and start your AI pose analysis.
+              Allow camera access to frame your shot with live optical coaching.
             </Text>
             <Pressable
               accessibilityLabel="Open settings to allow camera access"
               accessibilityRole="button"
               onPress={openCameraSettings}
-              style={({ pressed }) => [styles.permissionButton, pressed && styles.pressed]}
+              style={({ pressed }) => [
+                styles.permissionButton,
+                { backgroundColor: tokens.accent },
+                pressed && styles.pressed
+              ]}
             >
-              <Text style={styles.permissionButtonText}>Open Settings</Text>
+              <Text style={[styles.permissionButtonText, { color: tokens.onAccent }]}>
+                Open Settings
+              </Text>
             </Pressable>
           </View>
         </View>
@@ -532,27 +533,12 @@ export function CameraScreen({
     }
 
     if (!isCameraRuntimeActive) {
-      logCoachCamera('render-fallback-inactive', {
-        appState: AppState.currentState,
-        cameraSessionKey
-      });
       return (
         <View style={styles.cameraFallback}>
-          <Text style={styles.cameraFallbackText}>Resuming camera…</Text>
+          <Text style={styles.cameraFallbackText}>Resuming optical sensor…</Text>
         </View>
       );
     }
-
-    logCoachCamera('render-camera-view', {
-      cameraSessionKey,
-      intentType,
-      recipeId,
-      toolId,
-      facing: cameraFacing,
-      lens,
-      zoom,
-      flashMode
-    });
 
     return (
       <CameraView
@@ -561,11 +547,9 @@ export function CameraScreen({
         active={isCameraRuntimeActive}
         facing={cameraFacing}
         flash={flashMode}
-        style={styles.cameraView}
+        style={StyleSheet.absoluteFill}
         selectedLens={
-          supportsNativeLensSelection && lens && availableLenses.includes(lens)
-            ? lens
-            : undefined
+          supportsNativeLensSelection && lens && availableLenses.includes(lens) ? lens : undefined
         }
         zoom={zoom}
         barcodeScannerSettings={undefined}
@@ -599,15 +583,11 @@ export function CameraScreen({
           });
           retryCameraSession('mount-error');
         }}
-        onAvailableLensesChanged={(event: any) => {
-          if (!supportsNativeLensSelection) {
-            return;
-          }
-
-          logCoachCamera('available-lenses-changed', {
-            eventLenses: event?.lenses,
-            nativeEventLenses: event?.nativeEvent?.lenses
-          });
+        onAvailableLensesChanged={(event: {
+          lenses?: string[];
+          nativeEvent?: { lenses?: string[] };
+        }) => {
+          if (!supportsNativeLensSelection) return;
           if (event?.lenses && event.lenses.length > 0) {
             setAvailableLenses(event.lenses);
           } else if (event?.nativeEvent?.lenses && event.nativeEvent.lenses.length > 0) {
@@ -618,521 +598,698 @@ export function CameraScreen({
     );
   };
 
+  const telemetryCueText = (() => {
+    if (isAnalyzing) return 'Analyzing composition & lighting…';
+    if (isGeneratingImage) return 'Synthesizing live coaching reference…';
+    if (intent?.type === 'tool') {
+      const tool = getPhotoAiTool(intent.toolId);
+      return `${tool.title} · Capture or import RAW frame`;
+    }
+    if (intent?.type === 'recipe') {
+      const recipe = getPhotoRecipe(intent.recipeId);
+      return `${recipe?.filmSimulation ?? recipe?.title ?? 'Film Profile'} · Identity locked`;
+    }
+    if (!accessState.isPremium) {
+      const left = UserManager.remainingFreeCaptures();
+      return `Horizon 0.0° · ${left} free capture${left === 1 ? '' : 's'} remaining`;
+    }
+    return 'Horizon 0.0° · Subject aligned on upper-right third';
+  })();
+
+  const bottomPadding = Math.max(insets.bottom, 18);
+
   return (
-    <Screen scroll={false}>
+    <Screen scroll={false} darkSurface>
+      <StatusBar style="light" />
       <View style={styles.root}>
+        {/* Live Sensor Feed */}
         <View style={styles.previewLayer}>
           {renderCameraPreview()}
-          <View style={styles.focusMarkTopLeft} />
-          <View style={styles.focusMarkTopRight} />
-          <View style={styles.focusMarkBottomLeft} />
-          <View style={styles.focusMarkBottomRight} />
-          
-          {(isAnalyzing || isGeneratingImage) && (
+
+          <LinearGradient
+            colors={['rgba(6,8,12,0.62)', 'transparent', 'rgba(6,8,12,0.88)']}
+            locations={[0, 0.45, 1]}
+            pointerEvents="none"
+            style={StyleSheet.absoluteFill}
+          />
+
+          {/* Rule-of-Thirds Optical Grid + V3 Accent Reticles */}
+          {prefGrid ? (
+            <View
+              pointerEvents="none"
+              style={[
+                styles.gridBox,
+                {
+                  top: topInset + 98,
+                  bottom: bottomPadding + 168
+                }
+              ]}
+            >
+              <View style={[styles.gridVLine, { left: '33.33%' }]} />
+              <View style={[styles.gridVLine, { left: '66.66%' }]} />
+              <View style={[styles.gridHLine, { top: '33.33%' }]} />
+              <View style={[styles.gridHLine, { top: '66.66%' }]} />
+
+              <View
+                style={[
+                  styles.cornerMark,
+                  styles.cornerTL,
+                  { borderColor: tokens.accent }
+                ]}
+              />
+              <View
+                style={[
+                  styles.cornerMark,
+                  styles.cornerTR,
+                  { borderColor: tokens.accent }
+                ]}
+              />
+              <View
+                style={[
+                  styles.cornerMark,
+                  styles.cornerBL,
+                  { borderColor: tokens.accent }
+                ]}
+              />
+              <View
+                style={[
+                  styles.cornerMark,
+                  styles.cornerBR,
+                  { borderColor: tokens.accent }
+                ]}
+              />
+            </View>
+          ) : null}
+
+          {/* Coach Reference Floating Card */}
+          {isCoachIntent && coachReferencePreviewUri ? (
+            <View
+              style={[
+                styles.referencePreview,
+                {
+                  width: referenceWidth,
+                  top: topInset + 106,
+                  borderColor: tokens.accent
+                }
+              ]}
+            >
+              <Image
+                source={{ uri: coachReferencePreviewUri }}
+                style={styles.referencePreviewImage}
+                resizeMode="cover"
+              />
+              <View style={styles.referenceTopRow}>
+                <View style={[styles.referenceBadge, { backgroundColor: tokens.accent }]}>
+                  <Text style={[styles.referenceBadgeText, { color: tokens.onAccent }]}>
+                    COACH REF
+                  </Text>
+                </View>
+                {!referenceImageUri && realtimeGeneratedImageUri ? (
+                  <Pressable onPress={clearRealtimeState} style={styles.referenceDismiss}>
+                    <X size={14} color="#FFFFFF" weight="bold" />
+                  </Pressable>
+                ) : null}
+              </View>
+            </View>
+          ) : null}
+
+          {/* Realtime Loading Overlay */}
+          {isAnalyzing || isGeneratingImage ? (
             <View style={styles.realtimeLoadingOverlay}>
-              <ActivityIndicator size="large" color={colors.white} />
-              <Text style={styles.realtimeLoadingText}>
-                {isAnalyzing ? 'Analyzing shot...' : 'Generating reference...'}
+              <View style={styles.realtimeLoadingCard}>
+                <ActivityIndicator size="large" color={tokens.accent} />
+                <Text style={styles.realtimeLoadingText}>
+                  {isAnalyzing ? 'Analyzing optical frame…' : 'Generating coach reference…'}
+                </Text>
+              </View>
+            </View>
+          ) : null}
+        </View>
+
+        {/* Top Optical Controls */}
+        <View style={[styles.topControlsWrap, { paddingTop: topInset + 4 }]}>
+          <View style={styles.topRow}>
+            <Pressable
+              accessibilityLabel="Close Camera"
+              accessibilityRole="button"
+              onPress={onBack}
+              style={({ pressed }) => [styles.glassCircleBtn, pressed && styles.pressed]}
+            >
+              <CaretLeft size={20} color="#FFFFFF" weight="bold" />
+            </Pressable>
+
+            {/* Mode Switcher Pill (AI Coach vs Pose Guide) or Active Tool/Recipe Pill */}
+            {isCoachIntent && onSwitchToPose ? (
+              <View style={styles.modeSwitcherPill}>
+                <View
+                  style={[
+                    styles.modeOption,
+                    { backgroundColor: tokens.accent }
+                  ]}
+                >
+                  <Text style={[styles.modeOptionText, { color: tokens.onAccent }]}>
+                    AI Coach
+                  </Text>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={onSwitchToPose}
+                  style={({ pressed }) => [styles.modeOption, pressed && styles.pressed]}
+                >
+                  <Text style={styles.modeOptionInactiveText}>Pose Guide</Text>
+                </Pressable>
+              </View>
+            ) : (
+              <View style={styles.intentBadgePill}>
+                <View style={[styles.intentDot, { backgroundColor: tokens.accent }]} />
+                <Text numberOfLines={1} style={styles.intentBadgeTitle}>
+                  {intent?.type === 'tool'
+                    ? getPhotoAiTool(intent.toolId)?.shortTitle ?? 'AI Darkroom'
+                    : intent?.type === 'recipe'
+                      ? getPhotoRecipe(intent.recipeId)?.title ?? 'Film Profile'
+                      : 'AI Coach'}
+                </Text>
+              </View>
+            )}
+
+            <View style={styles.topRightActions}>
+              <Pressable
+                accessibilityLabel={flashMode === 'on' ? 'Turn flash off' : 'Turn flash on'}
+                accessibilityRole="button"
+                onPress={() => setFlashMode(f => (f === 'off' ? 'on' : 'off'))}
+                style={({ pressed }) => [
+                  styles.smallGlassCircleBtn,
+                  flashMode === 'on' && {
+                    backgroundColor: tokens.accent,
+                    borderColor: tokens.accent
+                  },
+                  pressed && styles.pressed
+                ]}
+              >
+                {flashMode === 'on' ? (
+                  <Lightning size={16} color={tokens.onAccent} weight="fill" />
+                ) : (
+                  <LightningSlash size={16} color="#FFFFFF" weight="bold" />
+                )}
+              </Pressable>
+
+              <Pressable
+                accessibilityLabel="Switch front/back camera"
+                accessibilityRole="button"
+                disabled={isCapturing}
+                onPress={swapCamera}
+                style={({ pressed }) => [styles.smallGlassCircleBtn, pressed && styles.pressed]}
+              >
+                <CameraRotate size={16} color="#FFFFFF" weight="bold" />
+              </Pressable>
+            </View>
+          </View>
+
+          {/* Live AI Telemetry Pill */}
+          <View style={styles.telemetryRow}>
+            <View style={styles.telemetryPill}>
+              <View style={styles.emeraldPulseDot} />
+              <Text numberOfLines={1} style={styles.telemetryText}>
+                {telemetryCueText}
               </Text>
             </View>
-          )}
+          </View>
+        </View>
 
-          {!accessState.isPremium ? (
-            <Text style={styles.freeQuotaPill}>
-              {UserManager.remainingFreeCaptures()} free capture{UserManager.remainingFreeCaptures() === 1 ? '' : 's'} left
-            </Text>
-          ) : null}
-          {intent?.type === 'coach' && coachReferencePreviewUri ? (
-            <View style={[styles.referencePreview, { width: referenceWidth }]}>
-              <Image 
-                source={{ uri: coachReferencePreviewUri }} 
-                style={styles.referencePreviewImage} 
-                resizeMode="cover" 
-              />
-              <View style={styles.referencePreviewLabel}>
-                <Text style={styles.referencePreviewLabelText}>Reference</Text>
-              </View>
-              {!referenceImageUri && realtimeGeneratedImageUri ? (
-                <Pressable onPress={clearRealtimeState} style={styles.referencePreviewLabel}>
-                  <X size={20} color="rgba(255,255,255,0.6)" weight="bold" />
-                </Pressable>
-              ) : null}
+        <View style={styles.spacer} pointerEvents="none" />
+
+        {/* Bottom Camera Deck */}
+        <LinearGradient
+          colors={['transparent', 'rgba(6,8,12,0.88)', '#06080C']}
+          locations={[0, 0.42, 1]}
+          style={[styles.bottomDeck, { paddingBottom: bottomPadding }]}
+        >
+          {/* Focal Zoom Dial */}
+          <View style={styles.dialRow}>
+            <View style={styles.zoomDialPill}>
+              {(['0.5', '1', '2'] as const).map(z => {
+                const active = activeZoomLevel === z;
+                return (
+                  <Pressable
+                    key={z}
+                    accessibilityRole="button"
+                    onPress={() => handleZoomSelect(z)}
+                    style={({ pressed }) => [
+                      styles.zoomBtn,
+                      active && { backgroundColor: tokens.accent },
+                      pressed && styles.pressed
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.zoomBtnText,
+                        { color: active ? tokens.onAccent : 'rgba(255,255,255,0.78)' }
+                      ]}
+                    >
+                      {z}×
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </View>
-          ) : null}
-        </View>
-
-        <View style={[styles.navBar, { paddingTop: navBarTopPadding }]}>
-          <Pressable
-            accessibilityLabel="Go back"
-            accessibilityRole="button"
-            onPress={onBack}
-            style={({ pressed }) => [styles.navIconButton, pressed && styles.pressed]}
-          >
-            <CaretLeft size={28} color="#FFF" weight="bold" />
-          </Pressable>
-          <View style={styles.navCenter}>
-            <Pressable style={styles.featurePill}>
-              <View style={styles.featurePillIcon}>
-                <MagicWand size={16} color="#FFF" weight="bold" />
-              </View>
-              <View>
-                <Text style={styles.featurePillTitle}>
-                  {intent?.type === 'coach' ? 'AI Coach' :
-                   intent?.type === 'tool' ? (getPhotoAiTool(intent.toolId)?.shortTitle ?? 'Quick Edit') : 
-                   intent?.type === 'recipe' ? (getPhotoRecipe(intent.recipeId)?.title ?? 'Recipe') : 'Quick Edit'}
-                </Text>
-                <Text style={styles.featurePillSubtitle}>
-                  {intent?.type === 'coach' ? 'Real-time guidance' : 
-                   intent?.type === 'tool' ? 'AI Edit Tool' : 
-                   intent?.type === 'recipe' ? 'Photo Recipe' : 'AI guidance'}
-                </Text>
-              </View>
-            </Pressable>
           </View>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Pressable
-              accessibilityLabel={flashMode === 'on' ? 'Turn flash off' : 'Turn flash on'}
-              accessibilityRole="button"
-              style={styles.navIconButton}
-              onPress={() => setFlashMode(f => (f === 'off' ? 'on' : 'off'))}
-            >
-              {flashMode === 'on' ? (
-                <Lightning size={24} color="#FBBF24" weight="fill" />
-              ) : (
-                <LightningSlash size={24} color="#FFF" weight="bold" />
-              )}
-            </Pressable>
-          </View>
-        </View>
 
-        <View style={styles.zoomContainer}>
-          <Pressable onPress={() => handleZoomSelect('0.5')} style={[styles.zoomButton, activeZoomLevel === '0.5' && styles.zoomButtonActive]}>
-            <Text style={[styles.zoomText, activeZoomLevel === '0.5' && styles.zoomTextActive]}>0.5</Text>
-          </Pressable>
-          <Pressable onPress={() => handleZoomSelect('1')} style={[styles.zoomButton, activeZoomLevel === '1' && styles.zoomButtonActive]}>
-            <Text style={[styles.zoomText, activeZoomLevel === '1' && styles.zoomTextActive]}>1x</Text>
-          </Pressable>
-          <Pressable onPress={() => handleZoomSelect('2')} style={[styles.zoomButton, activeZoomLevel === '2' && styles.zoomButtonActive]}>
-            <Text style={[styles.zoomText, activeZoomLevel === '2' && styles.zoomTextActive]}>2</Text>
-          </Pressable>
-        </View>
-
-        <View style={[styles.bottomDock, { paddingBottom: dockBottomPadding }]}>
-          {isCoachIntent ? (
-            <View style={styles.dockSideSlot} />
-          ) : (
+          {/* Primary Shutter Bar */}
+          <View style={styles.shutterBar}>
             <Pressable
-              accessibilityLabel="Open photo library"
+              accessibilityLabel="Import from Photo Library"
               accessibilityRole="button"
-              onPress={choosePhoto}
-              style={({ pressed }) => [styles.galleryThumbWrap, pressed && styles.pressed]}
+              onPress={() => {
+                void choosePhoto();
+              }}
+              style={({ pressed }) => [styles.deckSquareBtn, pressed && styles.pressed]}
             >
-              <Images size={28} color="#FFF" weight="fill" />
+              <Images size={21} color="#FFFFFF" weight="bold" />
             </Pressable>
-          )}
-          <Pressable
-            accessibilityLabel="Capture photo"
-            accessibilityRole="button"
-            onPress={takePhoto}
-            disabled={isCapturing || isGeneratingImage}
-            style={({ pressed }) => [styles.captureButton, (pressed || isCapturing || isGeneratingImage) && styles.pressed]}
-          >
-            {intent?.type === 'coach' ? (
-              <Image
-                source={comprehensiveCoachImage}
-                style={styles.captureInnerImage}
-              />
+
+            {/* Machined Anodized Shutter Trigger */}
+            <Pressable
+              accessibilityLabel="Capture Photo"
+              accessibilityRole="button"
+              disabled={isCapturing || isGeneratingImage}
+              onPress={() => {
+                void takePhoto();
+              }}
+              style={({ pressed }) => [
+                styles.shutterOuter,
+                { borderColor: tokens.accent },
+                (pressed || isCapturing || isGeneratingImage) && styles.shutterPressed
+              ]}
+            >
+              <View style={styles.shutterInnerWhite}>
+                <View
+                  style={[
+                    styles.shutterCenterDot,
+                    { backgroundColor: tokens.accent }
+                  ]}
+                />
+              </View>
+            </Pressable>
+
+            {onOpenPoseCollections ? (
+              <Pressable
+                accessibilityLabel="Open Pose Collections"
+                accessibilityRole="button"
+                onPress={onOpenPoseCollections}
+                style={({ pressed }) => [styles.deckSquareBtn, pressed && styles.pressed]}
+              >
+                <UserFocus size={21} color="#FFFFFF" weight="bold" />
+              </Pressable>
             ) : (
-              <View style={styles.captureInner} />
+              <Pressable
+                accessibilityLabel="Switch Camera"
+                accessibilityRole="button"
+                onPress={swapCamera}
+                style={({ pressed }) => [styles.deckSquareBtn, pressed && styles.pressed]}
+              >
+                <CameraRotate size={21} color="#FFFFFF" weight="bold" />
+              </Pressable>
             )}
-          </Pressable>
-          <Pressable
-            accessibilityLabel={`Switch to ${cameraFacing === 'back' ? 'front' : 'back'} camera`}
-            accessibilityRole="button"
-            disabled={isCapturing}
-            onPress={swapCamera}
-            style={({ pressed }) => [styles.swapCameraButton, (pressed || isCapturing) && styles.pressed]}
-          >
-            <CameraRotate size={28} color="#FFF" weight="bold" />
-          </Pressable>
-        </View>
+          </View>
+        </LinearGradient>
       </View>
     </Screen>
   );
 }
 
-
 const styles = StyleSheet.create({
   root: {
-    backgroundColor: colors.background,
-    flex: 1
+    backgroundColor: CAMERA_SENSOR_BG,
+    flex: 1,
+    justifyContent: 'space-between'
   },
   previewLayer: {
     ...StyleSheet.absoluteFillObject,
-    alignItems: 'center',
-    backgroundColor: cameraFallbackBackground,
-    justifyContent: 'center',
-    zIndex: 0
-  },
-  cameraView: {
-    ...StyleSheet.absoluteFillObject
+    backgroundColor: CAMERA_SENSOR_BG
   },
   cameraFallback: {
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
-    backgroundColor: cameraFallbackBackground,
-    justifyContent: 'center'
+    backgroundColor: CAMERA_SENSOR_BG,
+    justifyContent: 'center',
+    paddingHorizontal: 28
   },
   cameraFallbackText: {
-    color: colors.surface,
-    fontSize: 15,
-    fontWeight: '800'
+    color: '#FFFFFF',
+    fontFamily: monoFont,
+    fontSize: 13,
+    fontWeight: '700'
   },
   permissionCard: {
     alignItems: 'center',
-    paddingHorizontal: 34,
+    backgroundColor: 'rgba(18, 26, 38, 0.94)',
+    borderColor: 'rgba(255, 255, 255, 0.14)',
+    borderRadius: 24,
+    borderWidth: 1,
+    maxWidth: 330,
+    padding: 24,
     width: '100%'
   },
   permissionIconWrap: {
     alignItems: 'center',
-    backgroundColor: colors.primaryLight,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
-    borderRadius: radius.lg,
+    borderRadius: 18,
     borderWidth: 1,
-    height: 68,
+    height: 56,
     justifyContent: 'center',
-    marginBottom: 18,
-    width: 68
+    marginBottom: 14,
+    width: 56
   },
   permissionTitle: {
-    color: colors.white,
-    fontSize: 22,
-    fontWeight: '900',
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '800',
     marginBottom: 8,
     textAlign: 'center'
   },
   permissionSubtitle: {
-    color: 'rgba(255, 255, 255, 0.72)',
-    fontSize: 15,
-    lineHeight: 22,
-    maxWidth: 300,
+    color: 'rgba(255,255,255,0.72)',
+    fontSize: 13,
+    lineHeight: 19,
+    marginBottom: 18,
     textAlign: 'center'
   },
   permissionButton: {
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    justifyContent: 'center',
-    marginTop: 22,
-    minHeight: 52,
-    paddingHorizontal: 24,
-    ...shadows.soft
+    borderRadius: radius.pill,
+    paddingHorizontal: 20,
+    paddingVertical: 11
   },
   permissionButtonText: {
-    color: colors.text,
-    fontSize: 16,
-    fontWeight: '900'
+    fontSize: 13.5,
+    fontWeight: '800'
   },
-  navBar: {
-    alignItems: 'center',
-    backgroundColor: 'transparent',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    left: 0,
-    paddingBottom: spacing.sm,
-    paddingHorizontal: spacing.md,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-    zIndex: 2
-  },
-  navIconButton: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    borderRadius: 22,
-    height: 44,
-    justifyContent: 'center',
-    width: 44
-  },
-  navIconButtonPlaceholder: {
-    width: 44
-  },
-  menuIcon: {
-    color: colors.white,
-    fontSize: 22,
-    fontWeight: '800',
-    marginTop: -1
-  },
-  navTitle: {
-    color: colors.white,
-    fontSize: 17,
-    fontWeight: '900',
-    textAlign: 'center'
-  },
-  navCenter: {
-    alignItems: 'center',
-    flex: 1,
-    marginHorizontal: spacing.sm
-  },
-  featurePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    borderRadius: 24,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    gap: 8
-  },
-  featurePillIcon: {
-    backgroundColor: '#3B82F6',
-    borderRadius: 12,
-    width: 24,
-    height: 24,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  featurePillTitle: {
-    color: '#FFF',
-    fontSize: 13,
-    fontWeight: '700'
-  },
-  featurePillSubtitle: {
-    color: 'rgba(255,255,255,0.7)',
-    fontSize: 11,
-    fontWeight: '500'
-  },
-  zoomContainer: {
-    position: 'absolute',
-    bottom: dockBottomPadding + 92,
-    alignSelf: 'center',
-    flexDirection: 'row',
-    backgroundColor: 'rgba(0,0,0,0.5)',
+  gridBox: {
+    borderColor: 'rgba(255,255,255,0.16)',
+    borderCurve: 'continuous',
     borderRadius: 20,
-    padding: 4,
-    gap: 4,
-    zIndex: 3
-  },
-  zoomButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  zoomButtonActive: {
-    backgroundColor: '#FFF'
-  },
-  zoomText: {
-    color: '#FFF',
-    fontSize: 13,
-    fontWeight: '700'
-  },
-  zoomTextActive: {
-    color: colors.text
-  },
-  navButtonIcon: {
-    height: 24,
-    tintColor: colors.white,
-    width: 24
-  },
-  freeQuotaPill: {
-    alignSelf: 'center',
-    backgroundColor: 'rgba(8, 18, 34, 0.72)',
-    borderRadius: radius.pill,
-    color: colors.white,
-    fontSize: 12,
-    fontWeight: '800',
-    overflow: 'hidden',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    borderWidth: 1,
+    left: 16,
     position: 'absolute',
-    top: navBarTopPadding + 72
+    right: 16
+  },
+  gridVLine: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    bottom: 0,
+    position: 'absolute',
+    top: 0,
+    width: 1
+  },
+  gridHLine: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    height: 1,
+    left: 0,
+    position: 'absolute',
+    right: 0
+  },
+  cornerMark: {
+    height: 16,
+    position: 'absolute',
+    width: 16
+  },
+  cornerTL: {
+    borderLeftWidth: 2,
+    borderTopLeftRadius: 4,
+    borderTopWidth: 2,
+    left: 10,
+    top: 10
+  },
+  cornerTR: {
+    borderRightWidth: 2,
+    borderTopRightRadius: 4,
+    borderTopWidth: 2,
+    right: 10,
+    top: 10
+  },
+  cornerBL: {
+    borderBottomLeftRadius: 4,
+    borderBottomWidth: 2,
+    borderLeftWidth: 2,
+    bottom: 10,
+    left: 10
+  },
+  cornerBR: {
+    borderBottomRightRadius: 4,
+    borderBottomWidth: 2,
+    borderRightWidth: 2,
+    bottom: 10,
+    right: 10
   },
   referencePreview: {
-    aspectRatio: 3 / 4,
-    backgroundColor: colors.surface,
-    borderColor: colors.white,
-    borderRadius: radius.lg,
-    borderWidth: 2,
+    aspectRatio: 0.76,
+    backgroundColor: '#000000',
+    borderRadius: 16,
+    borderWidth: 1.5,
     overflow: 'hidden',
     position: 'absolute',
-    right: 18,
-    top: navBarTopPadding + 76,
-    ...shadows.card
+    right: 20,
+    zIndex: 15
   },
   referencePreviewImage: {
     height: '100%',
     width: '100%'
   },
-  referencePreviewLabel: {
-    backgroundColor: 'rgba(15, 23, 42, 0.72)',
-    borderRadius: radius.pill,
-    left: 8,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    position: 'absolute',
-    top: 8
-  },
-  referencePreviewLabelText: {
-    color: colors.white,
-    fontSize: 11,
-    fontWeight: '800'
-  },
-  focusMarkTopLeft: {
-    borderColor: colors.primary,
-    borderLeftWidth: 3,
-    borderTopWidth: 3,
-    height: 52,
-    left: 20,
-    position: 'absolute',
-    top: focusTopInset,
-    width: 52
-  },
-  focusMarkTopRight: {
-    borderColor: colors.primary,
-    borderRightWidth: 3,
-    borderTopWidth: 3,
-    height: 52,
-    position: 'absolute',
-    right: 20,
-    top: focusTopInset,
-    width: 52
-  },
-  focusMarkBottomLeft: {
-    borderBottomWidth: 3,
-    borderColor: colors.primary,
-    borderLeftWidth: 3,
-    bottom: focusBottomInset,
-    height: 52,
-    left: 20,
-    position: 'absolute',
-    width: 52
-  },
-  focusMarkBottomRight: {
-    borderBottomWidth: 3,
-    borderColor: colors.primary,
-    borderRightWidth: 3,
-    bottom: focusBottomInset,
-    height: 52,
-    position: 'absolute',
-    right: 20,
-    width: 52
-  },
-  bottomDock: {
+  referenceTopRow: {
     alignItems: 'center',
-    backgroundColor: 'transparent',
-    bottom: 0,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    left: 0,
-    paddingHorizontal: 28,
-    paddingTop: spacing.sm,
+    left: 6,
     position: 'absolute',
-    right: 0,
-    zIndex: 4
+    right: 6,
+    top: 6
   },
-  galleryThumbWrap: {
+  referenceBadge: {
+    borderRadius: 999,
+    paddingHorizontal: 7,
+    paddingVertical: 2
+  },
+  referenceBadgeText: {
+    fontFamily: monoFont,
+    fontSize: 9.5,
+    fontWeight: '800'
+  },
+  referenceDismiss: {
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    borderRadius: 29,
-    height: 58,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    borderRadius: 12,
+    height: 24,
     justifyContent: 'center',
-    width: 58
-  },
-  dockSideSlot: {
-    height: 58,
-    width: 58
-  },
-  galleryIcon: {
-    height: 28,
-    tintColor: colors.white,
-    width: 28
-  },
-  swapCameraButton: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    borderRadius: 29,
-    height: 58,
-    justifyContent: 'center',
-    width: 58
-  },
-  captureButton: {
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderColor: colors.primary,
-    borderRadius: 40,
-    borderWidth: 4,
-    height: 78,
-    justifyContent: 'center',
-    width: 78,
-    ...shadows.button
-  },
-  captureInner: {
-    backgroundColor: colors.accent,
-    borderRadius: 27,
-    height: 54,
-    width: 54
-  },
-  captureInnerImage: {
-    borderRadius: 35,
-    height: 70,
-    width: 70,
-    overflow: 'hidden'
-  },
-  pressed: {
-    opacity: 0.75
+    width: 24
   },
   realtimeLoadingOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.4)',
     alignItems: 'center',
+    backgroundColor: 'rgba(6,8,12,0.55)',
     justifyContent: 'center',
-    zIndex: 10
+    padding: 24,
+    zIndex: 25
+  },
+  realtimeLoadingCard: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(15,23,42,0.92)',
+    borderColor: 'rgba(255,255,255,0.16)',
+    borderRadius: 22,
+    borderWidth: 1,
+    gap: 12,
+    paddingHorizontal: 24,
+    paddingVertical: 20
   },
   realtimeLoadingText: {
-    color: colors.white,
-    marginTop: 12,
-    fontSize: 16,
-    fontWeight: '600'
+    color: '#FFFFFF',
+    fontSize: 13.5,
+    fontWeight: '700'
   },
-  realtimeGuidanceOverlay: {
-    position: 'absolute',
-    top: navBarTopPadding + 140,
-    left: 20,
-    right: 20,
-    backgroundColor: 'rgba(20, 20, 20, 0.85)',
-    borderRadius: 16,
-    padding: 16,
-    zIndex: 10,
-    maxHeight: 200,
-    ...shadows.card
+  topControlsWrap: {
+    gap: 10,
+    paddingHorizontal: 16,
+    zIndex: 20
   },
-  realtimeGuidanceHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  topRow: {
     alignItems: 'center',
-    marginBottom: 8
+    flexDirection: 'row',
+    justifyContent: 'space-between'
   },
-  realtimeGuidanceTitle: {
-    color: '#FFD700',
-    fontSize: 14,
-    fontWeight: '800'
+  glassCircleBtn: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.56)',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: 22,
+    borderWidth: 1,
+    height: 44,
+    justifyContent: 'center',
+    width: 44
   },
-  realtimeGuidanceClose: {
+  topRightActions: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 6
+  },
+  smallGlassCircleBtn: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.56)',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: 20,
+    borderWidth: 1,
+    height: 40,
+    justifyContent: 'center',
+    width: 40
+  },
+  modeSwitcherPill: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.62)',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 4,
     padding: 4
   },
-  realtimeGuidanceCloseText: {
-    color: 'rgba(255,255,255,0.6)',
-    fontSize: 16,
+  modeOption: {
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 6
+  },
+  modeOptionText: {
+    fontSize: 12,
+    fontWeight: '800'
+  },
+  modeOptionInactiveText: {
+    color: 'rgba(255,255,255,0.78)',
+    fontSize: 12,
+    fontWeight: '700'
+  },
+  intentBadgePill: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.62)',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 7,
+    maxWidth: '56%',
+    paddingHorizontal: 14,
+    paddingVertical: 8
+  },
+  intentDot: {
+    borderRadius: 3.5,
+    height: 7,
+    width: 7
+  },
+  intentBadgeTitle: {
+    color: '#FFFFFF',
+    fontSize: 12.5,
+    fontWeight: '800'
+  },
+  telemetryRow: {
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  telemetryPill: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.70)',
+    borderColor: 'rgba(255, 255, 255, 0.15)',
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 8,
+    maxWidth: '94%',
+    paddingHorizontal: 14,
+    paddingVertical: 6
+  },
+  emeraldPulseDot: {
+    backgroundColor: '#34D399',
+    borderRadius: 4,
+    height: 7,
+    width: 7
+  },
+  telemetryText: {
+    color: '#FFFFFF',
+    fontSize: 12,
     fontWeight: '600'
   },
-  realtimeGuidanceScroll: {
-    flexGrow: 0
+  spacer: {
+    flex: 1
   },
-  realtimeGuidanceText: {
-    color: colors.white,
-    fontSize: 15,
-    lineHeight: 22,
-    fontWeight: '500'
+  bottomDeck: {
+    gap: 14,
+    paddingHorizontal: 16,
+    paddingTop: 22,
+    zIndex: 20
+  },
+  dialRow: {
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  zoomDialPill: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 4,
+    padding: 4
+  },
+  zoomBtn: {
+    alignItems: 'center',
+    borderRadius: 999,
+    height: 30,
+    justifyContent: 'center',
+    minWidth: 38,
+    paddingHorizontal: 8
+  },
+  zoomBtnText: {
+    fontFamily: monoFont,
+    fontSize: 11.5,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '800'
+  },
+  shutterBar: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-around'
+  },
+  deckSquareBtn: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderCurve: 'continuous',
+    borderRadius: 16,
+    borderWidth: 1,
+    height: 48,
+    justifyContent: 'center',
+    width: 48
+  },
+  shutterOuter: {
+    alignItems: 'center',
+    borderRadius: 36,
+    borderWidth: 3,
+    height: 72,
+    justifyContent: 'center',
+    padding: 4,
+    width: 72
+  },
+  shutterInnerWhite: {
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 30,
+    height: '100%',
+    justifyContent: 'center',
+    width: '100%'
+  },
+  shutterCenterDot: {
+    borderRadius: 10,
+    height: 20,
+    width: 20
+  },
+  pressed: {
+    opacity: 0.74
+  },
+  shutterPressed: {
+    opacity: 0.85,
+    transform: [{ scale: 0.95 }]
   }
 });
