@@ -49,7 +49,7 @@ const localImageMap: Record<string, ImageSourcePropType> = {
   'assets/pose-collection/blurred/046-arcade-neon-play.jpg': require('../../../assets/pose-collection/blurred/046-arcade-neon-play.jpg'),
   'assets/pose-collection/blurred/047-food-court-tray-walk.jpg': require('../../../assets/pose-collection/blurred/047-food-court-tray-walk.jpg'),
   'assets/pose-collection/blurred/048-festival-crowd-glow.jpg': require('../../../assets/pose-collection/blurred/048-festival-crowd-glow.jpg'),
-  'assets/pose-collection/blurred/049-polaroid-cover-face.jpg': require('../../../assets/pose-collection/blurred/049-polaroid-cover-face.jpg'),
+  'assets/pose-collection/blurred/049-instant-print-cover-face.jpg': require('../../../assets/pose-collection/blurred/049-instant-print-cover-face.jpg'),
   'assets/pose-collection/blurred/050-sunset-over-shoulder.jpg': require('../../../assets/pose-collection/blurred/050-sunset-over-shoulder.jpg'),
   'assets/pose-collection/blurred/051-golden-hour-hair-flip.jpg': require('../../../assets/pose-collection/blurred/051-golden-hour-hair-flip.jpg'),
   'assets/pose-collection/blurred/052-shadow-line-face.jpg': require('../../../assets/pose-collection/blurred/052-shadow-line-face.jpg'),

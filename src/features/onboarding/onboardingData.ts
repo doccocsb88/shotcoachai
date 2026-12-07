@@ -60,7 +60,7 @@ const POSE_DUO_URBAN = require('../../../assets/onboarding/pose-duo-urban.webp')
 const OUT_DUO_URBAN = require('../../../assets/onboarding/out-duo-urban.webp');
 
 const FILM_COASTAL = require('../../../assets/onboarding/film-coastal.webp');
-const FILM_KODACHROME = require('../../../assets/onboarding/film-kodachrome.webp');
+const FILM_AMBER_SLIDE = require('../../../assets/onboarding/film-amber-slide.webp');
 const FILM_BLUEHOUR = require('../../../assets/onboarding/film-bluehour.webp');
 const FILM_SAKURA = require('../../../assets/onboarding/film-sakura.webp');
 
@@ -128,28 +128,28 @@ export const ONBOARDING_FILM_STOCKS: OnboardingFilmStock[] = [
     id: 'coastal_blue',
     label: 'Coastal Blue',
     image: FILM_COASTAL,
-    stock: 'Classic Neg · DR200 · H-2 S+1',
+    stock: 'Retro Negative · DR200 · H-2 S+1',
     swatches: ['#38BDF8', '#E0F2FE', '#D6C7B2']
   },
   {
-    id: 'kodachrome_g4',
-    label: 'Kodachrome G4',
-    image: FILM_KODACHROME,
-    stock: 'Classic Chrome · Warm R+1 B-2',
+    id: 'amber_slide_g4',
+    label: 'Amber Slide G4',
+    image: FILM_AMBER_SLIDE,
+    stock: 'Muted Chrome · Warm R+1 B-2',
     swatches: ['#D97706', '#FDE68A', '#7C2D12']
   },
   {
     id: 'blue_hour',
     label: 'Blue Hour',
     image: FILM_BLUEHOUR,
-    stock: 'Eterna Cinema · DR400 · Cool',
+    stock: 'Cinema Matte · DR400 · Cool',
     swatches: ['#1D4ED8', '#60A5FA', '#F59E0B']
   },
   {
     id: 'sakura_street',
     label: 'Sakura Street',
     image: FILM_SAKURA,
-    stock: 'Classic Neg · Airy Pastel',
+    stock: 'Retro Negative · Airy Pastel',
     swatches: ['#F472B6', '#FBCFE8', '#94A3B8']
   }
 ];
@@ -171,7 +171,7 @@ export const ONBOARDING_STEP_COPY: OnboardingStepCopy[] = [
     stepLabel: '03 / 03',
     title: `${PHOTO_RECIPES.length} optical film stocks, identity locked`,
     subtitle:
-      'Apply authentic Classic Neg & Kodachrome tones without altering faces or poses.'
+      'Apply authentic Retro Negative & Amber Slide tones without altering faces or poses.'
   }
 ];
 
@@ -202,7 +202,7 @@ export const PAYWALL_HERO_SLIDES: PaywallHeroSlide[] = [
     id: 'film_stocks',
     tag: `${PHOTO_RECIPES.length} FILM STOCKS`,
     title: 'Authentic Film, Identity Locked',
-    subtitle: 'Classic Neg, Kodachrome & Blue Hour looks',
+    subtitle: 'Retro Negative, Amber Slide & Blue Hour looks',
     image: FILM_BLUEHOUR
   }
 ];

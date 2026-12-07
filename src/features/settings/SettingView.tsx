@@ -61,9 +61,9 @@ type Props = {
 
 const PALETTE_IDS: V3PaletteId[] = [
   'silver_cobalt',
-  'leica_silver_red',
-  'zeiss_cyan',
-  'alpha_emerald'
+  'pewter_crimson',
+  'gunmetal_cyan',
+  'carbon_emerald'
 ];
 
 const OPTICAL_TOGGLES: Array<{

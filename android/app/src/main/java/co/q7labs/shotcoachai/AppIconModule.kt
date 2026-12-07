@@ -15,7 +15,7 @@ class AppIconModule(private val reactContext: ReactApplicationContext) :
     "live_coach" to ".MainActivityLiveCoach",
     "pose_horizon" to ".MainActivityPoseHorizon",
     "silver_monolith" to ".MainActivitySilverMonolith",
-    "obsidian_leica" to ".MainActivityObsidianLeica",
+    "obsidian_crimson" to ".MainActivityObsidianCrimson",
     "cobalt_iris" to ".MainActivityCobaltIris"
   )
 

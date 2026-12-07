@@ -34,9 +34,9 @@ interface StudioThemeStore extends PersistedStudioPrefs {
 function isValidPalette(value: unknown): value is V3PaletteId {
   return (
     value === 'silver_cobalt' ||
-    value === 'leica_silver_red' ||
-    value === 'zeiss_cyan' ||
-    value === 'alpha_emerald'
+    value === 'pewter_crimson' ||
+    value === 'gunmetal_cyan' ||
+    value === 'carbon_emerald'
   );
 }
 

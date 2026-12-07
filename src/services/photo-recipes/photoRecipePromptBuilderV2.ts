@@ -14,9 +14,9 @@ The uploaded image is the source of truth.
 
 Task:
 
-Apply a realistic Fujifilm-style color grade only.
+Apply a realistic analog film-style color grade only.
 
-Treat this edit as if the image had originally been captured using the following Fujifilm recipe settings.
+Treat this edit as if the image had originally been captured using the following film recipe settings.
 
 Do not reconstruct, repaint, regenerate, retouch, or reinterpret image content.
 
@@ -33,7 +33,7 @@ Preservation Priority:
 7. Preserve environment and composition.
 8. Apply only the recipe rendering.
 
-Fujifilm Recipe:
+Film Recipe:
 
 Film Simulation:
 ${recipe.filmSimulation || 'Standard'}
@@ -45,10 +45,10 @@ WB Shift:
 Red ${recipe.whiteBalance ? recipe.whiteBalance.redShift : 0}
 Blue ${recipe.whiteBalance ? recipe.whiteBalance.blueShift : 0}
 
-Color Chrome Effect:
+Deep Color Tone:
 ${recipe.colorChromeEffect || 'Off'}
 
-Color Chrome FX Blue:
+Deep Blue Tone:
 ${recipe.colorChromeFXBlue || 'Off'}
 
 Dynamic Range:
@@ -126,6 +126,6 @@ Do not create:
 
 Output:
 
-Return the exact same photograph rendered as if it had originally been captured using the ${recipeName} Fujifilm recipe settings above.
+Return the exact same photograph rendered as if it had originally been captured using the ${recipeName} film recipe settings above.
 `.trim();
 }

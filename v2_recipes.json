@@ -3,7 +3,7 @@
   "id": "japanese_sea",
   "name": "Japanese Sea",
   "category": "street",
-  "filmSimulation": "Classic Chrome",
+  "filmSimulation": "Muted Chrome",
 
   "whiteBalance": {
     "mode": "Auto",
@@ -43,7 +43,7 @@
   "name": "Sakura Street",
   "category": "street",
 
-  "filmSimulation": "Classic Neg",
+  "filmSimulation": "Retro Negative",
 
   "whiteBalance": {
     "mode": "Auto",
@@ -83,7 +83,7 @@
   "name": "Summer Chrome",
   "category": "pastel",
 
-  "filmSimulation": "Classic Chrome",
+  "filmSimulation": "Muted Chrome",
 
   "whiteBalance": {
     "mode": "Auto",
@@ -123,7 +123,7 @@
   "name": "Ocean Breeze Whispers",
   "category": "ocean",
 
-  "filmSimulation": "Classic Neg",
+  "filmSimulation": "Retro Negative",
 
   "whiteBalance": {
     "mode": "Auto White Priority",
@@ -162,7 +162,7 @@
   "name": "Everyday Film",
   "category": "lifestyle",
 
-  "filmSimulation": "Classic Neg",
+  "filmSimulation": "Retro Negative",
 
   "whiteBalance": {
     "mode": "Auto",
@@ -198,11 +198,11 @@
     "travel"
   ]
 }, {
-  "id": "kodachrome_g4",
-  "name": "Kodachrome G4",
+  "id": "amber_slide_g4",
+  "name": "Amber Slide G4",
   "category": "portrait",
 
-  "filmSimulation": "Classic Chrome",
+  "filmSimulation": "Muted Chrome",
 
   "whiteBalance": {
     "mode": "Auto",
@@ -229,7 +229,7 @@
   "noiseReduction": -4,
   "clarity": 0,
 
-  "mood": "Kodachrome warm vintage portrait",
+  "mood": "Warm vintage slide portrait",
 
   "recommendedFor": [
     "portrait",
@@ -242,7 +242,7 @@
   "name": "Golden Hour",
   "category": "urban",
 
-  "filmSimulation": "Classic Chrome",
+  "filmSimulation": "Muted Chrome",
 
   "whiteBalance": {
     "mode": "Daylight",
@@ -282,7 +282,7 @@
   "name": "Coastal Blue Day",
   "category": "beach",
 
-  "filmSimulation": "Classic Neg",
+  "filmSimulation": "Retro Negative",
 
   "whiteBalance": {
     "mode": "Auto",
@@ -322,7 +322,7 @@
   "name": "Blue Hour",
   "category": "night",
 
-  "filmSimulation": "Classic Chrome",
+  "filmSimulation": "Muted Chrome",
 
   "whiteBalance": {
     "mode": "Auto",
@@ -362,7 +362,7 @@
   "name": "Afternoon Warm",
   "category": "indoor",
 
-  "filmSimulation": "Classic Neg",
+  "filmSimulation": "Retro Negative",
 
   "whiteBalance": {
     "mode": "Auto",
@@ -403,7 +403,7 @@
   "name": "Fresh Green",
   "category": "nature",
 
-  "filmSimulation": "Astia",
+  "filmSimulation": "Soft Portrait",
 
   "whiteBalance": {
     "mode": "Daylight",
@@ -440,10 +440,10 @@
   ]
 },
 {
-    "id": "fujifilm_portra",
-    "name": "Fujifilm Portra",
+    "id": "warm_portrait_400",
+    "name": "Warm Portrait 400",
     "category": "portrait",
-    "filmSimulation": "Classic Chrome",
+    "filmSimulation": "Muted Chrome",
 
     "whiteBalance": {
       "mode": "Auto",
@@ -470,7 +470,7 @@
     "noiseReduction": 0,
     "clarity": 0,
 
-    "mood": "Kodak Portra inspired, warm skin tones, soft highlight rolloff",
+    "mood": "Warm skin tones, soft highlight rolloff",
 
     "recommendedFor": [
       "portrait",
@@ -485,7 +485,7 @@
     "id": "beach_walk",
     "name": "Beach Walk",
     "category": "beach",
-    "filmSimulation": "Classic Chrome",
+    "filmSimulation": "Muted Chrome",
 
     "whiteBalance": {
       "mode": "Auto",
@@ -527,7 +527,7 @@
     "id": "tealwoof_diary",
     "name": "Tealwoof Diary",
     "category": "travel",
-    "filmSimulation": "Classic Chrome",
+    "filmSimulation": "Muted Chrome",
 
     "whiteBalance": {
       "mode": "6500K",
@@ -566,10 +566,10 @@
   },
 
   {
-    "id": "leica_x",
-    "name": "Leica X",
+    "id": "azure_coast_x",
+    "name": "Azure Coast X",
     "category": "coastal",
-    "filmSimulation": "Classic Chrome",
+    "filmSimulation": "Muted Chrome",
 
     "whiteBalance": {
       "mode": "Auto",
@@ -596,7 +596,7 @@
     "noiseReduction": -4,
     "clarity": 0,
 
-    "mood": "Leica-like vibrant Mediterranean coast colors",
+    "mood": "Vibrant Mediterranean coast colors",
 
     "recommendedFor": [
       "coastal",
@@ -611,7 +611,7 @@
     "id": "sea_salt_summer",
     "name": "Sea Salt Summer",
     "category": "summer",
-    "filmSimulation": "Classic Negative",
+    "filmSimulation": "Retro Negative",
 
     "whiteBalance": {
       "mode": "Fluorescent 1",
@@ -650,10 +650,10 @@
   },
 
   {
-    "id": "modified_ultramax_400",
-    "name": "Modified UltraMax 400",
+    "id": "sunlit_400",
+    "name": "Sunlit 400",
     "category": "beach",
-    "filmSimulation": "Classic Chrome",
+    "filmSimulation": "Muted Chrome",
 
     "whiteBalance": {
       "mode": "Daylight",
@@ -680,7 +680,7 @@
     "noiseReduction": 0,
     "clarity": 3,
 
-    "mood": "Kodak UltraMax inspired warm cinematic beach tones",
+    "mood": "Warm sunlit 400-speed cinematic beach tones",
 
     "recommendedFor": [
       "beach",
@@ -695,7 +695,7 @@
     "id": "mediterranean_breeze",
     "name": "Mediterranean Breeze",
     "category": "travel",
-    "filmSimulation": "Classic Chrome",
+    "filmSimulation": "Muted Chrome",
 
     "whiteBalance": {
       "mode": "Auto",
@@ -737,7 +737,7 @@
     "id": "harbour_holiday",
     "name": "Harbour Holiday",
     "category": "street",
-    "filmSimulation": "Classic Negative",
+    "filmSimulation": "Retro Negative",
 
     "whiteBalance": {
       "mode": "Fluorescent 1",
@@ -779,7 +779,7 @@
     "id": "anime_beauty",
     "name": "Anime Beauty",
     "category": "anime",
-    "filmSimulation": "Velvia",
+    "filmSimulation": "Vivid Slide",
 
     "whiteBalance": {
       "mode": "6100K",
@@ -823,7 +823,7 @@
     "id": "coastal_comfort",
     "name": "Coastal Comfort",
     "category": "coastal",
-    "filmSimulation": "Nostalgic Negative",
+    "filmSimulation": "Amber Negative",
 
     "whiteBalance": {
       "mode": "Auto White Priority",

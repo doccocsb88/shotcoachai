@@ -182,7 +182,7 @@ Important:
 Treat the image as an existing photograph receiving professional color correction and tonal adjustment, not as a scene being regenerated.
 
 Output:
-Output should look like the same photo after careful Lightroom-style light and color adjustment.
+Output should look like the same photo after careful studio-grade light and color adjustment.
 `.trim();
   },
 

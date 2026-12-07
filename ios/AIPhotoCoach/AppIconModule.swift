@@ -9,7 +9,7 @@ final class AppIconModule: NSObject {
     "live_coach": "AppIconLiveCoach",
     "pose_horizon": "AppIconPoseHorizon",
     "silver_monolith": "AppIconSilverMonolith",
-    "obsidian_leica": "AppIconObsidianLeica",
+    "obsidian_crimson": "AppIconObsidianCrimson",
     "cobalt_iris": "AppIconCobaltIris"
   ]
 
@@ -17,7 +17,7 @@ final class AppIconModule: NSObject {
     "AppIconLiveCoach": "live_coach",
     "AppIconPoseHorizon": "pose_horizon",
     "AppIconSilverMonolith": "silver_monolith",
-    "AppIconObsidianLeica": "obsidian_leica",
+    "AppIconObsidianCrimson": "obsidian_crimson",
     "AppIconCobaltIris": "cobalt_iris"
   ]
 

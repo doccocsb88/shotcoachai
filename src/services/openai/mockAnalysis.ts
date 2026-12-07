@@ -55,7 +55,7 @@ export function createMockAnalysisResult(
           'Crop tighter vertically (4:5 for social)',
           'Simplify or blur busy background elements'
         ],
-        style: ['Clean premium Instagram finish']
+        style: ['Clean premium editorial finish']
       }
     },
     {
@@ -133,7 +133,7 @@ export function createMockAnalysisResult(
           'Simplify or blur busy background elements'
         ],
         image_prompt:
-          'Edit this photo: same person, same identity. Reposition subject on right third, vertical 4:5 crop, cleaner blurred background, natural eye-level camera, soft natural light, premium Instagram aesthetic, photorealistic.'
+          'Edit this photo: same person, same identity. Reposition subject on right third, vertical 4:5 crop, cleaner blurred background, natural eye-level camera, soft natural light, premium editorial aesthetic, photorealistic.'
       },
       {
         title: 'Look Taller',

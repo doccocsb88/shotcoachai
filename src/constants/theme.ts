@@ -2,10 +2,10 @@ import { Platform, ViewStyle } from 'react-native';
 
 /**
  * ShotCoach AI — Version 3 Design System Tokens
- * 4 Hardware Camera Body Finishes (3A Silver Cobalt, 3B Leica Red, 3C Zeiss Cyan, 3D Carbon Emerald)
+ * 4 Hardware Camera Body Finishes (3A Silver Cobalt, 3B Crimson Red, 3C Gunmetal Cyan, 3D Carbon Emerald)
  */
 
-export type V3PaletteId = 'silver_cobalt' | 'leica_silver_red' | 'zeiss_cyan' | 'alpha_emerald';
+export type V3PaletteId = 'silver_cobalt' | 'pewter_crimson' | 'gunmetal_cyan' | 'carbon_emerald';
 
 export interface V3PaletteMeta {
   id: V3PaletteId;
@@ -61,27 +61,27 @@ export const V3_PALETTE_META: Record<V3PaletteId, V3PaletteMeta> = {
     swatchBg: '#EEF1F6',
     accent: '#2557FF'
   },
-  leica_silver_red: {
-    id: 'leica_silver_red',
-    name: '3B · Pewter & Leica Red',
-    short: 'Leica Red',
+  pewter_crimson: {
+    id: 'pewter_crimson',
+    name: '3B · Pewter & Crimson Red',
+    short: 'Crimson Red',
     desc: 'Warm titanium pewter & vermilion shutter red',
     isDark: false,
     swatchBg: '#F1F0EC',
     accent: '#DC2626'
   },
-  zeiss_cyan: {
-    id: 'zeiss_cyan',
-    name: '3C · Zeiss Gunmetal & Cyan',
-    short: 'Zeiss Cyan',
+  gunmetal_cyan: {
+    id: 'gunmetal_cyan',
+    name: '3C · Gunmetal & Ice Cyan',
+    short: 'Gunmetal Cyan',
     desc: 'Deep gunmetal steel & digital ice cyan',
     isDark: true,
     swatchBg: '#0B1018',
     accent: '#38BDF8'
   },
-  alpha_emerald: {
-    id: 'alpha_emerald',
-    name: '3D · Alpha Carbon & Emerald',
+  carbon_emerald: {
+    id: 'carbon_emerald',
+    name: '3D · Matte Carbon & Emerald',
     short: 'Carbon Emerald',
     desc: 'Matte carbon & focus-lock viewfinder emerald',
     isDark: true,
@@ -124,8 +124,8 @@ export const V3_THEMES: Record<V3PaletteId, V3ThemeTokens> = {
     danger: '#DC2626',
     darkSensor: '#06080C'
   },
-  leica_silver_red: {
-    id: 'leica_silver_red',
+  pewter_crimson: {
+    id: 'pewter_crimson',
     isDark: false,
     bg: '#F1F0EC',
     tray: '#E4E2DA',
@@ -157,8 +157,8 @@ export const V3_THEMES: Record<V3PaletteId, V3ThemeTokens> = {
     danger: '#DC2626',
     darkSensor: '#06080C'
   },
-  zeiss_cyan: {
-    id: 'zeiss_cyan',
+  gunmetal_cyan: {
+    id: 'gunmetal_cyan',
     isDark: true,
     bg: '#0B1018',
     tray: 'rgba(148, 163, 184, 0.08)',
@@ -190,8 +190,8 @@ export const V3_THEMES: Record<V3PaletteId, V3ThemeTokens> = {
     danger: '#EF4444',
     darkSensor: '#06080C'
   },
-  alpha_emerald: {
-    id: 'alpha_emerald',
+  carbon_emerald: {
+    id: 'carbon_emerald',
     isDark: true,
     bg: '#0A0F0D',
     tray: 'rgba(255, 255, 255, 0.055)',

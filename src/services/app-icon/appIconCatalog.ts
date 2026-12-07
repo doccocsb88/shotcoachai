@@ -5,7 +5,7 @@ export type AppIconId =
   | 'live_coach'
   | 'pose_horizon'
   | 'silver_monolith'
-  | 'obsidian_leica'
+  | 'obsidian_crimson'
   | 'cobalt_iris';
 
 export type AppIconCategory = 'pose_coach' | 'optical';
@@ -50,11 +50,11 @@ export const APP_ICON_CATALOG: AppIconOption[] = [
     preview: require('../../../assets/app-icons/silver-monolith.png')
   },
   {
-    id: 'obsidian_leica',
-    title: 'Obsidian Leica',
+    id: 'obsidian_crimson',
+    title: 'Obsidian Crimson',
     subtitle: 'Anodized dark barrel + crimson dot',
     category: 'optical',
-    preview: require('../../../assets/app-icons/obsidian-leica.png')
+    preview: require('../../../assets/app-icons/obsidian-crimson.png')
   },
   {
     id: 'cobalt_iris',

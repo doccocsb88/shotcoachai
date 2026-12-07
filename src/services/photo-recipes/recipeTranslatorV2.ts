@@ -2,7 +2,7 @@ import { PhotoRecipe, WhiteBalanceV2, GrainV2 } from '../../models/photoRecipe';
 
 export function getFilmSimulationTranslation(simulation: string): string[] {
   const lower = simulation.toLowerCase();
-  if (lower.includes('classic chrome')) {
+  if (lower.includes('muted chrome')) {
     return [
       'Slightly muted colors',
       'Documentary film rendering',
@@ -12,7 +12,7 @@ export function getFilmSimulationTranslation(simulation: string): string[] {
       'Slightly subdued greens'
     ];
   }
-  if (lower.includes('classic neg')) {
+  if (lower.includes('retro negative')) {
     return [
       'High contrast and deep shadows',
       'Nostalgic color reproduction',
@@ -20,7 +20,7 @@ export function getFilmSimulationTranslation(simulation: string): string[] {
       'Rich cinematic feel'
     ];
   }
-  if (lower.includes('nostalgic neg')) {
+  if (lower.includes('amber negative')) {
     return [
       'Soft and amber-tinted highlights',
       'Rich shadow detail',
@@ -28,18 +28,25 @@ export function getFilmSimulationTranslation(simulation: string): string[] {
       'Warm and gentle nostalgic feel'
     ];
   }
-  if (lower.includes('astia')) {
+  if (lower.includes('soft portrait')) {
     return [
       'Soft colors with smooth skin tones',
       'Gentle contrast',
       'Vibrant but not overpowering'
     ];
   }
-  if (lower.includes('velvia')) {
+  if (lower.includes('vivid slide')) {
     return [
       'High saturation and high contrast',
       'Vivid landscape colors',
       'Deep blues and rich greens'
+    ];
+  }
+  if (lower.includes('cinema matte')) {
+    return [
+      'Soft cinematic contrast',
+      'Restrained highlight rolloff',
+      'Subtle filmic color separation'
     ];
   }
   return ['Replicate the requested film simulation color science'];
@@ -152,13 +159,13 @@ export function buildParameterTranslation(recipe: PhotoRecipe): string {
   }
 
   if (recipe.colorChromeEffect) {
-    output += `Color Chrome Effect ${recipe.colorChromeEffect}:\\n`;
+    output += `Deep Color Tone ${recipe.colorChromeEffect}:\\n`;
     getColorChromeTranslation(recipe.colorChromeEffect).forEach(t => output += `- ${t}\\n`);
     output += '\\n';
   }
 
   if (recipe.colorChromeFXBlue) {
-    output += `Color Chrome FX Blue ${recipe.colorChromeFXBlue}:\\n`;
+    output += `Deep Blue Tone ${recipe.colorChromeFXBlue}:\\n`;
     getColorChromeFXBlueTranslation(recipe.colorChromeFXBlue).forEach(t => output += `- ${t}\\n`);
     output += '\\n';
   }
