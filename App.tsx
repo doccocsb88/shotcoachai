@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -21,19 +22,63 @@ import {
 import { TrackingManager } from './src/services/tracking/TrackingManager';
 import { UserManager } from './src/services/user/UserManager';
 
+void SplashScreen.preventAutoHideAsync().catch(() => {
+  // Ignore if splash screen is already hidden (e.g. Fast Refresh).
+});
+if (typeof SplashScreen.setOptions === 'function') {
+  SplashScreen.setOptions({ duration: 180, fade: true });
+}
+
 type AppGate = 'loading' | 'onboarding' | 'onboarding_paywall' | 'main';
 
 function AppRootShell() {
   const { tokens, isDark } = useV3Theme();
   const [gate, setGate] = useState<AppGate>('loading');
   const [showSplashOverlay, setShowSplashOverlay] = useState(true);
-  const [onboardingInitialStep, setOnboardingInitialStep] = useState(0);
   const [launchPaywallSource, setLaunchPaywallSource] = useState<LaunchPaywallSource | null>(null);
   const onboardingCompletedRef = useRef(false);
+  const splashLayoutReadyRef = useRef(false);
+  const themeHydratedRef = useRef(false);
+  const didHideNativeSplashRef = useRef(false);
+
+  const hideNativeSplash = useCallback(() => {
+    if (didHideNativeSplashRef.current) return;
+    didHideNativeSplashRef.current = true;
+    void SplashScreen.hideAsync().catch(() => {});
+  }, []);
+
+  const tryHideNativeSplash = useCallback(() => {
+    if (splashLayoutReadyRef.current && themeHydratedRef.current) {
+      hideNativeSplash();
+    }
+  }, [hideNativeSplash]);
+
+  const handleSplashLayoutReady = useCallback(() => {
+    splashLayoutReadyRef.current = true;
+    tryHideNativeSplash();
+  }, [tryHideNativeSplash]);
 
   const handleSplashExitComplete = useCallback(() => {
     setShowSplashOverlay(false);
   }, []);
+
+  useEffect(() => {
+    const fallbackTimer = setTimeout(() => {
+      hideNativeSplash();
+    }, 350);
+
+    void useStudioThemeStore
+      .getState()
+      .hydrateStudioPrefs()
+      .finally(() => {
+        themeHydratedRef.current = true;
+        tryHideNativeSplash();
+      });
+
+    return () => {
+      clearTimeout(fallbackTimer);
+    };
+  }, [hideNativeSplash, tryHideNativeSplash]);
 
   useEffect(() => {
     let cancelled = false;
@@ -97,11 +142,6 @@ function AppRootShell() {
     setGate('onboarding_paywall');
   }, []);
 
-  const handleOnboardingPaywallBack = useCallback(() => {
-    setOnboardingInitialStep(2);
-    setGate('onboarding');
-  }, []);
-
   const handleOnboardingPaywallDone = useCallback(() => {
     setLaunchPaywallSource(null);
     setGate('main');
@@ -111,7 +151,6 @@ function AppRootShell() {
   const handleResetFlow = useCallback(async () => {
     await Promise.all([clearOnboardingComplete(), clearAiProcessingConsent()]);
     onboardingCompletedRef.current = false;
-    setOnboardingInitialStep(0);
     setLaunchPaywallSource(null);
     setGate('onboarding');
   }, []);
@@ -120,15 +159,11 @@ function AppRootShell() {
     <View style={[styles.shell, { backgroundColor: tokens.bg }]}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       {gate === 'onboarding' ? (
-        <OnboardingScreen
-          initialStep={onboardingInitialStep}
-          onDone={handleOnboardingDone}
-        />
+        <OnboardingScreen onDone={handleOnboardingDone} />
       ) : gate === 'onboarding_paywall' ? (
         <PaywallScreen
           paywallType="DirectStore"
           source="onboarding"
-          onStepBack={handleOnboardingPaywallBack}
           onBack={handleOnboardingPaywallDone}
         />
       ) : gate === 'main' ? (
@@ -141,6 +176,7 @@ function AppRootShell() {
       ) : null}
       {showSplashOverlay ? (
         <LoadingScreen
+          onReady={handleSplashLayoutReady}
           exiting={gate !== 'loading'}
           onExitComplete={handleSplashExitComplete}
         />

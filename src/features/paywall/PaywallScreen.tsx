@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
-import { CaretLeft, X } from 'phosphor-react-native';
+import { CaretLeft, Check, X } from 'phosphor-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppWebView } from '../../components/common/AppWebView';
@@ -57,7 +57,7 @@ export type PaywallType = 'Store' | 'DirectStore';
 type PaywallPlan = {
   id: PurchaseProductId;
   badge?: string;
-  description?: string;
+  description?: string | ((product: PurchaseProduct) => string);
 };
 
 type DisplayPlan = {
@@ -69,17 +69,24 @@ type DisplayPlan = {
 const configuredPlans: PaywallPlan[] = [
   {
     id: 'co.q7labs.shotcoachai.weekly1',
-    description: 'Flexible short trip pass'
+    description: 'Renews every week · Cancel anytime'
   },
   {
     id: 'co.q7labs.shotcoachai.monthlytrial1',
     badge: '3-DAY FREE TRIAL',
-    description: 'Cancel anytime · $0.00 due today'
+    description: product => `Renews at ${product.displayPrice}/month after trial`
   },
   {
     id: 'co.q7labs.shotcoachai.lifetime1',
-    description: `All ${PHOTO_RECIPES.length} film stocks forever`
+    description: 'One-time payment · Full access forever'
   }
+];
+
+const proBenefits = [
+  'Unlimited AI Photo Coach & angle guidance',
+  '120+ live pose guides & camera silhouettes',
+  `All ${PHOTO_RECIPES.length} film stocks & AI edit tools`,
+  '100% ad-free studio experience'
 ];
 
 const defaultProductId: PurchaseProductId = 'co.q7labs.shotcoachai.monthlytrial1';
@@ -90,7 +97,7 @@ export function PaywallScreen({
   source = 'default',
   onStepBack
 }: Props) {
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const topInset = useNavBarTopInset();
   const insets = useSafeAreaInsets();
   const { tokens, isDark, cardShadow, showToast } = useV3Theme();
@@ -98,7 +105,9 @@ export function PaywallScreen({
   const isIpad = Platform.OS === 'ios' && width >= 768;
   const horizontalPad = isIpad ? 140 : 16;
   const heroInnerWidth = Math.max(240, width - horizontalPad * 2 - 24);
-  const heroHeight = isIpad ? 240 : 196;
+  const heroHeight = isIpad
+    ? 320
+    : Math.round(Math.min(Math.max(height * 0.31, 240), 288));
 
   const impressionTrackedRef = useRef(false);
   const heroScrollRef = useRef<ScrollView | null>(null);
@@ -247,9 +256,12 @@ export function PaywallScreen({
   const displayPlans = useMemo<DisplayPlan[]>(() => {
     return configuredPlans.flatMap(plan => {
       const product = productById[plan.id];
-      return product
-        ? [{ product, badge: plan.badge, description: plan.description ?? product.description }]
-        : [];
+      if (!product) return [];
+      const description =
+        typeof plan.description === 'function'
+          ? plan.description(product)
+          : (plan.description ?? product.description);
+      return [{ product, badge: plan.badge, description }];
     });
   }, [productById]);
 
@@ -367,7 +379,7 @@ export function PaywallScreen({
         ]}
       >
         <View style={styles.topLeftGroup}>
-          {onStepBack ? (
+          {source !== 'onboarding' && onStepBack ? (
             <Pressable
               accessibilityLabel="Back to onboarding"
               accessibilityRole="button"
@@ -549,10 +561,10 @@ export function PaywallScreen({
           </View>
         </DoubleBezel>
 
-        {/* Transparent 3-Day Free Trial Timeline Card */}
+        {/* Pro Benefits List Card */}
         <View
           style={[
-            styles.timelineCard,
+            styles.benefitsCard,
             {
               backgroundColor: tokens.card,
               borderColor: tokens.cardBorder
@@ -560,56 +572,14 @@ export function PaywallScreen({
             cardShadow
           ]}
         >
-          <View style={styles.timelineRow}>
-            <View style={[styles.timelinePill, { backgroundColor: tokens.accent }]}>
-              <Text style={[styles.timelinePillText, { color: tokens.onAccent }]}>
-                TODAY
-              </Text>
+          {proBenefits.map(benefit => (
+            <View key={benefit} style={styles.benefitRow}>
+              <View style={[styles.benefitIconWrap, { backgroundColor: tokens.accentSoft }]}>
+                <Check size={11} color={tokens.accent} weight="bold" />
+              </View>
+              <Text style={[styles.benefitText, { color: tokens.text }]}>{benefit}</Text>
             </View>
-            <Text style={[styles.timelineTextBold, { color: tokens.text }]}>
-              Full Pro access unlocked · $0 due now
-            </Text>
-          </View>
-
-          <View style={styles.timelineRow}>
-            <View
-              style={[
-                styles.timelinePill,
-                {
-                  backgroundColor: tokens.chipBg,
-                  borderColor: tokens.chipBorder,
-                  borderWidth: 1
-                }
-              ]}
-            >
-              <Text style={[styles.timelinePillText, { color: tokens.text }]}>
-                DAY 2
-              </Text>
-            </View>
-            <Text style={[styles.timelineTextMuted, { color: tokens.muted }]}>
-              Friendly reminder before trial ends
-            </Text>
-          </View>
-
-          <View style={styles.timelineRow}>
-            <View
-              style={[
-                styles.timelinePill,
-                {
-                  backgroundColor: tokens.chipBg,
-                  borderColor: tokens.chipBorder,
-                  borderWidth: 1
-                }
-              ]}
-            >
-              <Text style={[styles.timelinePillText, { color: tokens.text }]}>
-                DAY 3
-              </Text>
-            </View>
-            <Text style={[styles.timelineTextMuted, { color: tokens.muted }]}>
-              Renews or cancel anytime in 1 tap
-            </Text>
-          </View>
+          ))}
         </View>
 
         {/* 3 Plan Cards */}
@@ -708,7 +678,7 @@ export function PaywallScreen({
                       ) : null}
                     </View>
                     <Text
-                      numberOfLines={1}
+                      numberOfLines={2}
                       style={[styles.planSubtitle, { color: tokens.muted }]}
                     >
                       {plan.description}
@@ -792,14 +762,27 @@ export function PaywallScreen({
           </Pressable>
         </View>
 
-        <Text style={[styles.termsText, { color: tokens.muted }]}>
-          Payment will be charged to your{' '}
-          {Platform.OS === 'ios' ? 'Apple ID account' : 'Google Play account'} at purchase
-          confirmation. Subscription automatically renews within 24 hours prior to the end of the
-          current period unless cancelled in{' '}
-          {Platform.OS === 'ios' ? 'Settings' : 'Google Play Store'}. Any unused portion of a free
-          trial period will be forfeited upon subscription purchase where applicable.
-        </Text>
+        <View style={styles.termsBlock}>
+          <Text style={[styles.termsText, { color: tokens.muted }]}>
+            Subscribed users have unlimited access to all ShotCoach Pro features. Payment will be
+            charged to your{' '}
+            {Platform.OS === 'ios' ? 'Apple ID account' : 'Google Play account'} at purchase
+            confirmation.
+          </Text>
+          <Text style={[styles.termsText, { color: tokens.muted }]}>
+            Subscription automatically renews within 24 hours prior to the end of the current
+            subscription period.
+          </Text>
+          <Text style={[styles.termsText, { color: tokens.muted }]}>
+            Subscription may be managed and auto-renewal may be turned off by going to{' '}
+            {Platform.OS === 'ios' ? 'the Settings application' : 'the Google Play Store'} after
+            purchase.
+          </Text>
+          <Text style={[styles.termsText, { color: tokens.muted }]}>
+            Any unused portion of a free trial period, if offered, will be forfeited when you
+            purchase a subscription, where applicable.
+          </Text>
+        </View>
       </ScrollView>
 
       <AppWebView
@@ -979,40 +962,31 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     height: '100%'
   },
-  timelineCard: {
+  benefitsCard: {
     borderCurve: 'continuous',
     borderRadius: 16,
     borderWidth: 1,
-    gap: 6,
-    paddingHorizontal: 12,
+    gap: 7,
+    paddingHorizontal: 13,
     paddingVertical: 10
   },
-  timelineRow: {
+  benefitRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 8
+    gap: 9
   },
-  timelinePill: {
+  benefitIconWrap: {
+    alignItems: 'center',
     borderRadius: 999,
-    minWidth: 50,
-    paddingHorizontal: 8,
-    paddingVertical: 2.5,
-    alignItems: 'center'
+    height: 18,
+    justifyContent: 'center',
+    width: 18
   },
-  timelinePillText: {
-    fontFamily: monoFont,
-    fontSize: 9.5,
-    fontVariant: ['tabular-nums'],
-    fontWeight: '800'
-  },
-  timelineTextBold: {
+  benefitText: {
     flex: 1,
-    fontSize: 12,
-    fontWeight: '700'
-  },
-  timelineTextMuted: {
-    flex: 1,
-    fontSize: 11.5
+    fontSize: 12.5,
+    fontWeight: '600',
+    lineHeight: 17
   },
   planList: {
     gap: 6
@@ -1111,10 +1085,15 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700'
   },
+  termsBlock: {
+    gap: 10,
+    marginTop: 4,
+    paddingHorizontal: 4
+  },
   termsText: {
-    fontSize: 10.5,
-    lineHeight: 15,
-    textAlign: 'center'
+    fontSize: 11,
+    lineHeight: 16,
+    textAlign: 'left'
   },
   progressOverlay: {
     ...StyleSheet.absoluteFillObject,

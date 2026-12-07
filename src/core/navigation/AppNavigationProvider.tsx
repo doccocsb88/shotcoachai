@@ -46,6 +46,7 @@ import {
   CameraViewMode,
   LaunchPaywallSource,
   PoseBrowseSource,
+  RootStackParamList,
   routeNameToTrackingScreen
 } from './navigationTypes';
 
@@ -264,6 +265,13 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     navigate('ImageViewer');
   }, []);
 
+  const navigateToCamera = useCallback((params: RootStackParamList['Camera']) => {
+    if (popToScreen('Camera', params, { merge: true })) {
+      return;
+    }
+    navigate('Camera', params);
+  }, []);
+
   const openCamera = useCallback(
     (intent: CameraIntent = { type: 'coach' }, source: CameraSource = 'home') => {
       console.log('[ShotCoach][Navigator][open-camera]', {
@@ -272,6 +280,12 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
         recipeId: intent.type === 'recipe' ? intent.recipeId : undefined,
         toolId: intent.type === 'tool' ? intent.toolId : undefined
       });
+      const nextReferenceImageUri =
+        intent.type === 'coach' && source === 'home'
+          ? null
+          : intent.type === 'coach'
+            ? coachReferenceUri
+            : null;
       if (intent.type === 'coach' && source === 'home') {
         setCoachReferenceUri(null);
       }
@@ -279,14 +293,14 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       setCameraSource(source);
       setCameraViewMode('coach');
       startTrackedCameraFlow(intent, source);
-      navigate('Camera', {
+      navigateToCamera({
         intent,
         source,
         initialMode: 'coach',
-        referenceImageUri: intent.type === 'coach' ? coachReferenceUri : null
+        referenceImageUri: nextReferenceImageUri
       });
     },
-    [coachReferenceUri]
+    [coachReferenceUri, navigateToCamera]
   );
 
   const importPhotoToStudio = useCallback(
@@ -636,13 +650,13 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     setCameraViewMode('pose');
     void TrackingManager.pose.cameraOpened(pose.id, source);
     void TrackingManager.screen.view('poseCamera');
-    navigate('Camera', {
+    navigateToCamera({
       intent: { type: 'coach' },
       source: 'home',
       initialMode: 'pose',
       referenceImageUri: null
     });
-  }, []);
+  }, [navigateToCamera]);
 
   const switchCameraToPose = useCallback(() => {
     const fallbackPose =

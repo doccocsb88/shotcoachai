@@ -57,7 +57,7 @@ export function hasScreenInStack(screen: keyof RootStackParamList): boolean {
   if (!navigationRef.isReady()) {
     return false;
   }
-  return navigationRef.getState().routes.some(route => route.name === screen);
+  return navigationRef.getState()?.routes?.some(route => route.name === screen) ?? false;
 }
 
 export function popToScreen<RouteName extends keyof RootStackParamList>(

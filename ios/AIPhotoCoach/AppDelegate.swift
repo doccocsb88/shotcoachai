@@ -30,6 +30,7 @@ public class AppDelegate: ExpoAppDelegate {
 
 #if os(iOS) || os(tvOS)
     window = UIWindow(frame: UIScreen.main.bounds)
+    window?.backgroundColor = UIColor(named: "SplashScreenBackground")
     factory.startReactNative(
       withModuleName: "main",
       in: window,

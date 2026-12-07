@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,8 @@ import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 
 interface Props {
+  /** Invoked after the first layout + animation frame so the native splash can hide cleanly. */
+  onReady?: () => void;
   /** Triggers smooth cross-dissolve + slight scale exit over the next screen. */
   exiting?: boolean;
   /** Invoked once the exit transition finishes so the parent can unmount the overlay. */
@@ -23,10 +25,19 @@ const DIAL_TICKS = Array.from({ length: DIAL_TICK_COUNT }, (_, idx) => idx);
  * Zero-flicker handoff from static native splash (`98×98` centered Monolith)
  * followed by AI sparkle pop, typographic lockup, and mechanical 0.0° horizon dial.
  */
-export function LoadingScreen({ exiting = false, onExitComplete }: Props) {
+export function LoadingScreen({ onReady, exiting = false, onExitComplete }: Props) {
   const { tokens, isDark, cardShadow } = useV3Theme();
   const insets = useSafeAreaInsets();
   const [horizonLocked, setHorizonLocked] = useState(false);
+
+  const didNotifyReadyRef = useRef(false);
+  const handleLayout = useCallback(() => {
+    if (didNotifyReadyRef.current) return;
+    didNotifyReadyRef.current = true;
+    requestAnimationFrame(() => {
+      onReady?.();
+    });
+  }, [onReady]);
 
   // Overlay exit animation
   const exitOpacity = useRef(new Animated.Value(1)).current;
@@ -182,6 +193,7 @@ export function LoadingScreen({ exiting = false, onExitComplete }: Props) {
 
   return (
     <Animated.View
+      onLayout={handleLayout}
       pointerEvents={exiting ? 'none' : 'auto'}
       style={[
         styles.container,
@@ -463,11 +475,11 @@ const styles = StyleSheet.create({
   },
   bottomArea: {
     alignItems: 'center',
-    flex: 1,
-    paddingTop: 22
+    flex: 1
   },
   lockupWrap: {
-    alignItems: 'center'
+    alignItems: 'center',
+    marginTop: 22
   },
   wordmarkRow: {
     alignItems: 'baseline',

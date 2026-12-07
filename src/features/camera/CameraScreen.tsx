@@ -4,7 +4,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   AppState,
   Image,
@@ -47,6 +46,7 @@ import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { useAnalyzePhoto } from '../analysis/useAnalyzePhoto';
 import { getPosesForCollection } from '../pose-collection/poseCollectionCatalog';
 import { logCameraLifecycle, logCameraLifecycleError } from './cameraLifecycleLog';
+import { OpticalApertureLoadingHud } from './OpticalApertureLoadingHud';
 import { PoseGuideBottomDeck, PoseSilhouetteOverlay } from './PoseGuideControls';
 import { useCameraAppLifecycle } from './useCameraAppLifecycle';
 import { useCameraReadyWatchdog } from './useCameraReadyWatchdog';
@@ -132,6 +132,7 @@ export function CameraScreen({
 
   const referenceWidth = Math.round((width * 2) / 5);
   const mountErrorRetryCountRef = useRef(0);
+  const coachFlowRunIdRef = useRef(0);
   const cameraPreviewEnabled = Boolean(cameraPermission?.granted && isCameraRuntimeActive);
 
   const findLensByKeywords = useCallback(
@@ -262,6 +263,12 @@ export function CameraScreen({
   }, [cameraFacing]);
 
   useEffect(() => {
+    if (pose?.id) {
+      setIsOverlayHidden(false);
+    }
+  }, [pose?.id]);
+
+  useEffect(() => {
     logCoachCamera('view-mode-changed', {
       viewMode,
       isPoseMode,
@@ -271,6 +278,21 @@ export function CameraScreen({
 
   const clearRealtimeState = useCallback(() => {
     setRealtimeGeneratedImageUri(null);
+  }, []);
+
+  const handleCancelCoachFlow = useCallback(() => {
+    coachFlowRunIdRef.current += 1;
+    setIsGeneratingImage(false);
+    useAnalysisStore.getState().setAnalyzing(false);
+    logCoachCamera('coach-flow-cancelled', {
+      useDirectCoachFlow: USE_DIRECT_COACH_FLOW
+    });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      coachFlowRunIdRef.current += 1;
+    };
   }, []);
 
   useEffect(() => {
@@ -437,6 +459,7 @@ export function CameraScreen({
     }
 
     clearRealtimeState();
+    const runId = ++coachFlowRunIdRef.current;
     const flowStart = Date.now();
     console.log('[ShotCoach][Timing][CameraCoachFlow][start]', {
       useDirectCoachFlow: USE_DIRECT_COACH_FLOW,
@@ -452,6 +475,7 @@ export function CameraScreen({
           DEFAULT_COACH_MODE,
           coachPreferences
         );
+        if (coachFlowRunIdRef.current !== runId) return;
         console.log('[ShotCoach][Timing][CameraCoachFlow][done]', {
           useDirectCoachFlow: true,
           coachMode: DEFAULT_COACH_MODE,
@@ -482,6 +506,7 @@ export function CameraScreen({
         });
       } else {
         const parsed = await analyze(picked.uri, picked.mimeType);
+        if (coachFlowRunIdRef.current !== runId) return;
         const imagePrompt = parsed.suggestions[0]?.image_prompt;
         if (imagePrompt) {
           setIsGeneratingImage(true);
@@ -491,6 +516,7 @@ export function CameraScreen({
             picked.mimeType,
             'ai_coach'
           );
+          if (coachFlowRunIdRef.current !== runId) return;
           setRealtimeGeneratedImageUri(generatedUri);
           const historyResult = { ...parsed };
           if (historyResult.suggestions?.[0]) {
@@ -508,6 +534,7 @@ export function CameraScreen({
         }
       }
     } catch (error) {
+      if (coachFlowRunIdRef.current !== runId) return;
       console.error('[ShotCoach][Timing][CameraCoachFlow][error]', {
         useDirectCoachFlow: USE_DIRECT_COACH_FLOW,
         coachMode: DEFAULT_COACH_MODE,
@@ -516,7 +543,9 @@ export function CameraScreen({
       });
       console.error(error);
     } finally {
-      setIsGeneratingImage(false);
+      if (coachFlowRunIdRef.current === runId) {
+        setIsGeneratingImage(false);
+      }
     }
   };
 
@@ -833,16 +862,18 @@ export function CameraScreen({
             </View>
           ) : null}
 
-          {/* Realtime Loading Overlay */}
-          {!isPoseMode && (isAnalyzing || isGeneratingImage) ? (
-            <View style={styles.realtimeLoadingOverlay}>
-              <View style={styles.realtimeLoadingCard}>
-                <ActivityIndicator size="large" color={tokens.accent} />
-                <Text style={styles.realtimeLoadingText}>
-                  {isAnalyzing ? 'Analyzing optical frame…' : 'Generating coach reference…'}
-                </Text>
-              </View>
-            </View>
+          {/* Realtime Optical Aperture Loading HUD */}
+          {!isPoseMode ? (
+            <OpticalApertureLoadingHud
+              visible={isAnalyzing || isGeneratingImage}
+              isAnalyzing={isAnalyzing}
+              isGeneratingImage={isGeneratingImage}
+              accentColor={tokens.accent}
+              accentSoft={tokens.accentSoft}
+              accentBorder={tokens.accentBorder}
+              successColor={tokens.success}
+              onCancel={handleCancelCoachFlow}
+            />
           ) : null}
         </View>
 
@@ -1262,29 +1293,6 @@ const styles = StyleSheet.create({
     height: 24,
     justifyContent: 'center',
     width: 24
-  },
-  realtimeLoadingOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: 'center',
-    backgroundColor: 'rgba(6,8,12,0.55)',
-    justifyContent: 'center',
-    padding: 24,
-    zIndex: 25
-  },
-  realtimeLoadingCard: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(15,23,42,0.92)',
-    borderColor: 'rgba(255,255,255,0.16)',
-    borderRadius: 22,
-    borderWidth: 1,
-    gap: 12,
-    paddingHorizontal: 24,
-    paddingVertical: 20
-  },
-  realtimeLoadingText: {
-    color: '#FFFFFF',
-    fontSize: 13.5,
-    fontWeight: '700'
   },
   topControlsWrap: {
     gap: 10,
