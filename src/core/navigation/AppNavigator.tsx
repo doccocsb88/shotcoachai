@@ -26,7 +26,7 @@ function getActiveRouteName(state: NavigationState | undefined): keyof RootStack
   return route.name as keyof RootStackParamList;
 }
 
-function NavigationOverlays() {
+function NavigationOverlays({ onResetFlow }: { onResetFlow?: () => void | Promise<void> }) {
   const navigation = useAppNavigation();
 
   return (
@@ -36,6 +36,7 @@ function NavigationOverlays() {
         onClose={navigation.closeMenu}
         onOpenPaywall={navigation.openPaywallFromSettings}
         onOpenLegal={navigation.openLegalFromSettings}
+        onResetFlow={onResetFlow}
       >
         <AppWebView
           title={navigation.legalDocument?.title ?? ''}
@@ -72,7 +73,13 @@ function NavigationOverlays() {
   );
 }
 
-function AppNavigationShell({ launchPaywallSource }: { launchPaywallSource?: LaunchPaywallSource | null }) {
+function AppNavigationShell({
+  launchPaywallSource,
+  onResetFlow
+}: {
+  launchPaywallSource?: LaunchPaywallSource | null;
+  onResetFlow?: () => void | Promise<void>;
+}) {
   const { tokens } = useV3Theme();
 
   return (
@@ -80,12 +87,18 @@ function AppNavigationShell({ launchPaywallSource }: { launchPaywallSource?: Lau
       <View style={[styles.navigationShell, { backgroundColor: tokens.bg }]}>
         <RootStackNavigator />
       </View>
-      <NavigationOverlays />
+      <NavigationOverlays onResetFlow={onResetFlow} />
     </AppNavigationProvider>
   );
 }
 
-export function AppNavigator({ launchPaywallSource = null }: { launchPaywallSource?: LaunchPaywallSource | null }) {
+export function AppNavigator({
+  launchPaywallSource = null,
+  onResetFlow
+}: {
+  launchPaywallSource?: LaunchPaywallSource | null;
+  onResetFlow?: () => void | Promise<void>;
+}) {
   const handleStateChange = useCallback((state: NavigationState | undefined) => {
     const routeName = getActiveRouteName(state);
     void TrackingManager.screen.view(routeNameToTrackingScreen(routeName));
@@ -102,7 +115,7 @@ export function AppNavigator({ launchPaywallSource = null }: { launchPaywallSour
 
   return (
     <NavigationContainer ref={navigationRef} onStateChange={handleStateChange} onReady={handleReady}>
-      <AppNavigationShell launchPaywallSource={launchPaywallSource} />
+      <AppNavigationShell launchPaywallSource={launchPaywallSource} onResetFlow={onResetFlow} />
     </NavigationContainer>
   );
 }

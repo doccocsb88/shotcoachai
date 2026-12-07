@@ -437,6 +437,11 @@ export function CameraScreen({
     }
 
     clearRealtimeState();
+    const flowStart = Date.now();
+    console.log('[ShotCoach][Timing][CameraCoachFlow][start]', {
+      useDirectCoachFlow: USE_DIRECT_COACH_FLOW,
+      coachMode: DEFAULT_COACH_MODE
+    });
 
     try {
       if (USE_DIRECT_COACH_FLOW) {
@@ -447,6 +452,11 @@ export function CameraScreen({
           DEFAULT_COACH_MODE,
           coachPreferences
         );
+        console.log('[ShotCoach][Timing][CameraCoachFlow][done]', {
+          useDirectCoachFlow: true,
+          coachMode: DEFAULT_COACH_MODE,
+          totalMs: Date.now() - flowStart
+        });
         setRealtimeGeneratedImageUri(generatedUri);
         onCoachReferenceCreated?.(generatedUri);
         setCurrentResult({
@@ -490,9 +500,20 @@ export function CameraScreen({
             };
           }
           void addRecentResult(historyResult);
+          console.log('[ShotCoach][Timing][CameraCoachFlow][done]', {
+            useDirectCoachFlow: false,
+            coachMode: DEFAULT_COACH_MODE,
+            totalMs: Date.now() - flowStart
+          });
         }
       }
     } catch (error) {
+      console.error('[ShotCoach][Timing][CameraCoachFlow][error]', {
+        useDirectCoachFlow: USE_DIRECT_COACH_FLOW,
+        coachMode: DEFAULT_COACH_MODE,
+        totalMs: Date.now() - flowStart,
+        message: error instanceof Error ? error.message : String(error)
+      });
       console.error(error);
     } finally {
       setIsGeneratingImage(false);

@@ -170,9 +170,15 @@ export function GeneratedResultScreen({
       return;
     }
 
+    const flowStart = Date.now();
     try {
       setGeneratedImageUri(null);
       setIsGenerating(true);
+      console.log('[ShotCoach][Timing][GeneratedResult][start]', {
+        flowType,
+        analysisId: result.analysisId,
+        targetIdx
+      });
       void TrackingManager.flow.generationStarted({
         flow_type: trackingFlowType,
         suggestion_index: targetIdx,
@@ -233,6 +239,12 @@ export function GeneratedResultScreen({
       }
 
       setGeneratedImageUri(uri);
+      console.log('[ShotCoach][Timing][GeneratedResult][done]', {
+        flowType,
+        analysisId: result.analysisId,
+        targetIdx,
+        totalMs: Date.now() - flowStart
+      });
 
       if (isDirectToolResult && directToolId) {
         void UserManager.trackAiToolUsed(directToolId);
@@ -250,6 +262,13 @@ export function GeneratedResultScreen({
         analysis_id: result.analysisId
       });
     } catch (error) {
+      console.error('[ShotCoach][Timing][GeneratedResult][error]', {
+        flowType,
+        analysisId: result.analysisId,
+        targetIdx,
+        totalMs: Date.now() - flowStart,
+        message: error instanceof Error ? error.message : String(error)
+      });
       if (
         signal?.aborted ||
         (isBackendApiError(error) && error.status === 0 && error.message === 'Request aborted.')

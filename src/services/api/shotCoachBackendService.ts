@@ -18,10 +18,20 @@ import {
   shotCoachApiClient
 } from './ApiClient';
 import { shouldDebugOpenAIFlow } from '../openai/debugOpenAIFlow';
+import { recordShotCoachTiming } from './timingLogger';
 
 const ANALYSIS_TIMEOUT_MS = 90_000;
 const GENERATION_TIMEOUT_MS = 300_000;
 const LOCAL_STEP_TIMEOUT_MS = 20_000;
+
+const BENCHMARK_REFERENCE_MS = {
+  baselineTotalMs: 62_816,
+  baselineCoachMs: 33_812,
+  baselineEditMs: 29_005,
+  latestTotalMs: 36_572,
+  latestCoachMs: 27_451,
+  latestEditMs: 9_121
+} as const;
 
 export async function analyzePhotoWithBackend(input: {
   imageUri: string;
@@ -31,23 +41,34 @@ export async function analyzePhotoWithBackend(input: {
   coachPreferences?: CoachPreferences;
   client?: ApiClient;
 }): Promise<AnalysisResult> {
+  const totalStart = Date.now();
   const client = input.client ?? shotCoachApiClient;
+
+  const resizeStart = Date.now();
   const optimized = await withTimeout(
     resizeImageIfNeeded(input.imageUri, input.mimeType, input.toolId === 'ai_coach' ? COACH_IMAGE_PRESET : undefined),
     LOCAL_STEP_TIMEOUT_MS,
     'Image resize timeout'
   );
+  const resizeMs = Date.now() - resizeStart;
+
+  const base64Start = Date.now();
   const imageBase64 = await withTimeout(
     fileToBase64(normalizeFileUri(optimized.uri)),
     LOCAL_STEP_TIMEOUT_MS,
     'Image read timeout'
   );
+  const base64Ms = Date.now() - base64Start;
+
+  const persistStart = Date.now();
   const persistedOriginalUri = await withTimeout(
     persistImageFile(input.imageUri, 'original-photo'),
     LOCAL_STEP_TIMEOUT_MS,
     'Image persist timeout'
   );
+  const persistMs = Date.now() - persistStart;
 
+  const apiStart = Date.now();
   const response = await withTimeout(
     client.analyzePhoto({
       imageBase64,
@@ -62,6 +83,20 @@ export async function analyzePhotoWithBackend(input: {
     ANALYSIS_TIMEOUT_MS,
     'Backend analysis timeout'
   );
+  const apiMs = Date.now() - apiStart;
+  const totalMs = Date.now() - totalStart;
+
+  logStepTiming('analyze', {
+    route: '/api/v1/coach/analyze',
+    toolId: input.toolId ?? 'ai_coach',
+    coachMode: input.coachMode ?? 'comprehensive',
+    resizeMs,
+    base64Ms,
+    persistMs,
+    apiMs,
+    totalMs,
+    imageBase64Length: imageBase64.length
+  });
 
   logBackendRequestResponse('analyze', {
     route: '/api/v1/coach/analyze',
@@ -70,6 +105,7 @@ export async function analyzePhotoWithBackend(input: {
     imageBase64Length: imageBase64.length,
     coachMode: input.coachMode ?? 'comprehensive',
     hasCoachPreferences: Boolean(input.coachPreferences && Object.keys(input.coachPreferences).length > 0),
+    timings: { resizeMs, base64Ms, persistMs, apiMs, totalMs },
     responseSummary: {
       analysisId: response.analysisId,
       suggestionCount: response.suggestions.length,
@@ -88,8 +124,10 @@ export async function generateDirectCoachImageWithBackend(input: {
   client?: ApiClient;
   signal?: AbortSignal;
 }): Promise<string> {
+  const totalStart = Date.now();
   const client = input.client ?? shotCoachApiClient;
   const prepared = await prepareImagePayload(input.imageUri, input.mimeType, COACH_IMAGE_PRESET);
+  const apiStart = Date.now();
   try {
     const response = await withTimeout(
       client.directEdit({
@@ -101,6 +139,30 @@ export async function generateDirectCoachImageWithBackend(input: {
       GENERATION_TIMEOUT_MS,
       'Direct coach generation timeout'
     );
+    const apiMs = Date.now() - apiStart;
+
+    const saveStart = Date.now();
+    const savedUri = await saveGeneratedImageResponse(response, 'shotcoach-direct');
+    const saveMs = Date.now() - saveStart;
+    const totalMs = Date.now() - totalStart;
+
+    logStepTiming('direct-edit', {
+      route: '/api/v1/coach/direct-edit',
+      toolId: 'ai_coach',
+      coachMode: input.coachMode,
+      resizeMs: prepared.resizeMs,
+      base64Ms: prepared.base64Ms,
+      apiMs,
+      saveMs,
+      totalMs,
+      imageBase64Length: prepared.imageBase64.length,
+      generatedBase64Length: response.generatedImageBase64?.length ?? 0,
+      model: response.model,
+      size: response.size,
+      coachUsed: response.coachUsed,
+      benchmarkDeltaVsLatestMs: apiMs - BENCHMARK_REFERENCE_MS.latestTotalMs,
+      benchmarkDeltaVsBaselineMs: apiMs - BENCHMARK_REFERENCE_MS.baselineTotalMs
+    });
 
     logBackendRequestResponse('direct-edit', {
       route: '/api/v1/coach/direct-edit',
@@ -109,11 +171,29 @@ export async function generateDirectCoachImageWithBackend(input: {
       imageBase64Length: prepared.imageBase64.length,
       coachMode: input.coachMode,
       hasCoachPreferences: Boolean(input.coachPreferences && Object.keys(input.coachPreferences).length > 0),
+      timings: {
+        resizeMs: prepared.resizeMs,
+        base64Ms: prepared.base64Ms,
+        apiMs,
+        saveMs,
+        totalMs
+      },
       responseSummary: summarizeImageResponse(response)
     });
 
-    return saveGeneratedImageResponse(response, 'shotcoach-direct');
+    return savedUri;
   } catch (error) {
+    const apiMs = Date.now() - apiStart;
+    const totalMs = Date.now() - totalStart;
+    logStepTiming('direct-edit-error', {
+      route: '/api/v1/coach/direct-edit',
+      coachMode: input.coachMode,
+      resizeMs: prepared.resizeMs,
+      base64Ms: prepared.base64Ms,
+      apiMs,
+      totalMs,
+      error: summarizeError(error)
+    });
     logBackendRequestError('direct-edit', {
       route: '/api/v1/coach/direct-edit',
       toolId: 'ai_coach',
@@ -121,6 +201,12 @@ export async function generateDirectCoachImageWithBackend(input: {
       imageBase64Length: prepared.imageBase64.length,
       coachMode: input.coachMode,
       hasCoachPreferences: Boolean(input.coachPreferences && Object.keys(input.coachPreferences).length > 0),
+      timings: {
+        resizeMs: prepared.resizeMs,
+        base64Ms: prepared.base64Ms,
+        apiMs,
+        totalMs
+      },
       error: summarizeError(error)
     });
     throw error;
@@ -137,9 +223,12 @@ export async function generateEditedImageWithBackend(input: {
   client?: ApiClient;
   signal?: AbortSignal;
 }): Promise<{ generatedImageUri: string; qualityEvaluation?: ImageQualityEvaluation }> {
+  const totalStart = Date.now();
   const client = input.client ?? shotCoachApiClient;
   const prepared = await prepareImagePayload(input.originalImageUri, input.originalImageMimeType ?? 'image/jpeg');
   const hasRecipeMarker = input.prompt.includes('Selected flow: Photo Recipes.');
+
+  const apiStart = Date.now();
   const response = await withTimeout(
     client.editImage({
       imageBase64: prepared.imageBase64,
@@ -153,6 +242,26 @@ export async function generateEditedImageWithBackend(input: {
     GENERATION_TIMEOUT_MS,
     'Backend image generation timeout'
   );
+  const apiMs = Date.now() - apiStart;
+
+  const saveStart = Date.now();
+  const generatedImageUri = await saveGeneratedImageResponse(response, 'shotcoach-edit');
+  const saveMs = Date.now() - saveStart;
+  const totalMs = Date.now() - totalStart;
+
+  logStepTiming('image-edit', {
+    route: '/api/v1/images/edit',
+    toolId: input.toolId ?? 'ai_coach',
+    resizeMs: prepared.resizeMs,
+    base64Ms: prepared.base64Ms,
+    apiMs,
+    saveMs,
+    totalMs,
+    imageBase64Length: prepared.imageBase64.length,
+    generatedBase64Length: response.generatedImageBase64?.length ?? 0,
+    model: response.model,
+    size: response.size
+  });
 
   logBackendRequestResponse('image-edit', {
     route: '/api/v1/images/edit',
@@ -162,11 +271,18 @@ export async function generateEditedImageWithBackend(input: {
     evaluateQuality: input.evaluateQuality ?? false,
     hasRecipeMarker,
     promptPreview: input.prompt.slice(0, 280),
+    timings: {
+      resizeMs: prepared.resizeMs,
+      base64Ms: prepared.base64Ms,
+      apiMs,
+      saveMs,
+      totalMs
+    },
     responseSummary: summarizeImageResponse(response)
   });
 
   return {
-    generatedImageUri: await saveGeneratedImageResponse(response, 'shotcoach-edit'),
+    generatedImageUri,
     qualityEvaluation: response.qualityEvaluation
   };
 }
@@ -181,8 +297,11 @@ export async function generateToolEditedImageWithBackend(input: {
   client?: ApiClient;
   signal?: AbortSignal;
 }): Promise<{ generatedImageUri: string; qualityEvaluation?: ImageQualityEvaluation }> {
+  const totalStart = Date.now();
   const client = input.client ?? shotCoachApiClient;
   const prepared = await prepareImagePayload(input.originalImageUri, input.originalImageMimeType ?? 'image/jpeg');
+
+  const apiStart = Date.now();
   const response = await withTimeout(
     client.toolEdit({
       imageBase64: prepared.imageBase64,
@@ -196,6 +315,26 @@ export async function generateToolEditedImageWithBackend(input: {
     GENERATION_TIMEOUT_MS,
     'Backend tool edit timeout'
   );
+  const apiMs = Date.now() - apiStart;
+
+  const saveStart = Date.now();
+  const generatedImageUri = await saveGeneratedImageResponse(response, 'shotcoach-tool');
+  const saveMs = Date.now() - saveStart;
+  const totalMs = Date.now() - totalStart;
+
+  logStepTiming('tool-edit', {
+    route: '/api/v1/tools/edit',
+    toolId: input.toolId,
+    resizeMs: prepared.resizeMs,
+    base64Ms: prepared.base64Ms,
+    apiMs,
+    saveMs,
+    totalMs,
+    imageBase64Length: prepared.imageBase64.length,
+    generatedBase64Length: response.generatedImageBase64?.length ?? 0,
+    model: response.model,
+    size: response.size
+  });
 
   logBackendRequestResponse('image-edit', {
     route: '/api/v1/tools/edit',
@@ -204,11 +343,18 @@ export async function generateToolEditedImageWithBackend(input: {
     imageBase64Length: prepared.imageBase64.length,
     evaluateQuality: input.evaluateQuality ?? false,
     instructionPreview: input.instruction?.slice(0, 280),
+    timings: {
+      resizeMs: prepared.resizeMs,
+      base64Ms: prepared.base64Ms,
+      apiMs,
+      saveMs,
+      totalMs
+    },
     responseSummary: summarizeImageResponse(response)
   });
 
   return {
-    generatedImageUri: await saveGeneratedImageResponse(response, 'shotcoach-tool'),
+    generatedImageUri,
     qualityEvaluation: response.qualityEvaluation
   };
 }
@@ -222,8 +368,11 @@ export async function applyRecipeWithBackend(input: {
   client?: ApiClient;
   signal?: AbortSignal;
 }): Promise<{ generatedImageUri: string; qualityEvaluation?: ImageQualityEvaluation }> {
+  const totalStart = Date.now();
   const client = input.client ?? shotCoachApiClient;
   const prepared = await prepareImagePayload(input.originalImageUri, input.originalImageMimeType ?? 'image/jpeg');
+
+  const apiStart = Date.now();
   const response = await withTimeout(
     client.recipeApply({
       imageBase64: prepared.imageBase64,
@@ -236,6 +385,27 @@ export async function applyRecipeWithBackend(input: {
     GENERATION_TIMEOUT_MS,
     'Backend recipe apply timeout'
   );
+  const apiMs = Date.now() - apiStart;
+
+  const saveStart = Date.now();
+  const generatedImageUri = await saveGeneratedImageResponse(response, 'shotcoach-recipe');
+  const saveMs = Date.now() - saveStart;
+  const totalMs = Date.now() - totalStart;
+
+  logStepTiming('recipe-apply', {
+    route: '/api/v1/recipes/apply',
+    toolId: 'photo_recipe',
+    recipeId: input.recipe.id,
+    resizeMs: prepared.resizeMs,
+    base64Ms: prepared.base64Ms,
+    apiMs,
+    saveMs,
+    totalMs,
+    imageBase64Length: prepared.imageBase64.length,
+    generatedBase64Length: response.generatedImageBase64?.length ?? 0,
+    model: response.model,
+    size: response.size
+  });
 
   logBackendRequestResponse('image-edit', {
     route: '/api/v1/recipes/apply',
@@ -245,30 +415,44 @@ export async function applyRecipeWithBackend(input: {
     evaluateQuality: input.evaluateQuality ?? false,
     recipeId: input.recipe.id,
     recipeName: input.recipe.name ?? input.recipe.title,
+    timings: {
+      resizeMs: prepared.resizeMs,
+      base64Ms: prepared.base64Ms,
+      apiMs,
+      saveMs,
+      totalMs
+    },
     responseSummary: summarizeImageResponse(response)
   });
 
   return {
-    generatedImageUri: await saveGeneratedImageResponse(response, 'shotcoach-recipe'),
+    generatedImageUri,
     qualityEvaluation: response.qualityEvaluation
   };
 }
 
 async function prepareImagePayload(imageUri: string, mimeType: string, options?: ResizeImageOptions) {
+  const resizeStart = Date.now();
   const optimized = await withTimeout(
     resizeImageIfNeeded(imageUri, mimeType, options),
     LOCAL_STEP_TIMEOUT_MS,
     'Image resize timeout'
   );
+  const resizeMs = Date.now() - resizeStart;
+
+  const base64Start = Date.now();
   const imageBase64 = await withTimeout(
     fileToBase64(normalizeFileUri(optimized.uri)),
     LOCAL_STEP_TIMEOUT_MS,
     'Image read timeout'
   );
+  const base64Ms = Date.now() - base64Start;
 
   return {
     imageBase64,
-    mimeType: optimized.mimeType
+    mimeType: optimized.mimeType,
+    resizeMs,
+    base64Ms
   };
 }
 
@@ -307,6 +491,10 @@ function mapAnalyzeResponseToResult(
 
 export function isBackendApiError(error: unknown): error is ShotCoachApiError {
   return error instanceof ShotCoachApiError;
+}
+
+function logStepTiming(stage: string, payload: Record<string, unknown>) {
+  recordShotCoachTiming(stage, payload);
 }
 
 function logBackendRequestResponse(

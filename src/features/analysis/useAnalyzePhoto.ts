@@ -15,9 +15,14 @@ export function useAnalyzePhoto() {
   const coachPreferences = useAnalysisStore(state => state.coachPreferences);
 
   const analyze = useCallback(async (imageUri: string, mimeType: string) => {
+    const flowStart = Date.now();
     try {
       setError(undefined);
       setAnalyzing(true);
+      console.log('[ShotCoach][Timing][useAnalyzePhoto][start]', {
+        tool: selectedPhotoAiTool,
+        coachMode: DEFAULT_COACH_MODE
+      });
       
       let parsed: AnalysisResult;
       
@@ -53,8 +58,19 @@ export function useAnalyzePhoto() {
       }
       
       setCurrentResult(parsed);
+      console.log('[ShotCoach][Timing][useAnalyzePhoto][done]', {
+        tool: selectedPhotoAiTool,
+        coachMode: DEFAULT_COACH_MODE,
+        totalMs: Date.now() - flowStart
+      });
       return parsed;
     } catch (error) {
+      console.error('[ShotCoach][Timing][useAnalyzePhoto][error]', {
+        tool: selectedPhotoAiTool,
+        coachMode: DEFAULT_COACH_MODE,
+        totalMs: Date.now() - flowStart,
+        message: error instanceof Error ? error.message : String(error)
+      });
       setError(toUserMessage(error));
       throw error;
     } finally {

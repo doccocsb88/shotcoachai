@@ -14,3 +14,7 @@ export async function getAiProcessingConsent(): Promise<boolean> {
 export async function setAiProcessingConsent(): Promise<void> {
   await AsyncStorage.setItem(AI_PROCESSING_CONSENT_KEY, '1');
 }
+
+export async function clearAiProcessingConsent(): Promise<void> {
+  await AsyncStorage.removeItem(AI_PROCESSING_CONSENT_KEY);
+}

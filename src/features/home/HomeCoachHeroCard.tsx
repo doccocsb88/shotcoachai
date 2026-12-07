@@ -85,8 +85,8 @@ const COACH_HERO_SCENARIOS: CoachHeroScenario[] = [
     beforeNote: 'Stiff front stare · arms at sides',
     afterNote: 'Same pier — turns stiff front stare into candid laughter',
     aspectRatio: 760 / 568,
-    focalYBefore: 0.22,
-    focalYAfter: 0.22,
+    focalYBefore: 0.10,
+    focalYAfter: 0.10,
     before: require('../../../assets/home/coach-couple-before.webp'),
     after: require('../../../assets/home/coach-couple-after.webp')
   }
@@ -161,15 +161,20 @@ export function HomeCoachHeroCard({
     height: stageHeight
   });
   const [sceneIdx, setSceneIdx] = useState(0);
-  const [cycleEpoch, setCycleEpoch] = useState(0);
   const [isAfterPhase, setIsAfterPhase] = useState(false);
   const [isAppActive, setIsAppActive] = useState(
     () => AppState.currentState === 'active'
   );
   const [isUserHeld, setIsUserHeld] = useState(false);
 
+  const shouldRun = isFocused && isAppActive && !isUserHeld;
+
   const cycleAnim = useRef(new Animated.Value(0)).current;
-  const pausedValueRef = useRef(0);
+  const progressRef = useRef(0);
+  const sceneIdxRef = useRef(0);
+  const shouldRunRef = useRef(shouldRun);
+  shouldRunRef.current = shouldRun;
+  const activeAnimRef = useRef<Animated.CompositeAnimation | null>(null);
   const runIdRef = useRef(0);
   const longPressTriggeredRef = useRef(false);
   const isAfterPhaseRef = useRef(false);
@@ -183,6 +188,7 @@ export function HomeCoachHeroCard({
 
   useEffect(() => {
     const listenerId = cycleAnim.addListener(({ value }) => {
+      progressRef.current = value;
       const nextIsAfter = value >= PHASE_TAG_SWITCH;
       if (nextIsAfter !== isAfterPhaseRef.current) {
         isAfterPhaseRef.current = nextIsAfter;
@@ -194,53 +200,68 @@ export function HomeCoachHeroCard({
     };
   }, [cycleAnim]);
 
-  const shouldRun = isFocused && isAppActive && !isUserHeld;
+  const stopCurrentAnimation = useCallback(() => {
+    runIdRef.current += 1;
+    activeAnimRef.current?.stop();
+    activeAnimRef.current = null;
+    cycleAnim.stopAnimation();
+  }, [cycleAnim]);
+
+  const runCycleFrom = useCallback(
+    (startFromRaw: number) => {
+      stopCurrentAnimation();
+      const currentRunId = runIdRef.current;
+      const startFrom = startFromRaw >= 0.98 ? 0 : Math.max(0, startFromRaw);
+
+      progressRef.current = startFrom;
+      cycleAnim.setValue(startFrom);
+
+      const nextIsAfter = startFrom >= PHASE_TAG_SWITCH;
+      if (nextIsAfter !== isAfterPhaseRef.current) {
+        isAfterPhaseRef.current = nextIsAfter;
+        setIsAfterPhase(nextIsAfter);
+      }
+
+      const remainingMs = Math.max(50, Math.round((1 - startFrom) * REVEAL_CYCLE_MS));
+      const anim = Animated.timing(cycleAnim, {
+        toValue: 1,
+        duration: remainingMs,
+        easing: Easing.linear,
+        useNativeDriver: false
+      });
+      activeAnimRef.current = anim;
+
+      anim.start(({ finished }) => {
+        if (!finished || runIdRef.current !== currentRunId) {
+          return;
+        }
+        activeAnimRef.current = null;
+        const nextIdx = (sceneIdxRef.current + 1) % COACH_HERO_SCENARIOS.length;
+        sceneIdxRef.current = nextIdx;
+        progressRef.current = 0;
+        isAfterPhaseRef.current = false;
+        cycleAnim.setValue(0);
+        setIsAfterPhase(false);
+        setSceneIdx(nextIdx);
+
+        if (shouldRunRef.current) {
+          runCycleFrom(0);
+        }
+      });
+    },
+    [cycleAnim, stopCurrentAnimation]
+  );
 
   useEffect(() => {
     if (!shouldRun) {
-      runIdRef.current += 1;
-      cycleAnim.stopAnimation(value => {
-        pausedValueRef.current = Math.max(0, Math.min(0.999, value));
-      });
+      stopCurrentAnimation();
       return;
     }
-
-    const startFrom = Math.max(0, Math.min(0.999, pausedValueRef.current));
-    const currentRunId = ++runIdRef.current;
-
-    cycleAnim.stopAnimation();
-    cycleAnim.setValue(startFrom);
-
-    const nextIsAfter = startFrom >= PHASE_TAG_SWITCH;
-    if (nextIsAfter !== isAfterPhaseRef.current) {
-      isAfterPhaseRef.current = nextIsAfter;
-      setIsAfterPhase(nextIsAfter);
-    }
-
-    const remainingMs = Math.max(16, Math.round((1 - startFrom) * REVEAL_CYCLE_MS));
-    Animated.timing(cycleAnim, {
-      toValue: 1,
-      duration: remainingMs,
-      easing: Easing.linear,
-      useNativeDriver: false
-    }).start(({ finished }) => {
-      if (!finished || runIdRef.current !== currentRunId) {
-        return;
-      }
-      pausedValueRef.current = 0;
-      isAfterPhaseRef.current = false;
-      setIsAfterPhase(false);
-      setSceneIdx(prev => (prev + 1) % COACH_HERO_SCENARIOS.length);
-      setCycleEpoch(prev => prev + 1);
-    });
-
+    runCycleFrom(progressRef.current);
     return () => {
-      runIdRef.current += 1;
-      cycleAnim.stopAnimation(value => {
-        pausedValueRef.current = Math.max(0, Math.min(0.999, value));
-      });
+      stopCurrentAnimation();
     };
-  }, [cycleAnim, cycleEpoch, sceneIdx, shouldRun]);
+  }, [runCycleFrom, shouldRun, stopCurrentAnimation]);
 
   const handleStageLayout = useCallback((event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
@@ -255,16 +276,20 @@ export function HomeCoachHeroCard({
 
   const handleSelectScene = useCallback(
     (index: number) => {
-      runIdRef.current += 1;
-      cycleAnim.stopAnimation();
-      cycleAnim.setValue(0);
-      pausedValueRef.current = 0;
+      stopCurrentAnimation();
+      const count = COACH_HERO_SCENARIOS.length;
+      const nextIdx = ((index % count) + count) % count;
+      sceneIdxRef.current = nextIdx;
+      progressRef.current = 0;
       isAfterPhaseRef.current = false;
+      cycleAnim.setValue(0);
       setIsAfterPhase(false);
-      setSceneIdx(((index % COACH_HERO_SCENARIOS.length) + COACH_HERO_SCENARIOS.length) % COACH_HERO_SCENARIOS.length);
-      setCycleEpoch(prev => prev + 1);
+      setSceneIdx(nextIdx);
+      if (shouldRunRef.current) {
+        runCycleFrom(0);
+      }
     },
-    [cycleAnim]
+    [cycleAnim, runCycleFrom, stopCurrentAnimation]
   );
 
   const handlePressIn = useCallback(() => {
@@ -290,26 +315,23 @@ export function HomeCoachHeroCard({
 
   const scenario = COACH_HERO_SCENARIOS[sceneIdx] ?? COACH_HERO_SCENARIOS[0];
 
-  const beforeFrame = useMemo(
+  const scenarioFrames = useMemo(
     () =>
-      computeCoverFrame(
-        stageSize.width,
-        stageSize.height,
-        scenario.aspectRatio,
-        scenario.focalYBefore
-      ),
-    [scenario.aspectRatio, scenario.focalYBefore, stageSize.height, stageSize.width]
-  );
-
-  const afterFrame = useMemo(
-    () =>
-      computeCoverFrame(
-        stageSize.width,
-        stageSize.height,
-        scenario.aspectRatio,
-        scenario.focalYAfter
-      ),
-    [scenario.aspectRatio, scenario.focalYAfter, stageSize.height, stageSize.width]
+      COACH_HERO_SCENARIOS.map(item => ({
+        before: computeCoverFrame(
+          stageSize.width,
+          stageSize.height,
+          item.aspectRatio,
+          item.focalYBefore
+        ),
+        after: computeCoverFrame(
+          stageSize.width,
+          stageSize.height,
+          item.aspectRatio,
+          item.focalYAfter
+        )
+      })),
+    [stageSize.height, stageSize.width]
   );
 
   const irisInterpolations = useMemo(() => {
@@ -404,17 +426,24 @@ export function HomeCoachHeroCard({
             pressed && styles.pressedCard
           ]}
         >
-          {/* Base Layer: Before Snapshot */}
+          {/* Base Layer: Preloaded Before Snapshots */}
           <View pointerEvents="none" style={styles.beforeLayer}>
-            <Image
-              source={scenario.before}
-              fadeDuration={0}
-              resizeMode="cover"
-              style={[styles.coverImage, beforeFrame]}
-            />
+            {COACH_HERO_SCENARIOS.map((item, idx) => (
+              <Image
+                key={item.id}
+                source={item.before}
+                fadeDuration={0}
+                resizeMode="cover"
+                style={[
+                  styles.coverImage,
+                  scenarioFrames[idx].before,
+                  { opacity: idx === sceneIdx ? 1 : 0 }
+                ]}
+              />
+            ))}
           </View>
 
-          {/* Circular Iris Reveal Layer: AI Coach Result */}
+          {/* Circular Iris Reveal Layer: Preloaded AI Coach Results */}
           <Animated.View
             collapsable={false}
             pointerEvents="none"
@@ -439,12 +468,19 @@ export function HomeCoachHeroCard({
                 height: stageSize.height
               }}
             >
-              <Image
-                source={scenario.after}
-                fadeDuration={0}
-                resizeMode="cover"
-                style={[styles.coverImage, afterFrame]}
-              />
+              {COACH_HERO_SCENARIOS.map((item, idx) => (
+                <Image
+                  key={item.id}
+                  source={item.after}
+                  fadeDuration={0}
+                  resizeMode="cover"
+                  style={[
+                    styles.coverImage,
+                    scenarioFrames[idx].after,
+                    { opacity: idx === sceneIdx ? 1 : 0 }
+                  ]}
+                />
+              ))}
             </Animated.View>
           </Animated.View>
 

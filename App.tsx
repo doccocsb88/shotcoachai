@@ -12,7 +12,12 @@ import { OnboardingScreen } from './src/features/onboarding/OnboardingScreen';
 import { PaywallScreen } from './src/features/paywall/PaywallScreen';
 import { prepareAdsTrackingForOnboarding } from './src/services/ads/mobileAds';
 import { FirebaseSession } from './src/services/firebase/firebaseSession';
-import { getOnboardingComplete, setOnboardingComplete } from './src/services/storage/onboardingStorage';
+import { clearAiProcessingConsent } from './src/services/storage/aiProcessingConsentStorage';
+import {
+  clearOnboardingComplete,
+  getOnboardingComplete,
+  setOnboardingComplete
+} from './src/services/storage/onboardingStorage';
 import { TrackingManager } from './src/services/tracking/TrackingManager';
 import { UserManager } from './src/services/user/UserManager';
 
@@ -103,6 +108,14 @@ function AppRootShell() {
     void UserManager.refresh();
   }, []);
 
+  const handleResetFlow = useCallback(async () => {
+    await Promise.all([clearOnboardingComplete(), clearAiProcessingConsent()]);
+    onboardingCompletedRef.current = false;
+    setOnboardingInitialStep(0);
+    setLaunchPaywallSource(null);
+    setGate('onboarding');
+  }, []);
+
   return (
     <View style={[styles.shell, { backgroundColor: tokens.bg }]}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
@@ -120,7 +133,10 @@ function AppRootShell() {
         />
       ) : gate === 'main' ? (
         <View style={[styles.root, { backgroundColor: tokens.bg }]}>
-          <AppNavigator launchPaywallSource={launchPaywallSource} />
+          <AppNavigator
+            launchPaywallSource={launchPaywallSource}
+            onResetFlow={handleResetFlow}
+          />
         </View>
       ) : null}
       {showSplashOverlay ? (

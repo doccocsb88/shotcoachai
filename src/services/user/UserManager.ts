@@ -152,6 +152,21 @@ class ShotCoachUserManager {
     return this.state;
   }
 
+  async resetCredits(): Promise<UserAccessState> {
+    await Promise.allSettled([
+      EncryptedStorage.removeItem(CAPTURE_COUNT_KEY),
+      EncryptedStorage.removeItem(USED_AI_TOOLS_KEY),
+      EncryptedStorage.removeItem(USED_RECIPES_KEY)
+    ]);
+    this.setState({
+      freeCaptureCount: 0,
+      freeCaptureLimit: getFreeCaptureLimit(),
+      usedAiTools: [],
+      usedRecipes: []
+    });
+    return this.state;
+  }
+
   private async loadFreeCaptureCount(): Promise<number> {
     const raw = await EncryptedStorage.getItem(CAPTURE_COUNT_KEY);
     const value = Number(raw);

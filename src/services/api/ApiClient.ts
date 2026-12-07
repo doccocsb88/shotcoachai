@@ -4,6 +4,7 @@ import { CoachPreferences } from '../../models/coachPreferences';
 import { PhotoAiToolId } from '../../models/photoAiTool';
 import { PhotoRecipe } from '../../models/photoRecipe';
 import { FirebaseSession } from '../firebase/firebaseSession';
+import { recordShotCoachTiming } from './timingLogger';
 
 const DEFAULT_BASE_URL = 'https://shotcoachai-backend.vercel.app';
 const DEFAULT_TIMEOUT_MS = 90_000;
@@ -223,26 +224,72 @@ export class ApiClient {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
     const signal = this.mergeSignals(controller.signal, externalSignal);
+    const totalStart = Date.now();
+    let authMs = 0;
+    let fetchMs = 0;
+    let bodyReadMs = 0;
+    let serializedBody = '';
 
     try {
+      const authStart = Date.now();
       const authHeaders = this.authHeadersProvider ? await this.authHeadersProvider(false) : undefined;
+      authMs = Date.now() - authStart;
+
+      serializedBody = JSON.stringify(this.removeUndefined(body));
+      console.log(`[ShotCoach][API][start] ${path}`, {
+        payloadBytes: serializedBody.length,
+        timeoutMs,
+        didRetry,
+        authMs
+      });
+
+      const fetchStart = Date.now();
       const response = await this.fetchImpl(`${this.baseUrl}${path}`, {
         method: 'POST',
         headers: {
           ...this.defaultHeaders,
           ...authHeaders
         },
-        body: JSON.stringify(this.removeUndefined(body)),
+        body: serializedBody,
         signal
       });
+      fetchMs = Date.now() - fetchStart;
 
       if ((response.status === 401 || response.status === 403) && this.authHeadersProvider && !didRetry) {
+        console.warn(`[ShotCoach][API][auth-retry] ${path}`, {
+          status: response.status,
+          authMs,
+          fetchMs
+        });
         await this.authHeadersProvider(true);
         return this.post(path, body, externalSignal, true, timeoutMs);
       }
 
+      const bodyStart = Date.now();
       const rawText = await response.text();
       const parsed = this.parseJson(rawText);
+      bodyReadMs = Date.now() - bodyStart;
+
+      const totalMs = Date.now() - totalStart;
+      const serverTiming = response.headers?.get?.('server-timing') ?? undefined;
+      const vercelId = response.headers?.get?.('x-vercel-id') ?? undefined;
+      const parsedRecord = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : undefined;
+
+      recordShotCoachTiming(`api:${path}`, {
+        status: response.status,
+        ok: response.ok,
+        authMs,
+        fetchMs,
+        bodyReadMs,
+        totalMs,
+        payloadBytes: serializedBody.length,
+        responseBytes: rawText.length,
+        serverTiming,
+        vercelId,
+        model: parsedRecord?.model,
+        size: parsedRecord?.size,
+        timings: parsedRecord?.timings
+      });
 
       if (!response.ok) {
         const payload = parsed as ShotCoachApiErrorPayload | undefined;
@@ -255,6 +302,15 @@ export class ApiClient {
 
       return parsed as TResponse;
     } catch (error) {
+      const totalMs = Date.now() - totalStart;
+      console.error(`[ShotCoach][API][error] ${path}`, {
+        authMs,
+        fetchMs,
+        bodyReadMs,
+        totalMs,
+        payloadBytes: serializedBody.length,
+        message: error instanceof Error ? error.message : String(error)
+      });
       if (this.isAbortError(error)) {
         if (externalSignal?.aborted) {
           throw new ShotCoachApiError('Request aborted.', 0);

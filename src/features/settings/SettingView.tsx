@@ -12,7 +12,7 @@ import {
   View
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowRight, CaretRight } from 'phosphor-react-native';
+import { ArrowCounterClockwise, ArrowRight, Bug, CaretRight } from 'phosphor-react-native';
 
 import { DoubleBezel } from '../../components/v3/DoubleBezel';
 import { StudioToast } from '../../components/v3/StudioToast';
@@ -29,7 +29,10 @@ import {
 } from '../../core/store/studioThemeStore';
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { PurchaseService } from '../../services/purchase/PurchaseService';
+import { clearAiProcessingConsent } from '../../services/storage/aiProcessingConsentStorage';
+import { clearOnboardingComplete } from '../../services/storage/onboardingStorage';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
+import { isDebugUsageEnvironment } from '../../services/user/usageLimits';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 
 const APP_STORE_ID = '6773058480';
@@ -45,6 +48,7 @@ type Props = {
   onClose: () => void;
   onOpenPaywall: () => void;
   onOpenLegal: (document: LegalDocument) => void;
+  onResetFlow?: () => void | Promise<void>;
   children?: ReactNode;
 };
 
@@ -82,6 +86,7 @@ export function SettingView({
   onClose,
   onOpenPaywall,
   onOpenLegal,
+  onResetFlow,
   children
 }: Props) {
   const {
@@ -172,6 +177,29 @@ export function SettingView({
     0,
     accessState.freeCaptureLimit - accessState.freeCaptureCount
   );
+  const showDebugSection = isDebugUsageEnvironment();
+
+  const handleResetCredits = async () => {
+    try {
+      await UserManager.resetCredits();
+      showToast('Credits reset to full');
+    } catch {
+      Alert.alert('Reset failed', 'Could not reset credits right now.');
+    }
+  };
+
+  const handleResetFlow = async () => {
+    onClose();
+    try {
+      if (onResetFlow) {
+        await onResetFlow();
+      } else {
+        await Promise.all([clearOnboardingComplete(), clearAiProcessingConsent()]);
+      }
+    } catch {
+      Alert.alert('Reset failed', 'Could not reset onboarding flow.');
+    }
+  };
 
   const supportRows: Array<{ label: string; onPress: () => void }> = [
     {
@@ -477,6 +505,129 @@ export function SettingView({
               );
             })}
           </View>
+
+          {/* Debug Tools (DEV / Simulator / Emulator only) */}
+          {showDebugSection ? (
+            <View
+              style={[
+                styles.machinedListCard,
+                {
+                  backgroundColor: tokens.card,
+                  borderColor: tokens.cardBorder
+                },
+                cardShadow
+              ]}
+            >
+              <View
+                style={[
+                  styles.debugHeaderRow,
+                  {
+                    borderBottomColor: tokens.cardBorder,
+                    borderBottomWidth: StyleSheet.hairlineWidth
+                  }
+                ]}
+              >
+                <View style={styles.debugHeaderTitleRow}>
+                  <Bug size={15} color={tokens.accentText} weight="bold" />
+                  <Text style={[styles.cardSectionTitle, { color: tokens.text }]}>
+                    Debug Tools
+                  </Text>
+                </View>
+
+                <View
+                  style={[
+                    styles.debugDevPill,
+                    {
+                      backgroundColor: tokens.accentSoft,
+                      borderColor: tokens.accentBorder
+                    }
+                  ]}
+                >
+                  <Text style={[styles.debugDevPillText, { color: tokens.accentText }]}>
+                    DEV ONLY
+                  </Text>
+                </View>
+              </View>
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  void handleResetCredits();
+                }}
+                style={({ pressed }) => [
+                  styles.toggleRow,
+                  {
+                    borderBottomColor: tokens.cardBorder,
+                    borderBottomWidth: StyleSheet.hairlineWidth
+                  },
+                  pressed && styles.pressed
+                ]}
+              >
+                <View style={styles.toggleTextCol}>
+                  <Text style={[styles.rowTitle, { color: tokens.text }]}>
+                    Reset Credits
+                  </Text>
+                  <Text style={[styles.rowSubtitle, { color: tokens.muted }]}>
+                    {`${remainingFree}/${accessState.freeCaptureLimit} free captures · ${accessState.usedAiTools.length} tools · ${accessState.usedRecipes.length} films used`}
+                  </Text>
+                </View>
+
+                <View
+                  style={[
+                    styles.debugActionPill,
+                    {
+                      backgroundColor: tokens.accentSoft,
+                      borderColor: tokens.accentBorder
+                    }
+                  ]}
+                >
+                  <ArrowCounterClockwise
+                    size={12}
+                    color={tokens.accentText}
+                    weight="bold"
+                  />
+                  <Text style={[styles.debugActionText, { color: tokens.accentText }]}>
+                    Reset
+                  </Text>
+                </View>
+              </Pressable>
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  void handleResetFlow();
+                }}
+                style={({ pressed }) => [
+                  styles.toggleRow,
+                  pressed && styles.pressed
+                ]}
+              >
+                <View style={styles.toggleTextCol}>
+                  <Text style={[styles.rowTitle, { color: tokens.text }]}>
+                    Reset Flow
+                  </Text>
+                  <Text style={[styles.rowSubtitle, { color: tokens.muted }]}>
+                    Clear onboarding &amp; AI consent, restart from Step 1
+                  </Text>
+                </View>
+
+                <View
+                  style={[
+                    styles.debugActionPill,
+                    {
+                      backgroundColor: tokens.chipBg,
+                      borderColor: tokens.chipBorder
+                    }
+                  ]}
+                >
+                  <ArrowCounterClockwise size={12} color={tokens.text} weight="bold" />
+                  <Text style={[styles.debugActionText, { color: tokens.text }]}>
+                    Restart
+                  </Text>
+                </View>
+              </Pressable>
+            </View>
+          ) : null}
         </ScrollView>
 
         <StudioToast />
@@ -649,6 +800,44 @@ const styles = StyleSheet.create({
   supportRowText: {
     fontSize: 13,
     fontWeight: '700'
+  },
+  debugHeaderRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    paddingVertical: 11
+  },
+  debugHeaderTitleRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 7
+  },
+  debugDevPill: {
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 8,
+    paddingVertical: 3
+  },
+  debugDevPillText: {
+    fontFamily: monoFont,
+    fontSize: 10,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '800'
+  },
+  debugActionPill: {
+    alignItems: 'center',
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6
+  },
+  debugActionText: {
+    fontFamily: monoFont,
+    fontSize: 11,
+    fontWeight: '800'
   },
   pressed: {
     opacity: 0.72
