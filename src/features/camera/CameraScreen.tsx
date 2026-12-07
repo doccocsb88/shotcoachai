@@ -90,7 +90,7 @@ export function CameraScreen({
   intent
 }: Props) {
   const cameraRef = useRef<CameraView>(null);
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const topInset = useNavBarTopInset();
   const insets = useSafeAreaInsets();
   const { tokens, prefGrid } = useV3Theme();
@@ -130,7 +130,7 @@ export function CameraScreen({
   const [isOverlayHidden, setIsOverlayHidden] = useState(false);
   const [isOverlayMirrored, setIsOverlayMirrored] = useState(false);
 
-  const referenceWidth = Math.round((width * 2) / 5);
+  const referenceWidth = Math.min(220, Math.round((Math.min(width, height) * 2) / 5));
   const mountErrorRetryCountRef = useRef(0);
   const coachFlowRunIdRef = useRef(0);
   const cameraPreviewEnabled = Boolean(cameraPermission?.granted && isCameraRuntimeActive);
@@ -359,11 +359,13 @@ export function CameraScreen({
   const choosePhoto = async () => {
     if (!(await ensureCaptureAllowed())) return;
 
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      void TrackingManager.flow.photoRejected('permission_denied');
-      Alert.alert('Permission needed', 'Please allow photo access to choose an image.');
-      return;
+    if (Platform.OS !== 'android') {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        void TrackingManager.flow.photoRejected('permission_denied');
+        Alert.alert('Permission needed', 'Please allow photo access to choose an image.');
+        return;
+      }
     }
 
     const result = await ImagePicker.launchImageLibraryAsync({

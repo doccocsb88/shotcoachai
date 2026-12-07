@@ -34,6 +34,7 @@ import {
   generateToolEditedImageWithBackend,
   isBackendApiError
 } from '../../services/api/shotCoachBackendService';
+import { toGuideImageMessage, toSafeActionMessage } from '../../services/errors/appError';
 import { generateEditedImage } from '../../services/openai/generateImage';
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { saveImageToLibrary, shareImage } from '../../services/share/shareGuide';
@@ -44,7 +45,11 @@ import { RecipeDetailScreen } from '../photo-recipes/RecipeDetailScreen';
 
 const IMAGE_GENERATION_TIMEOUT_MS = 300_000;
 const GENERATE_EDIT_ERROR_MESSAGE =
-  'We could not create your AI edit right now. Please check your connection and try again.';
+  "We couldn't create your AI edit right now. Please check your connection and try again.";
+const SAFE_MEDIA_ERROR_MESSAGES = [
+  'Photo library permission was denied.',
+  'Sharing is not available on this device.'
+] as const;
 
 type DirectBackendToolId = Exclude<PhotoAiToolId, 'ai_coach' | 'photo_recipe'>;
 
@@ -285,7 +290,7 @@ export function GeneratedResultScreen({
         message: error instanceof Error ? error.message : String(error)
       });
       setGeneratedImageUri(null);
-      setGenerationError(GENERATE_EDIT_ERROR_MESSAGE);
+      setGenerationError(toGuideImageMessage(error));
       setRetrySuggestionIndex(targetIdx);
       void TrackingManager.flow.generationFailed(
         error instanceof Error ? error.message : GENERATE_EDIT_ERROR_MESSAGE,
@@ -314,7 +319,7 @@ export function GeneratedResultScreen({
     } catch (error) {
       Alert.alert(
         'Save failed',
-        error instanceof Error ? error.message : 'Could not save this image.'
+        toSafeActionMessage(error, 'Could not save this image.', SAFE_MEDIA_ERROR_MESSAGES)
       );
     } finally {
       setBusy(false);
@@ -330,7 +335,7 @@ export function GeneratedResultScreen({
     } catch (error) {
       Alert.alert(
         'Share failed',
-        error instanceof Error ? error.message : 'Could not share this image.'
+        toSafeActionMessage(error, 'Could not share this image.', SAFE_MEDIA_ERROR_MESSAGES)
       );
     } finally {
       setBusy(false);

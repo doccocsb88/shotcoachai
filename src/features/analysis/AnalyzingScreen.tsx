@@ -5,6 +5,7 @@ import {
   Easing,
   Image,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View
@@ -230,10 +231,16 @@ export function AnalyzingScreen({ onComplete, onBack, onCancel }: Props) {
               <Text style={[styles.errorTitle, { color: tokens.text }]}>
                 Connection interrupted
               </Text>
-              <Text style={[styles.errorBody, { color: tokens.muted }]} selectable>
-                {error ||
-                  "We couldn't complete the optical analysis. Your photo is untouched and ready to retry."}
-              </Text>
+              <ScrollView
+                style={styles.errorBodyScroll}
+                bounces={false}
+                showsVerticalScrollIndicator={false}
+              >
+                <Text style={[styles.errorBody, { color: tokens.muted }]} selectable>
+                  {error ||
+                    "We couldn't complete the optical analysis. Your photo is untouched and ready to retry."}
+                </Text>
+              </ScrollView>
 
               <View style={styles.errorActionsRow}>
                 <Pressable
@@ -466,6 +473,10 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: '800',
     textAlign: 'center'
+  },
+  errorBodyScroll: {
+    maxHeight: 160,
+    width: '100%'
   },
   errorBody: {
     fontSize: 13,

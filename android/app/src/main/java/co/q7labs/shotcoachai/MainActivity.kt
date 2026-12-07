@@ -2,6 +2,7 @@ package co.q7labs.shotcoachai
 
 import android.os.Build
 import android.os.Bundle
+import androidx.activity.enableEdgeToEdge
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
@@ -15,7 +16,8 @@ class MainActivity : ReactActivity() {
     // Set the theme to AppTheme BEFORE onCreate to support
     // coloring the background, status bar, and navigation bar.
     // This is required for expo-splash-screen.
-    setTheme(R.style.AppTheme);
+    setTheme(R.style.AppTheme)
+    enableEdgeToEdge()
     super.onCreate(null)
   }
 

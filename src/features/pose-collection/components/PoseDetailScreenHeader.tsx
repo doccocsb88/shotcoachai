@@ -1,9 +1,8 @@
 import { Platform, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CaretLeft } from 'phosphor-react-native';
 
 import { colors, radius, shadows } from '../../../constants/theme';
-
-const androidTopInset = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0;
 
 interface Props {
   title: string;
@@ -17,9 +16,13 @@ interface Props {
  * Keeps long pose titles out of the shared AppScreenHeader (single-line centered title).
  */
 export function PoseDetailScreenHeader({ title, breadcrumbLabel, onBack, onOpenCollection }: Props) {
+  const insets = useSafeAreaInsets();
+  const topInset =
+    Platform.OS === 'android' ? Math.max(insets.top, StatusBar.currentHeight ?? 0) : insets.top;
+
   return (
     <View style={styles.root}>
-      <View style={styles.navRow}>
+      <View style={[styles.navRow, { minHeight: topInset + 56, paddingTop: topInset }]}>
         <Pressable
           accessibilityRole="button"
           hitSlop={10}
@@ -58,9 +61,7 @@ const styles = StyleSheet.create({
   navRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    minHeight: androidTopInset + 56,
-    paddingHorizontal: 20,
-    paddingTop: androidTopInset
+    paddingHorizontal: 20
   },
   backButton: {
     alignItems: 'center',

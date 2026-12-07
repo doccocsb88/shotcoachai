@@ -7,8 +7,19 @@
 # For more details, see
 #   http://developer.android.com/guide/developing/tools/proguard.html
 
-# react-native-reanimated
+# react-native-reanimated & turbomodules
 -keep class com.swmansion.reanimated.** { *; }
 -keep class com.facebook.react.turbomodule.** { *; }
 
-# Add any project specific keep options here:
+# Keep custom React Native bridge modules in this app
+-keep class co.q7labs.shotcoachai.AppIconModule { *; }
+-keep class co.q7labs.shotcoachai.AppIconPackage { *; }
+
+# Keep Expo modules & React Native JNI/Hermes entrypoints
+-keep class expo.modules.** { *; }
+-keep class com.facebook.hermes.unicode.** { *; }
+-keep class com.facebook.jni.** { *; }
+
+# Preserve file names and line numbers for readable Firebase Crashlytics & Play Console stack traces
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile

@@ -153,8 +153,8 @@ export function HomeCoachHeroCard({
   const isFocused = useIsFocused();
   const { tokens } = useV3Theme();
 
-  const isIpad = Platform.OS === 'ios' && windowWidth >= 768;
-  const stageHeight = isIpad ? 272 : 212;
+  const isLargeScreen = Platform.OS === 'ios' ? windowWidth >= 768 : windowWidth >= 600;
+  const stageHeight = isLargeScreen ? 272 : 212;
 
   const [stageSize, setStageSize] = useState<{ width: number; height: number }>({
     width: Math.max(260, windowWidth - 54),

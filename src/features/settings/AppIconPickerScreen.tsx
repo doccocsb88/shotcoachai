@@ -11,6 +11,7 @@ import {
   View
 } from 'react-native';
 import { CheckCircle } from 'phosphor-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DoubleBezel } from '../../components/v3/DoubleBezel';
 import { SubHeader } from '../../components/v3/SubHeader';
@@ -24,6 +25,7 @@ import {
   getAppIconOption
 } from '../../services/app-icon/appIconCatalog';
 import { AppIconService } from '../../services/app-icon/AppIconService';
+import { toSafeActionMessage } from '../../services/errors/appError';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 
 interface Props {
@@ -55,6 +57,7 @@ export function AppIconPickerScreen({
   onBack
 }: Props) {
   const { tokens, cardShadow, showToast } = useV3Theme();
+  const insets = useSafeAreaInsets();
   const [switchingId, setSwitchingId] = useState<AppIconId | null>(null);
 
   const activeOption = getAppIconOption(activeIconId);
@@ -72,11 +75,10 @@ export function AppIconPickerScreen({
       onSelectSuccess(applied);
       showToast(`App Icon: ${option.title}`);
     } catch (error) {
-      const message =
-        error instanceof Error && error.message
-          ? error.message
-          : 'Could not change the app icon right now.';
-      Alert.alert('App Icon Change Failed', message);
+      Alert.alert(
+        'App Icon Change Failed',
+        toSafeActionMessage(error, 'Could not change the app icon right now.')
+      );
     } finally {
       setSwitchingId(null);
     }
@@ -92,7 +94,10 @@ export function AppIconPickerScreen({
       />
 
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: Math.max(insets.bottom, 16) + 28 }
+        ]}
         showsVerticalScrollIndicator={false}
       >
         {/* Active Icon Hero Card */}

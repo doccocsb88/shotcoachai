@@ -102,8 +102,11 @@ export function HomeScreen({
     action();
   };
 
-  const isIpad = Platform.OS === 'ios' && width >= 768;
-  const featuredRecipes = useMemo(() => PHOTO_RECIPES.slice(0, isIpad ? 6 : 5), [isIpad]);
+  const isLargeScreen = Platform.OS === 'ios' ? width >= 768 : width >= 600;
+  const featuredRecipes = useMemo(
+    () => PHOTO_RECIPES.slice(0, isLargeScreen ? 6 : 5),
+    [isLargeScreen]
+  );
   const baseFeaturedPoses = useMemo(() => getFeaturedPoses(8), []);
 
   const filteredHomePoses = useMemo(() => {
@@ -119,8 +122,8 @@ export function HomeScreen({
       filtered = allPoses.filter(p => p.primaryLocation === 'street');
     }
     const sourceList = filtered.length >= 4 ? filtered : baseFeaturedPoses;
-    return sourceList.slice(0, isIpad ? 6 : 4);
-  }, [baseFeaturedPoses, homePoseFilter, isIpad]);
+    return sourceList.slice(0, isLargeScreen ? 6 : 4);
+  }, [baseFeaturedPoses, homePoseFilter, isLargeScreen]);
 
   const leftColumnPoses = useMemo(
     () => filteredHomePoses.filter((_, idx) => idx % 2 === 0),

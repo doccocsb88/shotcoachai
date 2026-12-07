@@ -13,7 +13,26 @@ import {
   View
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowCounterClockwise, ArrowRight, Bug, CaretRight } from 'phosphor-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  ArrowCounterClockwise,
+  ArrowRight,
+  ArrowsClockwise,
+  Bug,
+  CaretRight,
+  Coins,
+  CreditCard,
+  Crown,
+  EnvelopeSimple,
+  FileText,
+  GridNine,
+  type Icon as PhosphorIcon,
+  Palette,
+  ShareNetwork,
+  ShieldCheck,
+  Star,
+  Vibrate
+} from 'phosphor-react-native';
 
 import { DoubleBezel } from '../../components/v3/DoubleBezel';
 import { StudioToast } from '../../components/v3/StudioToast';
@@ -70,21 +89,19 @@ const OPTICAL_TOGGLES: Array<{
   key: OpticalPrefKey;
   title: string;
   subtitle: string;
+  icon: PhosphorIcon;
 }> = [
   {
     key: 'prefGrid',
     title: 'Rule-of-Thirds Optical Grid',
-    subtitle: 'Show reticle & level lines in camera'
+    subtitle: 'Show reticle & level lines in camera',
+    icon: GridNine
   },
   {
     key: 'prefHaptic',
     title: 'Machined Shutter Haptics',
-    subtitle: 'Tactile feedback on horizon lock'
-  },
-  {
-    key: 'prefVoice',
-    title: 'Spoken Coaching Cues',
-    subtitle: 'Hands-free audio tips when posing'
+    subtitle: 'Tactile feedback on horizon lock',
+    icon: Vibrate
   }
 ];
 
@@ -103,11 +120,11 @@ export function SettingView({
     cardShadow,
     prefGrid,
     prefHaptic,
-    prefVoice,
     setPalette,
     togglePref,
     showToast
   } = useV3Theme();
+  const insets = useSafeAreaInsets();
   const [accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
   const [appIconPickerOpen, setAppIconPickerOpen] = useState(false);
   const [activeIconId, setActiveIconId] = useState<AppIconId>('default');
@@ -136,8 +153,7 @@ export function SettingView({
 
   const prefValues: Record<OpticalPrefKey, boolean> = {
     prefGrid,
-    prefHaptic,
-    prefVoice
+    prefHaptic
   };
 
   const openUrl = async (url: string, fallbackUrl?: string) => {
@@ -224,9 +240,16 @@ export function SettingView({
     }
   };
 
-  const supportRows: Array<{ label: string; onPress: () => void }> = [
+  const supportRows: Array<{
+    label: string;
+    icon: PhosphorIcon;
+    accent?: boolean;
+    onPress: () => void;
+  }> = [
     {
       label: 'ShotCoach PRO Store',
+      icon: Crown,
+      accent: true,
       onPress: () => {
         void TrackingManager.settings.action('store');
         onOpenPaywall();
@@ -234,6 +257,7 @@ export function SettingView({
     },
     {
       label: 'Manage Subscription',
+      icon: CreditCard,
       onPress: () => {
         void TrackingManager.settings.action('manage_subscription');
         void openSubscriptionManager();
@@ -241,6 +265,7 @@ export function SettingView({
     },
     {
       label: 'Rate ShotCoach on App Store',
+      icon: Star,
       onPress: () => {
         void TrackingManager.settings.action('review');
         void openReview();
@@ -248,6 +273,7 @@ export function SettingView({
     },
     {
       label: 'Share with Friends',
+      icon: ShareNetwork,
       onPress: () => {
         void TrackingManager.settings.action('share');
         void shareApp();
@@ -255,6 +281,7 @@ export function SettingView({
     },
     {
       label: 'Contact Studio Support',
+      icon: EnvelopeSimple,
       onPress: () => {
         void TrackingManager.settings.action('contact');
         void openUrl(`mailto:${SUPPORT_EMAIL}`);
@@ -262,6 +289,7 @@ export function SettingView({
     },
     {
       label: 'Privacy Policy',
+      icon: ShieldCheck,
       onPress: () => {
         void TrackingManager.settings.action('privacy_policy');
         onOpenLegal({
@@ -272,6 +300,7 @@ export function SettingView({
     },
     {
       label: 'Terms of Use',
+      icon: FileText,
       onPress: () => {
         void TrackingManager.settings.action('terms_of_use');
         onOpenLegal({
@@ -295,6 +324,7 @@ export function SettingView({
         onClose();
       }}
       statusBarTranslucent
+      navigationBarTranslucent
     >
       <View style={[styles.root, { backgroundColor: tokens.bg }]}>
         <StatusBar style={isDark ? 'light' : 'dark'} />
@@ -318,7 +348,10 @@ export function SettingView({
             />
 
             <ScrollView
-              contentContainerStyle={styles.scrollContent}
+              contentContainerStyle={[
+                styles.scrollContent,
+                { paddingBottom: Math.max(insets.bottom, 16) + 28 }
+              ]}
               showsVerticalScrollIndicator={false}
             >
           {/* PRO Studio Banner inside Double-Bezel */}
@@ -374,9 +407,12 @@ export function SettingView({
             ]}
           >
             <View style={styles.finishHeader}>
-              <Text style={[styles.cardSectionTitle, { color: tokens.text }]}>
-                Camera Body Finish (4 Themes)
-              </Text>
+              <View style={styles.finishHeaderTitleRow}>
+                <Palette size={15} color={tokens.accentText} weight="bold" />
+                <Text style={[styles.cardSectionTitle, { color: tokens.text }]}>
+                  Camera Body Finish (4 Themes)
+                </Text>
+              </View>
               <Text style={[styles.liveSyncText, { color: tokens.accentText }]}>
                 Live Sync
               </Text>
@@ -511,6 +547,7 @@ export function SettingView({
             {OPTICAL_TOGGLES.map((item, idx) => {
               const checked = prefValues[item.key];
               const isLast = idx === OPTICAL_TOGGLES.length - 1;
+              const IconComponent = item.icon;
               return (
                 <View
                   key={item.key}
@@ -522,6 +559,27 @@ export function SettingView({
                     }
                   ]}
                 >
+                  <View
+                    style={[
+                      styles.optionIconWrap,
+                      checked
+                        ? {
+                            backgroundColor: tokens.accentSoft,
+                            borderColor: tokens.accentBorder
+                          }
+                        : {
+                            backgroundColor: tokens.chipBg,
+                            borderColor: tokens.chipBorder
+                          }
+                    ]}
+                  >
+                    <IconComponent
+                      size={17}
+                      color={checked ? tokens.accentText : tokens.muted}
+                      weight="duotone"
+                    />
+                  </View>
+
                   <View style={styles.toggleTextCol}>
                     <Text style={[styles.rowTitle, { color: tokens.text }]}>
                       {item.title}
@@ -572,6 +630,7 @@ export function SettingView({
           >
             {supportRows.map((row, idx) => {
               const isLast = idx === supportRows.length - 1;
+              const IconComponent = row.icon;
               return (
                 <Pressable
                   key={row.label}
@@ -586,6 +645,26 @@ export function SettingView({
                     pressed && styles.pressed
                   ]}
                 >
+                  <View
+                    style={[
+                      styles.optionIconWrap,
+                      row.accent
+                        ? {
+                            backgroundColor: tokens.accentSoft,
+                            borderColor: tokens.accentBorder
+                          }
+                        : {
+                            backgroundColor: tokens.chipBg,
+                            borderColor: tokens.chipBorder
+                          }
+                    ]}
+                  >
+                    <IconComponent
+                      size={17}
+                      color={row.accent ? tokens.accentText : tokens.text}
+                      weight="duotone"
+                    />
+                  </View>
                   <Text style={[styles.supportRowText, { color: tokens.text }]}>
                     {row.label}
                   </Text>
@@ -652,6 +731,18 @@ export function SettingView({
                   pressed && styles.pressed
                 ]}
               >
+                <View
+                  style={[
+                    styles.optionIconWrap,
+                    {
+                      backgroundColor: tokens.chipBg,
+                      borderColor: tokens.chipBorder
+                    }
+                  ]}
+                >
+                  <Coins size={17} color={tokens.text} weight="duotone" />
+                </View>
+
                 <View style={styles.toggleTextCol}>
                   <Text style={[styles.rowTitle, { color: tokens.text }]}>
                     Reset Credits
@@ -691,6 +782,18 @@ export function SettingView({
                   pressed && styles.pressed
                 ]}
               >
+                <View
+                  style={[
+                    styles.optionIconWrap,
+                    {
+                      backgroundColor: tokens.chipBg,
+                      borderColor: tokens.chipBorder
+                    }
+                  ]}
+                >
+                  <ArrowsClockwise size={17} color={tokens.text} weight="duotone" />
+                </View>
+
                 <View style={styles.toggleTextCol}>
                   <Text style={[styles.rowTitle, { color: tokens.text }]}>
                     Reset Flow
@@ -791,6 +894,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between'
   },
+  finishHeaderTitleRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 7
+  },
   cardSectionTitle: {
     fontSize: 13,
     fontWeight: '800'
@@ -859,6 +967,15 @@ const styles = StyleSheet.create({
     height: '100%',
     width: '100%'
   },
+  optionIconWrap: {
+    alignItems: 'center',
+    borderCurve: 'continuous',
+    borderRadius: 10,
+    borderWidth: 1,
+    height: 34,
+    justifyContent: 'center',
+    width: 34
+  },
   toggleRow: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -902,12 +1019,14 @@ const styles = StyleSheet.create({
   supportRow: {
     alignItems: 'center',
     flexDirection: 'row',
+    gap: 12,
     justifyContent: 'space-between',
     minHeight: 48,
     paddingHorizontal: 14,
-    paddingVertical: 12
+    paddingVertical: 10
   },
   supportRowText: {
+    flex: 1,
     fontSize: 13,
     fontWeight: '700'
   },

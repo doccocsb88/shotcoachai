@@ -8,8 +8,14 @@ import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { Pose } from '../../models/pose';
+import { toSafeActionMessage } from '../../services/errors/appError';
 import { saveImageToLibrary, shareImage } from '../../services/share/shareGuide';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
+
+const SAFE_MEDIA_ERROR_MESSAGES = [
+  'Photo library permission was denied.',
+  'Sharing is not available on this device.'
+] as const;
 
 interface Props {
   pose: Pose;
@@ -38,7 +44,7 @@ export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: P
     } catch (error) {
       Alert.alert(
         'Save failed',
-        error instanceof Error ? error.message : 'Could not save this photo.'
+        toSafeActionMessage(error, 'Could not save this photo.', SAFE_MEDIA_ERROR_MESSAGES)
       );
     } finally {
       setBusy(false);
@@ -55,7 +61,7 @@ export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: P
     } catch (error) {
       Alert.alert(
         'Share failed',
-        error instanceof Error ? error.message : 'Could not share this photo.'
+        toSafeActionMessage(error, 'Could not share this photo.', SAFE_MEDIA_ERROR_MESSAGES)
       );
     } finally {
       setBusy(false);

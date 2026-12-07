@@ -9,7 +9,7 @@ export function useNavBarTopInset(): number {
   if (Platform.OS === 'ios') {
     return insets.top;
   }
-  return (StatusBar.currentHeight ?? 0) + spacing.md;
+  return Math.max(insets.top, StatusBar.currentHeight ?? 0) + spacing.md;
 }
 
 /** @deprecated Prefer `useNavBarTopInset()` for correct safe area on all devices. */

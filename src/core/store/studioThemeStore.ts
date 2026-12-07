@@ -11,13 +11,12 @@ import {
 
 const STUDIO_PREFS_STORAGE_KEY = '@shotcoach/v3_studio_prefs_v1';
 
-export type OpticalPrefKey = 'prefGrid' | 'prefHaptic' | 'prefVoice';
+export type OpticalPrefKey = 'prefGrid' | 'prefHaptic';
 
 interface PersistedStudioPrefs {
   palette: V3PaletteId;
   prefGrid: boolean;
   prefHaptic: boolean;
-  prefVoice: boolean;
 }
 
 interface StudioThemeStore extends PersistedStudioPrefs {
@@ -54,7 +53,6 @@ export const useStudioThemeStore = create<StudioThemeStore>((set, get) => ({
   palette: 'silver_cobalt',
   prefGrid: true,
   prefHaptic: true,
-  prefVoice: false,
   hydrated: false,
   toastMessage: null,
   toastKey: 0,
@@ -69,7 +67,6 @@ export const useStudioThemeStore = create<StudioThemeStore>((set, get) => ({
           palette: isValidPalette(parsed.palette) ? parsed.palette : 'silver_cobalt',
           prefGrid: typeof parsed.prefGrid === 'boolean' ? parsed.prefGrid : true,
           prefHaptic: typeof parsed.prefHaptic === 'boolean' ? parsed.prefHaptic : true,
-          prefVoice: typeof parsed.prefVoice === 'boolean' ? parsed.prefVoice : false,
           hydrated: true
         });
         return;
@@ -86,8 +83,7 @@ export const useStudioThemeStore = create<StudioThemeStore>((set, get) => ({
     await saveStudioPrefs({
       palette,
       prefGrid: state.prefGrid,
-      prefHaptic: state.prefHaptic,
-      prefVoice: state.prefVoice
+      prefHaptic: state.prefHaptic
     });
   },
 
@@ -97,8 +93,7 @@ export const useStudioThemeStore = create<StudioThemeStore>((set, get) => ({
     const nextPrefs: PersistedStudioPrefs = {
       palette: state.palette,
       prefGrid: key === 'prefGrid' ? nextVal : state.prefGrid,
-      prefHaptic: key === 'prefHaptic' ? nextVal : state.prefHaptic,
-      prefVoice: key === 'prefVoice' ? nextVal : state.prefVoice
+      prefHaptic: key === 'prefHaptic' ? nextVal : state.prefHaptic
     };
     set({ [key]: nextVal } as Partial<StudioThemeStore>);
     await saveStudioPrefs(nextPrefs);
@@ -134,7 +129,6 @@ export function useV3Theme(): {
   cardShadow: ReturnType<typeof getMachinedShadow>;
   prefGrid: boolean;
   prefHaptic: boolean;
-  prefVoice: boolean;
   setPalette: (palette: V3PaletteId) => Promise<void>;
   togglePref: (key: OpticalPrefKey) => Promise<void>;
   showToast: (message: string) => void;
@@ -142,7 +136,6 @@ export function useV3Theme(): {
   const palette = useStudioThemeStore(state => state.palette);
   const prefGrid = useStudioThemeStore(state => state.prefGrid);
   const prefHaptic = useStudioThemeStore(state => state.prefHaptic);
-  const prefVoice = useStudioThemeStore(state => state.prefVoice);
   const setPalette = useStudioThemeStore(state => state.setPalette);
   const togglePref = useStudioThemeStore(state => state.togglePref);
   const showToast = useStudioThemeStore(state => state.showToast);
@@ -158,7 +151,6 @@ export function useV3Theme(): {
     cardShadow: getMachinedShadow(tokens.isDark),
     prefGrid,
     prefHaptic,
-    prefVoice,
     setPalette,
     togglePref,
     showToast

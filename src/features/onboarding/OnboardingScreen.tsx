@@ -91,8 +91,7 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
     }).start();
   }, [progressAnim, stageAnim, stepIndex]);
 
-  const isIpad = Platform.OS === 'ios' && windowWidth >= 768;
-  const horizontalPadding = isIpad ? 140 : 16;
+  const horizontalPadding = windowWidth >= 768 ? 140 : windowWidth >= 600 ? 64 : 16;
   const baseStageHeight = Math.round(Math.min(Math.max(windowHeight * 0.43, 276), 440));
   const stageHeight = stepIndex === 1 ? Math.max(246, baseStageHeight - 34) : baseStageHeight;
 

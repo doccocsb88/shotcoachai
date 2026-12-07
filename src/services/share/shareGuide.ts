@@ -10,7 +10,9 @@ export async function shareImage(uri: string): Promise<void> {
 }
 
 export async function saveImageToLibrary(uri: string): Promise<void> {
-  const permission = await MediaLibrary.requestPermissionsAsync();
+  // Request write-only access so Android 13+ requires zero READ_MEDIA_* permissions
+  // and iOS requests least-privilege "Add Photos Only" access.
+  const permission = await MediaLibrary.requestPermissionsAsync(true);
   if (!permission.granted) {
     throw new Error('Photo library permission was denied.');
   }

@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode
 } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 
 import { type V3DockTab } from '../../components/v3/FloatingBottomDock';
 import { PaywallType } from '../../features/paywall/PaywallScreen';
@@ -179,11 +179,13 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       return null;
     }
 
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      void TrackingManager.flow.photoRejected('permission_denied');
-      Alert.alert('Permission needed', 'Please allow photo library access to import an image.');
-      return null;
+    if (Platform.OS !== 'android') {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        void TrackingManager.flow.photoRejected('permission_denied');
+        Alert.alert('Permission needed', 'Please allow photo library access to import an image.');
+        return null;
+      }
     }
 
     const result = await ImagePicker.launchImageLibraryAsync({

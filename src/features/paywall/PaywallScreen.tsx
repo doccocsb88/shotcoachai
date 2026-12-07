@@ -25,6 +25,7 @@ import { useNavBarTopInset } from '../../constants/layout';
 import { type LegalDocumentKey } from '../../constants/legal';
 import { monoFont, spacing } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { toSafeActionMessage } from '../../services/errors/appError';
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import {
   PurchaseProduct,
@@ -102,10 +103,10 @@ export function PaywallScreen({
   const insets = useSafeAreaInsets();
   const { tokens, isDark, cardShadow, showToast } = useV3Theme();
 
-  const isIpad = Platform.OS === 'ios' && width >= 768;
-  const horizontalPad = isIpad ? 140 : 16;
+  const isLargeScreen = Platform.OS === 'ios' ? width >= 768 : width >= 600;
+  const horizontalPad = width >= 768 ? 140 : width >= 600 ? 64 : 16;
   const heroInnerWidth = Math.max(240, width - horizontalPad * 2 - 24);
-  const heroHeight = isIpad
+  const heroHeight = isLargeScreen
     ? 320
     : Math.round(Math.min(Math.max(height * 0.31, 240), 288));
 
@@ -225,7 +226,7 @@ export function PaywallScreen({
         if (mounted) {
           setProductsLoaded(true);
           setStoreUnavailableMessage(
-            error instanceof Error ? error.message : 'Could not load store products.'
+            toSafeActionMessage(error, 'Could not load store products right now.')
           );
         }
       });
@@ -312,7 +313,7 @@ export function PaywallScreen({
       void PurchaseTracking.purchaseFailed(plan.product.id, error);
       Alert.alert(
         'Purchase failed',
-        error instanceof Error ? error.message : 'Could not complete purchase.'
+        toSafeActionMessage(error, 'Could not complete purchase. Please try again.')
       );
     } finally {
       setBusyProductId(null);
@@ -347,7 +348,7 @@ export function PaywallScreen({
       void PurchaseTracking.restoreFailed(error);
       Alert.alert(
         'Restore failed',
-        error instanceof Error ? error.message : 'Could not restore purchases.'
+        toSafeActionMessage(error, 'Could not restore purchases. Please try again.')
       );
     } finally {
       setRestoring(false);

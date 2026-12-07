@@ -10,7 +10,13 @@ import { useNavBarTopInset } from '../../constants/layout';
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { AnalysisResult } from '../../models/analysis';
+import { toSafeActionMessage } from '../../services/errors/appError';
 import { saveImageToLibrary, shareImage } from '../../services/share/shareGuide';
+
+const SAFE_MEDIA_ERROR_MESSAGES = [
+  'Photo library permission was denied.',
+  'Sharing is not available on this device.'
+] as const;
 
 interface Props {
   result: AnalysisResult;
@@ -32,7 +38,10 @@ export function ImageResultView({ result, onBack }: Props) {
     try {
       await shareImage(imageUri);
     } catch (e: unknown) {
-      Alert.alert('Error', e instanceof Error ? e.message : 'Could not share image');
+      Alert.alert(
+        'Error',
+        toSafeActionMessage(e, 'Could not share image.', SAFE_MEDIA_ERROR_MESSAGES)
+      );
     }
   };
 
@@ -43,7 +52,10 @@ export function ImageResultView({ result, onBack }: Props) {
       await saveImageToLibrary(imageUri);
       showToast('Saved high-res photo to Library ✓');
     } catch (e: unknown) {
-      Alert.alert('Error', e instanceof Error ? e.message : 'Could not save image');
+      Alert.alert(
+        'Error',
+        toSafeActionMessage(e, 'Could not save image.', SAFE_MEDIA_ERROR_MESSAGES)
+      );
     } finally {
       setIsSaving(false);
     }

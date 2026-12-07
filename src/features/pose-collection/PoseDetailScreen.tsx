@@ -1,4 +1,5 @@
 import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Screen } from '../../components/common/Screen';
 import { DoubleBezel } from '../../components/v3/DoubleBezel';
@@ -21,6 +22,7 @@ function chipLabel(value: string): string {
 
 export function PoseDetailScreen({ pose, onBack, onOpenCollection, onUsePose }: Props) {
   const { height: windowHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const { tokens, cardShadow } = useV3Theme();
   const heroHeight = Math.min(280, Math.round(windowHeight * 0.34));
   const collection = pose.collectionId ? getCollectionById(pose.collectionId) : undefined;
@@ -130,7 +132,7 @@ export function PoseDetailScreen({ pose, onBack, onOpenCollection, onUsePose }: 
           </View>
         </ScrollView>
 
-        <View style={styles.footer}>
+        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
           <IslandButton
             title={pose.overlayImage ? 'Open in Pose Camera' : 'Guide Coming Soon'}
             onPress={() => onUsePose(pose)}
