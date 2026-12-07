@@ -563,8 +563,8 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
       )
       .build()
 
-    billingClient.queryProductDetailsAsync(params) { billingResult, productDetailsList ->
-      onDone(billingResult, productDetailsList)
+    billingClient.queryProductDetailsAsync(params) { billingResult, queryProductDetailsResult ->
+      onDone(billingResult, queryProductDetailsResult.productDetailsList)
     }
   }
 
@@ -815,7 +815,7 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
       BillingClient.BillingResponseCode.SERVICE_DISCONNECTED -> "SERVICE_DISCONNECTED"
       BillingClient.BillingResponseCode.NETWORK_ERROR -> "NETWORK_ERROR"
       BillingClient.BillingResponseCode.FEATURE_NOT_SUPPORTED -> "FEATURE_NOT_SUPPORTED"
-      BillingClient.BillingResponseCode.SERVICE_TIMEOUT -> "SERVICE_TIMEOUT"
+      -3 -> "SERVICE_TIMEOUT"
       else -> "UNKNOWN_$code"
     }
   }
