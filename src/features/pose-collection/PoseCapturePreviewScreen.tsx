@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Image, StyleSheet, Text, View } from 'react-native';
 
 import { PhotoResultActionDock } from '../../components/common/PhotoResultActionDock';
@@ -27,9 +27,17 @@ interface Props {
 export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: Props) {
   const { tokens, showToast } = useV3Theme();
   const [busy, setBusy] = useState(false);
+  const viewedRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const key = `${pose.id}:${photoUri}`;
+    if (viewedRef.current === key) return;
+    viewedRef.current = key;
+    void TrackingManager.studio.resultView('pose_guide', pose.id, false);
+  }, [photoUri, pose.id]);
 
   const handleRetake = () => {
-    void TrackingManager.flow.resultRetake('pose');
+    void TrackingManager.studio.resultAction('retake', 'pose_guide', pose.id, false);
     onRetake();
   };
 
@@ -38,8 +46,7 @@ export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: P
     setBusy(true);
     try {
       await saveImageToLibrary(photoUri);
-      void TrackingManager.flow.resultSaved('pose');
-      void TrackingManager.pose.previewUsed(pose.id);
+      void TrackingManager.studio.resultAction('save', 'pose_guide', pose.id, false);
       showToast('Saved photo to Library ✓');
     } catch (error) {
       Alert.alert(
@@ -56,8 +63,7 @@ export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: P
     setBusy(true);
     try {
       await shareImage(photoUri);
-      void TrackingManager.flow.resultShared('pose');
-      void TrackingManager.pose.previewUsed(pose.id);
+      void TrackingManager.studio.resultAction('share', 'pose_guide', pose.id, false);
     } catch (error) {
       Alert.alert(
         'Share failed',

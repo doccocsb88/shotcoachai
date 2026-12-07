@@ -34,8 +34,17 @@ import { SilhouetteOpacitySlider } from './SilhouetteOpacitySlider';
 
 interface Props {
   initialStep?: number;
-  onDone: (reason?: 'completed' | 'skipped') => void;
+  onDone: (
+    reason?: 'completed' | 'skipped',
+    meta?: { stepsViewedCount: number; durationSec: number }
+  ) => void;
 }
+
+const STEP_NAMES: Array<'ai_coach' | 'pose_guide' | 'film_stocks'> = [
+  'ai_coach',
+  'pose_guide',
+  'film_stocks'
+];
 
 function clampStep(step: number): number {
   return Math.max(0, Math.min(ONBOARDING_STEP_COUNT - 1, step));
@@ -57,6 +66,8 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
   const stageAnim = useRef(new Animated.Value(1)).current;
   const progressAnim = useRef(new Animated.Value((clampStep(initialStep) + 1) / ONBOARDING_STEP_COUNT)).current;
   const didMountAnimRef = useRef(false);
+  const startedAtMsRef = useRef<number>(Date.now());
+  const viewedStepsRef = useRef<Set<number>>(new Set([clampStep(initialStep)]));
 
   useEffect(() => {
     setStepIndex(clampStep(initialStep));
@@ -64,11 +75,14 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
 
   useEffect(() => {
     void prepareAdsTrackingForOnboarding();
-    void TrackingManager.onboarding.started();
+    startedAtMsRef.current = Date.now();
+    void TrackingManager.onboarding.start(ONBOARDING_STEP_COUNT);
   }, []);
 
   useEffect(() => {
-    void TrackingManager.onboarding.pageViewed(stepIndex, ONBOARDING_STEP_COUNT);
+    viewedStepsRef.current.add(stepIndex);
+    const stepName = STEP_NAMES[stepIndex] ?? 'ai_coach';
+    void TrackingManager.onboarding.stepView(stepIndex + 1, stepName);
 
     Animated.timing(progressAnim, {
       toValue: (stepIndex + 1) / ONBOARDING_STEP_COUNT,
@@ -109,8 +123,12 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
   }, []);
 
   const handleSkip = useCallback(() => {
-    void TrackingManager.onboarding.skipped(stepIndex);
-    onDone('skipped');
+    const durationSec = Math.round((Date.now() - startedAtMsRef.current) / 1000);
+    void TrackingManager.onboarding.skip(stepIndex + 1, durationSec);
+    onDone('skipped', {
+      stepsViewedCount: viewedStepsRef.current.size,
+      durationSec
+    });
   }, [onDone, stepIndex]);
 
   const handleContinue = useCallback(() => {
@@ -118,26 +136,30 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
       setStepIndex(stepIndex + 1);
       return;
     }
-    onDone('completed');
+    const durationSec = Math.round((Date.now() - startedAtMsRef.current) / 1000);
+    onDone('completed', {
+      stepsViewedCount: viewedStepsRef.current.size,
+      durationSec
+    });
   }, [onDone, stepIndex]);
 
   const handleSelectCoachMode = useCallback((id: CoachModeId) => {
     setCoachMode(id);
-    void TrackingManager.onboarding.coachModeSwitched(id);
+    void TrackingManager.onboarding.interact(1, 'coach_mode', id);
   }, []);
 
   const handleSelectPose = useCallback((index: number) => {
     setPoseIndex(index);
     const pose = ONBOARDING_POSES[index];
     if (pose) {
-      void TrackingManager.onboarding.poseSwitched(pose.id);
+      void TrackingManager.onboarding.interact(2, 'pose_switch', pose.id);
     }
   }, []);
 
   const handleToggleOutlines = useCallback(() => {
     setOutlinesOn(prev => {
       const next = !prev;
-      void TrackingManager.onboarding.outlinesToggled(next);
+      void TrackingManager.onboarding.interact(2, 'outline_toggle', next ? 'on' : 'off');
       return next;
     });
   }, []);
@@ -145,7 +167,7 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
   const handleOpacityChange = useCallback((nextValue: number) => {
     setOutlinesOn(prev => {
       if (!prev) {
-        void TrackingManager.onboarding.outlinesToggled(true);
+        void TrackingManager.onboarding.interact(2, 'outline_toggle', 'on');
       }
       return true;
     });
@@ -156,7 +178,7 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
     setFilmIndex(index);
     const film = ONBOARDING_FILM_STOCKS[index];
     if (film) {
-      void TrackingManager.onboarding.filmPreviewed(film.id);
+      void TrackingManager.onboarding.interact(3, 'film_preview', film.id);
     }
   }, []);
 

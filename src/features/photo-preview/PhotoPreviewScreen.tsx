@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -33,7 +34,8 @@ import {
   setAiProcessingConsent
 } from '../../services/storage/aiProcessingConsentStorage';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
-import { UserManager } from '../../services/user/UserManager';
+import { getFreeCaptureLimit } from '../../services/user/usageLimits';
+import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { buildDirectEditInstruction } from './buildDirectEditInstruction';
 import { AiProcessingConsentModal } from './components/AiProcessingConsentModal';
 
@@ -41,7 +43,7 @@ interface Props {
   onBack: () => void;
   onAnalyze: () => void;
   onOpenRecipes: () => void;
-  onOpenPaywall: () => void;
+  onOpenPaywall: (toolId?: string) => void;
   initialStep?: PreviewStep;
 }
 
@@ -74,10 +76,18 @@ export function PhotoPreviewScreen({
   const [selectedQuickSuggestion, setSelectedQuickSuggestion] = useState<string | null>(null);
   const [hasAiProcessingConsent, setHasAiProcessingConsent] = useState<boolean | null>(null);
   const [isConsentVisible, setConsentVisible] = useState(false);
+  const [_accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
+
+  useEffect(() => {
+    const unsubscribe = UserManager.subscribe(setAccessState);
+    void UserManager.refresh();
+    return unsubscribe;
+  }, []);
 
   const toolStripRef = useRef<ScrollView | null>(null);
   const toolPillLayoutsRef = useRef<Partial<Record<PhotoAiToolId, { x: number; width: number }>>>({});
   const toolStripWidthRef = useRef(0);
+  const previewTrackedRef = useRef(false);
 
   const flowMode: PreviewFlowMode = selectedToolId === 'ai_coach' ? 'coach' : 'tool';
   const activeDirectTool = getPhotoAiTool(
@@ -88,7 +98,15 @@ export function PhotoPreviewScreen({
     if (selectedToolId !== 'ai_coach') {
       setLastDirectToolId(selectedToolId);
     }
-    void TrackingManager.flow.previewOpened(selectedToolId);
+  }, [selectedToolId]);
+
+  useEffect(() => {
+    if (previewTrackedRef.current) return;
+    previewTrackedRef.current = true;
+    void TrackingManager.studio.previewView(
+      selectedToolId === 'ai_coach' ? 'ai_coach_critique' : 'darkroom_tool',
+      selectedToolId
+    );
   }, [selectedToolId]);
 
   const scrollActiveToolIntoView = useCallback((toolId: PhotoAiToolId, animated: boolean) => {
@@ -138,10 +156,17 @@ export function PhotoPreviewScreen({
       return;
     }
 
+    void TrackingManager.studio.consentPrompt(
+      flowMode === 'coach' ? 'ai_coach_critique' : 'darkroom_tool'
+    );
     setConsentVisible(true);
   };
 
   const handleConsentContinue = async () => {
+    void TrackingManager.studio.consentDecision(
+      flowMode === 'coach' ? 'ai_coach_critique' : 'darkroom_tool',
+      'accepted'
+    );
     await setAiProcessingConsent();
     setHasAiProcessingConsent(true);
     setConsentVisible(false);
@@ -152,19 +177,23 @@ export function PhotoPreviewScreen({
     if (nextFlow === 'coach') {
       setSelectedTool('ai_coach');
       setSelectedInstruction(undefined);
+      void TrackingManager.studio.toolSelect('ai_coach', 'switch_mode');
     } else {
       setSelectedTool(lastDirectToolId);
+      void TrackingManager.studio.toolSelect(lastDirectToolId, 'switch_mode');
     }
   };
 
   const handleSelectToolPill = (tool: PhotoAiTool) => {
     setLastDirectToolId(tool.id);
     setSelectedTool(tool.id);
+    void TrackingManager.studio.toolSelect(tool.id, 'tool_pill');
   };
 
   const handleSelectQuickSuggestion = (preset: string) => {
     setSelectedQuickSuggestion(preset);
     setInstruction(preset);
+    void TrackingManager.studio.toolSelect(activeDirectTool.id, 'preset_chip', { preset });
   };
 
   const handleInstructionChange = (value: string) => {
@@ -174,16 +203,50 @@ export function PhotoPreviewScreen({
     }
   };
 
-  const handlePrimaryRun = () => {
+  const handlePrimaryRun = async () => {
+    await UserManager.ensureReady();
+
+    if (flowMode === 'tool' && !UserManager.canUseAiTool(activeDirectTool.id)) {
+      void TrackingManager.gate.hit('locked_tool', 'photo_preview', activeDirectTool.id);
+      onOpenPaywall(activeDirectTool.id);
+      return;
+    }
+
+    if (!UserManager.canStartCapture()) {
+      const limit = getFreeCaptureLimit();
+      void TrackingManager.gate.hit(
+        'capture_limit',
+        'photo_preview',
+        flowMode === 'tool' ? activeDirectTool.id : 'ai_coach',
+        UserManager.getState().freeCaptureCount
+      );
+      Alert.alert(
+        'Unlock unlimited captures',
+        `Free users can process up to ${limit} photos. Upgrade to ShotCoach PRO for unlimited studio access.`,
+        [
+          {
+            text: 'Not now',
+            style: 'cancel',
+            onPress: () => {
+              void TrackingManager.gate.action('capture_limit', 'dismiss');
+            }
+          },
+          {
+            text: 'Upgrade',
+            onPress: () => {
+              void TrackingManager.gate.action('capture_limit', 'upgrade');
+              onOpenPaywall(flowMode === 'tool' ? activeDirectTool.id : undefined);
+            }
+          }
+        ]
+      );
+      return;
+    }
+
     if (flowMode === 'coach') {
       setSelectedTool('ai_coach');
       setSelectedInstruction(undefined);
       void runWithConsent();
-      return;
-    }
-
-    if (!UserManager.canUseAiTool(activeDirectTool.id)) {
-      onOpenPaywall();
       return;
     }
 
@@ -541,13 +604,19 @@ export function PhotoPreviewScreen({
                 <Crown size={15} color={tokens.onAccent} weight="fill" />
               ) : undefined
             }
-            onPress={handlePrimaryRun}
+            onPress={() => void handlePrimaryRun()}
           />
         </ScrollView>
 
         <AiProcessingConsentModal
           visible={isConsentVisible}
-          onCancel={() => setConsentVisible(false)}
+          onCancel={() => {
+            void TrackingManager.studio.consentDecision(
+              flowMode === 'coach' ? 'ai_coach_critique' : 'darkroom_tool',
+              'declined'
+            );
+            setConsentVisible(false);
+          }}
           onContinue={handleConsentContinue}
         />
       </KeyboardAvoidingView>

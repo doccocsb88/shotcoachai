@@ -1,0 +1,822 @@
+package co.q7labs.shotcoachai
+
+import android.content.Intent
+import android.net.Uri
+import com.android.billingclient.api.AcknowledgePurchaseParams
+import com.android.billingclient.api.BillingClient
+import com.android.billingclient.api.BillingClientStateListener
+import com.android.billingclient.api.BillingFlowParams
+import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.PendingPurchasesParams
+import com.android.billingclient.api.ProductDetails
+import com.android.billingclient.api.Purchase
+import com.android.billingclient.api.PurchasesUpdatedListener
+import com.android.billingclient.api.QueryProductDetailsParams
+import com.android.billingclient.api.QueryPurchasesParams
+import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.Promise
+import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.bridge.ReactContextBaseJavaModule
+import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.bridge.UiThreadUtil
+import com.facebook.react.bridge.WritableArray
+import com.facebook.react.bridge.WritableMap
+import com.facebook.react.modules.core.DeviceEventManagerModule
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
+import java.util.concurrent.ConcurrentHashMap
+
+class PurchaseModule(private val reactContext: ReactApplicationContext) :
+  ReactContextBaseJavaModule(reactContext), PurchasesUpdatedListener {
+
+  companion object {
+    private val SUBS_PRODUCT_IDS = listOf(
+      "co.q7labs.shotcoachai.weekly1",
+      "co.q7labs.shotcoachai.monthlytrial1"
+    )
+    private val INAPP_PRODUCT_IDS = listOf(
+      "co.q7labs.shotcoachai.lifetime1"
+    )
+    private val ALL_PRODUCT_IDS = listOf(
+      "co.q7labs.shotcoachai.weekly1",
+      "co.q7labs.shotcoachai.monthlytrial1",
+      "co.q7labs.shotcoachai.lifetime1"
+    )
+    private const val PURCHASE_UPDATED_EVENT = "ShotCoachPurchaseUpdated"
+  }
+
+  private data class CachedProduct(
+    val productDetails: ProductDetails,
+    val productType: String,
+    val selectedOffer: ProductDetails.SubscriptionOfferDetails?
+  )
+
+  private data class ConnectionCallback(
+    val onReady: () -> Unit,
+    val onError: (code: String, message: String) -> Unit
+  )
+
+  private val connectionLock = Any()
+  private var isConnecting = false
+  private val pendingConnectionCallbacks = mutableListOf<ConnectionCallback>()
+
+  private val purchaseLock = Any()
+  private var pendingPurchasePromise: Promise? = null
+  private var pendingPurchaseProductId: String? = null
+
+  private val productCache = ConcurrentHashMap<String, CachedProduct>()
+
+  private val billingClient: BillingClient by lazy {
+    BillingClient.newBuilder(reactContext)
+      .setListener(this)
+      .enablePendingPurchases(
+        PendingPurchasesParams.newBuilder()
+          .enableOneTimeProducts()
+          .build()
+      )
+      .build()
+  }
+
+  override fun getName(): String = "PurchaseModule"
+
+  @ReactMethod
+  fun addListener(eventName: String) {
+    // Required by React Native NativeEventEmitter
+  }
+
+  @ReactMethod
+  fun removeListeners(count: Int) {
+    // Required by React Native NativeEventEmitter
+  }
+
+  override fun invalidate() {
+    super.invalidate()
+    try {
+      billingClient.endConnection()
+    } catch (_: Exception) {
+    }
+  }
+
+  @ReactMethod
+  fun getProducts(promise: Promise) {
+    ensureConnected(
+      onReady = {
+        queryAllProducts { subsResult, subsDetails, inappResult, inappDetails ->
+          val merged = mutableListOf<WritableMap>()
+
+          if (subsResult.responseCode == BillingClient.BillingResponseCode.OK) {
+            for (details in subsDetails) {
+              val selectedOffer = selectBestOffer(details)
+              productCache[details.productId] = CachedProduct(
+                productDetails = details,
+                productType = BillingClient.ProductType.SUBS,
+                selectedOffer = selectedOffer
+              )
+              makeSubscriptionProductMap(details, selectedOffer)?.let { merged.add(it) }
+            }
+          }
+
+          if (inappResult.responseCode == BillingClient.BillingResponseCode.OK) {
+            for (details in inappDetails) {
+              productCache[details.productId] = CachedProduct(
+                productDetails = details,
+                productType = BillingClient.ProductType.INAPP,
+                selectedOffer = null
+              )
+              makeInAppProductMap(details)?.let { merged.add(it) }
+            }
+          }
+
+          if (merged.isEmpty()) {
+            if (subsResult.responseCode != BillingClient.BillingResponseCode.OK) {
+              promise.reject(
+                "billing_query_subs:${billingCodeName(subsResult.responseCode)}",
+                subsResult.debugMessage.ifBlank { "Failed to query Play Store subscriptions." }
+              )
+              return@queryAllProducts
+            }
+            if (inappResult.responseCode != BillingClient.BillingResponseCode.OK) {
+              promise.reject(
+                "billing_query_inapp:${billingCodeName(inappResult.responseCode)}",
+                inappResult.debugMessage.ifBlank { "Failed to query Play Store in-app products." }
+              )
+              return@queryAllProducts
+            }
+          }
+
+          val sorted = merged.sortedBy { map ->
+            val id = map.getString("id") ?: ""
+            val idx = ALL_PRODUCT_IDS.indexOf(id)
+            if (idx >= 0) idx else Int.MAX_VALUE
+          }
+
+          val array = Arguments.createArray()
+          sorted.forEach { array.pushMap(it) }
+          promise.resolve(array)
+        }
+      },
+      onError = { code, message ->
+        promise.reject("billing_connect:$code", message)
+      }
+    )
+  }
+
+  @ReactMethod
+  fun purchase(productId: String, promise: Promise) {
+    synchronized(purchaseLock) {
+      if (pendingPurchasePromise != null) {
+        promise.reject("billing_launch:PURCHASE_IN_PROGRESS", "Another purchase is already in progress.")
+        return
+      }
+    }
+
+    ensureConnected(
+      onReady = {
+        val cached = productCache[productId]
+        if (cached != null) {
+          launchBillingForCachedProduct(productId, cached, promise)
+          return@ensureConnected
+        }
+
+        querySingleProduct(productId) { queryResult, fetched ->
+          if (fetched != null) {
+            launchBillingForCachedProduct(productId, fetched, promise)
+          } else if (queryResult != null && queryResult.responseCode != BillingClient.BillingResponseCode.OK) {
+            val stage = if (INAPP_PRODUCT_IDS.contains(productId)) "query_inapp" else "query_subs"
+            promise.reject(
+              "billing_$stage:${billingCodeName(queryResult.responseCode)}",
+              queryResult.debugMessage.ifBlank { "Could not load product $productId." }
+            )
+          } else {
+            promise.reject("billing_launch:ITEM_UNAVAILABLE", "Product $productId is unavailable in Play Store.")
+          }
+        }
+      },
+      onError = { code, message ->
+        promise.reject("billing_connect:$code", message)
+      }
+    )
+  }
+
+  @ReactMethod
+  fun restore(promise: Promise) {
+    ensureConnected(
+      onReady = {
+        queryAllActiveEntitlements { entitlements, queryErrorStage, queryErrorCode, queryErrorMsg ->
+          if (queryErrorStage != null && queryErrorCode != null) {
+            promise.reject(
+              "billing_restore:$queryErrorCode",
+              queryErrorMsg ?: "Failed to restore Google Play purchases."
+            )
+            return@queryAllActiveEntitlements
+          }
+
+          val payload = Arguments.createMap().apply {
+            putString("status", "restored")
+            putString("billingCode", "OK")
+            putArray("activeEntitlements", entitlements)
+          }
+          promise.resolve(payload)
+        }
+      },
+      onError = { code, message ->
+        promise.reject("billing_connect:$code", message)
+      }
+    )
+  }
+
+  @ReactMethod
+  fun verify(promise: Promise) {
+    ensureConnected(
+      onReady = {
+        queryAllActiveEntitlements { entitlements, queryErrorStage, queryErrorCode, queryErrorMsg ->
+          if (queryErrorStage != null && queryErrorCode != null) {
+            promise.reject(
+              "billing_verify:$queryErrorCode",
+              queryErrorMsg ?: "Failed to verify Google Play purchases."
+            )
+            return@queryAllActiveEntitlements
+          }
+
+          val payload = Arguments.createMap().apply {
+            putBoolean("isPremium", entitlements.size() > 0)
+            putString("billingCode", "OK")
+            putArray("activeEntitlements", entitlements)
+          }
+          promise.resolve(payload)
+        }
+      },
+      onError = { code, message ->
+        promise.reject("billing_connect:$code", message)
+      }
+    )
+  }
+
+  @ReactMethod
+  fun manageSubscriptions(promise: Promise) {
+    try {
+      val uri = Uri.parse("https://play.google.com/store/account/subscriptions?package=${reactContext.packageName}")
+      val intent = Intent(Intent.ACTION_VIEW, uri).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      }
+      reactContext.startActivity(intent)
+      val result = Arguments.createMap().apply {
+        putString("status", "opened")
+      }
+      promise.resolve(result)
+    } catch (e: Exception) {
+      promise.reject("billing_manage:UNAVAILABLE", e.message ?: "Could not open Google Play subscriptions.", e)
+    }
+  }
+
+  private fun launchBillingForCachedProduct(
+    productId: String,
+    cached: CachedProduct,
+    promise: Promise
+  ) {
+    val activity = reactContext.currentActivity
+    if (activity == null || activity.isFinishing || activity.isDestroyed) {
+      promise.reject("billing_launch:NO_ACTIVITY", "Current activity is unavailable for billing flow.")
+      return
+    }
+
+    val productDetailsParamsBuilder = BillingFlowParams.ProductDetailsParams.newBuilder()
+      .setProductDetails(cached.productDetails)
+
+    if (cached.productType == BillingClient.ProductType.SUBS) {
+      val offerToken = cached.selectedOffer?.offerToken
+      if (offerToken.isNullOrBlank()) {
+        promise.reject("billing_launch:OFFER_UNAVAILABLE", "No valid subscription offer token for $productId.")
+        return
+      }
+      productDetailsParamsBuilder.setOfferToken(offerToken)
+    }
+
+    val flowParams = BillingFlowParams.newBuilder()
+      .setProductDetailsParamsList(listOf(productDetailsParamsBuilder.build()))
+      .build()
+
+    synchronized(purchaseLock) {
+      if (pendingPurchasePromise != null) {
+        promise.reject("billing_launch:PURCHASE_IN_PROGRESS", "Another purchase is already in progress.")
+        return
+      }
+      pendingPurchasePromise = promise
+      pendingPurchaseProductId = productId
+    }
+
+    UiThreadUtil.runOnUiThread {
+      val launchResult = billingClient.launchBillingFlow(activity, flowParams)
+      if (launchResult.responseCode != BillingClient.BillingResponseCode.OK) {
+        val takenPromise = takePendingPurchasePromise()
+        val codeName = billingCodeName(launchResult.responseCode)
+        if (launchResult.responseCode == BillingClient.BillingResponseCode.USER_CANCELED) {
+          takenPromise?.resolve(
+            Arguments.createMap().apply {
+              putString("status", "cancelled")
+              putString("billingCode", codeName)
+            }
+          )
+        } else {
+          takenPromise?.reject(
+            "billing_launch:$codeName",
+            launchResult.debugMessage.ifBlank { "Unable to launch Google Play billing sheet." }
+          )
+        }
+      }
+    }
+  }
+
+  override fun onPurchasesUpdated(billingResult: BillingResult, purchases: MutableList<Purchase>?) {
+    val (promise, expectedProductId) = takePendingPurchaseState()
+    val codeName = billingCodeName(billingResult.responseCode)
+
+    when (billingResult.responseCode) {
+      BillingClient.BillingResponseCode.OK -> {
+        val targetPurchase = findRelevantPurchase(purchases, expectedProductId)
+        if (targetPurchase == null) {
+          promise?.resolve(
+            Arguments.createMap().apply {
+              putString("status", "unknown")
+              putString("billingCode", codeName)
+            }
+          )
+          return
+        }
+
+        when (targetPurchase.purchaseState) {
+          Purchase.PurchaseState.PENDING -> {
+            val payload = Arguments.createMap().apply {
+              putString("status", "pending")
+              putString("billingCode", codeName)
+              putBoolean("acknowledged", false)
+              putMap("transaction", makeTransactionMap(targetPurchase, acknowledgedOverride = false))
+            }
+            if (promise != null) {
+              promise.resolve(payload)
+            } else {
+              emitPurchaseUpdated(payload)
+            }
+          }
+
+          Purchase.PurchaseState.PURCHASED -> {
+            acknowledgeIfNeeded(targetPurchase) { ackOk, ackCode ->
+              queryAllActiveEntitlements { entitlements, _, _, _ ->
+                val payload = Arguments.createMap().apply {
+                  putString("status", "purchased")
+                  putString("billingCode", codeName)
+                  putBoolean("acknowledged", ackOk)
+                  if (ackCode != null) {
+                    putString("ackBillingCode", ackCode)
+                  }
+                  putMap("transaction", makeTransactionMap(targetPurchase, acknowledgedOverride = ackOk))
+                  putArray("activeEntitlements", entitlements)
+                }
+                if (promise != null) {
+                  promise.resolve(payload)
+                } else {
+                  emitPurchaseUpdated(payload)
+                }
+              }
+            }
+          }
+
+          else -> {
+            promise?.resolve(
+              Arguments.createMap().apply {
+                putString("status", "unknown")
+                putString("billingCode", codeName)
+              }
+            )
+          }
+        }
+      }
+
+      BillingClient.BillingResponseCode.USER_CANCELED -> {
+        promise?.resolve(
+          Arguments.createMap().apply {
+            putString("status", "cancelled")
+            putString("billingCode", codeName)
+          }
+        )
+      }
+
+      BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> {
+        queryAllActiveEntitlements { entitlements, _, _, _ ->
+          val payload = Arguments.createMap().apply {
+            putString("status", "already_owned")
+            putString("billingCode", codeName)
+            putArray("activeEntitlements", entitlements)
+          }
+          promise?.resolve(payload)
+        }
+      }
+
+      else -> {
+        promise?.reject(
+          "billing_purchase:$codeName",
+          billingResult.debugMessage.ifBlank { "Google Play purchase failed ($codeName)." }
+        )
+      }
+    }
+  }
+
+  private fun emitPurchaseUpdated(payload: WritableMap) {
+    if (!reactContext.hasActiveReactInstance()) return
+    try {
+      reactContext
+        .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+        .emit(PURCHASE_UPDATED_EVENT, payload)
+    } catch (_: Exception) {
+    }
+  }
+
+  private fun takePendingPurchasePromise(): Promise? {
+    synchronized(purchaseLock) {
+      val promise = pendingPurchasePromise
+      pendingPurchasePromise = null
+      pendingPurchaseProductId = null
+      return promise
+    }
+  }
+
+  private fun takePendingPurchaseState(): Pair<Promise?, String?> {
+    synchronized(purchaseLock) {
+      val pair = Pair(pendingPurchasePromise, pendingPurchaseProductId)
+      pendingPurchasePromise = null
+      pendingPurchaseProductId = null
+      return pair
+    }
+  }
+
+  private fun ensureConnected(
+    onReady: () -> Unit,
+    onError: (code: String, message: String) -> Unit
+  ) {
+    if (billingClient.isReady) {
+      onReady()
+      return
+    }
+
+    val shouldStartConnection: Boolean
+    synchronized(connectionLock) {
+      if (billingClient.isReady) {
+        onReady()
+        return
+      }
+      pendingConnectionCallbacks.add(ConnectionCallback(onReady, onError))
+      shouldStartConnection = !isConnecting
+      if (shouldStartConnection) {
+        isConnecting = true
+      }
+    }
+
+    if (!shouldStartConnection) return
+
+    billingClient.startConnection(object : BillingClientStateListener {
+      override fun onBillingSetupFinished(billingResult: BillingResult) {
+        val callbacks: List<ConnectionCallback>
+        synchronized(connectionLock) {
+          isConnecting = false
+          callbacks = pendingConnectionCallbacks.toList()
+          pendingConnectionCallbacks.clear()
+        }
+
+        if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+          callbacks.forEach { it.onReady() }
+        } else {
+          val codeName = billingCodeName(billingResult.responseCode)
+          val msg = billingResult.debugMessage.ifBlank { "Google Play Billing setup failed ($codeName)." }
+          callbacks.forEach { it.onError(codeName, msg) }
+        }
+      }
+
+      override fun onBillingServiceDisconnected() {
+        synchronized(connectionLock) {
+          isConnecting = false
+        }
+      }
+    })
+  }
+
+  private fun queryAllProducts(
+    onDone: (
+      subsResult: BillingResult,
+      subsDetails: List<ProductDetails>,
+      inappResult: BillingResult,
+      inappDetails: List<ProductDetails>
+    ) -> Unit
+  ) {
+    queryProductList(SUBS_PRODUCT_IDS, BillingClient.ProductType.SUBS) { subsResult, subsList ->
+      queryProductList(INAPP_PRODUCT_IDS, BillingClient.ProductType.INAPP) { inappResult, inappList ->
+        onDone(subsResult, subsList, inappResult, inappList)
+      }
+    }
+  }
+
+  private fun querySingleProduct(
+    productId: String,
+    onDone: (BillingResult?, CachedProduct?) -> Unit
+  ) {
+    val productType = if (INAPP_PRODUCT_IDS.contains(productId)) {
+      BillingClient.ProductType.INAPP
+    } else {
+      BillingClient.ProductType.SUBS
+    }
+
+    queryProductList(listOf(productId), productType) { result, detailsList ->
+      val details = detailsList.firstOrNull { it.productId == productId }
+      if (details == null) {
+        onDone(result, null)
+        return@queryProductList
+      }
+      val cached = CachedProduct(
+        productDetails = details,
+        productType = productType,
+        selectedOffer = if (productType == BillingClient.ProductType.SUBS) selectBestOffer(details) else null
+      )
+      productCache[productId] = cached
+      onDone(result, cached)
+    }
+  }
+
+  private fun queryProductList(
+    productIds: List<String>,
+    productType: String,
+    onDone: (BillingResult, List<ProductDetails>) -> Unit
+  ) {
+    if (productIds.isEmpty()) {
+      onDone(BillingResult.newBuilder().setResponseCode(BillingClient.BillingResponseCode.OK).build(), emptyList())
+      return
+    }
+
+    val params = QueryProductDetailsParams.newBuilder()
+      .setProductList(
+        productIds.map { id ->
+          QueryProductDetailsParams.Product.newBuilder()
+            .setProductId(id)
+            .setProductType(productType)
+            .build()
+        }
+      )
+      .build()
+
+    billingClient.queryProductDetailsAsync(params) { billingResult, productDetailsList ->
+      onDone(billingResult, productDetailsList)
+    }
+  }
+
+  private fun queryAllActiveEntitlements(
+    onDone: (
+      entitlements: WritableArray,
+      errorStage: String?,
+      errorCode: String?,
+      errorMessage: String?
+    ) -> Unit
+  ) {
+    val subsParams = QueryPurchasesParams.newBuilder()
+      .setProductType(BillingClient.ProductType.SUBS)
+      .build()
+    val inappParams = QueryPurchasesParams.newBuilder()
+      .setProductType(BillingClient.ProductType.INAPP)
+      .build()
+
+    billingClient.queryPurchasesAsync(subsParams) { subsResult, subsPurchases ->
+      billingClient.queryPurchasesAsync(inappParams) { inappResult, inappPurchases ->
+        if (subsResult.responseCode != BillingClient.BillingResponseCode.OK &&
+          inappResult.responseCode != BillingClient.BillingResponseCode.OK
+        ) {
+          onDone(
+            Arguments.createArray(),
+            "query_purchases",
+            billingCodeName(subsResult.responseCode),
+            subsResult.debugMessage.ifBlank { "Unable to query active purchases." }
+          )
+          return@queryPurchasesAsync
+        }
+
+        val activePurchases = (subsPurchases + inappPurchases).filter { purchase ->
+          purchase.purchaseState == Purchase.PurchaseState.PURCHASED &&
+            purchase.products.any { ALL_PRODUCT_IDS.contains(it) }
+        }
+
+        if (activePurchases.isEmpty()) {
+          onDone(Arguments.createArray(), null, null, null)
+          return@queryPurchasesAsync
+        }
+
+        acknowledgeAllIfNeeded(activePurchases) { ackResults ->
+          val entitlements = Arguments.createArray()
+          activePurchases.forEachIndexed { index, purchase ->
+            val ackOk = ackResults.getOrElse(index) { purchase.isAcknowledged }
+            entitlements.pushMap(makeTransactionMap(purchase, acknowledgedOverride = ackOk))
+          }
+          onDone(entitlements, null, null, null)
+        }
+      }
+    }
+  }
+
+  private fun acknowledgeAllIfNeeded(
+    purchases: List<Purchase>,
+    onDone: (List<Boolean>) -> Unit
+  ) {
+    if (purchases.isEmpty()) {
+      onDone(emptyList())
+      return
+    }
+
+    val results = MutableList(purchases.size) { false }
+    var remaining = purchases.size
+    val lock = Any()
+
+    purchases.forEachIndexed { index, purchase ->
+      acknowledgeIfNeeded(purchase) { ackOk, _ ->
+        val finished: Boolean
+        synchronized(lock) {
+          results[index] = ackOk
+          remaining -= 1
+          finished = remaining == 0
+        }
+        if (finished) {
+          onDone(results)
+        }
+      }
+    }
+  }
+
+  private fun acknowledgeIfNeeded(
+    purchase: Purchase,
+    onDone: (acknowledged: Boolean, ackCode: String?) -> Unit
+  ) {
+    if (purchase.purchaseState != Purchase.PurchaseState.PURCHASED) {
+      onDone(false, null)
+      return
+    }
+    if (purchase.isAcknowledged) {
+      onDone(true, "OK")
+      return
+    }
+
+    val ackParams = AcknowledgePurchaseParams.newBuilder()
+      .setPurchaseToken(purchase.purchaseToken)
+      .build()
+
+    billingClient.acknowledgePurchase(ackParams) { billingResult ->
+      val ok = billingResult.responseCode == BillingClient.BillingResponseCode.OK
+      onDone(ok, billingCodeName(billingResult.responseCode))
+    }
+  }
+
+  private fun findRelevantPurchase(
+    purchases: List<Purchase>?,
+    expectedProductId: String?
+  ): Purchase? {
+    if (purchases.isNullOrEmpty()) return null
+    if (!expectedProductId.isNullOrBlank()) {
+      purchases.firstOrNull { it.products.contains(expectedProductId) }?.let { return it }
+    }
+    return purchases.firstOrNull { purchase ->
+      purchase.products.any { ALL_PRODUCT_IDS.contains(it) }
+    }
+  }
+
+  private fun selectBestOffer(details: ProductDetails): ProductDetails.SubscriptionOfferDetails? {
+    val offers = details.subscriptionOfferDetails ?: return null
+    if (offers.isEmpty()) return null
+
+    // Prefer an eligible free trial offer first, then any intro offer, then base plan offer.
+    return offers.firstOrNull { offer ->
+      offer.pricingPhases.pricingPhaseList.firstOrNull()?.priceAmountMicros == 0L
+    } ?: offers.firstOrNull { offer ->
+      !offer.offerId.isNullOrBlank()
+    } ?: offers.firstOrNull { offer ->
+      offer.offerId.isNullOrBlank()
+    } ?: offers.first()
+  }
+
+  private fun makeSubscriptionProductMap(
+    details: ProductDetails,
+    offer: ProductDetails.SubscriptionOfferDetails?
+  ): WritableMap? {
+    val phases = offer?.pricingPhases?.pricingPhaseList ?: return null
+    if (phases.isEmpty()) return null
+
+    val firstPhase = phases.first()
+    val hasFreeTrial = firstPhase.priceAmountMicros == 0L
+    val trialDays = if (hasFreeTrial) parseIsoPeriodDays(firstPhase.billingPeriod) else 0
+    val recurringPhase = phases.lastOrNull { it.priceAmountMicros > 0L } ?: phases.last()
+
+    return Arguments.createMap().apply {
+      putString("id", details.productId)
+      putString("displayName", cleanDisplayName(details))
+      putString("description", details.description)
+      putString("displayPrice", recurringPhase.formattedPrice)
+      putDouble("priceAmount", recurringPhase.priceAmountMicros / 1_000_000.0)
+      putString("currencyCode", recurringPhase.priceCurrencyCode)
+      putString("type", "autoRenewable")
+      putString("store", "google_play")
+      putString("productType", "subs")
+      putBoolean("hasFreeTrial", hasFreeTrial)
+      putInt("trialDays", trialDays)
+      putString("billingPeriod", recurringPhase.billingPeriod)
+      putString("basePlanId", offer.basePlanId)
+      offer.offerId?.let { putString("offerId", it) }
+      putString("offerToken", offer.offerToken)
+    }
+  }
+
+  private fun makeInAppProductMap(details: ProductDetails): WritableMap? {
+    val offer = details.oneTimePurchaseOfferDetails ?: return null
+    return Arguments.createMap().apply {
+      putString("id", details.productId)
+      putString("displayName", cleanDisplayName(details))
+      putString("description", details.description)
+      putString("displayPrice", offer.formattedPrice)
+      putDouble("priceAmount", offer.priceAmountMicros / 1_000_000.0)
+      putString("currencyCode", offer.priceCurrencyCode)
+      putString("type", "nonConsumable")
+      putString("store", "google_play")
+      putString("productType", "inapp")
+      putBoolean("hasFreeTrial", false)
+      putInt("trialDays", 0)
+    }
+  }
+
+  private fun cleanDisplayName(details: ProductDetails): String {
+    if (details.name.isNotBlank()) return details.name
+    return details.title.replace(Regex("\\s*\\([^)]*\\)$"), "").trim()
+  }
+
+  private fun makeTransactionMap(
+    purchase: Purchase,
+    acknowledgedOverride: Boolean? = null
+  ): WritableMap {
+    val productId = purchase.products.firstOrNull { ALL_PRODUCT_IDS.contains(it) }
+      ?: purchase.products.firstOrNull()
+      ?: ""
+    val orderOrToken = purchase.orderId?.takeIf { it.isNotBlank() }
+      ?: purchase.purchaseToken.take(36)
+    val stateString = when (purchase.purchaseState) {
+      Purchase.PurchaseState.PURCHASED -> "purchased"
+      Purchase.PurchaseState.PENDING -> "pending"
+      else -> "unspecified"
+    }
+
+    return Arguments.createMap().apply {
+      putString("id", orderOrToken)
+      putString("originalId", orderOrToken)
+      putString("productId", productId)
+      putString("purchaseDate", iso8601(purchase.purchaseTime))
+      putString("purchaseToken", purchase.purchaseToken)
+      putBoolean("acknowledged", acknowledgedOverride ?: purchase.isAcknowledged)
+      putBoolean("autoRenewing", purchase.isAutoRenewing)
+      putString("purchaseState", stateString)
+      putString("store", "google_play")
+      putString("environment", "production")
+      putString("ownershipType", "purchased")
+    }
+  }
+
+  private fun parseIsoPeriodDays(period: String?): Int {
+    if (period.isNullOrBlank()) return 0
+    val match = Regex("^P(\\d+)([DWMY])$", RegexOption.IGNORE_CASE).matchEntire(period.trim())
+      ?: return 0
+    val count = match.groupValues[1].toIntOrNull() ?: return 0
+    return when (match.groupValues[2].uppercase(Locale.US)) {
+      "D" -> count
+      "W" -> count * 7
+      "M" -> count * 30
+      "Y" -> count * 365
+      else -> 0
+    }
+  }
+
+  private fun iso8601(epochMs: Long): String {
+    val formatter = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
+      timeZone = TimeZone.getTimeZone("UTC")
+    }
+    return formatter.format(Date(epochMs))
+  }
+
+  private fun billingCodeName(code: Int): String {
+    return when (code) {
+      BillingClient.BillingResponseCode.OK -> "OK"
+      BillingClient.BillingResponseCode.USER_CANCELED -> "USER_CANCELED"
+      BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE -> "SERVICE_UNAVAILABLE"
+      BillingClient.BillingResponseCode.BILLING_UNAVAILABLE -> "BILLING_UNAVAILABLE"
+      BillingClient.BillingResponseCode.ITEM_UNAVAILABLE -> "ITEM_UNAVAILABLE"
+      BillingClient.BillingResponseCode.DEVELOPER_ERROR -> "DEVELOPER_ERROR"
+      BillingClient.BillingResponseCode.ERROR -> "ERROR"
+      BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> "ITEM_ALREADY_OWNED"
+      BillingClient.BillingResponseCode.ITEM_NOT_OWNED -> "ITEM_NOT_OWNED"
+      BillingClient.BillingResponseCode.SERVICE_DISCONNECTED -> "SERVICE_DISCONNECTED"
+      BillingClient.BillingResponseCode.NETWORK_ERROR -> "NETWORK_ERROR"
+      BillingClient.BillingResponseCode.FEATURE_NOT_SUPPORTED -> "FEATURE_NOT_SUPPORTED"
+      BillingClient.BillingResponseCode.SERVICE_TIMEOUT -> "SERVICE_TIMEOUT"
+      else -> "UNKNOWN_$code"
+    }
+  }
+}

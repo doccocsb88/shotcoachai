@@ -8,6 +8,7 @@ import {
   type V3PaletteId,
   type V3ThemeTokens
 } from '../../constants/theme';
+import { TrackingManager } from '../../services/tracking/TrackingManager';
 
 const STUDIO_PREFS_STORAGE_KEY = '@shotcoach/v3_studio_prefs_v1';
 
@@ -63,23 +64,27 @@ export const useStudioThemeStore = create<StudioThemeStore>((set, get) => ({
       const raw = await AsyncStorage.getItem(STUDIO_PREFS_STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<PersistedStudioPrefs>;
+        const nextPalette = isValidPalette(parsed.palette) ? parsed.palette : 'silver_cobalt';
         set({
-          palette: isValidPalette(parsed.palette) ? parsed.palette : 'silver_cobalt',
+          palette: nextPalette,
           prefGrid: typeof parsed.prefGrid === 'boolean' ? parsed.prefGrid : true,
           prefHaptic: typeof parsed.prefHaptic === 'boolean' ? parsed.prefHaptic : true,
           hydrated: true
         });
+        void TrackingManager.identity.setUserProperties({ app_theme: nextPalette });
         return;
       }
     } catch {
       // Fallback to defaults
     }
     set({ hydrated: true });
+    void TrackingManager.identity.setUserProperties({ app_theme: get().palette });
   },
 
   setPalette: async palette => {
     const state = get();
     set({ palette });
+    void TrackingManager.identity.setUserProperties({ app_theme: palette });
     await saveStudioPrefs({
       palette,
       prefGrid: state.prefGrid,

@@ -98,7 +98,7 @@ export function HomeScreen({
   }, []);
 
   const handleNavigation = async (action: () => void) => {
-    await AdsManager.showInterstitialIfAppropriate();
+    await AdsManager.showInterstitialIfAppropriate('home_nav');
     action();
   };
 
@@ -138,7 +138,7 @@ export function HomeScreen({
   const dockBottomOffset = Math.max(insets.bottom, 12);
 
   const openDarkroomTool = (toolId: PhotoAiToolId) => {
-    void TrackingManager.home.action('quick_edit', { tool_id: toolId });
+    void TrackingManager.home.click('darkroom_tool', { item_id: toolId });
     void onImportPhoto(toolId);
   };
 
@@ -152,7 +152,7 @@ export function HomeScreen({
               accessibilityLabel="Open Studio Settings"
               accessibilityRole="button"
               onPress={() => {
-                void TrackingManager.home.action('menu');
+                void TrackingManager.home.click('menu');
                 onOpenMenu();
               }}
               style={({ pressed }) => [
@@ -200,7 +200,10 @@ export function HomeScreen({
 
           <Pressable
             accessibilityRole="button"
-            onPress={onOpenPaywall}
+            onPress={() => {
+              void TrackingManager.home.click('pro_pill');
+              onOpenPaywall();
+            }}
             style={({ pressed }) => [
               styles.proPill,
               {
@@ -228,11 +231,11 @@ export function HomeScreen({
           {/* Option A Auto-Reveal AI Coach Hero */}
           <HomeCoachHeroCard
             onStartCoach={() => {
-              void TrackingManager.home.action('coach_hero');
+              void TrackingManager.home.click('coach_hero');
               void handleNavigation(() => onOpenCamera({ type: 'coach' }));
             }}
             onImportCoach={() => {
-              void TrackingManager.home.action('coach_hero', { source: 'import' });
+              void TrackingManager.home.click('coach_import');
               void onImportPhoto('ai_coach');
             }}
           />
@@ -393,7 +396,7 @@ export function HomeScreen({
               <Pressable
                 hitSlop={8}
                 onPress={() => {
-                  void TrackingManager.home.action('recipe_see_all');
+                  void TrackingManager.home.click('recipe_see_all');
                   void handleNavigation(onOpenRecipeList);
                 }}
               >
@@ -414,7 +417,7 @@ export function HomeScreen({
                   recipe={item}
                   isLocked={!UserManager.canUseRecipe(item.id)}
                   onPress={() => {
-                    void TrackingManager.home.action('recipe_card', { recipe_id: item.id });
+                    void TrackingManager.home.click('recipe_card', { item_id: item.id });
                     onOpenRecipeDetail(item);
                   }}
                   style={styles.filmStripCard}
@@ -432,7 +435,7 @@ export function HomeScreen({
               <Pressable
                 hitSlop={8}
                 onPress={() => {
-                  void TrackingManager.home.action('pose_see_all');
+                  void TrackingManager.home.click('pose_see_all');
                   void handleNavigation(onOpenPoseCollection);
                 }}
               >
@@ -453,7 +456,10 @@ export function HomeScreen({
                   <Pressable
                     key={pill.id}
                     accessibilityRole="button"
-                    onPress={() => setHomePoseFilter(pill.id)}
+                    onPress={() => {
+                      setHomePoseFilter(pill.id);
+                      void TrackingManager.home.click('pose_filter', { filter: pill.id });
+                    }}
                     style={({ pressed }) => [
                       styles.poseFilterPill,
                       active
@@ -492,7 +498,7 @@ export function HomeScreen({
                     pose={pose}
                     borderColor={tokens.cardBorder}
                     onPress={() => {
-                      void TrackingManager.home.action('pose_card', { pose_id: pose.id });
+                      void TrackingManager.home.click('pose_card', { item_id: pose.id });
                       onOpenPose(pose);
                     }}
                   />
@@ -506,7 +512,7 @@ export function HomeScreen({
                     pose={pose}
                     borderColor={tokens.cardBorder}
                     onPress={() => {
-                      void TrackingManager.home.action('pose_card', { pose_id: pose.id });
+                      void TrackingManager.home.click('pose_card', { item_id: pose.id });
                       onOpenPose(pose);
                     }}
                   />
@@ -519,13 +525,11 @@ export function HomeScreen({
         <FloatingBottomDock
           activeTab="home"
           onSelectTab={tab => {
-            if (tab === 'poses') void TrackingManager.home.action('pose_see_all');
-            if (tab === 'films') void TrackingManager.home.action('recipe_see_all');
-            if (tab === 'saved') void TrackingManager.home.action('history');
+            void TrackingManager.home.click('dock_tab', { tab });
             void handleNavigation(() => onSelectDockTab(tab));
           }}
           onPressShutter={() => {
-            void TrackingManager.home.action('coach_hero');
+            void TrackingManager.home.click('dock_shutter');
             void handleNavigation(() => onOpenCamera({ type: 'coach' }));
           }}
         />

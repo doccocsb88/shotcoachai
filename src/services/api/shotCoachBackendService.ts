@@ -40,6 +40,7 @@ export async function analyzePhotoWithBackend(input: {
   coachMode?: CoachMode;
   coachPreferences?: CoachPreferences;
   client?: ApiClient;
+  signal?: AbortSignal;
 }): Promise<AnalysisResult> {
   const totalStart = Date.now();
   const client = input.client ?? shotCoachApiClient;
@@ -79,10 +80,13 @@ export async function analyzePhotoWithBackend(input: {
       flowVersion: 'v2',
       originalImageUri: persistedOriginalUri,
       originalImageMimeType: input.mimeType
-    }),
+    }, input.signal),
     ANALYSIS_TIMEOUT_MS,
     'Backend analysis timeout'
   );
+  if (!response || !Array.isArray(response.suggestions) || response.suggestions.length === 0) {
+    throw new AppError('INVALID_RESPONSE', 'Invalid analysis response from backend.');
+  }
   const apiMs = Date.now() - apiStart;
   const totalMs = Date.now() - totalStart;
 

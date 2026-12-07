@@ -1,23 +1,10 @@
 import { NavigatorScreenParams } from '@react-navigation/native';
 
-import { PhotoAiToolId } from '../../models/photoAiTool';
 import { PaywallType } from '../../features/paywall/PaywallScreen';
+import { PhotoAiToolId } from '../../models/photoAiTool';
+import { TrackingScreenName } from '../../services/tracking/trackingTypes';
 
-export type ScreenName =
-  | 'home'
-  | 'camera'
-  | 'poseAssist'
-  | 'analyzing'
-  | 'analysisResult'
-  | 'generatedResult'
-  | 'history'
-  | 'recipeList'
-  | 'recipeDetail'
-  | 'poseCollection'
-  | 'poseCollectionDetail'
-  | 'poseCamera'
-  | 'poseCapturePreview'
-  | 'preview';
+export type ScreenName = TrackingScreenName;
 
 export type CameraIntent =
   | { type: 'coach' }
@@ -77,23 +64,36 @@ export type RootStackParamList = {
 
 export type RootStackParams = NavigatorScreenParams<RootStackParamList>;
 
-export function routeNameToTrackingScreen(routeName: keyof RootStackParamList): ScreenName {
-  const mapping: Record<keyof RootStackParamList, ScreenName> = {
+export function routeNameToTrackingScreen(
+  routeName: keyof RootStackParamList,
+  params?: unknown
+): TrackingScreenName {
+  if (
+    routeName === 'Camera' &&
+    params &&
+    typeof params === 'object' &&
+    'initialMode' in params &&
+    (params as { initialMode?: unknown }).initialMode === 'pose'
+  ) {
+    return 'camera_pose';
+  }
+
+  const mapping: Record<keyof RootStackParamList, TrackingScreenName> = {
     Home: 'home',
-    Camera: 'camera',
+    Camera: 'camera_coach',
     History: 'history',
-    PoseAssist: 'poseAssist',
-    Preview: 'preview',
+    PoseAssist: 'pose_collection',
+    Preview: 'photo_preview',
     Analyzing: 'analyzing',
-    AnalysisResult: 'analysisResult',
-    GeneratedResult: 'generatedResult',
-    RecipeList: 'recipeList',
-    RecipeDetail: 'recipeDetail',
-    PoseCollection: 'poseCollection',
-    PoseCollectionDetail: 'poseCollectionDetail',
-    PoseCapturePreview: 'poseCapturePreview',
-    Paywall: 'home',
-    ImageViewer: 'history'
+    AnalysisResult: 'analysis_result',
+    GeneratedResult: 'generated_result',
+    RecipeList: 'recipe_list',
+    RecipeDetail: 'recipe_detail',
+    PoseCollection: 'pose_collection',
+    PoseCollectionDetail: 'pose_collection_detail',
+    PoseCapturePreview: 'pose_capture_preview',
+    Paywall: 'paywall',
+    ImageViewer: 'image_viewer'
   };
   return mapping[routeName];
 }

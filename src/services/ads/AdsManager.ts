@@ -1,5 +1,7 @@
 import { InterstitialAd, AdEventType, TestIds } from 'react-native-google-mobile-ads';
 import { Platform } from 'react-native';
+
+import { normalizeErrorCode } from '../tracking/trackingConfig';
 import { TrackingManager } from '../tracking/TrackingManager';
 import { UserManager } from '../user/UserManager';
 
@@ -12,7 +14,7 @@ const INTERSTITIAL_ID = __DEV__
   : Platform.OS === 'ios'
     ? IOS_INTERSTITIAL_ID
     : ANDROID_INTERSTITIAL_ID;
-const COOLDOWN_MS = 45 * 1000; // 45 seconds
+const COOLDOWN_MS = 45 * 1000;
 
 class AdsManagerImpl {
   private interstitial: InterstitialAd | null = null;
@@ -25,7 +27,7 @@ class AdsManagerImpl {
 
   private loadInterstitial() {
     this.interstitial = InterstitialAd.createForAdRequest(INTERSTITIAL_ID, {
-      requestNonPersonalizedAdsOnly: false,
+      requestNonPersonalizedAdsOnly: false
     });
 
     this.interstitial.addAdEventListener(AdEventType.LOADED, () => {
@@ -35,16 +37,15 @@ class AdsManagerImpl {
     this.interstitial.addAdEventListener(AdEventType.CLOSED, () => {
       this.loaded = false;
       this.lastAdShowTime = Date.now();
-      // Reload for the next time
       this.loadInterstitial();
     });
 
-    this.interstitial.addAdEventListener(AdEventType.ERROR, (error) => {
+    this.interstitial.addAdEventListener(AdEventType.ERROR, error => {
       if (__DEV__) {
         console.warn('Ad error:', error);
       }
       this.loaded = false;
-      // Retry loading after some time
+      void TrackingManager.ads.interstitialLoadFailed(normalizeErrorCode(error));
       setTimeout(() => this.loadInterstitial(), 10000);
     });
 
@@ -52,11 +53,10 @@ class AdsManagerImpl {
   }
 
   public async showInterstitialIfAppropriate(
-    placement?: string,
+    placement = 'app_nav',
     trackingParams?: InterstitialTrackingParams
   ): Promise<void> {
     const trackSkip = (reason: string) => {
-      if (!placement) return;
       void TrackingManager.ads.interstitialSkipped(placement, reason, trackingParams);
     };
 
@@ -77,36 +77,45 @@ class AdsManagerImpl {
       return;
     }
 
-    return new Promise((resolve) => {
-      // Ensure we resolve if the ad fails to show or is closed
-      const unsubscribeClosed = this.interstitial!.addAdEventListener(AdEventType.CLOSED, () => {
+    return new Promise(resolve => {
+      const ad = this.interstitial!;
+      let settled = false;
+
+      const cleanup = () => {
+        unsubscribeOpened();
         unsubscribeClosed();
         unsubscribeError();
+      };
+
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        cleanup();
         resolve();
+      };
+
+      const unsubscribeOpened = ad.addAdEventListener(AdEventType.OPENED, () => {
+        void TrackingManager.ads.interstitialShown(placement, trackingParams);
       });
 
-      const unsubscribeError = this.interstitial!.addAdEventListener(AdEventType.ERROR, () => {
-        if (placement) {
-          void TrackingManager.ads.interstitialSkipped(placement, 'show_failed', trackingParams);
-        }
-        unsubscribeClosed();
-        unsubscribeError();
-        resolve();
+      const unsubscribeClosed = ad.addAdEventListener(AdEventType.CLOSED, () => {
+        void TrackingManager.ads.interstitialClosed(placement, trackingParams);
+        finish();
+      });
+
+      const unsubscribeError = ad.addAdEventListener(AdEventType.ERROR, () => {
+        trackSkip('show_failed');
+        finish();
       });
 
       try {
-        if (placement) {
-          void TrackingManager.ads.interstitialShown(placement, trackingParams);
-        }
-        this.interstitial!.show();
+        ad.show();
       } catch (error) {
         if (__DEV__) {
           console.warn('Failed to show interstitial:', error);
         }
         trackSkip('show_failed');
-        unsubscribeClosed();
-        unsubscribeError();
-        resolve();
+        finish();
       }
     });
   }

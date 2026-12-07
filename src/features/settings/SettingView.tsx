@@ -72,7 +72,7 @@ export type LegalDocument = {
 type Props = {
   visible: boolean;
   onClose: () => void;
-  onOpenPaywall: () => void;
+  onOpenPaywall: (source?: 'settings_banner' | 'settings_row') => void;
   onOpenLegal: (document: LegalDocument) => void;
   onResetFlow?: () => void | Promise<void>;
   children?: ReactNode;
@@ -252,7 +252,7 @@ export function SettingView({
       accent: true,
       onPress: () => {
         void TrackingManager.settings.action('store');
-        onOpenPaywall();
+        onOpenPaywall('settings_row');
       }
     },
     {
@@ -359,7 +359,7 @@ export function SettingView({
             accessibilityRole="button"
             onPress={() => {
               void TrackingManager.settings.action('store');
-              onOpenPaywall();
+              onOpenPaywall('settings_banner');
             }}
             style={({ pressed }) => [pressed && styles.pressedCard]}
           >
@@ -429,6 +429,7 @@ export function SettingView({
                     accessibilityState={{ checked: active }}
                     onPress={() => {
                       void setPalette(pid);
+                      void TrackingManager.settings.themeChanged(pid);
                       showToast(`Finish: ${p.short}`);
                     }}
                     style={({ pressed }) => [
@@ -491,6 +492,7 @@ export function SettingView({
               accessibilityRole="button"
               onPress={() => {
                 void TrackingManager.settings.action('app_icon');
+                void TrackingManager.screen.view('app_icon_picker');
                 setAppIconPickerOpen(true);
               }}
               style={({ pressed }) => [
@@ -594,6 +596,7 @@ export function SettingView({
                     accessibilityState={{ checked }}
                     onPress={() => {
                       void togglePref(item.key);
+                      void TrackingManager.settings.prefToggled(item.key, !checked);
                     }}
                     style={[
                       styles.switchTrack,

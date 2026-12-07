@@ -133,6 +133,7 @@ export function CameraScreen({
   const referenceWidth = Math.min(220, Math.round((Math.min(width, height) * 2) / 5));
   const mountErrorRetryCountRef = useRef(0);
   const coachFlowRunIdRef = useRef(0);
+  const coachFlowAbortRef = useRef<AbortController | null>(null);
   const cameraPreviewEnabled = Boolean(cameraPermission?.granted && isCameraRuntimeActive);
 
   const findLensByKeywords = useCallback(
@@ -185,6 +186,7 @@ export function CameraScreen({
         setZoom(0.05);
       }
     }
+    void TrackingManager.studio.cameraAction('zoom_select', level);
   };
 
   const retryCameraSession = useCallback(
@@ -282,8 +284,11 @@ export function CameraScreen({
 
   const handleCancelCoachFlow = useCallback(() => {
     coachFlowRunIdRef.current += 1;
+    coachFlowAbortRef.current?.abort();
+    coachFlowAbortRef.current = null;
     setIsGeneratingImage(false);
     useAnalysisStore.getState().setAnalyzing(false);
+    void TrackingManager.studio.cameraAction('cancel_coach');
     logCoachCamera('coach-flow-cancelled', {
       useDirectCoachFlow: USE_DIRECT_COACH_FLOW
     });
@@ -292,6 +297,8 @@ export function CameraScreen({
   useEffect(() => {
     return () => {
       coachFlowRunIdRef.current += 1;
+      coachFlowAbortRef.current?.abort();
+      coachFlowAbortRef.current = null;
     };
   }, []);
 
@@ -337,12 +344,30 @@ export function CameraScreen({
 
   const showCaptureLimitPaywall = () => {
     const freeCaptureLimit = getFreeCaptureLimit();
+    void TrackingManager.gate.hit(
+      'capture_limit',
+      isPoseMode ? 'camera_pose' : 'camera_coach',
+      undefined,
+      accessState.freeCaptureCount
+    );
     Alert.alert(
       'Unlock unlimited captures',
       `Free users can capture up to ${freeCaptureLimit} photos. Upgrade to ShotCoach Pro for unlimited shooting.`,
       [
-        { text: 'Not now', style: 'cancel' },
-        { text: 'Upgrade', onPress: onOpenPaywall }
+        {
+          text: 'Not now',
+          style: 'cancel',
+          onPress: () => {
+            void TrackingManager.gate.action('capture_limit', 'dismiss');
+          }
+        },
+        {
+          text: 'Upgrade',
+          onPress: () => {
+            void TrackingManager.gate.action('capture_limit', 'upgrade');
+            onOpenPaywall();
+          }
+        }
       ]
     );
   };
@@ -357,12 +382,14 @@ export function CameraScreen({
   };
 
   const choosePhoto = async () => {
-    if (!(await ensureCaptureAllowed())) return;
+    if (isCapturing || isGeneratingImage || isAnalyzing) return;
+    const requiresApiCall = !(isCoachIntent && hasCoachReference);
+    if (requiresApiCall && !(await ensureCaptureAllowed())) return;
 
     if (Platform.OS !== 'android') {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
-        void TrackingManager.flow.photoRejected('permission_denied');
+        void TrackingManager.studio.photoRejected('permission_denied');
         Alert.alert('Permission needed', 'Please allow photo access to choose an image.');
         return;
       }
@@ -378,14 +405,15 @@ export function CameraScreen({
   };
 
   const takePhoto = async () => {
-    if (isCapturing || isGeneratingImage) return;
-    if (!(await ensureCaptureAllowed())) return;
+    if (isCapturing || isGeneratingImage || isAnalyzing) return;
+    const requiresApiCall = !(isCoachIntent && hasCoachReference);
+    if (requiresApiCall && !(await ensureCaptureAllowed())) return;
 
     const permission = cameraPermission?.granted
       ? cameraPermission
       : await requestCameraPermission();
     if (!permission.granted) {
-      void TrackingManager.flow.photoRejected('permission_denied');
+      void TrackingManager.studio.photoRejected('permission_denied');
       Alert.alert('Permission needed', 'Please allow camera access in Settings to take a photo.', [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Open Settings', onPress: openCameraSettings }
@@ -399,7 +427,7 @@ export function CameraScreen({
       if (!photo) return;
       await handleCapturedPhoto(photo);
     } catch {
-      void TrackingManager.flow.photoRejected('capture_failed');
+      void TrackingManager.studio.photoRejected('capture_failed');
       Alert.alert('Capture failed', 'Please try taking the photo again.');
     } finally {
       setIsCapturing(false);
@@ -408,7 +436,11 @@ export function CameraScreen({
 
   const swapCamera = () => {
     if (isCapturing) return;
-    setCameraFacing(current => (current === 'back' ? 'front' : 'back'));
+    setCameraFacing(current => {
+      const next = current === 'back' ? 'front' : 'back';
+      void TrackingManager.studio.cameraAction('camera_flip', next);
+      return next;
+    });
   };
 
   const handleSelectMode = (nextMode: CameraViewMode) => {
@@ -416,11 +448,13 @@ export function CameraScreen({
     if (nextMode === activeMode || isCapturing || isGeneratingImage || isAnalyzing) {
       return;
     }
+    void TrackingManager.studio.cameraAction('mode_switch', nextMode);
     onSelectViewMode?.(nextMode);
   };
 
   const handleSelectPose = (nextPose: Pose) => {
     if (!pose || nextPose.id === pose.id) return;
+    void TrackingManager.studio.cameraAction('pose_switch', nextPose.id);
     onPoseChange?.(nextPose);
   };
 
@@ -431,7 +465,7 @@ export function CameraScreen({
       ? cameraPermission
       : await requestCameraPermission();
     if (!permission.granted) {
-      void TrackingManager.flow.photoRejected('permission_denied');
+      void TrackingManager.studio.photoRejected('permission_denied', 'pose_guide');
       Alert.alert('Permission needed', 'Please allow camera access in Settings to take a photo.', [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Open Settings', onPress: openCameraSettings }
@@ -445,7 +479,7 @@ export function CameraScreen({
       if (!photo?.uri) return;
       onPoseCaptured?.(photo.uri);
     } catch {
-      void TrackingManager.flow.photoRejected('capture_failed');
+      void TrackingManager.studio.photoRejected('capture_failed', 'pose_guide');
       Alert.alert('Capture failed', 'Please try taking the photo again.');
     } finally {
       setIsCapturing(false);
@@ -456,11 +490,15 @@ export function CameraScreen({
     useAnalysisStore.getState().setSelectedPhotoAiTool('ai_coach');
 
     if (hasCoachReference) {
+      void TrackingManager.studio.coachReshootCapture();
       onPhotoSelected();
       return;
     }
 
     clearRealtimeState();
+    coachFlowAbortRef.current?.abort();
+    const abortController = new AbortController();
+    coachFlowAbortRef.current = abortController;
     const runId = ++coachFlowRunIdRef.current;
     const flowStart = Date.now();
     console.log('[ShotCoach][Timing][CameraCoachFlow][start]', {
@@ -471,17 +509,23 @@ export function CameraScreen({
     try {
       if (USE_DIRECT_COACH_FLOW) {
         setIsGeneratingImage(true);
+        void TrackingManager.studio.genStart('ai_coach_live', 'direct_coach');
         const generatedUri = await DirectCoachService.generateCoachImage(
           picked.uri,
           picked.mimeType,
           DEFAULT_COACH_MODE,
-          coachPreferences
+          coachPreferences,
+          abortController.signal
         );
-        if (coachFlowRunIdRef.current !== runId) return;
+        if (coachFlowRunIdRef.current !== runId || abortController.signal.aborted) return;
+        await UserManager.trackCaptureCompleted();
+        if (coachFlowRunIdRef.current !== runId || abortController.signal.aborted) return;
+        const durationMs = Date.now() - flowStart;
+        void TrackingManager.studio.genSuccess('ai_coach_live', 'direct_coach', durationMs);
         console.log('[ShotCoach][Timing][CameraCoachFlow][done]', {
           useDirectCoachFlow: true,
           coachMode: DEFAULT_COACH_MODE,
-          totalMs: Date.now() - flowStart
+          totalMs: durationMs
         });
         setRealtimeGeneratedImageUri(generatedUri);
         onCoachReferenceCreated?.(generatedUri);
@@ -507,18 +551,27 @@ export function CameraScreen({
           selectedSuggestionIndex: 0
         });
       } else {
-        const parsed = await analyze(picked.uri, picked.mimeType);
-        if (coachFlowRunIdRef.current !== runId) return;
+        const parsed = await analyze(picked.uri, picked.mimeType, abortController.signal);
+        if (coachFlowRunIdRef.current !== runId || abortController.signal.aborted) return;
         const imagePrompt = parsed.suggestions[0]?.image_prompt;
         if (imagePrompt) {
           setIsGeneratingImage(true);
+          void TrackingManager.studio.genStart('ai_coach_live', 'direct_coach');
           const generatedUri = await generateEditedImage(
             imagePrompt,
             picked.uri,
             picked.mimeType,
-            'ai_coach'
+            'ai_coach',
+            abortController.signal
           );
-          if (coachFlowRunIdRef.current !== runId) return;
+          if (coachFlowRunIdRef.current !== runId || abortController.signal.aborted) return;
+          await UserManager.trackCaptureCompleted();
+          if (coachFlowRunIdRef.current !== runId || abortController.signal.aborted) return;
+          void TrackingManager.studio.genSuccess(
+            'ai_coach_live',
+            'direct_coach',
+            Date.now() - flowStart
+          );
           setRealtimeGeneratedImageUri(generatedUri);
           const historyResult = { ...parsed };
           if (historyResult.suggestions?.[0]) {
@@ -533,18 +586,25 @@ export function CameraScreen({
             coachMode: DEFAULT_COACH_MODE,
             totalMs: Date.now() - flowStart
           });
+        } else {
+          await UserManager.trackCaptureCompleted();
         }
       }
     } catch (error) {
-      if (coachFlowRunIdRef.current !== runId) return;
+      if (coachFlowRunIdRef.current !== runId || abortController.signal.aborted) return;
+      const durationMs = Date.now() - flowStart;
+      void TrackingManager.studio.genFail('ai_coach_live', 'direct_coach', error, durationMs);
       console.error('[ShotCoach][Timing][CameraCoachFlow][error]', {
         useDirectCoachFlow: USE_DIRECT_COACH_FLOW,
         coachMode: DEFAULT_COACH_MODE,
-        totalMs: Date.now() - flowStart,
+        totalMs: durationMs,
         message: error instanceof Error ? error.message : String(error)
       });
       console.error(error);
     } finally {
+      if (coachFlowAbortRef.current === abortController) {
+        coachFlowAbortRef.current = null;
+      }
       if (coachFlowRunIdRef.current === runId) {
         setIsGeneratingImage(false);
       }
@@ -552,11 +612,14 @@ export function CameraScreen({
   };
 
   const handlePickerResult = async (result: ImagePicker.ImagePickerResult) => {
-    if (result.canceled || !result.assets?.[0]) return;
+    if (result.canceled || !result.assets?.[0]) {
+      void TrackingManager.studio.photoRejected('picker_cancelled');
+      return;
+    }
     const asset = result.assets[0];
 
     if (asset.width < 512 || asset.height < 512) {
-      void TrackingManager.flow.photoRejected('too_small');
+      void TrackingManager.studio.photoRejected('too_small');
       Alert.alert('Image too small', 'Please choose a photo at least 512px wide and tall.');
       return;
     }
@@ -570,8 +633,10 @@ export function CameraScreen({
       fileSize: asset.fileSize
     };
 
-    await UserManager.trackCaptureStarted();
-    void TrackingManager.flow.photoSelected('gallery');
+    void TrackingManager.studio.photoAcquired('gallery', {
+      facing: cameraFacing,
+      hasReference: hasCoachReference
+    });
     setCurrentPhoto(picked);
     if (cameraMode === 'pose_ai') {
       setPoseAiSelectedTemplateId(undefined);
@@ -588,7 +653,7 @@ export function CameraScreen({
 
   const handleCapturedPhoto = async (asset: { uri: string; width: number; height: number }) => {
     if (asset.width < 512 || asset.height < 512) {
-      void TrackingManager.flow.photoRejected('too_small');
+      void TrackingManager.studio.photoRejected('too_small');
       Alert.alert('Image too small', 'Please choose a photo at least 512px wide and tall.');
       return;
     }
@@ -600,8 +665,10 @@ export function CameraScreen({
       mimeType: 'image/jpeg'
     };
 
-    await UserManager.trackCaptureStarted();
-    void TrackingManager.flow.photoSelected('camera');
+    void TrackingManager.studio.photoAcquired('camera', {
+      facing: cameraFacing,
+      hasReference: hasCoachReference
+    });
     setCurrentPhoto(picked);
     if (cameraMode === 'pose_ai') {
       setPoseAiSelectedTemplateId(undefined);
@@ -952,7 +1019,13 @@ export function CameraScreen({
               <Pressable
                 accessibilityLabel={flashMode === 'on' ? 'Turn flash off' : 'Turn flash on'}
                 accessibilityRole="button"
-                onPress={() => setFlashMode(f => (f === 'off' ? 'on' : 'off'))}
+                onPress={() =>
+                  setFlashMode(f => {
+                    const next = f === 'off' ? 'on' : 'off';
+                    void TrackingManager.studio.cameraAction('flash_toggle', next);
+                    return next;
+                  })
+                }
                 style={({ pressed }) => [
                   styles.smallGlassCircleBtn,
                   flashMode === 'on' && {
@@ -973,7 +1046,13 @@ export function CameraScreen({
                 <Pressable
                   accessibilityLabel="Mirror Guide"
                   accessibilityRole="button"
-                  onPress={() => setIsOverlayMirrored(current => !current)}
+                  onPress={() =>
+                    setIsOverlayMirrored(current => {
+                      const next = !current;
+                      void TrackingManager.studio.cameraAction('mirror_toggle', next ? 'on' : 'off');
+                      return next;
+                    })
+                  }
                   style={({ pressed }) => [
                     styles.smallGlassCircleBtn,
                     isOverlayMirrored && {
@@ -1026,7 +1105,13 @@ export function CameraScreen({
             isCapturing={isCapturing}
             bottomPadding={bottomPadding}
             onChangeOpacity={setOverlayOpacity}
-            onToggleHidden={() => setIsOverlayHidden(current => !current)}
+            onToggleHidden={() =>
+              setIsOverlayHidden(current => {
+                const next = !current;
+                void TrackingManager.studio.cameraAction('outline_toggle', next ? 'hidden' : 'visible');
+                return next;
+              })
+            }
             onSelectPose={handleSelectPose}
             onOpenPoseCollections={onOpenPoseCollections}
             onCapture={() => {

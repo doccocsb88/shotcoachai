@@ -106,11 +106,14 @@ export function GeneratedResultScreen({
   const coachPreferences = useAnalysisStore(state => state.coachPreferences);
 
   const flowType = getFlowType(result);
+  const isDirectCoachResult = flowType === 'aiCoach' && result.analysisId.startsWith('direct_coach:');
   const trackingFlowType: TrackingFlowType =
     flowType === 'aiCoach'
-      ? 'ai_coach'
+      ? isDirectCoachResult
+        ? 'ai_coach_live'
+        : 'ai_coach_critique'
       : flowType === 'editingTool'
-        ? 'editing_tool'
+        ? 'darkroom_tool'
         : 'photo_recipe';
   const isDirectToolResult = flowType === 'editingTool';
   const isPhotoRecipeResult = flowType === 'photoRecipe';
@@ -128,6 +131,10 @@ export function GeneratedResultScreen({
       ? targetAnalysisId.split(':')[1]
       : undefined;
   const recipe = recipeId ? PHOTO_RECIPES.find(r => r.id === recipeId) : undefined;
+  const trackingItemId =
+    recipeId ?? directToolId ?? (isDirectCoachResult ? 'direct_coach' : `suggestion_${suggestionIndex}`);
+  const trackedResultViewKeyRef = useRef<string | null>(null);
+  const retryCountRef = useRef(0);
 
   const startGeneration = (targetSuggestionIndex: number) => {
     generationAbortRef.current?.abort();
@@ -137,8 +144,21 @@ export function GeneratedResultScreen({
   };
 
   useEffect(() => {
+    if (!generatedImageUri) return;
+    const viewKey = `${result.analysisId}:${suggestionIndex}:${generatedImageUri}`;
+    if (trackedResultViewKeyRef.current === viewKey) return;
+    trackedResultViewKeyRef.current = viewKey;
+    void TrackingManager.studio.resultView(
+      trackingFlowType,
+      trackingItemId,
+      openedFromHistory
+    );
+  }, [generatedImageUri, openedFromHistory, result.analysisId, suggestionIndex, trackingFlowType, trackingItemId]);
+
+  useEffect(() => {
     setGenerationError(null);
     setRetrySuggestionIndex(null);
+    retryCountRef.current = 0;
     const stored = getStoredGenerationUri(result, suggestionIndex);
     if (stored) {
       activeGenerationKeyRef.current = null;
@@ -176,6 +196,7 @@ export function GeneratedResultScreen({
     }
 
     const flowStart = Date.now();
+    const isRetry = retryCountRef.current > 0;
     try {
       setGeneratedImageUri(null);
       setIsGenerating(true);
@@ -184,11 +205,7 @@ export function GeneratedResultScreen({
         analysisId: result.analysisId,
         targetIdx
       });
-      void TrackingManager.flow.generationStarted({
-        flow_type: trackingFlowType,
-        suggestion_index: targetIdx,
-        analysis_id: result.analysisId
-      });
+      void TrackingManager.studio.genStart(trackingFlowType, trackingItemId, isRetry);
 
       let uri: string;
       if (flowType === 'aiCoach' && result.analysisId.startsWith('direct_coach:')) {
@@ -199,7 +216,8 @@ export function GeneratedResultScreen({
             result.originalImageUri,
             result.originalImageMimeType,
             coachMode,
-            coachPreferences
+            coachPreferences,
+            signal
           ),
           IMAGE_GENERATION_TIMEOUT_MS,
           'The AI edit is taking too long. Please check your connection and try again.'
@@ -236,11 +254,16 @@ export function GeneratedResultScreen({
             selected.image_prompt,
             result.originalImageUri,
             result.originalImageMimeType,
-            generationToolId
+            generationToolId,
+            signal
           ),
           IMAGE_GENERATION_TIMEOUT_MS,
           'The AI edit is taking too long. Please check your connection and try again.'
         );
+      }
+
+      if (signal?.aborted) {
+        return;
       }
 
       setGeneratedImageUri(uri);
@@ -252,20 +275,29 @@ export function GeneratedResultScreen({
       });
 
       if (isDirectToolResult && directToolId) {
-        void UserManager.trackAiToolUsed(directToolId);
+        await Promise.all([
+          UserManager.trackCaptureCompleted(),
+          UserManager.trackAiToolUsed(directToolId)
+        ]);
       } else if (isPhotoRecipeResult && recipeId) {
-        void UserManager.trackRecipeUsed(recipeId);
+        await Promise.all([
+          UserManager.trackCaptureCompleted(),
+          UserManager.trackRecipeUsed(recipeId)
+        ]);
+      } else if (flowType === 'aiCoach' && result.analysisId.startsWith('direct_coach:')) {
+        await UserManager.trackCaptureCompleted();
       }
 
       const updatedResult = mergeSuggestionGeneration(result, targetIdx, uri);
       const historyResult = createGeneratedHistoryResult(updatedResult, targetIdx, uri);
       setCurrentResult(updatedResult);
       await addRecentResult(historyResult);
-      void TrackingManager.flow.generationCompleted({
-        flow_type: trackingFlowType,
-        suggestion_index: targetIdx,
-        analysis_id: result.analysisId
-      });
+      void TrackingManager.studio.genSuccess(
+        trackingFlowType,
+        trackingItemId,
+        Date.now() - flowStart,
+        isRetry
+      );
     } catch (error) {
       console.error('[ShotCoach][Timing][GeneratedResult][error]', {
         flowType,
@@ -292,13 +324,12 @@ export function GeneratedResultScreen({
       setGeneratedImageUri(null);
       setGenerationError(toGuideImageMessage(error));
       setRetrySuggestionIndex(targetIdx);
-      void TrackingManager.flow.generationFailed(
-        error instanceof Error ? error.message : GENERATE_EDIT_ERROR_MESSAGE,
-        {
-          flow_type: trackingFlowType,
-          suggestion_index: targetIdx,
-          analysis_id: result.analysisId
-        }
+      void TrackingManager.studio.genFail(
+        trackingFlowType,
+        trackingItemId,
+        error,
+        Date.now() - flowStart,
+        isRetry
       );
     } finally {
       if (signal?.aborted) {
@@ -314,7 +345,12 @@ export function GeneratedResultScreen({
     try {
       setBusy(true);
       await saveImageToLibrary(generatedImageUri);
-      void TrackingManager.flow.resultSaved(trackingFlowType);
+      void TrackingManager.studio.resultAction(
+        'save',
+        trackingFlowType,
+        trackingItemId,
+        openedFromHistory
+      );
       showToast('Saved high-res photo to Library ✓');
     } catch (error) {
       Alert.alert(
@@ -331,7 +367,12 @@ export function GeneratedResultScreen({
     try {
       setBusy(true);
       await shareImage(generatedImageUri);
-      void TrackingManager.flow.resultShared(trackingFlowType);
+      void TrackingManager.studio.resultAction(
+        'share',
+        trackingFlowType,
+        trackingItemId,
+        openedFromHistory
+      );
     } catch (error) {
       Alert.alert(
         'Share failed',
@@ -343,7 +384,12 @@ export function GeneratedResultScreen({
   };
 
   const handleRetake = () => {
-    void TrackingManager.flow.resultRetake(trackingFlowType);
+    void TrackingManager.studio.resultAction(
+      'retake',
+      trackingFlowType,
+      trackingItemId,
+      openedFromHistory
+    );
     const referenceUri = generatedImageUri ?? result.originalImageUri;
     onRetake(referenceUri);
   };
@@ -359,6 +405,12 @@ export function GeneratedResultScreen({
   }, [selectedSuggestion]);
 
   const openHeaderDetail = () => {
+    void TrackingManager.studio.resultAction(
+      'view_specs',
+      trackingFlowType,
+      trackingItemId,
+      openedFromHistory
+    );
     if (isPhotoRecipeResult) {
       if (recipe) {
         setRecipeSheetVisible(true);
@@ -372,6 +424,7 @@ export function GeneratedResultScreen({
 
   const retryGeneration = () => {
     if (retrySuggestionIndex === null || isGenerating) return;
+    retryCountRef.current += 1;
     startGeneration(retrySuggestionIndex);
   };
 

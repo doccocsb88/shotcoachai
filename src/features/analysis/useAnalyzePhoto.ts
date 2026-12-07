@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 
 import { DEFAULT_COACH_MODE, useAnalysisStore } from '../../core/store/analysisStore';
+import { isBackendApiError } from '../../services/api/shotCoachBackendService';
 import { toUserMessage } from '../../services/errors/appError';
 import { analyzePhoto as runAnalyzePhoto } from '../../services/openai/analyzePhoto';
 
@@ -14,7 +15,7 @@ export function useAnalyzePhoto() {
   const selectedPhotoAiTool = useAnalysisStore(state => state.selectedPhotoAiTool);
   const coachPreferences = useAnalysisStore(state => state.coachPreferences);
 
-  const analyze = useCallback(async (imageUri: string, mimeType: string) => {
+  const analyze = useCallback(async (imageUri: string, mimeType: string, signal?: AbortSignal) => {
     const flowStart = Date.now();
     try {
       setError(undefined);
@@ -31,7 +32,8 @@ export function useAnalyzePhoto() {
           imageUri,
           mimeType,
           DEFAULT_COACH_MODE,
-          coachPreferences
+          coachPreferences,
+          signal
         );
         parsed = {
           analysisId: Date.now().toString(),
@@ -54,9 +56,13 @@ export function useAnalyzePhoto() {
           }]
         };
       } else {
-        parsed = await runAnalyzePhoto(imageUri, mimeType, selectedPhotoAiTool, DEFAULT_COACH_MODE, coachPreferences);
+        parsed = await runAnalyzePhoto(imageUri, mimeType, selectedPhotoAiTool, DEFAULT_COACH_MODE, coachPreferences, signal);
       }
-      
+
+      if (signal?.aborted) {
+        throw new Error('Request aborted.');
+      }
+
       setCurrentResult(parsed);
       console.log('[ShotCoach][Timing][useAnalyzePhoto][done]', {
         tool: selectedPhotoAiTool,
@@ -65,6 +71,12 @@ export function useAnalyzePhoto() {
       });
       return parsed;
     } catch (error) {
+      if (
+        signal?.aborted ||
+        (isBackendApiError(error) && error.status === 0 && error.message === 'Request aborted.')
+      ) {
+        throw error;
+      }
       console.error('[ShotCoach][Timing][useAnalyzePhoto][error]', {
         tool: selectedPhotoAiTool,
         coachMode: DEFAULT_COACH_MODE,

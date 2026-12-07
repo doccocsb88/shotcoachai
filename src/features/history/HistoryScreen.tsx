@@ -25,6 +25,7 @@ import { useV3Theme } from '../../core/store/studioThemeStore';
 import { AnalysisResult, FlowType, getFlowType } from '../../models/analysis';
 import { getPhotoAiTool, PhotoAiToolId } from '../../models/photoAiTool';
 import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary';
+import { TrackingManager } from '../../services/tracking/TrackingManager';
 
 interface Props {
   onBack: () => void;
@@ -118,6 +119,7 @@ export function HistoryScreen({
             selectedIds.forEach(id => {
               void removeRecentResult(id);
             });
+            void TrackingManager.history.itemsDeleted(count);
             setIsEditMode(false);
             setSelectedIds(new Set());
             showToast(`Deleted ${count} item${count === 1 ? '' : 's'}`);
@@ -169,6 +171,7 @@ export function HistoryScreen({
             ]}
             onChange={next => {
               setActiveTab(next);
+              void TrackingManager.history.tabSwitch(next);
               if (isEditMode) {
                 setIsEditMode(false);
                 setSelectedIds(new Set());

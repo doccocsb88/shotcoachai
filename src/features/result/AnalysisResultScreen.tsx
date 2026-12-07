@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowRight } from 'phosphor-react-native';
@@ -8,12 +9,13 @@ import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { AnalysisResult, getStoredGenerationUri } from '../../models/analysis';
-import { UserManager } from '../../services/user/UserManager';
+import { TrackingManager } from '../../services/tracking/TrackingManager';
+import { UserAccessState, UserManager } from '../../services/user/UserManager';
 
 interface Props {
   result: AnalysisResult;
   onBack: () => void;
-  onOpenPaywall: () => void;
+  onOpenPaywall: (suggestionIndex?: number) => void;
   onSelectSuggestion: (suggestionIndex: number) => void;
 }
 
@@ -31,17 +33,16 @@ export function AnalysisResultScreen({
 }: Props) {
   const insets = useSafeAreaInsets();
   const { tokens, cardShadow } = useV3Theme();
+  const [_accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
+
+  useEffect(() => {
+    const unsubscribe = UserManager.subscribe(setAccessState);
+    void UserManager.refresh();
+    return unsubscribe;
+  }, []);
 
   const canUseSuggestion = (index: number) => {
     return Boolean(getStoredGenerationUri(result, index)) || UserManager.canUseSuggestion(index);
-  };
-
-  const handleSelectSuggestion = (index: number) => {
-    if (!canUseSuggestion(index)) {
-      onOpenPaywall();
-      return;
-    }
-    onSelectSuggestion(index);
   };
 
   const v2Scores = result.coachAnalysisV2?.scores;
@@ -59,6 +60,24 @@ export function AnalysisResultScreen({
     v2Scores?.overall_aesthetic_score ?? prodScores?.overall_aesthetic_score,
     Math.round((framingScore + poseScore + lightScore) / 3)
   );
+
+  const reportTrackedIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (reportTrackedIdRef.current === result.analysisId) return;
+    reportTrackedIdRef.current = result.analysisId;
+    void TrackingManager.studio.reportView(result.suggestions.length, overallScore, false);
+  }, [overallScore, result.analysisId, result.suggestions.length]);
+
+  const handleSelectSuggestion = (index: number) => {
+    const isLocked = !canUseSuggestion(index);
+    void TrackingManager.studio.directionSelect(index, result.suggestions.length, isLocked);
+    if (isLocked) {
+      void TrackingManager.gate.hit('locked_direction', 'analysis_result', String(index));
+      onOpenPaywall(index);
+      return;
+    }
+    onSelectSuggestion(index);
+  };
 
   return (
     <Screen scroll={false}>

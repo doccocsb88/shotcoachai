@@ -56,15 +56,27 @@ final class PurchaseModule: NSObject {
           await transaction.finish()
           resolve([
             "status": "purchased",
+            "billingCode": "OK",
+            "acknowledged": true,
             "transaction": payload,
             "activeEntitlements": try await currentEntitlementPayloads()
           ])
         case .userCancelled:
-          resolve(["status": "cancelled"])
+          resolve([
+            "status": "cancelled",
+            "billingCode": "USER_CANCELED"
+          ])
         case .pending:
-          resolve(["status": "pending"])
+          resolve([
+            "status": "pending",
+            "billingCode": "PENDING",
+            "acknowledged": false
+          ])
         @unknown default:
-          resolve(["status": "unknown"])
+          resolve([
+            "status": "unknown",
+            "billingCode": "UNKNOWN"
+          ])
         }
       } catch {
         reject("purchase_failed", error.localizedDescription, error)
@@ -149,15 +161,61 @@ final class PurchaseModule: NSObject {
   }
 
   private func makeProductPayload(_ product: Product) -> [String: Any] {
-    [
+    let isSubscription = product.type == .autoRenewable || product.subscription != nil
+    let introOffer = product.subscription?.introductoryOffer
+    let hasFreeTrial = introOffer?.paymentMode == .freeTrial
+    let trialDays = hasFreeTrial ? periodDays(introOffer?.period) : 0
+
+    var payload: [String: Any] = [
       "id": product.id,
       "displayName": product.displayName,
       "description": product.description,
       "displayPrice": product.displayPrice,
       "priceAmount": NSDecimalNumber(decimal: product.price).doubleValue,
       "currencyCode": product.priceFormatStyle.currencyCode,
-      "type": String(describing: product.type)
+      "type": String(describing: product.type),
+      "store": "app_store",
+      "productType": isSubscription ? "subs" : "inapp",
+      "hasFreeTrial": hasFreeTrial,
+      "trialDays": trialDays
     ]
+
+    if let subPeriod = product.subscription?.subscriptionPeriod {
+      payload["billingPeriod"] = isoPeriod(subPeriod)
+    }
+
+    return payload
+  }
+
+  private func periodDays(_ period: Product.SubscriptionPeriod?) -> Int {
+    guard let period else { return 0 }
+    switch period.unit {
+    case .day:
+      return period.value
+    case .week:
+      return period.value * 7
+    case .month:
+      return period.value * 30
+    case .year:
+      return period.value * 365
+    @unknown default:
+      return 0
+    }
+  }
+
+  private func isoPeriod(_ period: Product.SubscriptionPeriod) -> String {
+    switch period.unit {
+    case .day:
+      return "P\(period.value)D"
+    case .week:
+      return "P\(period.value)W"
+    case .month:
+      return "P\(period.value)M"
+    case .year:
+      return "P\(period.value)Y"
+    @unknown default:
+      return ""
+    }
   }
 
   private func makeTransactionPayload(_ transaction: Transaction) -> [String: Any] {
@@ -166,7 +224,10 @@ final class PurchaseModule: NSObject {
       "originalId": String(transaction.originalID),
       "productId": transaction.productID,
       "purchaseDate": iso8601(transaction.purchaseDate),
-      "ownershipType": String(describing: transaction.ownershipType)
+      "ownershipType": String(describing: transaction.ownershipType),
+      "store": "app_store",
+      "acknowledged": true,
+      "purchaseState": "purchased"
     ]
 
     if #available(iOS 16.0, *) {

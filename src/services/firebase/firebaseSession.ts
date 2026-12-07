@@ -92,7 +92,7 @@ class FirebaseSessionManager {
     if (!this.authListenerRegistered) {
       auth().onIdTokenChanged(user => {
         this.snapshot.uid = user?.uid ?? null;
-        void TrackingManager.setUserId(this.snapshot.uid);
+        void TrackingManager.identity.setUserId(this.snapshot.uid);
         void setCrashlyticsUserId(this.snapshot.uid);
       });
       this.authListenerRegistered = true;
@@ -103,7 +103,7 @@ class FirebaseSessionManager {
     }
 
     this.snapshot.uid = auth().currentUser?.uid ?? null;
-    void TrackingManager.setUserId(this.snapshot.uid);
+    void TrackingManager.identity.setUserId(this.snapshot.uid);
     void setCrashlyticsUserId(this.snapshot.uid);
   }
 

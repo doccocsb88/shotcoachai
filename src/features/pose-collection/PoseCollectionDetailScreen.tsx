@@ -7,6 +7,7 @@ import { Screen } from '../../components/common/Screen';
 import { SubHeader } from '../../components/v3/SubHeader';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { Pose, PoseLocationTab } from '../../models/pose';
+import { TrackingManager } from '../../services/tracking/TrackingManager';
 import {
   countActivePoseFilters,
   PoseCollectionFiltersSheet,
@@ -90,9 +91,13 @@ export function PoseCollectionDetailScreen({
   const activeFilterCount = countActivePoseFilters(selectedLocation, activeQuickFilters);
 
   const toggleQuickFilter = (filterId: PoseQuickFilterId) => {
-    setActiveQuickFilters(current =>
-      current.includes(filterId) ? current.filter(id => id !== filterId) : [...current, filterId]
-    );
+    setActiveQuickFilters(current => {
+      const next = current.includes(filterId)
+        ? current.filter(id => id !== filterId)
+        : [...current, filterId];
+      void TrackingManager.studio.poseFilter('quick_filter', filterId);
+      return next;
+    });
   };
 
   const clearAllFilters = () => {
@@ -142,7 +147,13 @@ export function PoseCollectionDetailScreen({
           rightSlot={
             <Pressable
               accessibilityRole="button"
-              onPress={() => setShowOutlines(prev => !prev)}
+              onPress={() =>
+                setShowOutlines(prev => {
+                  const next = !prev;
+                  void TrackingManager.studio.poseFilter('outlines', next ? 'on' : 'off');
+                  return next;
+                })
+              }
               style={({ pressed }) => [
                 styles.outlineTogglePill,
                 showOutlines
@@ -280,7 +291,10 @@ export function PoseCollectionDetailScreen({
         selectedLocation={selectedLocation}
         activeQuickFilters={activeQuickFilters}
         onClose={() => setFiltersVisible(false)}
-        onSelectLocation={setSelectedLocation}
+        onSelectLocation={location => {
+          setSelectedLocation(location);
+          void TrackingManager.studio.poseFilter('location', location);
+        }}
         onToggleQuickFilter={toggleQuickFilter}
         onClearAll={clearAllFilters}
       />

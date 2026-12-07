@@ -20,11 +20,13 @@ import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont } from '../../constants/theme';
 import { useAnalysisStore } from '../../core/store/analysisStore';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { AnalysisResult } from '../../models/analysis';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
+import { UserManager } from '../../services/user/UserManager';
 import { useAnalyzePhoto } from './useAnalyzePhoto';
 
 interface Props {
-  onComplete: () => void;
+  onComplete: (result: AnalysisResult) => void;
   onBack: () => void;
   onCancel: () => void;
 }
@@ -108,22 +110,31 @@ export function AnalyzingScreen({ onComplete, onBack, onCancel }: Props) {
 
   useEffect(() => {
     if (!photo) return;
-    void TrackingManager.flow.analysisStarted();
+    const isRetry = attempt > 0;
+    const startMs = Date.now();
+    void TrackingManager.studio.analysisStart(isRetry);
     let mounted = true;
+    const abortController = new AbortController();
 
-    analyze(photo.uri, photo.mimeType)
-      .then(result => {
-        void TrackingManager.flow.analysisCompleted(result.suggestions.length);
-        if (mounted) onComplete();
+    analyze(photo.uri, photo.mimeType, abortController.signal)
+      .then(async result => {
+        if (!mounted || abortController.signal.aborted) return;
+        await UserManager.trackCaptureCompleted();
+        if (!mounted || abortController.signal.aborted) return;
+        void TrackingManager.studio.analysisSuccess(
+          result.suggestions.length,
+          Date.now() - startMs
+        );
+        onComplete(result);
       })
       .catch(analysisError => {
-        void TrackingManager.flow.analysisFailed(
-          analysisError instanceof Error ? analysisError.message : 'analysis_failed'
-        );
+        if (!mounted || abortController.signal.aborted) return;
+        void TrackingManager.studio.analysisFail(analysisError, Date.now() - startMs);
       });
 
     return () => {
       mounted = false;
+      abortController.abort();
     };
   }, [analyze, attempt, onComplete, photo]);
 

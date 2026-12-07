@@ -39,11 +39,11 @@ function HomeRouteScreen() {
       onOpenCamera={navigation.openCamera}
       onImportPhoto={navigation.importPhotoToStudio}
       onOpenMenu={() => {
-        void TrackingManager.settings.opened();
+        void TrackingManager.settings.open();
         navigation.openMenu();
       }}
       onOpenHistory={() => navigation.selectDockTab('saved')}
-      onOpenPaywall={navigation.openPaywall}
+      onOpenPaywall={() => navigation.openPaywall('Store', 'home_pro_pill')}
       onOpenRecipeList={() => navigation.selectDockTab('films')}
       onOpenRecipeDetail={recipe => navigation.openRecipeDetail(recipe, 'home')}
       onOpenPoseCollection={() => navigation.selectDockTab('poses')}
@@ -60,12 +60,12 @@ function CameraRouteScreen() {
   return (
     <CameraScreen
       onBack={() => {
-        void TrackingManager.flow.abandon();
+        TrackingManager.studio.clearFlow();
         goBack();
       }}
       onPhotoSelected={navigation.handlePhotoSelected}
       onCoachReferenceCreated={navigation.handleCoachReferenceCreated}
-      onOpenPaywall={navigation.openPaywall}
+      onOpenPaywall={() => navigation.openPaywall('DirectStore', 'capture_limit_camera')}
       viewMode={navigation.cameraViewMode}
       pose={navigation.selectedPose}
       onSelectViewMode={mode => {
@@ -114,7 +114,7 @@ function PreviewRouteScreen() {
       onBack={goBack}
       onAnalyze={navigation.openSelectedPreviewFlow}
       onOpenRecipes={() => navigation.openRecipeList('home')}
-      onOpenPaywall={() => navigation.openPaywall('Store')}
+      onOpenPaywall={toolId => navigation.openPaywall('Store', 'locked_tool', toolId)}
       initialStep="instructions"
     />
   );
@@ -144,7 +144,9 @@ function AnalysisResultRouteScreen() {
   return (
     <AnalysisResultScreen
       result={result}
-      onOpenPaywall={navigation.openPaywall}
+      onOpenPaywall={index =>
+        navigation.openPaywall('Store', 'locked_direction', index !== undefined ? String(index) : undefined)
+      }
       onBack={openedFromHistory ? goBack : navigation.goHome}
       onSelectSuggestion={index => navigation.openGeneratedResult(index, undefined, openedFromHistory)}
     />
@@ -184,7 +186,7 @@ function RecipeListRouteScreen() {
     <RecipeListScreen
       onBack={goBack}
       onSelectRecipe={recipe => navigation.openRecipeDetail(recipe, 'recipe_list')}
-      onOpenPaywall={() => navigation.openPaywall('Store')}
+      onOpenPaywall={() => navigation.openPaywall('Store', 'locked_recipe')}
       onOpenCoachCamera={() => navigation.openCamera({ type: 'coach' }, 'home')}
       onSelectDockTab={navigation.selectDockTab}
     />
@@ -214,7 +216,7 @@ function RecipeDetailRouteScreen() {
       }}
       onGenerate={navigation.importAndGenerateRecipe}
       onShootWithRecipe={navigation.handleSelectRecipeFromList}
-      onOpenPaywall={() => navigation.openPaywall('Store', 'recipe_detail')}
+      onOpenPaywall={() => navigation.openPaywall('Store', 'locked_recipe', recipe.id)}
       showGenerateAction={!isFromResult}
     />
   );

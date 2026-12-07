@@ -13,7 +13,8 @@ export async function analyzePhoto(
   mimeType: string,
   toolId: PhotoAiToolId = 'ai_coach',
   coachMode: CoachMode = 'comprehensive',
-  coachPreferences?: CoachPreferences
+  coachPreferences?: CoachPreferences,
+  signal?: AbortSignal
 ): Promise<AnalysisResult> {
   if (shouldUseMockupApi()) {
     const persistentOriginalUri = await withTimeout(
@@ -34,7 +35,8 @@ export async function analyzePhoto(
     mimeType,
     toolId,
     coachMode,
-    coachPreferences
+    coachPreferences,
+    signal
   });
 }
 

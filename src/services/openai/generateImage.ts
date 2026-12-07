@@ -9,13 +9,15 @@ export async function generateEditedImage(
   prompt: string,
   originalImageUri: string,
   originalImageMimeType?: string,
-  editingToolId?: PhotoAiToolId
+  editingToolId?: PhotoAiToolId,
+  signal?: AbortSignal
 ): Promise<string> {
   const result = await generateEditedImageWithBackend({
     prompt,
     originalImageUri,
     originalImageMimeType,
-    toolId: editingToolId ?? 'ai_coach'
+    toolId: editingToolId ?? 'ai_coach',
+    signal
   });
 
   return result.generatedImageUri;
@@ -39,13 +41,15 @@ export async function generateDirectCoachImage(
       | 'restaurant'
       | 'landmark';
     editIntensity?: 'safe' | 'balanced' | 'aggressive';
-  }
+  },
+  signal?: AbortSignal
 ): Promise<string> {
   return generateDirectCoachImageWithBackend({
     imageUri,
     mimeType,
     coachMode,
-    coachPreferences
+    coachPreferences,
+    signal
   });
 }
 

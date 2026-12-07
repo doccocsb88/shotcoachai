@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,9 +9,11 @@ import { DoubleBezel } from '../../components/v3/DoubleBezel';
 import { useNavBarTopInset } from '../../constants/layout';
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
-import { AnalysisResult } from '../../models/analysis';
+import { AnalysisResult, getFlowType } from '../../models/analysis';
 import { toSafeActionMessage } from '../../services/errors/appError';
 import { saveImageToLibrary, shareImage } from '../../services/share/shareGuide';
+import { TrackingManager } from '../../services/tracking/TrackingManager';
+import { toTrackingFlowType } from '../../services/tracking/trackingFlow';
 
 const SAFE_MEDIA_ERROR_MESSAGES = [
   'Photo library permission was denied.',
@@ -28,6 +30,17 @@ export function ImageResultView({ result, onBack }: Props) {
   const navBarTopInset = useNavBarTopInset();
   const safeAreaInsets = useSafeAreaInsets();
   const { tokens, isDark, cardShadow, showToast } = useV3Theme();
+  const viewedRef = useRef<string | null>(null);
+
+  const flowType = toTrackingFlowType(getFlowType(result));
+  const rawId = result.sourceAnalysisId ?? result.analysisId;
+  const itemId = rawId.includes(':') ? rawId.split(':')[1] : undefined;
+
+  useEffect(() => {
+    if (viewedRef.current === result.analysisId) return;
+    viewedRef.current = result.analysisId;
+    void TrackingManager.studio.resultView(flowType, itemId, true);
+  }, [flowType, itemId, result.analysisId]);
 
   const generatedUri = result.generatedImageUri;
   const imageUri = generatedUri ?? result.originalImageUri;
@@ -37,6 +50,7 @@ export function ImageResultView({ result, onBack }: Props) {
   const handleShare = async () => {
     try {
       await shareImage(imageUri);
+      void TrackingManager.studio.resultAction('share', flowType, itemId, true);
     } catch (e: unknown) {
       Alert.alert(
         'Error',
@@ -50,6 +64,7 @@ export function ImageResultView({ result, onBack }: Props) {
     setIsSaving(true);
     try {
       await saveImageToLibrary(imageUri);
+      void TrackingManager.studio.resultAction('save', flowType, itemId, true);
       showToast('Saved high-res photo to Library ✓');
     } catch (e: unknown) {
       Alert.alert(

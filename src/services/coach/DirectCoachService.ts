@@ -106,7 +106,8 @@ export class DirectCoachService {
     imageUri: string,
     mimeType: string,
     mode: CoachMode,
-    coachPreferences?: CoachPreferences
+    coachPreferences?: CoachPreferences,
+    signal?: AbortSignal
   ): Promise<string> {
     const prompt = this.getPromptForMode(mode, coachPreferences);
     logCoachPrompt({
@@ -115,6 +116,6 @@ export class DirectCoachService {
       coachPreferences,
       prompt
     });
-    return generateDirectCoachImage(imageUri, mimeType, mode, coachPreferences);
+    return generateDirectCoachImage(imageUri, mimeType, mode, coachPreferences, signal);
   }
 }

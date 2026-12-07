@@ -7,13 +7,21 @@ import {
 import mobileAds from 'react-native-google-mobile-ads';
 
 import { TrackingManager } from '../tracking/TrackingManager';
+import { AttTrackingStatus } from '../tracking/trackingTypes';
 import { AdsManager } from './AdsManager';
 
 let mobileAdsInitPromise: Promise<void> | null = null;
 let trackingRequestPromise: Promise<PermissionStatus> | null = null;
 
+function toAttTrackingStatus(status: PermissionStatus): AttTrackingStatus {
+  if (status === PermissionStatus.GRANTED) return 'authorized';
+  if (status === PermissionStatus.DENIED) return 'denied';
+  return 'not_determined';
+}
+
 export async function requestIdfaTrackingPermission(): Promise<PermissionStatus> {
   if (Platform.OS !== 'ios') {
+    void TrackingManager.identity.setUserProperties({ att_status: 'na_android' });
     return PermissionStatus.GRANTED;
   }
 
@@ -21,12 +29,18 @@ export async function requestIdfaTrackingPermission(): Promise<PermissionStatus>
     trackingRequestPromise = (async () => {
       const current = await getTrackingPermissionsAsync();
       if (current.status !== PermissionStatus.UNDETERMINED) {
-        void TrackingManager.ads.idfaStatus(current.status);
+        void TrackingManager.ads.attStatus(current.status);
+        void TrackingManager.identity.setUserProperties({
+          att_status: toAttTrackingStatus(current.status)
+        });
         return current.status;
       }
 
       const requested = await requestTrackingPermissionsAsync();
-      void TrackingManager.ads.idfaRequested(requested.status);
+      void TrackingManager.ads.attRequested(requested.status);
+      void TrackingManager.identity.setUserProperties({
+        att_status: toAttTrackingStatus(requested.status)
+      });
       return requested.status;
     })();
   }
@@ -37,6 +51,8 @@ export async function requestIdfaTrackingPermission(): Promise<PermissionStatus>
 export async function initializeGoogleMobileAds(): Promise<void> {
   if (Platform.OS === 'ios') {
     await requestIdfaTrackingPermission();
+  } else {
+    void TrackingManager.identity.setUserProperties({ att_status: 'na_android' });
   }
 
   if (!mobileAdsInitPromise) {

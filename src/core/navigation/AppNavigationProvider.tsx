@@ -22,7 +22,12 @@ import { Pose } from '../../models/pose';
 import { AdsManager } from '../../services/ads/AdsManager';
 import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary';
 import { getAiProcessingConsent, setAiProcessingConsent } from '../../services/storage/aiProcessingConsentStorage';
-import { TrackingManager } from '../../services/tracking/TrackingManager';
+import {
+  FlowEntrySource,
+  PaywallDismissMethod,
+  PaywallSource,
+  TrackingManager
+} from '../../services/tracking/TrackingManager';
 import { startTrackedCameraFlow, toTrackingFlowType } from '../../services/tracking/trackingFlow';
 import { getFreeCaptureLimit } from '../../services/user/usageLimits';
 import { UserManager } from '../../services/user/UserManager';
@@ -33,7 +38,6 @@ import {
   getRecipeFromResult
 } from './createFlowResult';
 import {
-  getCurrentRouteName,
   goBack,
   navigate,
   navigationRef,
@@ -46,8 +50,7 @@ import {
   CameraViewMode,
   LaunchPaywallSource,
   PoseBrowseSource,
-  RootStackParamList,
-  routeNameToTrackingScreen
+  RootStackParamList
 } from './navigationTypes';
 
 interface AppNavigationContextValue {
@@ -57,6 +60,8 @@ interface AppNavigationContextValue {
   menuOpen: boolean;
   paywallOpen: boolean;
   paywallType: PaywallType;
+  paywallSource: PaywallSource;
+  paywallTriggerItemId?: string;
   legalDocument: LegalDocument | null;
   cameraIntent: CameraIntent;
   cameraSource: CameraSource;
@@ -98,9 +103,9 @@ interface AppNavigationContextValue {
   openPoseCapturePreview: (photoUri: string) => void;
   finishPoseCapture: () => void;
   returnFromPoseBrowse: () => void;
-  openPaywall: (type?: PaywallType, source?: string) => void;
-  closePaywall: () => void;
-  openPaywallFromSettings: () => void;
+  openPaywall: (type?: PaywallType, source?: PaywallSource, triggerItemId?: string) => void;
+  closePaywall: (dismissMethod?: PaywallDismissMethod) => void;
+  openPaywallFromSettings: (source?: 'settings_banner' | 'settings_row') => void;
   openLegalFromSettings: (document: LegalDocument) => void;
   closeLegalDocument: () => void;
   closeMenu: () => void;
@@ -134,6 +139,8 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
   const [menuOpen, setMenuOpen] = useState(false);
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [paywallType, setPaywallType] = useState<PaywallType>('DirectStore');
+  const [paywallSource, setPaywallSource] = useState<PaywallSource>('unknown');
+  const [paywallTriggerItemId, setPaywallTriggerItemId] = useState<string | undefined>(undefined);
   const [legalDocument, setLegalDocument] = useState<LegalDocument | null>(null);
   const [imageViewerResult, setImageViewerResult] = useState<AnalysisResult | null>(null);
   const [cameraIntent, setCameraIntent] = useState<CameraIntent>({ type: 'coach' });
@@ -151,22 +158,40 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     void UserManager.refresh();
   }, [hydrateHistory]);
 
-  const openPaywall = useCallback((type: PaywallType = 'DirectStore', source?: string) => {
-    void TrackingManager.paywall.opened(source ?? routeNameToTrackingScreen(getCurrentRouteName()), type);
-    setPaywallType(type);
-    setPaywallOpen(true);
-  }, []);
+  const openPaywall = useCallback(
+    (type: PaywallType = 'DirectStore', source: PaywallSource = 'unknown', triggerItemId?: string) => {
+      setPaywallType(type);
+      setPaywallSource(source);
+      setPaywallTriggerItemId(triggerItemId);
+      setPaywallOpen(true);
+    },
+    []
+  );
 
   const ensureLibraryCaptureAllowed = useCallback(async (): Promise<boolean> => {
     await UserManager.ensureReady();
     if (!UserManager.canStartCapture()) {
+      const state = UserManager.getState();
       const limit = getFreeCaptureLimit();
+      void TrackingManager.gate.hit('capture_limit', 'home', undefined, state.freeCaptureCount);
       Alert.alert(
         'Unlock unlimited captures',
         `Free users can process up to ${limit} photos. Upgrade to ShotCoach PRO for unlimited studio access.`,
         [
-          { text: 'Not now', style: 'cancel' },
-          { text: 'Upgrade', onPress: () => openPaywall('DirectStore', 'capture_limit') }
+          {
+            text: 'Not now',
+            style: 'cancel',
+            onPress: () => {
+              void TrackingManager.gate.action('capture_limit', 'dismiss');
+            }
+          },
+          {
+            text: 'Upgrade',
+            onPress: () => {
+              void TrackingManager.gate.action('capture_limit', 'upgrade');
+              openPaywall('DirectStore', 'capture_limit_gallery');
+            }
+          }
         ]
       );
       return false;
@@ -182,7 +207,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     if (Platform.OS !== 'android') {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
-        void TrackingManager.flow.photoRejected('permission_denied');
+        void TrackingManager.studio.photoRejected('permission_denied');
         Alert.alert('Permission needed', 'Please allow photo library access to import an image.');
         return null;
       }
@@ -195,12 +220,13 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     });
 
     if (result.canceled || !result.assets?.[0]) {
+      void TrackingManager.studio.photoRejected('picker_cancelled');
       return null;
     }
 
     const asset = result.assets[0];
     if (asset.width < 512 || asset.height < 512) {
-      void TrackingManager.flow.photoRejected('too_small');
+      void TrackingManager.studio.photoRejected('too_small');
       Alert.alert('Image too small', 'Please choose a photo at least 512px wide and tall.');
       return null;
     }
@@ -214,20 +240,20 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       fileSize: asset.fileSize
     };
 
-    await UserManager.trackCaptureStarted();
-    void TrackingManager.flow.photoSelected('gallery');
+    void TrackingManager.studio.photoAcquired('gallery');
     useAnalysisStore.getState().setCurrentPhoto(picked);
     return picked;
   }, [ensureLibraryCaptureAllowed]);
 
   const goHome = useCallback(() => {
-    void TrackingManager.flow.abandon();
+    TrackingManager.studio.clearFlow();
     clearCurrent();
     setCoachReferenceUri(null);
     resetToHome();
   }, [clearCurrent]);
 
   const openHome = useCallback(() => {
+    TrackingManager.studio.clearFlow();
     setCoachReferenceUri(null);
     resetToHome();
   }, []);
@@ -235,7 +261,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
   const openAnalysisResult = useCallback(
     (result?: AnalysisResult, openedFromHistory = false) => {
       if (result) {
-        void TrackingManager.flow.analysisResultViewed(result.suggestions.length);
         setCurrentResult(result);
       }
       navigate('AnalysisResult', { openedFromHistory });
@@ -245,10 +270,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
 
   const openGeneratedResult = useCallback(
     (suggestionIndex: number, result?: AnalysisResult, openedFromHistory = false) => {
-      const activeResult = result ?? currentResult;
-      if (activeResult) {
-        void TrackingManager.flow.suggestionSelected(suggestionIndex, activeResult.suggestions.length);
-      }
       if (result) {
         setCurrentResult(result);
       }
@@ -258,11 +279,13 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
         canReturnToAnalysis: !openedFromHistory
       });
     },
-    [currentResult, setCurrentResult]
+    [setCurrentResult]
   );
 
   const openResultFromHistory = useCallback((result: AnalysisResult) => {
-    void TrackingManager.history.itemOpened(toTrackingFlowType(getFlowType(result)));
+    const rawId = result.sourceAnalysisId ?? result.analysisId;
+    const itemId = rawId.includes(':') ? rawId.split(':')[1] : undefined;
+    void TrackingManager.history.itemOpen(toTrackingFlowType(getFlowType(result)), itemId);
     setImageViewerResult(result);
     navigate('ImageViewer');
   }, []);
@@ -294,7 +317,8 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       setCameraIntent(intent);
       setCameraSource(source);
       setCameraViewMode('coach');
-      startTrackedCameraFlow(intent, source);
+      const entrySource: FlowEntrySource = source === 'recipeList' ? 'recipe_list' : 'home_hero';
+      startTrackedCameraFlow(intent, entrySource);
       navigateToCamera({
         intent,
         source,
@@ -307,8 +331,16 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
 
   const importPhotoToStudio = useCallback(
     async (initialToolId: PhotoAiToolId = 'ai_coach') => {
+      void TrackingManager.studio.startFlow(
+        initialToolId === 'ai_coach' ? 'ai_coach_critique' : 'darkroom_tool',
+        initialToolId === 'ai_coach' ? 'home_import' : 'home_darkroom',
+        initialToolId === 'ai_coach' ? undefined : initialToolId
+      );
       const picked = await pickGalleryPhoto();
-      if (!picked) return;
+      if (!picked) {
+        TrackingManager.studio.clearFlow();
+        return;
+      }
       useAnalysisStore.getState().setSelectedPhotoAiTool(initialToolId);
       setCameraIntent(
         initialToolId === 'ai_coach' ? { type: 'coach' } : { type: 'tool', toolId: initialToolId }
@@ -337,12 +369,13 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       };
 
       if (popToScreen('Camera', cameraParams, { merge: true })) {
+        startTrackedCameraFlow(cameraIntent, 'retake');
         return;
       }
 
       setCameraIntent(cameraIntent);
       setCameraSource(cameraSource);
-      startTrackedCameraFlow(cameraIntent, cameraSource);
+      startTrackedCameraFlow(cameraIntent, 'retake');
       navigate('Camera', cameraParams);
     },
     [cameraIntent, cameraSource, clearCurrent]
@@ -365,16 +398,27 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       return;
     }
 
+    if (!UserManager.canStartCapture()) {
+      void TrackingManager.gate.hit(
+        'capture_limit',
+        'photo_preview',
+        tool.id,
+        UserManager.getState().freeCaptureCount
+      );
+      openPaywall('DirectStore', 'capture_limit_gallery', tool.id);
+      return;
+    }
+
     setCurrentResult(createDirectToolResult(latestPhoto, tool, latestInstruction));
     navigate('GeneratedResult', {
       suggestionIndex: 0,
       openedFromHistory: false,
       canReturnToAnalysis: false
     });
-  }, [openHome, setCurrentResult]);
+  }, [openHome, openPaywall, setCurrentResult]);
 
   const openHistory = useCallback(() => {
-    void TrackingManager.history.opened();
+    void TrackingManager.history.open();
     navigate('History');
   }, []);
 
@@ -383,12 +427,12 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
   }, []);
 
   const openRecipeList = useCallback((source: 'home' = 'home') => {
-    void TrackingManager.flow.recipeListOpened(source);
+    void TrackingManager.studio.recipeListView(source);
     navigate('RecipeList', { source });
   }, []);
 
   const openRecipeDetail = useCallback((recipe: PhotoRecipe, source = 'recipe_list') => {
-    void TrackingManager.recipe.detailOpened(recipe.id, source);
+    void TrackingManager.studio.recipeDetailView(recipe.id, source);
     setSelectedRecipe(recipe);
     navigate('RecipeDetail', { recipeId: recipe.id });
   }, []);
@@ -396,13 +440,13 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
   const openCurrentRecipeDetail = useCallback(() => {
     const recipe = getRecipeFromResult(useAnalysisStore.getState().currentResult);
     if (!recipe) return;
+    void TrackingManager.studio.recipeDetailView(recipe.id, 'generated_result');
     setSelectedRecipe(recipe);
     navigate('RecipeDetail', { recipeId: recipe.id, returnToGeneratedResult: true });
   }, []);
 
   const startRecipeGeneration = useCallback(
     (recipe: PhotoRecipe) => {
-      void TrackingManager.flow.generationStarted({ recipe_id: recipe.id });
       const latestPhoto = useAnalysisStore.getState().currentPhoto;
       if (!latestPhoto) {
         openHome();
@@ -435,19 +479,19 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
             text: 'Cancel',
             style: 'cancel',
             onPress: () => {
-              void TrackingManager.consent.aiProcessingDeclined('photo_recipe');
+              void TrackingManager.studio.consentDecision('photo_recipe', 'declined');
             }
           },
           {
             text: 'Continue',
             onPress: () => {
-              void TrackingManager.consent.aiProcessingAccepted('photo_recipe');
+              void TrackingManager.studio.consentDecision('photo_recipe', 'accepted');
               void setAiProcessingConsent().then(() => startRecipeGeneration(recipe));
             }
           }
         ]
       );
-      void TrackingManager.consent.aiProcessingShown('photo_recipe');
+      void TrackingManager.studio.consentPrompt('photo_recipe');
     },
     [startRecipeGeneration]
   );
@@ -455,28 +499,37 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
   const importAndGenerateRecipe = useCallback(
     async (recipe: PhotoRecipe) => {
       if (!UserManager.canUseRecipe(recipe.id)) {
-        openPaywall('Store', 'recipe_detail');
+        void TrackingManager.gate.hit('locked_recipe', 'recipe_detail', recipe.id);
+        openPaywall('Store', 'locked_recipe', recipe.id);
         return;
       }
+      void TrackingManager.studio.startFlow('photo_recipe', 'recipe_detail', recipe.id);
       const existingPhoto = useAnalysisStore.getState().currentPhoto;
       if (existingPhoto) {
+        if (!(await ensureLibraryCaptureAllowed())) {
+          TrackingManager.studio.clearFlow();
+          return;
+        }
         await generateRecipe(recipe);
         return;
       }
       const picked = await pickGalleryPhoto();
-      if (!picked) return;
+      if (!picked) {
+        TrackingManager.studio.clearFlow();
+        return;
+      }
       await generateRecipe(recipe);
     },
-    [generateRecipe, openPaywall, pickGalleryPhoto]
+    [ensureLibraryCaptureAllowed, generateRecipe, openPaywall, pickGalleryPhoto]
   );
 
   const handleSelectRecipeFromList = useCallback(
     (recipe: PhotoRecipe) => {
       if (!UserManager.canUseRecipe(recipe.id)) {
-        openPaywall('Store', 'recipe_list');
+        void TrackingManager.gate.hit('locked_recipe', 'recipe_list', recipe.id);
+        openPaywall('Store', 'locked_recipe', recipe.id);
         return;
       }
-      void TrackingManager.flow.recipeSelected(recipe.id, 'recipe_list');
       clearCurrent();
       openCamera({ type: 'recipe', recipeId: recipe.id }, 'recipeList');
     },
@@ -552,7 +605,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
   const openPoseCollection = useCallback((source: 'home' | 'collection' = 'home') => {
     setInitialCollectionPoseId(null);
     setPoseBrowseSource(source);
-    void TrackingManager.pose.collectionOpened(source);
+    void TrackingManager.studio.poseCollectionView(source);
     navigate('PoseCollection', { source });
   }, []);
 
@@ -564,9 +617,10 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
         return;
       }
       if (tab === 'poses') {
+        TrackingManager.studio.clearFlow();
         setInitialCollectionPoseId(null);
         setPoseBrowseSource('home');
-        void TrackingManager.pose.collectionOpened('home');
+        void TrackingManager.studio.poseCollectionView('home');
         navigationRef.reset({
           index: 1,
           routes: [{ name: 'Home' }, { name: 'PoseCollection', params: { source: 'home' } }]
@@ -574,7 +628,8 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
         return;
       }
       if (tab === 'films') {
-        void TrackingManager.flow.recipeListOpened('home');
+        TrackingManager.studio.clearFlow();
+        void TrackingManager.studio.recipeListView('home');
         navigationRef.reset({
           index: 1,
           routes: [{ name: 'Home' }, { name: 'RecipeList', params: { source: 'home' } }]
@@ -582,7 +637,8 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
         return;
       }
       if (tab === 'saved') {
-        void TrackingManager.history.opened();
+        TrackingManager.studio.clearFlow();
+        void TrackingManager.history.open();
         navigationRef.reset({
           index: 1,
           routes: [{ name: 'Home' }, { name: 'History' }]
@@ -650,8 +706,12 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     setCameraIntent({ type: 'coach' });
     setCameraSource('home');
     setCameraViewMode('pose');
-    void TrackingManager.pose.cameraOpened(pose.id, source);
-    void TrackingManager.screen.view('poseCamera');
+    void TrackingManager.studio.startFlow(
+      'pose_guide',
+      source === 'home' ? 'home_pose' : 'pose_collection',
+      pose.id
+    );
+    void TrackingManager.screen.view('camera_pose');
     navigateToCamera({
       intent: { type: 'coach' },
       source: 'home',
@@ -672,16 +732,16 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     }
     setSelectedPose(fallbackPose);
     setCameraViewMode('pose');
-    void TrackingManager.pose.cameraOpened(fallbackPose.id, 'home');
-    void TrackingManager.screen.view('poseCamera');
+    void TrackingManager.studio.startFlow('pose_guide', 'camera_switch', fallbackPose.id);
+    void TrackingManager.screen.view('camera_pose');
   }, [openPoseCollection, selectedPose]);
 
   const switchPoseToCoachCamera = useCallback(() => {
     setCameraIntent({ type: 'coach' });
     setCameraSource('home');
     setCameraViewMode('coach');
-    startTrackedCameraFlow({ type: 'coach' }, 'home');
-    void TrackingManager.screen.view('camera');
+    startTrackedCameraFlow({ type: 'coach' }, 'camera_switch');
+    void TrackingManager.screen.view('camera_coach');
   }, []);
 
   const openFeaturedPose = useCallback(
@@ -693,21 +753,18 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
 
   const openPoseCapturePreview = useCallback(
     (photoUri: string) => {
-      if (selectedPose) {
-        void TrackingManager.pose.captured(selectedPose.id);
-      }
+      void TrackingManager.studio.photoAcquired('camera', {
+        flowType: 'pose_guide',
+        itemId: selectedPose?.id
+      });
       navigate('PoseCapturePreview', { photoUri });
     },
     [selectedPose]
   );
 
   const finishPoseCapture = useCallback(() => {
-    if (selectedPose) {
-      void TrackingManager.pose.previewUsed(selectedPose.id);
-    }
-    void TrackingManager.flow.end('completed');
     returnFromPoseBrowse();
-  }, [returnFromPoseBrowse, selectedPose]);
+  }, [returnFromPoseBrowse]);
 
   useEffect(() => {
     if (!launchPaywallSource) {
@@ -727,15 +784,18 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     };
   }, [launchPaywallSource, openPaywall]);
 
-  const closePaywall = useCallback(() => {
-    void TrackingManager.paywall.dismissed(routeNameToTrackingScreen(getCurrentRouteName()));
+  const closePaywall = useCallback((dismissMethod: PaywallDismissMethod = 'system_back') => {
+    void TrackingManager.paywall.dismiss(dismissMethod);
     setPaywallOpen(false);
     void UserManager.refresh();
   }, []);
 
-  const openPaywallFromSettings = useCallback(() => {
-    openPaywall('Store', 'settings');
-  }, [openPaywall]);
+  const openPaywallFromSettings = useCallback(
+    (source: 'settings_banner' | 'settings_row' = 'settings_row') => {
+      openPaywall('Store', source);
+    },
+    [openPaywall]
+  );
 
   const openLegalFromSettings = useCallback((document: LegalDocument) => {
     setLegalDocument(document);
@@ -761,6 +821,8 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       menuOpen,
       paywallOpen,
       paywallType,
+      paywallSource,
+      paywallTriggerItemId,
       legalDocument,
       cameraIntent,
       cameraSource,
@@ -817,6 +879,8 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       menuOpen,
       paywallOpen,
       paywallType,
+      paywallSource,
+      paywallTriggerItemId,
       legalDocument,
       cameraIntent,
       cameraSource,

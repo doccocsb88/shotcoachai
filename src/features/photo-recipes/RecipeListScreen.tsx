@@ -12,6 +12,7 @@ import { SubHeader } from '../../components/v3/SubHeader';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { PhotoRecipe } from '../../models/photoRecipe';
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
+import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { RecipeCard } from './components/RecipeCard';
 
@@ -78,7 +79,10 @@ export function RecipeListScreen({
                   key={tab.id}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: active }}
-                  onPress={() => setActiveCat(tab.id)}
+                  onPress={() => {
+                    setActiveCat(tab.id);
+                    void TrackingManager.studio.recipeFilter(tab.id);
+                  }}
                   style={({ pressed }) => [
                     styles.filterPill,
                     active

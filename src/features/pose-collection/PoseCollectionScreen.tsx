@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Pressable,
@@ -15,6 +15,7 @@ import { FloatingBottomDock, type V3DockTab } from '../../components/v3/Floating
 import { SubHeader } from '../../components/v3/SubHeader';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { Pose } from '../../models/pose';
+import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { CollectionCard } from './components/CollectionCard';
 import { PoseSearchResultCard } from './components/PoseSearchResultCard';
 import {
@@ -64,6 +65,19 @@ export function PoseCollectionScreen({
     () => searchGlobalPoses(searchText, selectedKind),
     [searchText, selectedKind]
   );
+
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    const trimmed = searchText.trim();
+    if (!trimmed) return;
+    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    searchTimerRef.current = setTimeout(() => {
+      void TrackingManager.studio.poseSearch(globalPoseResults.length);
+    }, 600);
+    return () => {
+      if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    };
+  }, [globalPoseResults.length, searchText]);
 
   const filteredCollections = useMemo(() => {
     const normalizedSearch = searchText.trim().toLowerCase();
@@ -126,7 +140,10 @@ export function PoseCollectionScreen({
                 key={filter.id}
                 accessibilityRole="tab"
                 accessibilityState={{ selected }}
-                onPress={() => setSelectedKind(filter.id)}
+                onPress={() => {
+                  setSelectedKind(filter.id);
+                  void TrackingManager.studio.poseFilter('kind', filter.id);
+                }}
                 style={({ pressed }) => [
                   styles.filterPill,
                   selected

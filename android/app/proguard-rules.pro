@@ -14,6 +14,8 @@
 # Keep custom React Native bridge modules in this app
 -keep class co.q7labs.shotcoachai.AppIconModule { *; }
 -keep class co.q7labs.shotcoachai.AppIconPackage { *; }
+-keep class co.q7labs.shotcoachai.PurchaseModule { *; }
+-keep class co.q7labs.shotcoachai.PurchasePackage { *; }
 
 # Keep Expo modules & React Native JNI/Hermes entrypoints
 -keep class expo.modules.** { *; }

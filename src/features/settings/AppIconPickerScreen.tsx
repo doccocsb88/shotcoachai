@@ -89,7 +89,10 @@ export function AppIconPickerScreen({
       <SubHeader
         title="App Icon"
         subtitle="HOME SCREEN IDENTITY"
-        onBack={onBack}
+        onBack={() => {
+          void TrackingManager.screen.view('settings');
+          onBack();
+        }}
         backDisabled={switchingId !== null}
       />
 

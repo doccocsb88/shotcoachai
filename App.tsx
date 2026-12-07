@@ -13,13 +13,14 @@ import { OnboardingScreen } from './src/features/onboarding/OnboardingScreen';
 import { PaywallScreen } from './src/features/paywall/PaywallScreen';
 import { prepareAdsTrackingForOnboarding } from './src/services/ads/mobileAds';
 import { FirebaseSession } from './src/services/firebase/firebaseSession';
+import { PurchaseService } from './src/services/purchase/PurchaseService';
 import { clearAiProcessingConsent } from './src/services/storage/aiProcessingConsentStorage';
 import {
   clearOnboardingComplete,
   getOnboardingComplete,
   setOnboardingComplete
 } from './src/services/storage/onboardingStorage';
-import { TrackingManager } from './src/services/tracking/TrackingManager';
+import { PaywallDismissMethod, TrackingManager } from './src/services/tracking/TrackingManager';
 import { UserManager } from './src/services/user/UserManager';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {
@@ -81,10 +82,19 @@ function AppRootShell() {
   }, [hideNativeSplash, tryHideNativeSplash]);
 
   useEffect(() => {
+    if (gate === 'loading') {
+      void TrackingManager.screen.view('splash');
+    } else if (gate === 'onboarding') {
+      void TrackingManager.screen.view('onboarding');
+    } else if (gate === 'onboarding_paywall') {
+      void TrackingManager.screen.view('paywall');
+    }
+  }, [gate]);
+
+  useEffect(() => {
     let cancelled = false;
 
     const run = async () => {
-      void TrackingManager.app.open();
       void useStudioThemeStore.getState().hydrateStudioPrefs();
       await new Promise<void>(resolve => {
         setTimeout(resolve, 1050);
@@ -102,8 +112,18 @@ function AppRootShell() {
           })
         ]);
         if (!cancelled) {
+          const accessState = UserManager.getState();
+          void TrackingManager.identity.setUserProperties({
+            onboarding_status: onboardingComplete ? 'completed' : 'not_started'
+          });
+          void TrackingManager.session.ready({
+            onboardingDone: onboardingComplete,
+            isPremium: accessState.isPremium,
+            billingReady: PurchaseService.isAvailable,
+            freeCapturesUsed: accessState.freeCaptureCount
+          });
           if (onboardingComplete) {
-            setLaunchPaywallSource(UserManager.getState().isPremium ? null : 'app_open');
+            setLaunchPaywallSource(accessState.isPremium ? null : 'app_open');
             void prepareAdsTrackingForOnboarding();
             setGate('main');
           } else {
@@ -112,6 +132,9 @@ function AppRootShell() {
         }
       } catch {
         if (!cancelled) {
+          void TrackingManager.identity.setUserProperties({
+            onboarding_status: 'not_started'
+          });
           setGate('onboarding');
         }
       }
@@ -123,26 +146,39 @@ function AppRootShell() {
     };
   }, []);
 
-  const handleOnboardingDone = useCallback(async () => {
-    if (!onboardingCompletedRef.current) {
-      onboardingCompletedRef.current = true;
-      void TrackingManager.onboarding.completed();
-      await setOnboardingComplete();
-      await prepareAdsTrackingForOnboarding();
-    }
+  const handleOnboardingDone = useCallback(
+    async (
+      reason: 'completed' | 'skipped' = 'completed',
+      meta?: { stepsViewedCount: number; durationSec: number }
+    ) => {
+      if (!onboardingCompletedRef.current) {
+        onboardingCompletedRef.current = true;
+        if (reason === 'skipped') {
+          void TrackingManager.identity.setUserProperties({ onboarding_status: 'skipped' });
+        } else {
+          void TrackingManager.onboarding.complete(
+            meta?.stepsViewedCount ?? 3,
+            meta?.durationSec ?? 0
+          );
+        }
+        await setOnboardingComplete();
+        await prepareAdsTrackingForOnboarding();
+      }
 
-    if (UserManager.getState().isPremium) {
+      if (UserManager.getState().isPremium) {
+        setLaunchPaywallSource(null);
+        setGate('main');
+        return;
+      }
+
       setLaunchPaywallSource(null);
-      setGate('main');
-      return;
-    }
+      setGate('onboarding_paywall');
+    },
+    []
+  );
 
-    void TrackingManager.paywall.opened('onboarding', 'DirectStore');
-    setLaunchPaywallSource(null);
-    setGate('onboarding_paywall');
-  }, []);
-
-  const handleOnboardingPaywallDone = useCallback(() => {
+  const handleOnboardingPaywallDone = useCallback((dismissMethod?: PaywallDismissMethod) => {
+    void TrackingManager.paywall.dismiss(dismissMethod ?? 'close_x');
     setLaunchPaywallSource(null);
     setGate('main');
     void UserManager.refresh();
@@ -151,6 +187,7 @@ function AppRootShell() {
   const handleResetFlow = useCallback(async () => {
     await Promise.all([clearOnboardingComplete(), clearAiProcessingConsent()]);
     onboardingCompletedRef.current = false;
+    void TrackingManager.identity.setUserProperties({ onboarding_status: 'not_started' });
     setLaunchPaywallSource(null);
     setGate('onboarding');
   }, []);
@@ -163,6 +200,7 @@ function AppRootShell() {
       ) : gate === 'onboarding_paywall' ? (
         <PaywallScreen
           paywallType="DirectStore"
+          paywallSource="onboarding"
           source="onboarding"
           onBack={handleOnboardingPaywallDone}
         />

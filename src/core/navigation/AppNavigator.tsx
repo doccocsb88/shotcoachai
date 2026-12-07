@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 import { NavigationContainer, type NavigationState } from '@react-navigation/native';
 import { enableScreens } from 'react-native-screens';
@@ -11,23 +11,55 @@ import { useV3Theme } from '../store/studioThemeStore';
 import { AppNavigationProvider, useAppNavigation } from './AppNavigationProvider';
 import { navigationRef } from './navigationRef';
 import { RootStackNavigator } from './RootStackNavigator';
-import { routeNameToTrackingScreen, type LaunchPaywallSource, type RootStackParamList } from './navigationTypes';
+import {
+  routeNameToTrackingScreen,
+  type LaunchPaywallSource,
+  type RootStackParamList
+} from './navigationTypes';
 
 enableScreens();
 
-function getActiveRouteName(state: NavigationState | undefined): keyof RootStackParamList {
+function getActiveRoute(
+  state: NavigationState | undefined
+): { name: keyof RootStackParamList; params?: unknown } {
   if (!state) {
-    return 'Home';
+    return { name: 'Home' };
   }
   const route = state.routes[state.index];
   if (route.state) {
-    return getActiveRouteName(route.state as NavigationState);
+    return getActiveRoute(route.state as NavigationState);
   }
-  return route.name as keyof RootStackParamList;
+  return {
+    name: route.name as keyof RootStackParamList,
+    params: route.params
+  };
 }
 
 function NavigationOverlays({ onResetFlow }: { onResetFlow?: () => void | Promise<void> }) {
   const navigation = useAppNavigation();
+
+  useEffect(() => {
+    if (navigation.paywallOpen) {
+      void TrackingManager.screen.view('paywall');
+      return;
+    }
+    if (navigation.legalDocument !== null) {
+      void TrackingManager.screen.view('legal_webview');
+      return;
+    }
+    if (navigation.menuOpen) {
+      void TrackingManager.screen.view('settings');
+      return;
+    }
+    if (navigationRef.isReady()) {
+      const route = navigationRef.getCurrentRoute();
+      if (route) {
+        void TrackingManager.screen.view(
+          routeNameToTrackingScreen(route.name as keyof RootStackParamList, route.params)
+        );
+      }
+    }
+  }, [navigation.legalDocument, navigation.menuOpen, navigation.paywallOpen]);
 
   return (
     <>
@@ -47,11 +79,16 @@ function NavigationOverlays({ onResetFlow }: { onResetFlow?: () => void | Promis
         <Modal
           animationType="slide"
           visible={navigation.menuOpen && navigation.paywallOpen}
-          onRequestClose={navigation.closePaywall}
+          onRequestClose={() => navigation.closePaywall('system_back')}
           statusBarTranslucent
           transparent
         >
-          <PaywallScreen onBack={navigation.closePaywall} paywallType={navigation.paywallType} />
+          <PaywallScreen
+            onBack={navigation.closePaywall}
+            paywallType={navigation.paywallType}
+            paywallSource={navigation.paywallSource}
+            triggerItemId={navigation.paywallTriggerItemId}
+          />
         </Modal>
       </SettingView>
       <AppWebView
@@ -63,11 +100,16 @@ function NavigationOverlays({ onResetFlow }: { onResetFlow?: () => void | Promis
       <Modal
         animationType="slide"
         visible={navigation.paywallOpen && !navigation.menuOpen}
-        onRequestClose={navigation.closePaywall}
+        onRequestClose={() => navigation.closePaywall('system_back')}
         statusBarTranslucent
         transparent
       >
-        <PaywallScreen onBack={navigation.closePaywall} paywallType={navigation.paywallType} />
+        <PaywallScreen
+          onBack={navigation.closePaywall}
+          paywallType={navigation.paywallType}
+          paywallSource={navigation.paywallSource}
+          triggerItemId={navigation.paywallTriggerItemId}
+        />
       </Modal>
     </>
   );
@@ -100,17 +142,18 @@ export function AppNavigator({
   onResetFlow?: () => void | Promise<void>;
 }) {
   const handleStateChange = useCallback((state: NavigationState | undefined) => {
-    const routeName = getActiveRouteName(state);
-    void TrackingManager.screen.view(routeNameToTrackingScreen(routeName));
-    console.log('[ShotCoach][Navigator][screen-changed]', { routeName });
+    const active = getActiveRoute(state);
+    void TrackingManager.screen.view(routeNameToTrackingScreen(active.name, active.params));
+    console.log('[ShotCoach][Navigator][screen-changed]', { routeName: active.name });
   }, []);
 
   const handleReady = useCallback(() => {
     if (!navigationRef.isReady()) {
       return;
     }
-    const routeName = navigationRef.getCurrentRoute()?.name as keyof RootStackParamList;
-    void TrackingManager.screen.view(routeNameToTrackingScreen(routeName ?? 'Home'));
+    const route = navigationRef.getCurrentRoute();
+    const routeName = (route?.name as keyof RootStackParamList | undefined) ?? 'Home';
+    void TrackingManager.screen.view(routeNameToTrackingScreen(routeName, route?.params));
   }, []);
 
   return (

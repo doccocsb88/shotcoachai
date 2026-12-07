@@ -33,8 +33,12 @@ import {
   PurchaseService,
   purchaseProductIds
 } from '../../services/purchase/PurchaseService';
-import { PurchaseTracking } from '../../services/tracking/purchaseTracking';
-import { TrackingManager } from '../../services/tracking/TrackingManager';
+import { getTrialDays, isTrialProduct } from '../../services/tracking/trackingCommerce';
+import {
+  PaywallDismissMethod,
+  PaywallSource,
+  TrackingManager
+} from '../../services/tracking/TrackingManager';
 import { PRODUCTION_FREE_CAPTURE_LIMIT } from '../../services/user/usageLimits';
 import { UserManager } from '../../services/user/UserManager';
 import { PAYWALL_HERO_SLIDES } from '../onboarding/onboardingData';
@@ -47,8 +51,10 @@ type LegalDocument = {
 };
 
 interface Props {
-  onBack: () => void;
+  onBack: (dismissMethod?: PaywallDismissMethod) => void;
   paywallType: PaywallType;
+  paywallSource?: PaywallSource;
+  triggerItemId?: string;
   source?: 'onboarding' | 'default';
   onStepBack?: () => void;
 }
@@ -95,6 +101,8 @@ const defaultProductId: PurchaseProductId = 'co.q7labs.shotcoachai.monthlytrial1
 export function PaywallScreen({
   onBack,
   paywallType,
+  paywallSource,
+  triggerItemId,
   source = 'default',
   onStepBack
 }: Props) {
@@ -153,8 +161,8 @@ export function PaywallScreen({
       });
       setHeroSlideIndex(nextIdx);
       const slide = PAYWALL_HERO_SLIDES[nextIdx];
-      if (slide) {
-        void TrackingManager.paywall.heroSlideViewed(nextIdx, slide.tag);
+      if (slide && !fromAuto) {
+        void TrackingManager.paywall.heroSlideInteract(nextIdx, slide.tag);
       }
       if (!fromAuto) {
         startSlideProgress();
@@ -186,29 +194,24 @@ export function PaywallScreen({
         animated: true
       });
       setHeroSlideIndex(nextIdx);
-      const slide = PAYWALL_HERO_SLIDES[nextIdx];
-      if (slide) {
-        void TrackingManager.paywall.heroSlideViewed(nextIdx, slide.tag);
-      }
       startSlideProgress();
     }, HERO_SLIDE_INTERVAL_MS);
   }, [heroInnerWidth, startSlideProgress]);
 
   useEffect(() => {
     let mounted = true;
+    const resolvedSource: PaywallSource =
+      paywallSource ?? (source === 'onboarding' ? 'onboarding' : 'unknown');
 
     if (!impressionTrackedRef.current) {
       impressionTrackedRef.current = true;
-      void PurchaseTracking.paywallImpression();
-      const firstSlide = PAYWALL_HERO_SLIDES[0];
-      if (firstSlide) {
-        void TrackingManager.paywall.heroSlideViewed(0, firstSlide.tag);
-      }
+      void TrackingManager.paywall.view(resolvedSource, paywallType, triggerItemId);
     }
 
+    const loadStartMs = Date.now();
     PurchaseService.getProducts()
       .then(storeProducts => {
-        void PurchaseTracking.productsLoaded(storeProducts);
+        void TrackingManager.paywall.productsLoaded(storeProducts, Date.now() - loadStartMs);
         if (mounted) {
           setProducts(storeProducts);
           setProductsLoaded(true);
@@ -216,13 +219,13 @@ export function PaywallScreen({
             storeProducts.length === 0
               ? Platform.OS === 'ios'
                 ? 'No StoreKit products were returned. Run from Xcode with Shot Coach AI.storekit enabled to test local purchases.'
-                : 'In-app purchases are not yet available on this platform.'
+                : 'No Google Play products were returned. Check Play Console subscription/in-app setup and test track.'
               : null
           );
         }
       })
       .catch(error => {
-        void PurchaseTracking.productsLoadFailed(error);
+        void TrackingManager.paywall.productsFailed(error, Date.now() - loadStartMs);
         if (mounted) {
           setProductsLoaded(true);
           setStoreUnavailableMessage(
@@ -234,7 +237,7 @@ export function PaywallScreen({
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [paywallSource, paywallType, source, triggerItemId]);
 
   useEffect(() => {
     heroScrollRef.current?.scrollTo({
@@ -283,34 +286,52 @@ export function PaywallScreen({
   const processing = busyProductId !== null || restoring;
   const showFreeDismiss = source === 'onboarding' || !UserManager.getState().isPremium;
 
-  const purchasePlan = async (plan: DisplayPlan, purchaseSource: 'plan_card' | 'primary_cta') => {
+  const purchasePlan = async (plan: DisplayPlan) => {
     setSelectedProductId(plan.product.id);
-    void PurchaseTracking.itemSelected(plan.product, purchaseSource);
     setBusyProductId(plan.product.id);
     try {
-      void PurchaseTracking.purchaseStarted(plan.product, purchaseSource);
+      void TrackingManager.paywall.checkoutStart(plan.product);
       const result = await PurchaseService.purchase(plan.product.id);
 
       if (result.status === 'purchased') {
-        void PurchaseTracking.purchaseCompleted(plan.product, result);
-        await UserManager.markPremiumActive();
+        await TrackingManager.paywall.purchaseCompleted(plan.product, result);
+        await UserManager.markPremiumActive(plan.product.id, result.transaction);
         showToast('ShotCoach PRO Unlocked ✓');
         if (paywallType === 'DirectStore') {
           onBack();
           return;
         }
         Alert.alert('Purchase complete', 'ShotCoach Pro is unlocked on this device.');
+      } else if (result.status === 'already_owned') {
+        void TrackingManager.paywall.purchaseFailed(
+          plan.product.id,
+          result.billingCode ?? 'ITEM_ALREADY_OWNED',
+          'purchase'
+        );
+        await UserManager.refresh();
+        showToast('ShotCoach PRO Unlocked ✓');
+        if (paywallType === 'DirectStore') {
+          onBack();
+          return;
+        }
+        Alert.alert('Subscription active', 'Your ShotCoach Pro purchase is already active.');
       } else if (result.status === 'pending') {
-        void PurchaseTracking.purchaseResolved(plan.product, result);
+        await TrackingManager.paywall.purchasePending(plan.product, result.transaction?.id);
         Alert.alert(
           'Purchase pending',
           'The purchase is waiting for approval or payment completion.'
         );
+      } else if (result.status === 'cancelled') {
+        void TrackingManager.paywall.purchaseCancelled(plan.product, result.billingCode);
       } else {
-        void PurchaseTracking.purchaseResolved(plan.product, result);
+        void TrackingManager.paywall.purchaseFailed(
+          plan.product.id,
+          result.billingCode ?? 'UNKNOWN',
+          'purchase'
+        );
       }
     } catch (error) {
-      void PurchaseTracking.purchaseFailed(plan.product.id, error);
+      void TrackingManager.paywall.purchaseFailed(plan.product.id, error);
       Alert.alert(
         'Purchase failed',
         toSafeActionMessage(error, 'Could not complete purchase. Please try again.')
@@ -321,31 +342,35 @@ export function PaywallScreen({
   };
 
   const handleRestore = async () => {
-    void PurchaseTracking.restoreStarted();
+    void TrackingManager.paywall.restoreStart();
     setRestoring(true);
     try {
       const result = await PurchaseService.restore();
-      void PurchaseTracking.restoreCompleted(result);
       if (result.activeEntitlements.length > 0) {
-        await UserManager.markPremiumActive();
+        await UserManager.refresh();
+        void TrackingManager.paywall.restoreResult('restored', {
+          entitlementCount: result.activeEntitlements.length,
+          activePlanId: UserManager.getState().activePlanId
+        });
         showToast('Purchases restored ✓');
         if (paywallType === 'DirectStore') {
           Alert.alert(
             'Purchases restored',
             'Your active ShotCoach Pro purchase is restored.',
-            [{ text: 'Continue', onPress: onBack }]
+            [{ text: 'Continue', onPress: () => onBack() }]
           );
         } else {
           Alert.alert('Purchases restored', 'Your active ShotCoach Pro purchase is restored.');
         }
       } else {
+        void TrackingManager.paywall.restoreResult('empty', { entitlementCount: 0 });
         Alert.alert(
           'No purchases found',
           'No active ShotCoach Pro purchase was found for this account.'
         );
       }
     } catch (error) {
-      void PurchaseTracking.restoreFailed(error);
+      void TrackingManager.paywall.restoreResult('failed', { error });
       Alert.alert(
         'Restore failed',
         toSafeActionMessage(error, 'Could not restore purchases. Please try again.')
@@ -355,9 +380,11 @@ export function PaywallScreen({
     }
   };
 
+  const selectedHasTrial = selectedPlan ? isTrialProduct(selectedPlan.product) : false;
+  const selectedTrialDays = selectedPlan ? getTrialDays(selectedPlan.product) : 0;
   const ctaTitle =
-    selectedProductId === 'co.q7labs.shotcoachai.monthlytrial1'
-      ? 'Start 3-Day Free Trial'
+    selectedHasTrial && selectedTrialDays > 0
+      ? `Start ${selectedTrialDays}-Day Free Trial`
       : 'Continue with Selected Plan';
 
   const activeProgressWidth = activeSlideAnim.interpolate({
@@ -417,8 +444,7 @@ export function PaywallScreen({
           accessibilityLabel="Close Paywall"
           accessibilityRole="button"
           onPress={() => {
-            void PurchaseTracking.dismissed('close_button');
-            onBack();
+            onBack('close_x');
           }}
           style={({ pressed }) => [
             styles.closeButton,
@@ -471,7 +497,7 @@ export function PaywallScreen({
                   setHeroSlideIndex(nextIdx);
                   const slide = PAYWALL_HERO_SLIDES[nextIdx];
                   if (slide) {
-                    void TrackingManager.paywall.heroSlideViewed(nextIdx, slide.tag);
+                    void TrackingManager.paywall.heroSlideInteract(nextIdx, slide.tag);
                   }
                 }
                 startAutoplay();
@@ -598,10 +624,12 @@ export function PaywallScreen({
             >
               <ActivityIndicator color={tokens.accent} size="small" />
               <Text style={[styles.statusTitle, { color: tokens.text }]}>
-                Loading StoreKit plans…
+                {Platform.OS === 'ios' ? 'Loading StoreKit plans…' : 'Loading Google Play plans…'}
               </Text>
               <Text style={[styles.statusBody, { color: tokens.muted }]}>
-                Fetching live localized pricing from the App Store.
+                {Platform.OS === 'ios'
+                  ? 'Fetching live localized pricing from the App Store.'
+                  : 'Fetching live localized pricing from Google Play.'}
               </Text>
             </View>
           ) : displayPlans.length === 0 ? (
@@ -620,7 +648,7 @@ export function PaywallScreen({
               </Text>
               <Text style={[styles.statusBody, { color: tokens.muted }]}>
                 {storeUnavailableMessage ??
-                  `StoreKit did not return configured products: ${purchaseProductIds.join(', ')}`}
+                  `Store did not return configured products: ${purchaseProductIds.join(', ')}`}
               </Text>
             </View>
           ) : (
@@ -633,8 +661,10 @@ export function PaywallScreen({
                   accessibilityState={{ checked: selected }}
                   disabled={processing}
                   onPress={() => {
-                    setSelectedProductId(plan.product.id);
-                    void PurchaseTracking.itemSelected(plan.product, 'plan_card');
+                    if (plan.product.id !== selectedProductId) {
+                      setSelectedProductId(plan.product.id);
+                      void TrackingManager.paywall.planSelected(plan.product);
+                    }
                   }}
                   style={({ pressed }) => [
                     styles.planCard,
@@ -703,7 +733,7 @@ export function PaywallScreen({
             loading={processing && !restoring}
             onPress={() => {
               if (selectedPlan) {
-                void purchasePlan(selectedPlan, 'primary_cta');
+                void purchasePlan(selectedPlan);
               }
             }}
           />
@@ -713,8 +743,7 @@ export function PaywallScreen({
               accessibilityRole="button"
               disabled={processing}
               onPress={() => {
-                void PurchaseTracking.dismissed('continue_free');
-                onBack();
+                onBack('continue_free');
               }}
               style={({ pressed }) => [styles.freeDismissBtn, pressed && styles.pressed]}
             >
