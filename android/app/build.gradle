@@ -82,12 +82,26 @@ def enableProguardInReleaseBuilds = (findProperty('android.enableProguardInRelea
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
 def explicitVersionCode = findProperty('VERSION_CODE')?.toInteger()
-def computedVersionCode = explicitVersionCode ?: 14
+def computedVersionCode = explicitVersionCode ?: 15
 
-def signingStoreFilePath = System.getenv('SIGNING_KEY_STORE_FILE') ?: findProperty('SIGNING_KEY_STORE_FILE')
-def signingStorePassword = System.getenv('SIGNING_STORE_PASSWORD') ?: findProperty('SIGNING_STORE_PASSWORD')
-def signingKeyAlias = System.getenv('SIGNING_KEY_ALIAS') ?: findProperty('SIGNING_KEY_ALIAS')
-def signingKeyPassword = System.getenv('SIGNING_KEY_PASSWORD') ?: findProperty('SIGNING_KEY_PASSWORD')
+def localSigningProps = new Properties()
+def localSigningFile = file('../keys/signing.env')
+if (localSigningFile.exists()) {
+    localSigningFile.withInputStream { localSigningProps.load(it) }
+}
+def readSigningProp = { String key ->
+    def raw = System.getenv(key) ?: findProperty(key) ?: localSigningProps.getProperty(key)
+    if (raw == null) return null
+    def trimmed = raw.toString().trim()
+    if ((trimmed.startsWith('"') && trimmed.endsWith('"')) || (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
+        return trimmed.substring(1, trimmed.length() - 1)
+    }
+    return trimmed
+}
+def signingStoreFilePath = readSigningProp('SIGNING_KEY_STORE_FILE')
+def signingStorePassword = readSigningProp('SIGNING_STORE_PASSWORD')
+def signingKeyAlias = readSigningProp('SIGNING_KEY_ALIAS')
+def signingKeyPassword = readSigningProp('SIGNING_KEY_PASSWORD')
 def hasReleaseSigning = [
     signingStoreFilePath,
     signingStorePassword,

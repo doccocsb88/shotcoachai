@@ -25,3 +25,5 @@ releases/
 ios/Pods/
 ios/build/
 design-demos/
+android/keys/
+signing.env
