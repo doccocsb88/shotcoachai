@@ -27,3 +27,6 @@ ios/build/
 design-demos/
 android/keys/
 signing.env
+demos/
+screenshots/
+scripts/export-store-screenshots.py
