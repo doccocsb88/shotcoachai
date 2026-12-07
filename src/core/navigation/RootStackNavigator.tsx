@@ -9,7 +9,6 @@ import { PhotoPreviewScreen } from '../../features/photo-preview/PhotoPreviewScr
 import { RecipeDetailScreen } from '../../features/photo-recipes/RecipeDetailScreen';
 import { RecipeListScreen } from '../../features/photo-recipes/RecipeListScreen';
 import { PoseAssistScreen } from '../../features/pose-assist/PoseAssistScreen';
-import { PoseCameraScreen } from '../../features/pose-collection/PoseCameraScreen';
 import { PoseCapturePreviewScreen } from '../../features/pose-collection/PoseCapturePreviewScreen';
 import { PoseCollectionDetailScreen } from '../../features/pose-collection/PoseCollectionDetailScreen';
 import { PoseCollectionScreen } from '../../features/pose-collection/PoseCollectionScreen';
@@ -67,8 +66,20 @@ function CameraRouteScreen() {
       onPhotoSelected={navigation.handlePhotoSelected}
       onCoachReferenceCreated={navigation.handleCoachReferenceCreated}
       onOpenPaywall={navigation.openPaywall}
-      onSwitchToPose={navigation.switchCameraToPose}
-      onOpenPoseCollections={() => navigation.openPoseCollection('home')}
+      viewMode={navigation.cameraViewMode}
+      pose={navigation.selectedPose}
+      onSelectViewMode={mode => {
+        if (mode === 'pose') {
+          navigation.switchCameraToPose();
+        } else {
+          navigation.switchPoseToCoachCamera();
+        }
+      }}
+      onPoseChange={navigation.setSelectedPose}
+      onPoseCaptured={navigation.openPoseCapturePreview}
+      onOpenPoseCollections={() =>
+        navigation.openPoseCollection(navigation.cameraViewMode === 'pose' ? 'collection' : 'home')
+      }
       referenceImageUri={
         route.params.intent?.type === 'coach'
           ? navigation.coachReferenceUri
@@ -237,29 +248,6 @@ function PoseCollectionDetailRouteScreen() {
   );
 }
 
-function PoseCameraRouteScreen() {
-  const navigation = useAppNavigation();
-  const pose = navigation.selectedPose;
-
-  if (!pose) {
-    return null;
-  }
-
-  return (
-    <PoseCameraScreen
-      pose={pose}
-      onPoseChange={navigation.setSelectedPose}
-      onBack={() => {
-        void TrackingManager.flow.abandon();
-        goBack();
-      }}
-      onSwitchToCoach={navigation.switchPoseToCoachCamera}
-      onOpenCollections={() => navigation.openPoseCollection('collection')}
-      onCaptured={navigation.openPoseCapturePreview}
-    />
-  );
-}
-
 function PoseCapturePreviewRouteScreen() {
   const navigation = useAppNavigation();
   const route = useRoute<RouteProp<RootStackParamList, 'PoseCapturePreview'>>();
@@ -331,7 +319,6 @@ export function RootStackNavigator() {
       <Stack.Screen name="RecipeDetail" component={RecipeDetailRouteScreen} />
       <Stack.Screen name="PoseCollection" component={PoseCollectionRouteScreen} />
       <Stack.Screen name="PoseCollectionDetail" component={PoseCollectionDetailRouteScreen} />
-      <Stack.Screen name="PoseCamera" component={PoseCameraRouteScreen} options={cameraScreenStackOptions} />
       <Stack.Screen name="PoseCapturePreview" component={PoseCapturePreviewRouteScreen} />
       <Stack.Screen
         name="ImageViewer"

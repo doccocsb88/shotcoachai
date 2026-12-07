@@ -24,6 +24,8 @@ export type CameraIntent =
   | { type: 'tool'; toolId: PhotoAiToolId }
   | { type: 'recipe'; recipeId: string };
 
+export type CameraViewMode = 'coach' | 'pose';
+
 export type CameraSource = 'home' | 'recipeList';
 export type PoseBrowseSource = 'home' | 'collection';
 export type LaunchPaywallSource = 'onboarding' | 'app_open';
@@ -33,6 +35,7 @@ export type RootStackParamList = {
   Camera: {
     intent: CameraIntent;
     source: CameraSource;
+    initialMode?: CameraViewMode;
     referenceImageUri?: string | null;
   };
   History: undefined;
@@ -62,9 +65,6 @@ export type RootStackParamList = {
     initialPoseId?: string;
     browseSource?: PoseBrowseSource;
   };
-  PoseCamera: {
-    browseSource?: PoseBrowseSource;
-  };
   PoseCapturePreview: {
     photoUri: string;
   };
@@ -91,7 +91,6 @@ export function routeNameToTrackingScreen(routeName: keyof RootStackParamList): 
     RecipeDetail: 'recipeDetail',
     PoseCollection: 'poseCollection',
     PoseCollectionDetail: 'poseCollectionDetail',
-    PoseCamera: 'poseCamera',
     PoseCapturePreview: 'poseCapturePreview',
     Paywall: 'home',
     ImageViewer: 'history'

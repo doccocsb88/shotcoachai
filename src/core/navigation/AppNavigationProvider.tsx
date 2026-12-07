@@ -12,6 +12,7 @@ import { Alert } from 'react-native';
 
 import { type V3DockTab } from '../../components/v3/FloatingBottomDock';
 import { PaywallType } from '../../features/paywall/PaywallScreen';
+import { getAllPoses } from '../../features/pose-collection/poseCollectionCatalog';
 import { getFeaturedPoses } from '../../features/pose-collection/poseLibrary';
 import { LegalDocument } from '../../features/settings/SettingView';
 import { AnalysisResult, getFlowType, getStoredGenerationUri, PickedPhoto } from '../../models/analysis';
@@ -42,6 +43,7 @@ import {
 import {
   CameraIntent,
   CameraSource,
+  CameraViewMode,
   LaunchPaywallSource,
   PoseBrowseSource,
   routeNameToTrackingScreen
@@ -57,6 +59,7 @@ interface AppNavigationContextValue {
   legalDocument: LegalDocument | null;
   cameraIntent: CameraIntent;
   cameraSource: CameraSource;
+  cameraViewMode: CameraViewMode;
   poseBrowseSource: PoseBrowseSource;
   currentResult: AnalysisResult | null;
   goHome: () => void;
@@ -134,6 +137,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
   const [imageViewerResult, setImageViewerResult] = useState<AnalysisResult | null>(null);
   const [cameraIntent, setCameraIntent] = useState<CameraIntent>({ type: 'coach' });
   const [cameraSource, setCameraSource] = useState<CameraSource>('home');
+  const [cameraViewMode, setCameraViewMode] = useState<CameraViewMode>('coach');
   const [coachReferenceUri, setCoachReferenceUri] = useState<string | null>(null);
 
   const hydrateHistory = useAnalysisStore(state => state.hydrateHistory);
@@ -273,10 +277,12 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       }
       setCameraIntent(intent);
       setCameraSource(source);
+      setCameraViewMode('coach');
       startTrackedCameraFlow(intent, source);
       navigate('Camera', {
         intent,
         source,
+        initialMode: 'coach',
         referenceImageUri: intent.type === 'coach' ? coachReferenceUri : null
       });
     },
@@ -305,10 +311,12 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     (_referenceUri: string) => {
       clearCurrent();
       setCoachReferenceUri(null);
+      setCameraViewMode('coach');
 
       const cameraParams = {
         intent: cameraIntent,
         source: cameraSource,
+        initialMode: 'coach' as const,
         referenceImageUri: null
       };
 
@@ -622,24 +630,43 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     });
     setSelectedPose(pose);
     setPoseBrowseSource(source);
+    setCoachReferenceUri(null);
+    setCameraIntent({ type: 'coach' });
+    setCameraSource('home');
+    setCameraViewMode('pose');
     void TrackingManager.pose.cameraOpened(pose.id, source);
-    navigate('PoseCamera', { browseSource: source });
+    void TrackingManager.screen.view('poseCamera');
+    navigate('Camera', {
+      intent: { type: 'coach' },
+      source: 'home',
+      initialMode: 'pose',
+      referenceImageUri: null
+    });
   }, []);
 
   const switchCameraToPose = useCallback(() => {
-    const fallbackPose = selectedPose ?? getFeaturedPoses(1)[0];
+    const fallbackPose =
+      (selectedPose?.overlayImage ? selectedPose : null) ??
+      getFeaturedPoses(10).find(entry => entry.overlayImage) ??
+      getAllPoses().find(entry => entry.status === 'published' && entry.overlayImage) ??
+      null;
     if (!fallbackPose) {
       openPoseCollection('home');
       return;
     }
     setSelectedPose(fallbackPose);
+    setCameraViewMode('pose');
     void TrackingManager.pose.cameraOpened(fallbackPose.id, 'home');
-    navigate('PoseCamera', { browseSource: 'home' });
+    void TrackingManager.screen.view('poseCamera');
   }, [openPoseCollection, selectedPose]);
 
   const switchPoseToCoachCamera = useCallback(() => {
-    openCamera({ type: 'coach' }, 'home');
-  }, [openCamera]);
+    setCameraIntent({ type: 'coach' });
+    setCameraSource('home');
+    setCameraViewMode('coach');
+    startTrackedCameraFlow({ type: 'coach' }, 'home');
+    void TrackingManager.screen.view('camera');
+  }, []);
 
   const openFeaturedPose = useCallback(
     (pose: Pose) => {
@@ -721,6 +748,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       legalDocument,
       cameraIntent,
       cameraSource,
+      cameraViewMode,
       poseBrowseSource,
       currentResult: currentResult ?? null,
       goHome,
@@ -776,6 +804,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       legalDocument,
       cameraIntent,
       cameraSource,
+      cameraViewMode,
       poseBrowseSource,
       currentResult,
       goHome,

@@ -2,7 +2,7 @@ import { CameraType, CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -21,6 +21,7 @@ import {
   CameraRotate,
   CameraSlash,
   CaretLeft,
+  FlipHorizontal,
   Images,
   Lightning,
   LightningSlash,
@@ -31,11 +32,12 @@ import {
 import { Screen } from '../../components/common/Screen';
 import { useNavBarTopInset } from '../../constants/layout';
 import { monoFont, radius } from '../../constants/theme';
-import { CameraIntent } from '../../core/navigation/navigationTypes';
+import { CameraIntent, CameraViewMode } from '../../core/navigation/navigationTypes';
 import { DEFAULT_COACH_MODE, useAnalysisStore } from '../../core/store/analysisStore';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { PickedPhoto } from '../../models/analysis';
 import { getPhotoAiTool } from '../../models/photoAiTool';
+import { Pose } from '../../models/pose';
 import { DirectCoachService } from '../../services/coach/DirectCoachService';
 import { generateEditedImage } from '../../services/openai/generateImage';
 import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary';
@@ -43,11 +45,14 @@ import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { getFreeCaptureLimit } from '../../services/user/usageLimits';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { useAnalyzePhoto } from '../analysis/useAnalyzePhoto';
+import { getPosesForCollection } from '../pose-collection/poseCollectionCatalog';
 import { logCameraLifecycle, logCameraLifecycleError } from './cameraLifecycleLog';
+import { PoseGuideBottomDeck, PoseSilhouetteOverlay } from './PoseGuideControls';
 import { useCameraAppLifecycle } from './useCameraAppLifecycle';
 import { useCameraReadyWatchdog } from './useCameraReadyWatchdog';
 
 const USE_DIRECT_COACH_FLOW = true;
+const DEFAULT_OVERLAY_OPACITY = 0.8;
 const CAMERA_SENSOR_BG = '#06080C';
 const supportsNativeLensSelection = Platform.OS === 'android';
 
@@ -56,7 +61,11 @@ interface Props {
   onPhotoSelected: () => void;
   onCoachReferenceCreated?: (uri: string) => void;
   onOpenPaywall: () => void;
-  onSwitchToPose?: () => void;
+  viewMode?: CameraViewMode;
+  pose?: Pose | null;
+  onSelectViewMode?: (mode: CameraViewMode) => void;
+  onPoseChange?: (pose: Pose) => void;
+  onPoseCaptured?: (photoUri: string) => void;
   onOpenPoseCollections?: () => void;
   referenceImageUri?: string | null;
   intent?: CameraIntent;
@@ -71,7 +80,11 @@ export function CameraScreen({
   onPhotoSelected,
   onCoachReferenceCreated,
   onOpenPaywall,
-  onSwitchToPose,
+  viewMode = 'coach',
+  pose,
+  onSelectViewMode,
+  onPoseChange,
+  onPoseCaptured,
   onOpenPoseCollections,
   referenceImageUri,
   intent
@@ -113,6 +126,9 @@ export function CameraScreen({
   const [accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [realtimeGeneratedImageUri, setRealtimeGeneratedImageUri] = useState<string | null>(null);
+  const [overlayOpacity, setOverlayOpacity] = useState(DEFAULT_OVERLAY_OPACITY);
+  const [isOverlayHidden, setIsOverlayHidden] = useState(false);
+  const [isOverlayMirrored, setIsOverlayMirrored] = useState(false);
 
   const referenceWidth = Math.round((width * 2) / 5);
   const mountErrorRetryCountRef = useRef(0);
@@ -231,6 +247,27 @@ export function CameraScreen({
   const coachReferencePreviewUri = referenceImageUri ?? realtimeGeneratedImageUri;
   const isCoachIntent = !intent || intent.type === 'coach';
   const hasCoachReference = Boolean(coachReferencePreviewUri);
+  const isPoseMode = isCoachIntent && viewMode === 'pose' && Boolean(pose);
+
+  const collectionPoses = useMemo(() => {
+    if (!pose) return [];
+    if (!pose.collectionId) return [pose];
+    return getPosesForCollection(pose.collectionId).filter(entry => entry.overlayImage);
+  }, [pose]);
+
+  const showPoseStrip = isPoseMode && collectionPoses.length > 1;
+
+  useEffect(() => {
+    setIsOverlayMirrored(cameraFacing === 'front');
+  }, [cameraFacing]);
+
+  useEffect(() => {
+    logCoachCamera('view-mode-changed', {
+      viewMode,
+      isPoseMode,
+      poseId: pose?.id
+    });
+  }, [isPoseMode, pose?.id, viewMode]);
 
   const clearRealtimeState = useCallback(() => {
     setRealtimeGeneratedImageUri(null);
@@ -348,6 +385,47 @@ export function CameraScreen({
   const swapCamera = () => {
     if (isCapturing) return;
     setCameraFacing(current => (current === 'back' ? 'front' : 'back'));
+  };
+
+  const handleSelectMode = (nextMode: CameraViewMode) => {
+    const activeMode: CameraViewMode = isPoseMode ? 'pose' : 'coach';
+    if (nextMode === activeMode || isCapturing || isGeneratingImage || isAnalyzing) {
+      return;
+    }
+    onSelectViewMode?.(nextMode);
+  };
+
+  const handleSelectPose = (nextPose: Pose) => {
+    if (!pose || nextPose.id === pose.id) return;
+    onPoseChange?.(nextPose);
+  };
+
+  const takePosePhoto = async () => {
+    if (isCapturing || isGeneratingImage) return;
+
+    const permission = cameraPermission?.granted
+      ? cameraPermission
+      : await requestCameraPermission();
+    if (!permission.granted) {
+      void TrackingManager.flow.photoRejected('permission_denied');
+      Alert.alert('Permission needed', 'Please allow camera access in Settings to take a photo.', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Open Settings', onPress: openCameraSettings }
+      ]);
+      return;
+    }
+
+    try {
+      setIsCapturing(true);
+      const photo = await cameraRef.current?.takePictureAsync({ quality: 1 });
+      if (!photo?.uri) return;
+      onPoseCaptured?.(photo.uri);
+    } catch {
+      void TrackingManager.flow.photoRejected('capture_failed');
+      Alert.alert('Capture failed', 'Please try taking the photo again.');
+    } finally {
+      setIsCapturing(false);
+    }
   };
 
   const handleCoachPhotoFlow = async (picked: PickedPhoto) => {
@@ -551,7 +629,7 @@ export function CameraScreen({
         selectedLens={
           supportsNativeLensSelection && lens && availableLenses.includes(lens) ? lens : undefined
         }
-        zoom={zoom}
+        zoom={isPoseMode ? 0 : zoom}
         barcodeScannerSettings={undefined}
         enableTorch={false}
         mode="picture"
@@ -616,7 +694,13 @@ export function CameraScreen({
     return 'Horizon 0.0° · Subject aligned on upper-right third';
   })();
 
+  const activeCueText =
+    isPoseMode && pose
+      ? pose.howToPose || pose.cameraGuidance || pose.title
+      : telemetryCueText;
+
   const bottomPadding = Math.max(insets.bottom, 18);
+  const gridBottomInset = bottomPadding + (showPoseStrip ? 216 : 168);
 
   return (
     <Screen scroll={false} darkSurface>
@@ -627,7 +711,11 @@ export function CameraScreen({
           {renderCameraPreview()}
 
           <LinearGradient
-            colors={['rgba(6,8,12,0.62)', 'transparent', 'rgba(6,8,12,0.88)']}
+            colors={[
+              'rgba(6,8,12,0.62)',
+              'transparent',
+              isPoseMode ? 'rgba(6,8,12,0.90)' : 'rgba(6,8,12,0.88)'
+            ]}
             locations={[0, 0.45, 1]}
             pointerEvents="none"
             style={StyleSheet.absoluteFill}
@@ -641,7 +729,7 @@ export function CameraScreen({
                 styles.gridBox,
                 {
                   top: topInset + 98,
-                  bottom: bottomPadding + 168
+                  bottom: gridBottomInset
                 }
               ]}
             >
@@ -681,8 +769,19 @@ export function CameraScreen({
             </View>
           ) : null}
 
+          {/* Live Pose Silhouette Overlay */}
+          {isPoseMode && pose && !isOverlayHidden && pose.overlayImage ? (
+            <PoseSilhouetteOverlay
+              pose={pose}
+              top={topInset + 98}
+              bottom={gridBottomInset}
+              opacity={overlayOpacity}
+              mirrored={isOverlayMirrored}
+            />
+          ) : null}
+
           {/* Coach Reference Floating Card */}
-          {isCoachIntent && coachReferencePreviewUri ? (
+          {!isPoseMode && isCoachIntent && coachReferencePreviewUri ? (
             <View
               style={[
                 styles.referencePreview,
@@ -714,7 +813,7 @@ export function CameraScreen({
           ) : null}
 
           {/* Realtime Loading Overlay */}
-          {isAnalyzing || isGeneratingImage ? (
+          {!isPoseMode && (isAnalyzing || isGeneratingImage) ? (
             <View style={styles.realtimeLoadingOverlay}>
               <View style={styles.realtimeLoadingCard}>
                 <ActivityIndicator size="large" color={tokens.accent} />
@@ -739,24 +838,47 @@ export function CameraScreen({
             </Pressable>
 
             {/* Mode Switcher Pill (AI Coach vs Pose Guide) or Active Tool/Recipe Pill */}
-            {isCoachIntent && onSwitchToPose ? (
-              <View style={styles.modeSwitcherPill}>
-                <View
-                  style={[
+            {isCoachIntent && onSelectViewMode ? (
+              <View style={styles.modeSwitcherPill} accessibilityRole="tablist">
+                <Pressable
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: !isPoseMode }}
+                  onPress={() => handleSelectMode('coach')}
+                  style={({ pressed }) => [
                     styles.modeOption,
-                    { backgroundColor: tokens.accent }
+                    !isPoseMode && { backgroundColor: tokens.accent },
+                    pressed && styles.pressed
                   ]}
                 >
-                  <Text style={[styles.modeOptionText, { color: tokens.onAccent }]}>
+                  <Text
+                    style={
+                      !isPoseMode
+                        ? [styles.modeOptionText, { color: tokens.onAccent }]
+                        : styles.modeOptionInactiveText
+                    }
+                  >
                     AI Coach
                   </Text>
-                </View>
+                </Pressable>
                 <Pressable
-                  accessibilityRole="button"
-                  onPress={onSwitchToPose}
-                  style={({ pressed }) => [styles.modeOption, pressed && styles.pressed]}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isPoseMode }}
+                  onPress={() => handleSelectMode('pose')}
+                  style={({ pressed }) => [
+                    styles.modeOption,
+                    isPoseMode && { backgroundColor: tokens.accent },
+                    pressed && styles.pressed
+                  ]}
                 >
-                  <Text style={styles.modeOptionInactiveText}>Pose Guide</Text>
+                  <Text
+                    style={
+                      isPoseMode
+                        ? [styles.modeOptionText, { color: tokens.onAccent }]
+                        : styles.modeOptionInactiveText
+                    }
+                  >
+                    Pose Guide
+                  </Text>
                 </Pressable>
               </View>
             ) : (
@@ -793,15 +915,37 @@ export function CameraScreen({
                 )}
               </Pressable>
 
-              <Pressable
-                accessibilityLabel="Switch front/back camera"
-                accessibilityRole="button"
-                disabled={isCapturing}
-                onPress={swapCamera}
-                style={({ pressed }) => [styles.smallGlassCircleBtn, pressed && styles.pressed]}
-              >
-                <CameraRotate size={16} color="#FFFFFF" weight="bold" />
-              </Pressable>
+              {isPoseMode ? (
+                <Pressable
+                  accessibilityLabel="Mirror Guide"
+                  accessibilityRole="button"
+                  onPress={() => setIsOverlayMirrored(current => !current)}
+                  style={({ pressed }) => [
+                    styles.smallGlassCircleBtn,
+                    isOverlayMirrored && {
+                      backgroundColor: tokens.accentSoft,
+                      borderColor: tokens.accent
+                    },
+                    pressed && styles.pressed
+                  ]}
+                >
+                  <FlipHorizontal
+                    size={16}
+                    color={isOverlayMirrored ? tokens.accent : '#FFFFFF'}
+                    weight="bold"
+                  />
+                </Pressable>
+              ) : (
+                <Pressable
+                  accessibilityLabel="Switch front/back camera"
+                  accessibilityRole="button"
+                  disabled={isCapturing}
+                  onPress={swapCamera}
+                  style={({ pressed }) => [styles.smallGlassCircleBtn, pressed && styles.pressed]}
+                >
+                  <CameraRotate size={16} color="#FFFFFF" weight="bold" />
+                </Pressable>
+              )}
             </View>
           </View>
 
@@ -810,7 +954,7 @@ export function CameraScreen({
             <View style={styles.telemetryPill}>
               <View style={styles.emeraldPulseDot} />
               <Text numberOfLines={1} style={styles.telemetryText}>
-                {telemetryCueText}
+                {activeCueText}
               </Text>
             </View>
           </View>
@@ -819,99 +963,118 @@ export function CameraScreen({
         <View style={styles.spacer} pointerEvents="none" />
 
         {/* Bottom Camera Deck */}
-        <LinearGradient
-          colors={['transparent', 'rgba(6,8,12,0.88)', '#06080C']}
-          locations={[0, 0.42, 1]}
-          style={[styles.bottomDeck, { paddingBottom: bottomPadding }]}
-        >
-          {/* Focal Zoom Dial */}
-          <View style={styles.dialRow}>
-            <View style={styles.zoomDialPill}>
-              {(['0.5', '1', '2'] as const).map(z => {
-                const active = activeZoomLevel === z;
-                return (
-                  <Pressable
-                    key={z}
-                    accessibilityRole="button"
-                    onPress={() => handleZoomSelect(z)}
-                    style={({ pressed }) => [
-                      styles.zoomBtn,
-                      active && { backgroundColor: tokens.accent },
-                      pressed && styles.pressed
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.zoomBtnText,
-                        { color: active ? tokens.onAccent : 'rgba(255,255,255,0.78)' }
+        {isPoseMode && pose ? (
+          <PoseGuideBottomDeck
+            pose={pose}
+            collectionPoses={collectionPoses}
+            overlayOpacity={overlayOpacity}
+            isOverlayHidden={isOverlayHidden}
+            isCapturing={isCapturing}
+            bottomPadding={bottomPadding}
+            onChangeOpacity={setOverlayOpacity}
+            onToggleHidden={() => setIsOverlayHidden(current => !current)}
+            onSelectPose={handleSelectPose}
+            onOpenPoseCollections={onOpenPoseCollections}
+            onCapture={() => {
+              void takePosePhoto();
+            }}
+            onSwapCamera={swapCamera}
+          />
+        ) : (
+          <LinearGradient
+            colors={['transparent', 'rgba(6,8,12,0.88)', '#06080C']}
+            locations={[0, 0.42, 1]}
+            style={[styles.bottomDeck, { paddingBottom: bottomPadding }]}
+          >
+            {/* Focal Zoom Dial */}
+            <View style={styles.dialRow}>
+              <View style={styles.zoomDialPill}>
+                {(['0.5', '1', '2'] as const).map(z => {
+                  const active = activeZoomLevel === z;
+                  return (
+                    <Pressable
+                      key={z}
+                      accessibilityRole="button"
+                      onPress={() => handleZoomSelect(z)}
+                      style={({ pressed }) => [
+                        styles.zoomBtn,
+                        active && { backgroundColor: tokens.accent },
+                        pressed && styles.pressed
                       ]}
                     >
-                      {z}×
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-
-          {/* Primary Shutter Bar */}
-          <View style={styles.shutterBar}>
-            <Pressable
-              accessibilityLabel="Import from Photo Library"
-              accessibilityRole="button"
-              onPress={() => {
-                void choosePhoto();
-              }}
-              style={({ pressed }) => [styles.deckSquareBtn, pressed && styles.pressed]}
-            >
-              <Images size={21} color="#FFFFFF" weight="bold" />
-            </Pressable>
-
-            {/* Machined Anodized Shutter Trigger */}
-            <Pressable
-              accessibilityLabel="Capture Photo"
-              accessibilityRole="button"
-              disabled={isCapturing || isGeneratingImage}
-              onPress={() => {
-                void takePhoto();
-              }}
-              style={({ pressed }) => [
-                styles.shutterOuter,
-                { borderColor: tokens.accent },
-                (pressed || isCapturing || isGeneratingImage) && styles.shutterPressed
-              ]}
-            >
-              <View style={styles.shutterInnerWhite}>
-                <View
-                  style={[
-                    styles.shutterCenterDot,
-                    { backgroundColor: tokens.accent }
-                  ]}
-                />
+                      <Text
+                        style={[
+                          styles.zoomBtnText,
+                          { color: active ? tokens.onAccent : 'rgba(255,255,255,0.78)' }
+                        ]}
+                      >
+                        {z}×
+                      </Text>
+                    </Pressable>
+                  );
+                })}
               </View>
-            </Pressable>
+            </View>
 
-            {onOpenPoseCollections ? (
+            {/* Primary Shutter Bar */}
+            <View style={styles.shutterBar}>
               <Pressable
-                accessibilityLabel="Open Pose Collections"
+                accessibilityLabel="Import from Photo Library"
                 accessibilityRole="button"
-                onPress={onOpenPoseCollections}
+                onPress={() => {
+                  void choosePhoto();
+                }}
                 style={({ pressed }) => [styles.deckSquareBtn, pressed && styles.pressed]}
               >
-                <UserFocus size={21} color="#FFFFFF" weight="bold" />
+                <Images size={21} color="#FFFFFF" weight="bold" />
               </Pressable>
-            ) : (
+
+              {/* Machined Anodized Shutter Trigger */}
               <Pressable
-                accessibilityLabel="Switch Camera"
+                accessibilityLabel="Capture Photo"
                 accessibilityRole="button"
-                onPress={swapCamera}
-                style={({ pressed }) => [styles.deckSquareBtn, pressed && styles.pressed]}
+                disabled={isCapturing || isGeneratingImage}
+                onPress={() => {
+                  void takePhoto();
+                }}
+                style={({ pressed }) => [
+                  styles.shutterOuter,
+                  { borderColor: tokens.accent },
+                  (pressed || isCapturing || isGeneratingImage) && styles.shutterPressed
+                ]}
               >
-                <CameraRotate size={21} color="#FFFFFF" weight="bold" />
+                <View style={styles.shutterInnerWhite}>
+                  <View
+                    style={[
+                      styles.shutterCenterDot,
+                      { backgroundColor: tokens.accent }
+                    ]}
+                  />
+                </View>
               </Pressable>
-            )}
-          </View>
-        </LinearGradient>
+
+              {onOpenPoseCollections ? (
+                <Pressable
+                  accessibilityLabel="Open Pose Collections"
+                  accessibilityRole="button"
+                  onPress={onOpenPoseCollections}
+                  style={({ pressed }) => [styles.deckSquareBtn, pressed && styles.pressed]}
+                >
+                  <UserFocus size={21} color="#FFFFFF" weight="bold" />
+                </Pressable>
+              ) : (
+                <Pressable
+                  accessibilityLabel="Switch Camera"
+                  accessibilityRole="button"
+                  onPress={swapCamera}
+                  style={({ pressed }) => [styles.deckSquareBtn, pressed && styles.pressed]}
+                >
+                  <CameraRotate size={21} color="#FFFFFF" weight="bold" />
+                </Pressable>
+              )}
+            </View>
+          </LinearGradient>
+        )}
       </View>
     </Screen>
   );
