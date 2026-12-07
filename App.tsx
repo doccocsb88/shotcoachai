@@ -21,9 +21,14 @@ type AppGate = 'loading' | 'onboarding' | 'onboarding_paywall' | 'main';
 function AppRootShell() {
   const { tokens, isDark } = useV3Theme();
   const [gate, setGate] = useState<AppGate>('loading');
+  const [showSplashOverlay, setShowSplashOverlay] = useState(true);
   const [onboardingInitialStep, setOnboardingInitialStep] = useState(0);
   const [launchPaywallSource, setLaunchPaywallSource] = useState<LaunchPaywallSource | null>(null);
   const onboardingCompletedRef = useRef(false);
+
+  const handleSplashExitComplete = useCallback(() => {
+    setShowSplashOverlay(false);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -32,7 +37,7 @@ function AppRootShell() {
       void TrackingManager.app.open();
       void useStudioThemeStore.getState().hydrateStudioPrefs();
       await new Promise<void>(resolve => {
-        setTimeout(resolve, 900);
+        setTimeout(resolve, 1050);
       });
       if (cancelled) return;
       try {
@@ -101,9 +106,7 @@ function AppRootShell() {
   return (
     <View style={[styles.shell, { backgroundColor: tokens.bg }]}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      {gate === 'loading' ? (
-        <LoadingScreen />
-      ) : gate === 'onboarding' ? (
+      {gate === 'onboarding' ? (
         <OnboardingScreen
           initialStep={onboardingInitialStep}
           onDone={handleOnboardingDone}
@@ -115,11 +118,17 @@ function AppRootShell() {
           onStepBack={handleOnboardingPaywallBack}
           onBack={handleOnboardingPaywallDone}
         />
-      ) : (
+      ) : gate === 'main' ? (
         <View style={[styles.root, { backgroundColor: tokens.bg }]}>
           <AppNavigator launchPaywallSource={launchPaywallSource} />
         </View>
-      )}
+      ) : null}
+      {showSplashOverlay ? (
+        <LoadingScreen
+          exiting={gate !== 'loading'}
+          onExitComplete={handleSplashExitComplete}
+        />
+      ) : null}
       <StudioToast />
     </View>
   );
