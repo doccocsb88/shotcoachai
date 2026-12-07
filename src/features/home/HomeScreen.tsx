@@ -14,12 +14,10 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Line } from 'react-native-svg';
-import { Crown, ImageSquare, Sparkle } from 'phosphor-react-native';
+import { Crown, Sparkle } from 'phosphor-react-native';
 
 import { Screen } from '../../components/common/Screen';
-import { DoubleBezel } from '../../components/v3/DoubleBezel';
 import { FloatingBottomDock, type V3DockTab } from '../../components/v3/FloatingBottomDock';
-import { IslandButton } from '../../components/v3/IslandButton';
 import { useNavBarTopInset } from '../../constants/layout';
 import { monoFont } from '../../constants/theme';
 import { CameraIntent } from '../../core/navigation/navigationTypes';
@@ -33,18 +31,9 @@ import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { RecipeCard } from '../photo-recipes/components/RecipeCard';
 import { getFeaturedPoses, queryPoses } from '../pose-collection/poseLibrary';
+import { HomeCoachHeroCard } from './HomeCoachHeroCard';
 
-const heroCoachPhoto = require('../../../assets/onboarding/step1-fullcoach.webp');
-
-type HomeCoachPreviewId = 'all' | 'pose' | 'thirds' | 'angle';
 type HomePoseFilterId = 'all' | 'couple' | 'solo' | 'beach' | 'street';
-
-const COACH_MODE_PILLS: Array<{ id: HomeCoachPreviewId; label: string }> = [
-  { id: 'all', label: 'Full Coach' },
-  { id: 'pose', label: 'Pose Lock' },
-  { id: 'thirds', label: 'Thirds Grid' },
-  { id: 'angle', label: 'Low Angle' }
-];
 
 const POSE_FILTER_PILLS: Array<{ id: HomePoseFilterId; label: string }> = [
   { id: 'all', label: 'All' },
@@ -100,7 +89,6 @@ export function HomeScreen({
   const { tokens, cardShadow } = useV3Theme();
 
   const [accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
-  const [homeCoachMode, setHomeCoachMode] = useState<HomeCoachPreviewId>('all');
   const [homePoseFilter, setHomePoseFilter] = useState<HomePoseFilterId>('all');
 
   useEffect(() => {
@@ -117,47 +105,6 @@ export function HomeScreen({
   const isIpad = Platform.OS === 'ios' && width >= 768;
   const featuredRecipes = useMemo(() => PHOTO_RECIPES.slice(0, isIpad ? 6 : 5), [isIpad]);
   const baseFeaturedPoses = useMemo(() => getFeaturedPoses(8), []);
-
-  const coachHeroMeta = useMemo(() => {
-    const firstPose = baseFeaturedPoses[0];
-    const secondPose = baseFeaturedPoses[1] ?? firstPose;
-    const thirdPose = baseFeaturedPoses[2] ?? firstPose;
-
-    switch (homeCoachMode) {
-      case 'pose':
-        return {
-          badge: 'POSE SILHOUETTE',
-          exif: 'FULL BODY · 1.8m',
-          cue: 'Match shoulder tilt to live outline — chin toward key light.',
-          source: firstPose?.browsingImage.source ?? heroCoachPhoto,
-          overlay: firstPose?.overlayImage?.source
-        };
-      case 'thirds':
-        return {
-          badge: 'THIRDS GRID',
-          exif: 'UPPER-RIGHT X',
-          cue: 'Place subject eye on upper intersection; keep 35% sky.',
-          source: secondPose?.browsingImage.source ?? heroCoachPhoto,
-          overlay: secondPose?.overlayImage?.source
-        };
-      case 'angle':
-        return {
-          badge: 'PITCH -6° LOW',
-          exif: '24mm · WIDE',
-          cue: 'Tilt lens upward 6° from waist height to elongate lines.',
-          source: thirdPose?.browsingImage.source ?? heroCoachPhoto,
-          overlay: thirdPose?.overlayImage?.source
-        };
-      default:
-        return {
-          badge: 'LOCK 94%',
-          exif: '26mm · 0.0°',
-          cue: 'Step ½m right & lower angle 4° to align shoreline with eyes.',
-          source: heroCoachPhoto,
-          overlay: firstPose?.overlayImage?.source
-        };
-    }
-  }, [baseFeaturedPoses, homeCoachMode]);
 
   const filteredHomePoses = useMemo(() => {
     const allPoses = queryPoses({});
@@ -187,9 +134,9 @@ export function HomeScreen({
   const remainingFree = Math.max(0, accessState.freeCaptureLimit - accessState.freeCaptureCount);
   const dockBottomOffset = Math.max(insets.bottom, 12);
 
-  const openToolCamera = (toolId: PhotoAiToolId) => {
+  const openDarkroomTool = (toolId: PhotoAiToolId) => {
     void TrackingManager.home.action('quick_edit', { tool_id: toolId });
-    void handleNavigation(() => onOpenCamera({ type: 'tool', toolId }));
+    void onImportPhoto(toolId);
   };
 
   return (
@@ -275,152 +222,17 @@ export function HomeScreen({
           ]}
           showsVerticalScrollIndicator={false}
         >
-          {/* Double-Bezel Live Viewfinder Hero */}
-          <DoubleBezel coreStyle={styles.heroCore}>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                void TrackingManager.home.action('coach_hero');
-                void handleNavigation(() => onOpenCamera({ type: 'coach' }));
-              }}
-              style={({ pressed }) => [
-                styles.heroStage,
-                pressed && styles.pressedCard
-              ]}
-            >
-              <ImageBackground
-                source={coachHeroMeta.source}
-                style={styles.heroImage}
-                imageStyle={styles.heroImageInner}
-                resizeMode="cover"
-              >
-                {coachHeroMeta.overlay ? (
-                  <Image
-                    source={coachHeroMeta.overlay}
-                    resizeMode="contain"
-                    style={styles.heroOverlaySilhouette}
-                  />
-                ) : null}
-
-                <LinearGradient
-                  colors={['rgba(0,0,0,0.48)', 'rgba(0,0,0,0.06)', 'rgba(0,0,0,0.88)']}
-                  locations={[0, 0.48, 1]}
-                  style={StyleSheet.absoluteFill}
-                />
-
-                {/* Rule of Thirds Optical Grid */}
-                <View pointerEvents="none" style={styles.gridOverlay}>
-                  <View style={[styles.gridVLine, { left: '33.33%' }]} />
-                  <View style={[styles.gridVLine, { left: '66.66%' }]} />
-                  <View style={[styles.gridHLine, { top: '33.33%' }]} />
-                  <View style={[styles.gridHLine, { top: '66.66%' }]} />
-                </View>
-
-                {/* Optical Reticles */}
-                <View
-                  pointerEvents="none"
-                  style={[styles.reticleTL, { borderColor: tokens.reticle }]}
-                />
-                <View
-                  pointerEvents="none"
-                  style={[styles.reticleTR, { borderColor: tokens.reticle }]}
-                />
-
-                <View style={styles.heroTopRow}>
-                  <View style={styles.heroLiveBadge}>
-                    <View style={styles.emeraldDot} />
-                    <Text style={styles.heroLiveBadgeText}>{coachHeroMeta.badge}</Text>
-                  </View>
-
-                  <View style={styles.heroExifBadge}>
-                    <Text style={styles.heroExifText}>{coachHeroMeta.exif}</Text>
-                  </View>
-                </View>
-
-                <Text numberOfLines={2} style={styles.heroCueText}>
-                  {coachHeroMeta.cue}
-                </Text>
-              </ImageBackground>
-            </Pressable>
-
-            {/* 4 Coach Mode Switcher Pills */}
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.coachPillRow}
-            >
-              {COACH_MODE_PILLS.map(item => {
-                const active = homeCoachMode === item.id;
-                return (
-                  <Pressable
-                    key={item.id}
-                    accessibilityRole="button"
-                    onPress={() => setHomeCoachMode(item.id)}
-                    style={({ pressed }) => [
-                      styles.coachModePill,
-                      active
-                        ? {
-                            backgroundColor: tokens.accentSoft,
-                            borderColor: tokens.accentBorder
-                          }
-                        : {
-                            backgroundColor: tokens.chipBg,
-                            borderColor: tokens.chipBorder
-                          },
-                      pressed && styles.pressed
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.coachModePillText,
-                        {
-                          color: active ? tokens.accentText : tokens.muted,
-                          fontWeight: active ? '700' : '600'
-                        }
-                      ]}
-                    >
-                      {item.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </ScrollView>
-
-            {/* Split CTA: Start Live Coach (7) + Import (5) */}
-            <View style={styles.heroCtaRow}>
-              <View style={styles.heroPrimaryCol}>
-                <IslandButton
-                  compact
-                  title="Start Live Coach"
-                  onPress={() => {
-                    void TrackingManager.home.action('coach_hero');
-                    void handleNavigation(() => onOpenCamera({ type: 'coach' }));
-                  }}
-                />
-              </View>
-
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => {
-                  void TrackingManager.home.action('coach_hero', { source: 'import' });
-                  void onImportPhoto('ai_coach');
-                }}
-                style={({ pressed }) => [
-                  styles.importButton,
-                  {
-                    backgroundColor: tokens.secondaryBtn,
-                    borderColor: tokens.chipBorder
-                  },
-                  pressed && styles.pressed
-                ]}
-              >
-                <ImageSquare size={16} color={tokens.text} weight="bold" />
-                <Text style={[styles.importButtonText, { color: tokens.text }]}>
-                  Import
-                </Text>
-              </Pressable>
-            </View>
-          </DoubleBezel>
+          {/* Option A Auto-Reveal AI Coach Hero */}
+          <HomeCoachHeroCard
+            onStartCoach={() => {
+              void TrackingManager.home.action('coach_hero');
+              void handleNavigation(() => onOpenCamera({ type: 'coach' }));
+            }}
+            onImportCoach={() => {
+              void TrackingManager.home.action('coach_hero', { source: 'import' });
+              void onImportPhoto('ai_coach');
+            }}
+          />
 
           {/* Bento AI Darkroom */}
           <View style={styles.sectionBlock}>
@@ -428,10 +240,7 @@ export function HomeScreen({
               <Text style={[styles.sectionTitle, { color: tokens.text }]}>AI Darkroom</Text>
               <Pressable
                 hitSlop={8}
-                onPress={() => {
-                  void TrackingManager.home.action('quick_edit', { tool_id: 'enhance_photo' });
-                  void onImportPhoto('enhance_photo');
-                }}
+                onPress={() => openDarkroomTool('enhance_photo')}
               >
                 <Text style={[styles.sectionLinkMono, { color: tokens.accentText }]}>
                   Open Editor →
@@ -443,7 +252,7 @@ export function HomeScreen({
               {/* 7-col Enhance Pro Card */}
               <Pressable
                 accessibilityRole="button"
-                onPress={() => openToolCamera('enhance_photo')}
+                onPress={() => openDarkroomTool('enhance_photo')}
                 style={({ pressed }) => [
                   styles.bentoMainCard,
                   {
@@ -499,7 +308,7 @@ export function HomeScreen({
               <View style={styles.bentoSideCol}>
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => openToolCamera('better_composition')}
+                  onPress={() => openDarkroomTool('better_composition')}
                   style={({ pressed }) => [
                     styles.bentoSmallCard,
                     {
@@ -520,7 +329,7 @@ export function HomeScreen({
 
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => openToolCamera('remove_object')}
+                  onPress={() => openDarkroomTool('remove_object')}
                   style={({ pressed }) => [
                     styles.bentoSmallCard,
                     {
@@ -553,7 +362,7 @@ export function HomeScreen({
                   <Pressable
                     key={id}
                     accessibilityRole="button"
-                    onPress={() => openToolCamera(id)}
+                    onPress={() => openDarkroomTool(id)}
                     style={({ pressed }) => [
                       styles.toolRailChip,
                       {
@@ -849,155 +658,6 @@ const styles = StyleSheet.create({
     gap: 20,
     paddingHorizontal: 16,
     paddingTop: 4
-  },
-  heroCore: {
-    gap: 10,
-    padding: 10
-  },
-  heroStage: {
-    backgroundColor: '#000000',
-    borderCurve: 'continuous',
-    borderRadius: 17,
-    height: 208,
-    overflow: 'hidden'
-  },
-  heroImage: {
-    flex: 1,
-    justifyContent: 'space-between',
-    padding: 12
-  },
-  heroImageInner: {
-    borderRadius: 17
-  },
-  heroOverlaySilhouette: {
-    ...StyleSheet.absoluteFillObject,
-    height: '100%',
-    opacity: 0.86,
-    width: '100%'
-  },
-  gridOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    opacity: 0.24
-  },
-  gridVLine: {
-    backgroundColor: 'rgba(255,255,255,0.65)',
-    bottom: 0,
-    position: 'absolute',
-    top: 0,
-    width: 1
-  },
-  gridHLine: {
-    backgroundColor: 'rgba(255,255,255,0.65)',
-    height: 1,
-    left: 0,
-    position: 'absolute',
-    right: 0
-  },
-  reticleTL: {
-    borderLeftWidth: 2,
-    borderTopLeftRadius: 3,
-    borderTopWidth: 2,
-    height: 14,
-    left: 12,
-    position: 'absolute',
-    top: 12,
-    width: 14
-  },
-  reticleTR: {
-    borderRightWidth: 2,
-    borderTopRightRadius: 3,
-    borderTopWidth: 2,
-    height: 14,
-    position: 'absolute',
-    right: 12,
-    top: 12,
-    width: 14
-  },
-  heroTopRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: 6
-  },
-  heroLiveBadge: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.66)',
-    borderColor: 'rgba(255, 255, 255, 0.16)',
-    borderRadius: 999,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 4
-  },
-  emeraldDot: {
-    backgroundColor: '#34D399',
-    borderRadius: 3,
-    height: 6,
-    width: 6
-  },
-  heroLiveBadgeText: {
-    color: '#FFFFFF',
-    fontFamily: monoFont,
-    fontSize: 11,
-    fontVariant: ['tabular-nums'],
-    fontWeight: '700'
-  },
-  heroExifBadge: {
-    backgroundColor: 'rgba(0, 0, 0, 0.56)',
-    borderColor: 'rgba(255, 255, 255, 0.16)',
-    borderRadius: 6,
-    borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 3
-  },
-  heroExifText: {
-    color: 'rgba(255,255,255,0.92)',
-    fontFamily: monoFont,
-    fontSize: 11,
-    fontVariant: ['tabular-nums'],
-    fontWeight: '600'
-  },
-  heroCueText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '700',
-    lineHeight: 19,
-    paddingHorizontal: 4
-  },
-  coachPillRow: {
-    gap: 6
-  },
-  coachModePill: {
-    borderRadius: 999,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 6
-  },
-  coachModePillText: {
-    fontSize: 12
-  },
-  heroCtaRow: {
-    flexDirection: 'row',
-    gap: 8
-  },
-  heroPrimaryCol: {
-    flex: 7
-  },
-  importButton: {
-    alignItems: 'center',
-    borderRadius: 999,
-    borderWidth: 1,
-    flex: 5,
-    flexDirection: 'row',
-    gap: 6,
-    justifyContent: 'center',
-    minHeight: 44,
-    paddingHorizontal: 12
-  },
-  importButtonText: {
-    fontSize: 13,
-    fontWeight: '700'
   },
   sectionBlock: {
     gap: 10

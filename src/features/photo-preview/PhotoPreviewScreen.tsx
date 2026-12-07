@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Image,
   KeyboardAvoidingView,
@@ -75,6 +75,10 @@ export function PhotoPreviewScreen({
   const [hasAiProcessingConsent, setHasAiProcessingConsent] = useState<boolean | null>(null);
   const [isConsentVisible, setConsentVisible] = useState(false);
 
+  const toolStripRef = useRef<ScrollView | null>(null);
+  const toolPillLayoutsRef = useRef<Partial<Record<PhotoAiToolId, { x: number; width: number }>>>({});
+  const toolStripWidthRef = useRef(0);
+
   const flowMode: PreviewFlowMode = selectedToolId === 'ai_coach' ? 'coach' : 'tool';
   const activeDirectTool = getPhotoAiTool(
     selectedToolId === 'ai_coach' ? lastDirectToolId : selectedToolId
@@ -87,11 +91,29 @@ export function PhotoPreviewScreen({
     void TrackingManager.flow.previewOpened(selectedToolId);
   }, [selectedToolId]);
 
+  const scrollActiveToolIntoView = useCallback((toolId: PhotoAiToolId, animated: boolean) => {
+    const layout = toolPillLayoutsRef.current[toolId];
+    const stripWidth = toolStripWidthRef.current;
+    if (!layout || stripWidth <= 0) {
+      return;
+    }
+    const targetX = Math.max(0, layout.x - (stripWidth - layout.width) / 2);
+    toolStripRef.current?.scrollTo({ x: targetX, animated });
+  }, []);
+
   useEffect(() => {
     const firstPreset = activeDirectTool.quickSuggestions?.[0] ?? null;
     setSelectedQuickSuggestion(firstPreset);
     setInstruction(firstPreset ?? '');
   }, [activeDirectTool.id]);
+
+  useEffect(() => {
+    if (flowMode !== 'tool') return;
+    const timeoutId = setTimeout(() => {
+      scrollActiveToolIntoView(activeDirectTool.id, true);
+    }, 30);
+    return () => clearTimeout(timeoutId);
+  }, [activeDirectTool.id, flowMode, scrollActiveToolIntoView]);
 
   useEffect(() => {
     let isMounted = true;
@@ -343,9 +365,14 @@ export function PhotoPreviewScreen({
                 </View>
 
                 <ScrollView
+                  ref={toolStripRef}
                   horizontal
                   showsHorizontalScrollIndicator={false}
                   contentContainerStyle={styles.toolPillsRow}
+                  onLayout={event => {
+                    toolStripWidthRef.current = event.nativeEvent.layout.width;
+                    scrollActiveToolIntoView(activeDirectTool.id, false);
+                  }}
                 >
                   {directTools.map(tool => {
                     const active = activeDirectTool.id === tool.id;
@@ -353,6 +380,15 @@ export function PhotoPreviewScreen({
                       <Pressable
                         key={tool.id}
                         accessibilityRole="button"
+                        onLayout={event => {
+                          toolPillLayoutsRef.current[tool.id] = {
+                            x: event.nativeEvent.layout.x,
+                            width: event.nativeEvent.layout.width
+                          };
+                          if (active) {
+                            scrollActiveToolIntoView(tool.id, false);
+                          }
+                        }}
                         onPress={() => handleSelectToolPill(tool)}
                         style={({ pressed }) => [
                           styles.toolPill,
