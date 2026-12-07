@@ -50,5 +50,11 @@ Register in **GA4 Admin → Data display → Custom definitions → Event parame
 
 ## 4. Interstitial Ad Placements & Skip Reasons
 - **Placements (`placement`):** `result_save`, `result_share`, `pose_save`, `pose_share`, `result_exit`, `pose_entry` (from 2nd pose in session).
-- **Skip Reasons (`skip_reason`):** `premium`, `already_showing`, `first_session_grace`, `session_grace` (90s), `post_paywall_grace` (60s), `first_pose_grace`, `cooldown` (90s), `not_loaded`, `show_timeout`, `show_failed`.
+- **Skip Reasons (`skip_reason`):** `premium`, `already_showing`, `first_session_grace`, `session_grace` (90s), `post_paywall_grace` (60s), `post_rating_grace` (60s), `first_pose_grace`, `cooldown` (90s), `not_loaded`, `show_timeout`, `show_failed`.
+
+## 5. Rating Prompt Events (Option A — Optical Delight Sheet)
+- `rating_prompt_skipped` (`trigger`, `skip_reason`, optional `flow_type`, `item_id`)
+- `rating_prompt_shown` (`trigger`, `variant="optical_delight_sheet"`, `platform`, optional `flow_type`, `item_id`)
+- `rating_prompt_action` (`trigger`, `action="rate" | "dismiss"`, `platform`, optional `flow_type`, `item_id`)
+- `rating_native_requested` (`trigger`, `used_fallback_url`, `platform`, optional `flow_type`, `item_id`)
 

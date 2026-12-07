@@ -38,6 +38,7 @@ import { toGuideImageMessage, toSafeActionMessage } from '../../services/errors/
 import { AdsManager } from '../../services/ads/AdsManager';
 import { generateEditedImage } from '../../services/openai/generateImage';
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
+import { RatingManager } from '../../services/rating/RatingManager';
 import { saveImageToLibrary, shareImage } from '../../services/share/shareGuide';
 import { TrackingFlowType, TrackingManager } from '../../services/tracking/TrackingManager';
 import { UserManager } from '../../services/user/UserManager';
@@ -364,10 +365,22 @@ export function GeneratedResultScreen({
       setBusy(false);
     }
     if (saved) {
-      await AdsManager.showInterstitialIfAppropriate('result_save', {
-        flow_type: trackingFlowType,
-        item_id: trackingItemId
+      const showedRating = await RatingManager.tryPromptAfterDelight({
+        trigger: 'result_save',
+        photoUri: generatedImageUri,
+        caption: appliedLabel,
+        flowType: trackingFlowType,
+        itemId: trackingItemId,
+        isRetry: retryCountRef.current > 0,
+        hadGenerationError: Boolean(generationError),
+        openedFromHistory
       });
+      if (!showedRating) {
+        await AdsManager.showInterstitialIfAppropriate('result_save', {
+          flow_type: trackingFlowType,
+          item_id: trackingItemId
+        });
+      }
     }
   };
 
@@ -393,10 +406,22 @@ export function GeneratedResultScreen({
       setBusy(false);
     }
     if (shared) {
-      await AdsManager.showInterstitialIfAppropriate('result_share', {
-        flow_type: trackingFlowType,
-        item_id: trackingItemId
+      const showedRating = await RatingManager.tryPromptAfterDelight({
+        trigger: 'result_share',
+        photoUri: generatedImageUri,
+        caption: appliedLabel,
+        flowType: trackingFlowType,
+        itemId: trackingItemId,
+        isRetry: retryCountRef.current > 0,
+        hadGenerationError: Boolean(generationError),
+        openedFromHistory
       });
+      if (!showedRating) {
+        await AdsManager.showInterstitialIfAppropriate('result_share', {
+          flow_type: trackingFlowType,
+          item_id: trackingItemId
+        });
+      }
     }
   };
 
@@ -632,11 +657,9 @@ export function GeneratedResultScreen({
           retakeDisabled={headerActionsDisabled}
           saveDisabled={saveDisabled}
           shareDisabled={shareDisabled}
-          secondaryLabel={canReturnToAnalysis && !openedFromHistory ? 'Angles' : 'Specs'}
+          secondaryLabel={canReturnToAnalysis && !openedFromHistory ? 'Angles' : undefined}
           onSecondaryPress={
-            canReturnToAnalysis && !openedFromHistory
-              ? onBackToAnalysis
-              : openHeaderDetail
+            canReturnToAnalysis && !openedFromHistory ? onBackToAnalysis : undefined
           }
           onRetake={handleRetake}
           onSave={() => void handleSave()}

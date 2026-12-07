@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 import {
   setTrackingUserId as firebaseSetUserId,
   setTrackingUserProperties as firebaseSetUserProperties,
@@ -34,6 +36,7 @@ import {
   GateType,
   PaywallDismissMethod,
   PaywallSource,
+  RatingTrigger,
   TrackingFlowType,
   TrackingScreenName,
   UserPropertyMap
@@ -44,6 +47,7 @@ export type {
   GateType,
   PaywallDismissMethod,
   PaywallSource,
+  RatingTrigger,
   TrackingFlowType,
   TrackingScreenName,
   UserPropertyMap
@@ -799,6 +803,52 @@ export const TrackingManager = {
     },
     appIconChanged(iconId: string) {
       return firebaseTrackEvent('settings_app_icon_changed', { icon_id: iconId });
+    }
+  },
+
+  rating: {
+    promptSkipped(trigger: RatingTrigger, skipReason: string, params?: TrackingParams) {
+      return firebaseTrackEvent('rating_prompt_skipped', {
+        trigger,
+        skip_reason: skipReason,
+        ...params
+      });
+    },
+    promptShown(
+      trigger: RatingTrigger,
+      variant: 'optical_delight_sheet',
+      params?: TrackingParams
+    ) {
+      return firebaseTrackEvent('rating_prompt_shown', {
+        trigger,
+        variant,
+        platform: Platform.OS,
+        ...params
+      });
+    },
+    promptAction(
+      trigger: RatingTrigger,
+      action: 'rate' | 'dismiss',
+      params?: TrackingParams
+    ) {
+      return firebaseTrackEvent('rating_prompt_action', {
+        trigger,
+        action,
+        platform: Platform.OS,
+        ...params
+      });
+    },
+    nativeRequested(
+      trigger: RatingTrigger,
+      usedFallbackUrl: boolean,
+      params?: TrackingParams
+    ) {
+      return firebaseTrackEvent('rating_native_requested', {
+        trigger,
+        used_fallback_url: usedFallbackUrl,
+        platform: Platform.OS,
+        ...params
+      });
     }
   }
 };

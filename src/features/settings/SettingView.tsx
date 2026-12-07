@@ -54,6 +54,7 @@ import {
 import { AppIconService } from '../../services/app-icon/AppIconService';
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { PurchaseService } from '../../services/purchase/PurchaseService';
+import { RatingManager } from '../../services/rating/RatingManager';
 import { clearAiProcessingConsent } from '../../services/storage/aiProcessingConsentStorage';
 import { clearOnboardingComplete } from '../../services/storage/onboardingStorage';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
@@ -190,15 +191,7 @@ export function SettingView({
   };
 
   const openReview = async () => {
-    const url =
-      Platform.OS === 'ios'
-        ? `itms-apps://itunes.apple.com/app/id${APP_STORE_ID}?action=write-review`
-        : 'market://details?id=co.q7labs.shotcoachai&showAllReviews=true';
-    const fallbackUrl =
-      Platform.OS === 'ios'
-        ? `${APP_STORE_URL}?action=write-review`
-        : 'https://play.google.com/store/apps/details?id=co.q7labs.shotcoachai';
-    await openUrl(url, fallbackUrl);
+    await RatingManager.openManualReview();
   };
 
   const shareApp = async () => {
@@ -264,7 +257,10 @@ export function SettingView({
       }
     },
     {
-      label: 'Rate ShotCoach on App Store',
+      label:
+        Platform.OS === 'ios'
+          ? 'Rate ShotCoach on App Store'
+          : 'Rate ShotCoach on Google Play',
       icon: Star,
       onPress: () => {
         void TrackingManager.settings.action('review');
@@ -770,6 +766,110 @@ export function SettingView({
                     weight="bold"
                   />
                   <Text style={[styles.debugActionText, { color: tokens.accentText }]}>
+                    Reset
+                  </Text>
+                </View>
+              </Pressable>
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  onClose();
+                  RatingManager.previewPromptForDebug();
+                }}
+                style={({ pressed }) => [
+                  styles.toggleRow,
+                  {
+                    borderBottomColor: tokens.cardBorder,
+                    borderBottomWidth: StyleSheet.hairlineWidth
+                  },
+                  pressed && styles.pressed
+                ]}
+              >
+                <View
+                  style={[
+                    styles.optionIconWrap,
+                    {
+                      backgroundColor: tokens.chipBg,
+                      borderColor: tokens.chipBorder
+                    }
+                  ]}
+                >
+                  <Star size={17} color={tokens.text} weight="duotone" />
+                </View>
+
+                <View style={styles.toggleTextCol}>
+                  <Text style={[styles.rowTitle, { color: tokens.text }]}>
+                    Preview Rating Sheet
+                  </Text>
+                  <Text style={[styles.rowSubtitle, { color: tokens.muted }]}>
+                    Show Option A Optical Delight rating prompt immediately
+                  </Text>
+                </View>
+
+                <View
+                  style={[
+                    styles.debugActionPill,
+                    {
+                      backgroundColor: tokens.accentSoft,
+                      borderColor: tokens.accentBorder
+                    }
+                  ]}
+                >
+                  <Text style={[styles.debugActionText, { color: tokens.accentText }]}>
+                    Preview
+                  </Text>
+                </View>
+              </Pressable>
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  void RatingManager.resetStateForDebug().then(() => {
+                    showToast('Rating state & cooldown reset');
+                  });
+                }}
+                style={({ pressed }) => [
+                  styles.toggleRow,
+                  {
+                    borderBottomColor: tokens.cardBorder,
+                    borderBottomWidth: StyleSheet.hairlineWidth
+                  },
+                  pressed && styles.pressed
+                ]}
+              >
+                <View
+                  style={[
+                    styles.optionIconWrap,
+                    {
+                      backgroundColor: tokens.chipBg,
+                      borderColor: tokens.chipBorder
+                    }
+                  ]}
+                >
+                  <ArrowCounterClockwise size={17} color={tokens.text} weight="duotone" />
+                </View>
+
+                <View style={styles.toggleTextCol}>
+                  <Text style={[styles.rowTitle, { color: tokens.text }]}>
+                    Reset Rating Cooldown
+                  </Text>
+                  <Text style={[styles.rowSubtitle, { color: tokens.muted }]}>
+                    Clear save counts, dismiss cooldown &amp; session gate
+                  </Text>
+                </View>
+
+                <View
+                  style={[
+                    styles.debugActionPill,
+                    {
+                      backgroundColor: tokens.chipBg,
+                      borderColor: tokens.chipBorder
+                    }
+                  ]}
+                >
+                  <ArrowCounterClockwise size={12} color={tokens.text} weight="bold" />
+                  <Text style={[styles.debugActionText, { color: tokens.text }]}>
                     Reset
                   </Text>
                 </View>

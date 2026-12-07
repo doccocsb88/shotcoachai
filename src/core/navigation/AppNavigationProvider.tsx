@@ -80,6 +80,7 @@ interface AppNavigationContextValue {
     result?: AnalysisResult,
     openedFromHistory?: boolean
   ) => void;
+  openCoachDirectResult: (result: AnalysisResult) => void;
   openResultFromHistory: (result: AnalysisResult) => void;
   openCamera: (intent?: CameraIntent, source?: CameraSource) => void;
   importPhotoToStudio: (initialToolId?: PhotoAiToolId) => Promise<void>;
@@ -277,6 +278,19 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
         suggestionIndex,
         openedFromHistory,
         canReturnToAnalysis: !openedFromHistory
+      });
+    },
+    [setCurrentResult]
+  );
+
+  const openCoachDirectResult = useCallback(
+    (result: AnalysisResult) => {
+      setCoachReferenceUri(null);
+      setCurrentResult(result);
+      navigate('GeneratedResult', {
+        suggestionIndex: 0,
+        openedFromHistory: false,
+        canReturnToAnalysis: false
       });
     },
     [setCurrentResult]
@@ -840,6 +854,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       openRetakeCapture,
       openAnalysisResult,
       openGeneratedResult,
+      openCoachDirectResult,
       openResultFromHistory,
       openCamera,
       importPhotoToStudio,
@@ -898,6 +913,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       openRetakeCapture,
       openAnalysisResult,
       openGeneratedResult,
+      openCoachDirectResult,
       openResultFromHistory,
       openCamera,
       importPhotoToStudio,

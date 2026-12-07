@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { RatingPromptSheet } from './src/components/v3/RatingPromptSheet';
 import { StudioToast } from './src/components/v3/StudioToast';
 import { AppNavigator } from './src/core/navigation/AppNavigator';
 import { type LaunchPaywallSource } from './src/core/navigation/navigationTypes';
@@ -15,6 +16,7 @@ import { AdsManager } from './src/services/ads/AdsManager';
 import { prepareAdsTrackingForOnboarding } from './src/services/ads/mobileAds';
 import { FirebaseSession } from './src/services/firebase/firebaseSession';
 import { PurchaseService } from './src/services/purchase/PurchaseService';
+import { RatingManager } from './src/services/rating/RatingManager';
 import { clearAiProcessingConsent } from './src/services/storage/aiProcessingConsentStorage';
 import {
   clearOnboardingComplete,
@@ -83,6 +85,10 @@ function AppRootShell() {
   }, [hideNativeSplash, tryHideNativeSplash]);
 
   useEffect(() => {
+    RatingManager.setOnboardingActive(gate !== 'main');
+  }, [gate]);
+
+  useEffect(() => {
     if (gate === 'loading') {
       void TrackingManager.screen.view('splash');
     } else if (gate === 'onboarding') {
@@ -110,6 +116,9 @@ function AppRootShell() {
           }),
           UserManager.ensureReady().catch(error => {
             console.warn('[UserManager] bootstrap failed', error);
+          }),
+          RatingManager.ensureHydrated().catch(error => {
+            console.warn('[RatingManager] bootstrap failed', error);
           })
         ]);
         if (!cancelled) {
@@ -225,6 +234,7 @@ function AppRootShell() {
         />
       ) : null}
       <StudioToast />
+      <RatingPromptSheet />
     </View>
   );
 }

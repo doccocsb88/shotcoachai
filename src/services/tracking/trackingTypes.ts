@@ -67,6 +67,15 @@ export type GateType =
   | 'locked_recipe'
   | 'locked_direction';
 
+export type RatingTrigger =
+  | 'result_save'
+  | 'result_share'
+  | 'pose_save'
+  | 'pose_share'
+  | 'pro_first_save'
+  | 'settings_manual'
+  | 'debug_preview';
+
 export type PlanVariant = 'weekly' | 'monthly_trial' | 'lifetime' | 'unknown';
 
 export type SubscriptionStatus = 'free' | 'trial' | 'pro_sub' | 'pro_lifetime';

@@ -18,6 +18,7 @@ const INTERSTITIAL_ID = __DEV__
 const COOLDOWN_MS = 90 * 1000;
 const SESSION_GRACE_MS = 90 * 1000;
 const POST_PAYWALL_GRACE_MS = 60 * 1000;
+const POST_RATING_GRACE_MS = 60 * 1000;
 const SHOW_OPEN_TIMEOUT_MS = 4 * 1000;
 const RETRY_BACKOFF_MS = [10_000, 30_000, 60_000, 120_000];
 
@@ -31,6 +32,7 @@ class AdsManagerImpl {
   private sessionStartTime = Date.now();
   private onboardingSessionBlocked = false;
   private lastPaywallDismissTime = 0;
+  private lastRatingPromptTime = 0;
   private lastAdShowTime = 0;
   private poseEntryCount = 0;
   private retryAttempt = 0;
@@ -60,6 +62,22 @@ class AdsManagerImpl {
 
   public markPaywallDismissed() {
     this.lastPaywallDismissTime = Date.now();
+  }
+
+  public markPostPromptGrace() {
+    this.lastRatingPromptTime = Date.now();
+  }
+
+  public getLastAdShowTime(): number {
+    return this.lastAdShowTime;
+  }
+
+  public getLastPaywallDismissTime(): number {
+    return this.lastPaywallDismissTime;
+  }
+
+  public getSessionStartTime(): number {
+    return this.sessionStartTime;
   }
 
   private clearRetryTimer() {
@@ -154,6 +172,14 @@ class AdsManagerImpl {
       now - this.lastPaywallDismissTime < POST_PAYWALL_GRACE_MS
     ) {
       trackSkip('post_paywall_grace');
+      return;
+    }
+
+    if (
+      this.lastRatingPromptTime > 0 &&
+      now - this.lastRatingPromptTime < POST_RATING_GRACE_MS
+    ) {
+      trackSkip('post_rating_grace');
       return;
     }
 

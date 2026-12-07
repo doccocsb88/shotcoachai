@@ -10,6 +10,7 @@ import { useV3Theme } from '../../core/store/studioThemeStore';
 import { Pose } from '../../models/pose';
 import { AdsManager } from '../../services/ads/AdsManager';
 import { toSafeActionMessage } from '../../services/errors/appError';
+import { RatingManager } from '../../services/rating/RatingManager';
 import { saveImageToLibrary, shareImage } from '../../services/share/shareGuide';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 
@@ -60,7 +61,16 @@ export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: P
       setBusy(false);
     }
     if (saved) {
-      await AdsManager.showInterstitialIfAppropriate('pose_save', { pose_id: pose.id });
+      const showedRating = await RatingManager.tryPromptAfterDelight({
+        trigger: 'pose_save',
+        photoUri,
+        caption: pose.title,
+        flowType: 'pose_guide',
+        itemId: pose.id
+      });
+      if (!showedRating) {
+        await AdsManager.showInterstitialIfAppropriate('pose_save', { pose_id: pose.id });
+      }
     }
   };
 
@@ -81,7 +91,16 @@ export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: P
       setBusy(false);
     }
     if (shared) {
-      await AdsManager.showInterstitialIfAppropriate('pose_share', { pose_id: pose.id });
+      const showedRating = await RatingManager.tryPromptAfterDelight({
+        trigger: 'pose_share',
+        photoUri,
+        caption: pose.title,
+        flowType: 'pose_guide',
+        itemId: pose.id
+      });
+      if (!showedRating) {
+        await AdsManager.showInterstitialIfAppropriate('pose_share', { pose_id: pose.id });
+      }
     }
   };
 

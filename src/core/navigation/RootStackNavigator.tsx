@@ -65,6 +65,7 @@ function CameraRouteScreen() {
       }}
       onPhotoSelected={navigation.handlePhotoSelected}
       onCoachReferenceCreated={navigation.handleCoachReferenceCreated}
+      onCoachGalleryResultReady={navigation.openCoachDirectResult}
       onOpenPaywall={() => navigation.openPaywall('DirectStore', 'capture_limit_camera')}
       viewMode={navigation.cameraViewMode}
       pose={navigation.selectedPose}
