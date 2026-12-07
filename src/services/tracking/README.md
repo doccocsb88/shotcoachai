@@ -47,3 +47,8 @@ Register in **GA4 Admin → Data display → Custom definitions → Event parame
 - Free trials emit `start_trial` with `value: 0` and `expected_value: <recurring_price>`.
 - Immediate paid purchases (`weekly1`, `lifetime1`) emit `billing_purchase_success` and (by default) standard GA4 `purchase`.
 - Once **Google Play Console ↔ Firebase/GA4** linking is enabled in production (where Google Play auto-emits `in_app_purchase` + trial conversion + renewals), set `EXPO_PUBLIC_GA4_EMIT_PURCHASE=0` in your build environment to suppress client-side `purchase` while keeping `billing_purchase_success` and `start_trial` active for `paywall_source` funnel attribution.
+
+## 4. Interstitial Ad Placements & Skip Reasons
+- **Placements (`placement`):** `result_save`, `result_share`, `pose_save`, `pose_share`, `result_exit`, `pose_entry` (from 2nd pose in session).
+- **Skip Reasons (`skip_reason`):** `premium`, `already_showing`, `first_session_grace`, `session_grace` (90s), `post_paywall_grace` (60s), `first_pose_grace`, `cooldown` (90s), `not_loaded`, `show_timeout`, `show_failed`.
+

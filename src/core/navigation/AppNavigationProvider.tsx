@@ -599,7 +599,9 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
   ]);
 
   const handleGeneratedResultBack = useCallback(() => {
-    goBack();
+    void AdsManager.showInterstitialIfAppropriate('result_exit').finally(() => {
+      goBack();
+    });
   }, []);
 
   const openPoseCollection = useCallback((source: 'home' | 'collection' = 'home') => {
@@ -786,6 +788,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
 
   const closePaywall = useCallback((dismissMethod: PaywallDismissMethod = 'system_back') => {
     void TrackingManager.paywall.dismiss(dismissMethod);
+    AdsManager.markPaywallDismissed();
     setPaywallOpen(false);
     void UserManager.refresh();
   }, []);

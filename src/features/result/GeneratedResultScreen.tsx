@@ -35,6 +35,7 @@ import {
   isBackendApiError
 } from '../../services/api/shotCoachBackendService';
 import { toGuideImageMessage, toSafeActionMessage } from '../../services/errors/appError';
+import { AdsManager } from '../../services/ads/AdsManager';
 import { generateEditedImage } from '../../services/openai/generateImage';
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { saveImageToLibrary, shareImage } from '../../services/share/shareGuide';
@@ -342,9 +343,11 @@ export function GeneratedResultScreen({
 
   const handleSave = async () => {
     if (!generatedImageUri || isGenerating) return;
+    let saved = false;
     try {
       setBusy(true);
       await saveImageToLibrary(generatedImageUri);
+      saved = true;
       void TrackingManager.studio.resultAction(
         'save',
         trackingFlowType,
@@ -360,13 +363,21 @@ export function GeneratedResultScreen({
     } finally {
       setBusy(false);
     }
+    if (saved) {
+      await AdsManager.showInterstitialIfAppropriate('result_save', {
+        flow_type: trackingFlowType,
+        item_id: trackingItemId
+      });
+    }
   };
 
   const handleShare = async () => {
     if (!generatedImageUri || isGenerating) return;
+    let shared = false;
     try {
       setBusy(true);
       await shareImage(generatedImageUri);
+      shared = true;
       void TrackingManager.studio.resultAction(
         'share',
         trackingFlowType,
@@ -380,6 +391,12 @@ export function GeneratedResultScreen({
       );
     } finally {
       setBusy(false);
+    }
+    if (shared) {
+      await AdsManager.showInterstitialIfAppropriate('result_share', {
+        flow_type: trackingFlowType,
+        item_id: trackingItemId
+      });
     }
   };
 

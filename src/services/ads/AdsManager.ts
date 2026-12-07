@@ -1,5 +1,5 @@
 import { InterstitialAd, AdEventType, TestIds } from 'react-native-google-mobile-ads';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { normalizeErrorCode } from '../tracking/trackingConfig';
 import { TrackingManager } from '../tracking/TrackingManager';
@@ -14,28 +14,95 @@ const INTERSTITIAL_ID = __DEV__
   : Platform.OS === 'ios'
     ? IOS_INTERSTITIAL_ID
     : ANDROID_INTERSTITIAL_ID;
-const COOLDOWN_MS = 45 * 1000;
+
+const COOLDOWN_MS = 90 * 1000;
+const SESSION_GRACE_MS = 90 * 1000;
+const POST_PAYWALL_GRACE_MS = 60 * 1000;
+const SHOW_OPEN_TIMEOUT_MS = 4 * 1000;
+const RETRY_BACKOFF_MS = [10_000, 30_000, 60_000, 120_000];
 
 class AdsManagerImpl {
   private interstitial: InterstitialAd | null = null;
-  private lastAdShowTime: number = 0;
-  private loaded: boolean = false;
+  private initialized = false;
+  private loaded = false;
+  private loading = false;
+  private isShowing = false;
+  private nonPersonalizedOnly = false;
+  private sessionStartTime = Date.now();
+  private onboardingSessionBlocked = false;
+  private lastPaywallDismissTime = 0;
+  private lastAdShowTime = 0;
+  private poseEntryCount = 0;
+  private retryAttempt = 0;
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private appStateSub: { remove: () => void } | null = null;
 
-  public initialize() {
+  public initialize(options?: { nonPersonalizedOnly?: boolean }) {
+    this.nonPersonalizedOnly = Boolean(options?.nonPersonalizedOnly);
+    if (this.initialized) {
+      return;
+    }
+    this.initialized = true;
+
+    this.appStateSub = AppState.addEventListener('change', state => {
+      if (state === 'active' && !this.loaded && !this.loading && !this.isShowing) {
+        this.retryAttempt = 0;
+        this.loadInterstitial();
+      }
+    });
+
     this.loadInterstitial();
   }
 
+  public markOnboardingSession() {
+    this.onboardingSessionBlocked = true;
+  }
+
+  public markPaywallDismissed() {
+    this.lastPaywallDismissTime = Date.now();
+  }
+
+  private clearRetryTimer() {
+    if (this.retryTimer) {
+      clearTimeout(this.retryTimer);
+      this.retryTimer = null;
+    }
+  }
+
+  private scheduleRetryLoad() {
+    this.clearRetryTimer();
+    if (this.retryAttempt >= RETRY_BACKOFF_MS.length) {
+      return;
+    }
+    const delayMs = RETRY_BACKOFF_MS[this.retryAttempt];
+    this.retryAttempt += 1;
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null;
+      this.loadInterstitial();
+    }, delayMs);
+  }
+
   private loadInterstitial() {
+    if (this.loading || this.loaded) {
+      return;
+    }
+    this.clearRetryTimer();
+    this.loading = true;
+
     this.interstitial = InterstitialAd.createForAdRequest(INTERSTITIAL_ID, {
-      requestNonPersonalizedAdsOnly: false
+      requestNonPersonalizedAdsOnly: this.nonPersonalizedOnly
     });
 
     this.interstitial.addAdEventListener(AdEventType.LOADED, () => {
       this.loaded = true;
+      this.loading = false;
+      this.retryAttempt = 0;
     });
 
     this.interstitial.addAdEventListener(AdEventType.CLOSED, () => {
       this.loaded = false;
+      this.loading = false;
+      this.isShowing = false;
       this.lastAdShowTime = Date.now();
       this.loadInterstitial();
     });
@@ -45,8 +112,9 @@ class AdsManagerImpl {
         console.warn('Ad error:', error);
       }
       this.loaded = false;
+      this.loading = false;
       void TrackingManager.ads.interstitialLoadFailed(normalizeErrorCode(error));
-      setTimeout(() => this.loadInterstitial(), 10000);
+      this.scheduleRetryLoad();
     });
 
     this.interstitial.load();
@@ -60,28 +128,72 @@ class AdsManagerImpl {
       void TrackingManager.ads.interstitialSkipped(placement, reason, trackingParams);
     };
 
-    const isPremium = UserManager.getState().isPremium;
-    if (isPremium) {
+    if (UserManager.getState().isPremium) {
       trackSkip('premium');
       return;
     }
 
+    if (this.isShowing) {
+      trackSkip('already_showing');
+      return;
+    }
+
+    if (this.onboardingSessionBlocked) {
+      trackSkip('first_session_grace');
+      return;
+    }
+
     const now = Date.now();
-    if (now - this.lastAdShowTime < COOLDOWN_MS) {
+    if (now - this.sessionStartTime < SESSION_GRACE_MS) {
+      trackSkip('session_grace');
+      return;
+    }
+
+    if (
+      this.lastPaywallDismissTime > 0 &&
+      now - this.lastPaywallDismissTime < POST_PAYWALL_GRACE_MS
+    ) {
+      trackSkip('post_paywall_grace');
+      return;
+    }
+
+    if (placement === 'pose_entry') {
+      this.poseEntryCount += 1;
+      if (this.poseEntryCount < 2) {
+        trackSkip('first_pose_grace');
+        return;
+      }
+    }
+
+    if (this.lastAdShowTime > 0 && now - this.lastAdShowTime < COOLDOWN_MS) {
       trackSkip('cooldown');
       return;
     }
 
     if (!this.loaded || !this.interstitial) {
       trackSkip('not_loaded');
+      if (this.initialized && !this.loading && !this.retryTimer) {
+        this.loadInterstitial();
+      }
       return;
     }
+
+    this.isShowing = true;
 
     return new Promise(resolve => {
       const ad = this.interstitial!;
       let settled = false;
+      let openTimer: ReturnType<typeof setTimeout> | null = null;
+
+      const clearOpenTimer = () => {
+        if (openTimer) {
+          clearTimeout(openTimer);
+          openTimer = null;
+        }
+      };
 
       const cleanup = () => {
+        clearOpenTimer();
         unsubscribeOpened();
         unsubscribeClosed();
         unsubscribeError();
@@ -90,20 +202,29 @@ class AdsManagerImpl {
       const finish = () => {
         if (settled) return;
         settled = true;
+        this.isShowing = false;
         cleanup();
         resolve();
       };
 
+      openTimer = setTimeout(() => {
+        trackSkip('show_timeout');
+        finish();
+      }, SHOW_OPEN_TIMEOUT_MS);
+
       const unsubscribeOpened = ad.addAdEventListener(AdEventType.OPENED, () => {
+        clearOpenTimer();
         void TrackingManager.ads.interstitialShown(placement, trackingParams);
       });
 
       const unsubscribeClosed = ad.addAdEventListener(AdEventType.CLOSED, () => {
+        clearOpenTimer();
         void TrackingManager.ads.interstitialClosed(placement, trackingParams);
         finish();
       });
 
       const unsubscribeError = ad.addAdEventListener(AdEventType.ERROR, () => {
+        clearOpenTimer();
         trackSkip('show_failed');
         finish();
       });

@@ -25,7 +25,6 @@ import { useV3Theme } from '../../core/store/studioThemeStore';
 import { getPhotoAiTool, PhotoAiToolId } from '../../models/photoAiTool';
 import { PhotoRecipe } from '../../models/photoRecipe';
 import { Pose } from '../../models/pose';
-import { AdsManager } from '../../services/ads/AdsManager';
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
@@ -96,11 +95,6 @@ export function HomeScreen({
     void UserManager.refresh();
     return unsubscribe;
   }, []);
-
-  const handleNavigation = async (action: () => void) => {
-    await AdsManager.showInterstitialIfAppropriate('home_nav');
-    action();
-  };
 
   const isLargeScreen = Platform.OS === 'ios' ? width >= 768 : width >= 600;
   const featuredRecipes = useMemo(
@@ -232,7 +226,7 @@ export function HomeScreen({
           <HomeCoachHeroCard
             onStartCoach={() => {
               void TrackingManager.home.click('coach_hero');
-              void handleNavigation(() => onOpenCamera({ type: 'coach' }));
+              onOpenCamera({ type: 'coach' });
             }}
             onImportCoach={() => {
               void TrackingManager.home.click('coach_import');
@@ -397,7 +391,7 @@ export function HomeScreen({
                 hitSlop={8}
                 onPress={() => {
                   void TrackingManager.home.click('recipe_see_all');
-                  void handleNavigation(onOpenRecipeList);
+                  onOpenRecipeList();
                 }}
               >
                 <Text style={[styles.sectionLink, { color: tokens.accentText }]}>
@@ -436,7 +430,7 @@ export function HomeScreen({
                 hitSlop={8}
                 onPress={() => {
                   void TrackingManager.home.click('pose_see_all');
-                  void handleNavigation(onOpenPoseCollection);
+                  onOpenPoseCollection();
                 }}
               >
                 <Text style={[styles.sectionLink, { color: tokens.accentText }]}>
@@ -526,11 +520,11 @@ export function HomeScreen({
           activeTab="home"
           onSelectTab={tab => {
             void TrackingManager.home.click('dock_tab', { tab });
-            void handleNavigation(() => onSelectDockTab(tab));
+            onSelectDockTab(tab);
           }}
           onPressShutter={() => {
             void TrackingManager.home.click('dock_shutter');
-            void handleNavigation(() => onOpenCamera({ type: 'coach' }));
+            onOpenCamera({ type: 'coach' });
           }}
         />
       </View>

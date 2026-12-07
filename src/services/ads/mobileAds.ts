@@ -4,7 +4,7 @@ import {
   PermissionStatus,
   requestTrackingPermissionsAsync
 } from 'expo-tracking-transparency';
-import mobileAds from 'react-native-google-mobile-ads';
+import mobileAds, { AdsConsent } from 'react-native-google-mobile-ads';
 
 import { TrackingManager } from '../tracking/TrackingManager';
 import { AttTrackingStatus } from '../tracking/trackingTypes';
@@ -49,17 +49,40 @@ export async function requestIdfaTrackingPermission(): Promise<PermissionStatus>
 }
 
 export async function initializeGoogleMobileAds(): Promise<void> {
+  let canRequestAds = true;
+  let nonPersonalizedOnly = false;
+
+  try {
+    const consentInfo = await AdsConsent.gatherConsent();
+    canRequestAds = consentInfo.canRequestAds;
+    const choices = await AdsConsent.getUserChoices().catch(() => null);
+    if (choices && !choices.selectPersonalisedAds) {
+      nonPersonalizedOnly = true;
+    }
+  } catch (error) {
+    if (__DEV__) {
+      console.warn('UMP AdsConsent failed, falling back to non-personalized if needed:', error);
+    }
+  }
+
   if (Platform.OS === 'ios') {
-    await requestIdfaTrackingPermission();
+    const attStatus = await requestIdfaTrackingPermission();
+    if (attStatus !== PermissionStatus.GRANTED) {
+      nonPersonalizedOnly = true;
+    }
   } else {
     void TrackingManager.identity.setUserProperties({ att_status: 'na_android' });
+  }
+
+  if (!canRequestAds) {
+    return;
   }
 
   if (!mobileAdsInitPromise) {
     mobileAdsInitPromise = mobileAds()
       .initialize()
       .then(() => {
-        AdsManager.initialize();
+        AdsManager.initialize({ nonPersonalizedOnly });
       })
       .catch(error => {
         mobileAdsInitPromise = null;

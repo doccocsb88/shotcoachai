@@ -20,7 +20,6 @@ import { IslandButton } from '../../components/v3/IslandButton';
 import { useNavBarTopInset } from '../../constants/layout';
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
-import { prepareAdsTrackingForOnboarding } from '../../services/ads/mobileAds';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import {
   COACH_MODES,
@@ -74,7 +73,6 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
   }, [initialStep]);
 
   useEffect(() => {
-    void prepareAdsTrackingForOnboarding();
     startedAtMsRef.current = Date.now();
     void TrackingManager.onboarding.start(ONBOARDING_STEP_COUNT);
   }, []);

@@ -8,6 +8,7 @@ import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { Pose } from '../../models/pose';
+import { AdsManager } from '../../services/ads/AdsManager';
 import { toSafeActionMessage } from '../../services/errors/appError';
 import { saveImageToLibrary, shareImage } from '../../services/share/shareGuide';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
@@ -43,9 +44,11 @@ export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: P
 
   const handleSave = async () => {
     if (busy) return;
+    let saved = false;
     setBusy(true);
     try {
       await saveImageToLibrary(photoUri);
+      saved = true;
       void TrackingManager.studio.resultAction('save', 'pose_guide', pose.id, false);
       showToast('Saved photo to Library ✓');
     } catch (error) {
@@ -56,13 +59,18 @@ export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: P
     } finally {
       setBusy(false);
     }
+    if (saved) {
+      await AdsManager.showInterstitialIfAppropriate('pose_save', { pose_id: pose.id });
+    }
   };
 
   const handleShare = async () => {
     if (busy) return;
+    let shared = false;
     setBusy(true);
     try {
       await shareImage(photoUri);
+      shared = true;
       void TrackingManager.studio.resultAction('share', 'pose_guide', pose.id, false);
     } catch (error) {
       Alert.alert(
@@ -71,6 +79,9 @@ export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: P
       );
     } finally {
       setBusy(false);
+    }
+    if (shared) {
+      await AdsManager.showInterstitialIfAppropriate('pose_share', { pose_id: pose.id });
     }
   };
 

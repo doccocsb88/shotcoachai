@@ -11,6 +11,7 @@ import { useStudioThemeStore, useV3Theme } from './src/core/store/studioThemeSto
 import { LoadingScreen } from './src/features/onboarding/LoadingScreen';
 import { OnboardingScreen } from './src/features/onboarding/OnboardingScreen';
 import { PaywallScreen } from './src/features/paywall/PaywallScreen';
+import { AdsManager } from './src/services/ads/AdsManager';
 import { prepareAdsTrackingForOnboarding } from './src/services/ads/mobileAds';
 import { FirebaseSession } from './src/services/firebase/firebaseSession';
 import { PurchaseService } from './src/services/purchase/PurchaseService';
@@ -127,6 +128,7 @@ function AppRootShell() {
             void prepareAdsTrackingForOnboarding();
             setGate('main');
           } else {
+            AdsManager.markOnboardingSession();
             setGate('onboarding');
           }
         }
@@ -135,6 +137,7 @@ function AppRootShell() {
           void TrackingManager.identity.setUserProperties({
             onboarding_status: 'not_started'
           });
+          AdsManager.markOnboardingSession();
           setGate('onboarding');
         }
       }
@@ -179,6 +182,7 @@ function AppRootShell() {
 
   const handleOnboardingPaywallDone = useCallback((dismissMethod?: PaywallDismissMethod) => {
     void TrackingManager.paywall.dismiss(dismissMethod ?? 'close_x');
+    AdsManager.markPaywallDismissed();
     setLaunchPaywallSource(null);
     setGate('main');
     void UserManager.refresh();
@@ -187,6 +191,7 @@ function AppRootShell() {
   const handleResetFlow = useCallback(async () => {
     await Promise.all([clearOnboardingComplete(), clearAiProcessingConsent()]);
     onboardingCompletedRef.current = false;
+    AdsManager.markOnboardingSession();
     void TrackingManager.identity.setUserProperties({ onboarding_status: 'not_started' });
     setLaunchPaywallSource(null);
     setGate('onboarding');
