@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Animated,
+  Easing,
   Image,
   Platform,
   Pressable,
@@ -13,7 +15,8 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
-import { X } from 'phosphor-react-native';
+import { CaretLeft, X } from 'phosphor-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppWebView } from '../../components/common/AppWebView';
 import { DoubleBezel } from '../../components/v3/DoubleBezel';
@@ -30,17 +33,12 @@ import {
   purchaseProductIds
 } from '../../services/purchase/PurchaseService';
 import { PurchaseTracking } from '../../services/tracking/purchaseTracking';
+import { TrackingManager } from '../../services/tracking/TrackingManager';
+import { PRODUCTION_FREE_CAPTURE_LIMIT } from '../../services/user/usageLimits';
 import { UserManager } from '../../services/user/UserManager';
+import { PAYWALL_HERO_SLIDES } from '../onboarding/onboardingData';
 
-const paywallHeroImages = [
-  require('../../../assets/paywall/carousel/hero-best-shot.png'),
-  require('../../../assets/paywall/carousel/hero-compose.png'),
-  require('../../../assets/paywall/carousel/hero-recipes.png'),
-  require('../../../assets/paywall/carousel/hero-edit-tools.png')
-] as const;
-
-const heroLoopCopies = 3;
-const heroAutoScrollIntervalMs = 3000;
+const HERO_SLIDE_INTERVAL_MS = 3200;
 
 type LegalDocument = {
   title: string;
@@ -50,6 +48,8 @@ type LegalDocument = {
 interface Props {
   onBack: () => void;
   paywallType: PaywallType;
+  source?: 'onboarding' | 'default';
+  onStepBack?: () => void;
 }
 
 export type PaywallType = 'Store' | 'DirectStore';
@@ -73,29 +73,40 @@ const configuredPlans: PaywallPlan[] = [
   },
   {
     id: 'co.q7labs.shotcoachai.monthlytrial1',
-    badge: 'POPULAR',
-    description: 'Cancel anytime before trial ends'
+    badge: '3-DAY FREE TRIAL',
+    description: 'Cancel anytime · $0.00 due today'
   },
   {
     id: 'co.q7labs.shotcoachai.lifetime1',
-    description: 'One-time unlock forever'
+    description: `All ${PHOTO_RECIPES.length} film stocks forever`
   }
 ];
 
 const defaultProductId: PurchaseProductId = 'co.q7labs.shotcoachai.monthlytrial1';
 
-export function PaywallScreen({ onBack, paywallType }: Props) {
+export function PaywallScreen({
+  onBack,
+  paywallType,
+  source = 'default',
+  onStepBack
+}: Props) {
   const { width } = useWindowDimensions();
   const topInset = useNavBarTopInset();
+  const insets = useSafeAreaInsets();
   const { tokens, isDark, cardShadow, showToast } = useV3Theme();
 
   const isIpad = Platform.OS === 'ios' && width >= 768;
   const horizontalPad = isIpad ? 140 : 16;
-  const heroInnerWidth = Math.max(240, width - horizontalPad * 2 - 28);
-  const heroHeight = isIpad ? 240 : 178;
+  const heroInnerWidth = Math.max(240, width - horizontalPad * 2 - 24);
+  const heroHeight = isIpad ? 240 : 196;
 
   const impressionTrackedRef = useRef(false);
   const heroScrollRef = useRef<ScrollView | null>(null);
+  const autoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const activeSlideAnim = useRef(new Animated.Value(0)).current;
+  const isDraggingHeroRef = useRef(false);
+  const heroSlideIndexRef = useRef(0);
+
   const [products, setProducts] = useState<PurchaseProduct[]>([]);
   const [productsLoaded, setProductsLoaded] = useState(false);
   const [storeUnavailableMessage, setStoreUnavailableMessage] = useState<string | null>(null);
@@ -103,12 +114,75 @@ export function PaywallScreen({ onBack, paywallType }: Props) {
   const [busyProductId, setBusyProductId] = useState<PurchaseProductId | null>(null);
   const [restoring, setRestoring] = useState(false);
   const [legalDocument, setLegalDocument] = useState<LegalDocument | null>(null);
-  const [heroIndex, setHeroIndex] = useState<number>(paywallHeroImages.length);
+  const [heroSlideIndex, setHeroSlideIndex] = useState<number>(0);
 
-  const heroLoopImages = useMemo(
-    () => Array.from({ length: heroLoopCopies }, () => [...paywallHeroImages]).flat(),
-    []
+  heroSlideIndexRef.current = heroSlideIndex;
+
+  const stopSlideProgress = useCallback(() => {
+    activeSlideAnim.stopAnimation();
+  }, [activeSlideAnim]);
+
+  const startSlideProgress = useCallback(() => {
+    activeSlideAnim.stopAnimation();
+    activeSlideAnim.setValue(0);
+    Animated.timing(activeSlideAnim, {
+      toValue: 1,
+      duration: HERO_SLIDE_INTERVAL_MS,
+      easing: Easing.linear,
+      useNativeDriver: false
+    }).start();
+  }, [activeSlideAnim]);
+
+  const goToHeroSlide = useCallback(
+    (nextRawIdx: number, fromAuto = false) => {
+      const count = PAYWALL_HERO_SLIDES.length;
+      const nextIdx = ((nextRawIdx % count) + count) % count;
+      heroScrollRef.current?.scrollTo({
+        x: nextIdx * heroInnerWidth,
+        animated: true
+      });
+      setHeroSlideIndex(nextIdx);
+      const slide = PAYWALL_HERO_SLIDES[nextIdx];
+      if (slide) {
+        void TrackingManager.paywall.heroSlideViewed(nextIdx, slide.tag);
+      }
+      if (!fromAuto) {
+        startSlideProgress();
+      }
+    },
+    [heroInnerWidth, startSlideProgress]
   );
+
+  const stopAutoplay = useCallback(() => {
+    if (autoTimerRef.current) {
+      clearInterval(autoTimerRef.current);
+      autoTimerRef.current = null;
+    }
+    stopSlideProgress();
+  }, [stopSlideProgress]);
+
+  const startAutoplay = useCallback(() => {
+    if (autoTimerRef.current) {
+      clearInterval(autoTimerRef.current);
+      autoTimerRef.current = null;
+    }
+    startSlideProgress();
+    autoTimerRef.current = setInterval(() => {
+      if (isDraggingHeroRef.current) return;
+      const count = PAYWALL_HERO_SLIDES.length;
+      const nextIdx = (heroSlideIndexRef.current + 1) % count;
+      heroScrollRef.current?.scrollTo({
+        x: nextIdx * heroInnerWidth,
+        animated: true
+      });
+      setHeroSlideIndex(nextIdx);
+      const slide = PAYWALL_HERO_SLIDES[nextIdx];
+      if (slide) {
+        void TrackingManager.paywall.heroSlideViewed(nextIdx, slide.tag);
+      }
+      startSlideProgress();
+    }, HERO_SLIDE_INTERVAL_MS);
+  }, [heroInnerWidth, startSlideProgress]);
 
   useEffect(() => {
     let mounted = true;
@@ -116,6 +190,10 @@ export function PaywallScreen({ onBack, paywallType }: Props) {
     if (!impressionTrackedRef.current) {
       impressionTrackedRef.current = true;
       void PurchaseTracking.paywallImpression();
+      const firstSlide = PAYWALL_HERO_SLIDES[0];
+      if (firstSlide) {
+        void TrackingManager.paywall.heroSlideViewed(0, firstSlide.tag);
+      }
     }
 
     PurchaseService.getProducts()
@@ -149,24 +227,15 @@ export function PaywallScreen({ onBack, paywallType }: Props) {
   }, []);
 
   useEffect(() => {
-    const initialOffset = heroInnerWidth * paywallHeroImages.length;
-    const timeoutId = setTimeout(() => {
-      heroScrollRef.current?.scrollTo({ x: initialOffset, animated: false });
-    }, 20);
-    return () => clearTimeout(timeoutId);
-  }, [heroInnerWidth]);
-
-  useEffect(() => {
-    const intervalId = setInterval(() => {
-      setHeroIndex(currentIndex => {
-        const nextIndex = currentIndex + 1;
-        heroScrollRef.current?.scrollTo({ x: nextIndex * heroInnerWidth, animated: true });
-        return nextIndex;
-      });
-    }, heroAutoScrollIntervalMs);
-
-    return () => clearInterval(intervalId);
-  }, [heroInnerWidth]);
+    heroScrollRef.current?.scrollTo({
+      x: heroSlideIndexRef.current * heroInnerWidth,
+      animated: false
+    });
+    startAutoplay();
+    return () => {
+      stopAutoplay();
+    };
+  }, [heroInnerWidth, startAutoplay, stopAutoplay]);
 
   const productById = useMemo(() => {
     return products.reduce<Partial<Record<PurchaseProductId, PurchaseProduct>>>((acc, product) => {
@@ -199,13 +268,14 @@ export function PaywallScreen({ onBack, paywallType }: Props) {
   const selectedPlan =
     displayPlans.find(plan => plan.product.id === selectedProductId) ?? displayPlans[0];
   const processing = busyProductId !== null || restoring;
+  const showFreeDismiss = source === 'onboarding' || !UserManager.getState().isPremium;
 
-  const purchasePlan = async (plan: DisplayPlan, source: 'plan_card' | 'primary_cta') => {
+  const purchasePlan = async (plan: DisplayPlan, purchaseSource: 'plan_card' | 'primary_cta') => {
     setSelectedProductId(plan.product.id);
-    void PurchaseTracking.itemSelected(plan.product, source);
+    void PurchaseTracking.itemSelected(plan.product, purchaseSource);
     setBusyProductId(plan.product.id);
     try {
-      void PurchaseTracking.purchaseStarted(plan.product, source);
+      void PurchaseTracking.purchaseStarted(plan.product, purchaseSource);
       const result = await PurchaseService.purchase(plan.product.id);
 
       if (result.status === 'purchased') {
@@ -223,8 +293,6 @@ export function PaywallScreen({ onBack, paywallType }: Props) {
           'Purchase pending',
           'The purchase is waiting for approval or payment completion.'
         );
-      } else if (result.status === 'cancelled') {
-        void PurchaseTracking.purchaseResolved(plan.product, result);
       } else {
         void PurchaseTracking.purchaseResolved(plan.product, result);
       }
@@ -248,7 +316,15 @@ export function PaywallScreen({ onBack, paywallType }: Props) {
       if (result.activeEntitlements.length > 0) {
         await UserManager.markPremiumActive();
         showToast('Purchases restored ✓');
-        Alert.alert('Purchases restored', 'Your active ShotCoach Pro purchase is restored.');
+        if (paywallType === 'DirectStore') {
+          Alert.alert(
+            'Purchases restored',
+            'Your active ShotCoach Pro purchase is restored.',
+            [{ text: 'Continue', onPress: onBack }]
+          );
+        } else {
+          Alert.alert('Purchases restored', 'Your active ShotCoach Pro purchase is restored.');
+        }
       } else {
         Alert.alert(
           'No purchases found',
@@ -266,17 +342,15 @@ export function PaywallScreen({ onBack, paywallType }: Props) {
     }
   };
 
-  const benefits = [
-    ['Unlimited Coach', 'Real-time angle & pose cues'],
-    [`All ${PHOTO_RECIPES.length} Film Stocks`, 'Kodachrome, Classic Neg & more'],
-    ['120+ Silhouettes', 'Solo & couple live outlines'],
-    ['4K AI Darkroom', 'Upscale, remove & relight']
-  ] as const;
-
   const ctaTitle =
-    selectedPlan?.product.id === 'co.q7labs.shotcoachai.monthlytrial1'
+    selectedProductId === 'co.q7labs.shotcoachai.monthlytrial1'
       ? 'Start 3-Day Free Trial'
-      : 'Unlock ShotCoach PRO';
+      : 'Continue with Selected Plan';
+
+  const activeProgressWidth = activeSlideAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0%', '100%']
+  });
 
   return (
     <View style={[styles.root, { backgroundColor: tokens.bg }]}>
@@ -292,18 +366,38 @@ export function PaywallScreen({ onBack, paywallType }: Props) {
           }
         ]}
       >
-        <View
-          style={[
-            styles.proHeaderPill,
-            {
-              backgroundColor: tokens.accentSoft,
-              borderColor: tokens.accentBorder
-            }
-          ]}
-        >
-          <Text style={[styles.proHeaderPillText, { color: tokens.accentText }]}>
-            SHOTCOACH PRO
-          </Text>
+        <View style={styles.topLeftGroup}>
+          {onStepBack ? (
+            <Pressable
+              accessibilityLabel="Back to onboarding"
+              accessibilityRole="button"
+              onPress={onStepBack}
+              style={({ pressed }) => [
+                styles.backPill,
+                {
+                  backgroundColor: tokens.chipBg,
+                  borderColor: tokens.chipBorder
+                },
+                pressed && styles.pressed
+              ]}
+            >
+              <CaretLeft size={14} color={tokens.text} weight="bold" />
+            </Pressable>
+          ) : null}
+
+          <View
+            style={[
+              styles.proHeaderPill,
+              {
+                backgroundColor: tokens.accentSoft,
+                borderColor: tokens.accentBorder
+              }
+            ]}
+          >
+            <Text style={[styles.proHeaderPillText, { color: tokens.accentText }]}>
+              PRO OPTICS
+            </Text>
+          </View>
         </View>
 
         <Pressable
@@ -316,25 +410,27 @@ export function PaywallScreen({ onBack, paywallType }: Props) {
           style={({ pressed }) => [
             styles.closeButton,
             {
-              backgroundColor: tokens.card,
-              borderColor: tokens.cardBorder
+              backgroundColor: tokens.chipBg,
+              borderColor: tokens.chipBorder
             },
-            cardShadow,
             pressed && styles.pressed
           ]}
         >
-          <X size={16} color={tokens.text} weight="bold" />
+          <X size={15} color={tokens.text} weight="bold" />
         </Pressable>
       </View>
 
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingHorizontal: horizontalPad }
+          {
+            paddingBottom: Math.max(insets.bottom, spacing.lg),
+            paddingHorizontal: horizontalPad
+          }
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Double-Bezel Hero Visual */}
+        {/* 4-Slide Interactive Hero Carousel inside DoubleBezel */}
         <DoubleBezel coreStyle={styles.heroBezelCore}>
           <View style={[styles.heroStage, { height: heroHeight }]}>
             <ScrollView
@@ -344,72 +440,176 @@ export function PaywallScreen({ onBack, paywallType }: Props) {
               decelerationRate="fast"
               disableIntervalMomentum
               showsHorizontalScrollIndicator={false}
+              onScrollBeginDrag={() => {
+                isDraggingHeroRef.current = true;
+                stopAutoplay();
+              }}
               onMomentumScrollEnd={event => {
+                isDraggingHeroRef.current = false;
                 const offsetX = event.nativeEvent.contentOffset.x;
-                const rawIndex = Math.round(offsetX / heroInnerWidth);
-                const normalizedIndex =
-                  ((rawIndex % paywallHeroImages.length) + paywallHeroImages.length) %
-                  paywallHeroImages.length;
-                const middleIndex = paywallHeroImages.length + normalizedIndex;
-                setHeroIndex(middleIndex);
-                if (rawIndex !== middleIndex) {
-                  heroScrollRef.current?.scrollTo({
-                    x: middleIndex * heroInnerWidth,
-                    animated: false
-                  });
+                const nextIdx = Math.max(
+                  0,
+                  Math.min(
+                    PAYWALL_HERO_SLIDES.length - 1,
+                    Math.round(offsetX / heroInnerWidth)
+                  )
+                );
+                if (nextIdx !== heroSlideIndexRef.current) {
+                  setHeroSlideIndex(nextIdx);
+                  const slide = PAYWALL_HERO_SLIDES[nextIdx];
+                  if (slide) {
+                    void TrackingManager.paywall.heroSlideViewed(nextIdx, slide.tag);
+                  }
+                }
+                startAutoplay();
+              }}
+              onScrollEndDrag={event => {
+                const vx = Math.abs(event.nativeEvent.velocity?.x ?? 0);
+                if (vx < 0.05) {
+                  isDraggingHeroRef.current = false;
+                  startAutoplay();
                 }
               }}
-              onScrollBeginDrag={() => {
-                setHeroIndex(Math.round(heroIndex));
-              }}
             >
-              {heroLoopImages.map((source, index) => (
+              {PAYWALL_HERO_SLIDES.map(slide => (
                 <View
-                  key={`paywall-hero-${index}`}
+                  key={slide.id}
                   style={{ width: heroInnerWidth, height: heroHeight }}
                 >
-                  <Image source={source} style={styles.heroImage} resizeMode="cover" />
+                  <Image
+                    fadeDuration={0}
+                    resizeMode="cover"
+                    source={slide.image}
+                    style={styles.heroImage}
+                  />
+                  {slide.outline ? (
+                    <View pointerEvents="none" style={StyleSheet.absoluteFillObject}>
+                      <Image
+                        fadeDuration={0}
+                        resizeMode="cover"
+                        source={slide.outline}
+                        style={[StyleSheet.absoluteFillObject, styles.heroOutline]}
+                      />
+                    </View>
+                  ) : null}
+                  <LinearGradient
+                    colors={['rgba(0,0,0,0.16)', 'rgba(0,0,0,0.28)', 'rgba(0,0,0,0.88)']}
+                    locations={[0, 0.45, 1]}
+                    pointerEvents="none"
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <View style={styles.heroTagPill}>
+                    <Text style={styles.heroTagText}>{slide.tag}</Text>
+                  </View>
+                  <View pointerEvents="none" style={styles.heroCaption}>
+                    <Text style={styles.heroHeadline}>{slide.title}</Text>
+                    <Text style={styles.heroSub}>{slide.subtitle}</Text>
+                  </View>
                 </View>
               ))}
             </ScrollView>
 
-            <LinearGradient
-              colors={['transparent', 'rgba(0,0,0,0.28)', 'rgba(0,0,0,0.88)']}
-              locations={[0, 0.45, 1]}
-              pointerEvents="none"
-              style={StyleSheet.absoluteFill}
-            />
-
-            <View pointerEvents="none" style={styles.heroHeadlineWrap}>
-              <Text style={styles.heroHeadline}>
-                Every shot framed &amp; graded like a pro
+            {/* Top-Right Slide Counter */}
+            <View pointerEvents="none" style={styles.heroCounterPill}>
+              <Text style={styles.heroTagText}>
+                {`0${heroSlideIndex + 1} / 0${PAYWALL_HERO_SLIDES.length}`}
               </Text>
+            </View>
+
+            {/* Bottom 4 Story-Style Segmented Progress Bars */}
+            <View style={styles.heroProgressRow}>
+              {PAYWALL_HERO_SLIDES.map((slide, idx) => {
+                const isPast = idx < heroSlideIndex;
+                const isActive = idx === heroSlideIndex;
+                return (
+                  <Pressable
+                    key={slide.id}
+                    accessibilityLabel={`Slide ${idx + 1}`}
+                    accessibilityRole="button"
+                    hitSlop={6}
+                    onPress={() => {
+                      goToHeroSlide(idx, false);
+                      startAutoplay();
+                    }}
+                    style={styles.heroSegHit}
+                  >
+                    <View style={styles.heroSegTrack}>
+                      {isPast ? (
+                        <View style={[styles.heroSegFill, { width: '100%' }]} />
+                      ) : isActive ? (
+                        <Animated.View
+                          style={[styles.heroSegFill, { width: activeProgressWidth }]}
+                        />
+                      ) : null}
+                    </View>
+                  </Pressable>
+                );
+              })}
             </View>
           </View>
         </DoubleBezel>
 
-        {/* 2x2 Crisp Benefits Grid */}
-        <View style={styles.benefitsGrid}>
-          {benefits.map(([title, sub]) => (
-            <View
-              key={title}
-              style={[
-                styles.benefitCard,
-                {
-                  backgroundColor: tokens.card,
-                  borderColor: tokens.cardBorder
-                },
-                cardShadow
-              ]}
-            >
-              <Text style={[styles.benefitTitle, { color: tokens.text }]}>
-                ✓ {title}
-              </Text>
-              <Text style={[styles.benefitSub, { color: tokens.muted }]}>
-                {sub}
+        {/* Transparent 3-Day Free Trial Timeline Card */}
+        <View
+          style={[
+            styles.timelineCard,
+            {
+              backgroundColor: tokens.card,
+              borderColor: tokens.cardBorder
+            },
+            cardShadow
+          ]}
+        >
+          <View style={styles.timelineRow}>
+            <View style={[styles.timelinePill, { backgroundColor: tokens.accent }]}>
+              <Text style={[styles.timelinePillText, { color: tokens.onAccent }]}>
+                TODAY
               </Text>
             </View>
-          ))}
+            <Text style={[styles.timelineTextBold, { color: tokens.text }]}>
+              Full Pro access unlocked · $0 due now
+            </Text>
+          </View>
+
+          <View style={styles.timelineRow}>
+            <View
+              style={[
+                styles.timelinePill,
+                {
+                  backgroundColor: tokens.chipBg,
+                  borderColor: tokens.chipBorder,
+                  borderWidth: 1
+                }
+              ]}
+            >
+              <Text style={[styles.timelinePillText, { color: tokens.text }]}>
+                DAY 2
+              </Text>
+            </View>
+            <Text style={[styles.timelineTextMuted, { color: tokens.muted }]}>
+              Friendly reminder before trial ends
+            </Text>
+          </View>
+
+          <View style={styles.timelineRow}>
+            <View
+              style={[
+                styles.timelinePill,
+                {
+                  backgroundColor: tokens.chipBg,
+                  borderColor: tokens.chipBorder,
+                  borderWidth: 1
+                }
+              ]}
+            >
+              <Text style={[styles.timelinePillText, { color: tokens.text }]}>
+                DAY 3
+              </Text>
+            </View>
+            <Text style={[styles.timelineTextMuted, { color: tokens.muted }]}>
+              Renews or cancel anytime in 1 tap
+            </Text>
+          </View>
         </View>
 
         {/* 3 Plan Cards */}
@@ -470,7 +670,7 @@ export function PaywallScreen({ onBack, paywallType }: Props) {
                     selected
                       ? {
                           backgroundColor: tokens.accentSoft,
-                          borderColor: tokens.accentBorder
+                          borderColor: tokens.accent
                         }
                       : {
                           backgroundColor: tokens.card,
@@ -524,29 +724,38 @@ export function PaywallScreen({ onBack, paywallType }: Props) {
           )}
         </View>
 
-        {/* Primary Island CTA */}
-        <IslandButton
-          title={ctaTitle}
-          disabled={processing || !selectedPlan}
-          loading={processing && !restoring}
-          onPress={() => {
-            if (selectedPlan) {
-              void purchasePlan(selectedPlan, 'primary_cta');
-            }
-          }}
-        />
+        {/* Primary Island CTA + Soft Free Option */}
+        <View style={styles.ctaGroup}>
+          <IslandButton
+            title={ctaTitle}
+            disabled={processing || !selectedPlan}
+            loading={processing && !restoring}
+            onPress={() => {
+              if (selectedPlan) {
+                void purchasePlan(selectedPlan, 'primary_cta');
+              }
+            }}
+          />
 
-        {/* Restore · Terms · Privacy */}
+          {showFreeDismiss ? (
+            <Pressable
+              accessibilityRole="button"
+              disabled={processing}
+              onPress={() => {
+                void PurchaseTracking.dismissed('continue_free');
+                onBack();
+              }}
+              style={({ pressed }) => [styles.freeDismissBtn, pressed && styles.pressed]}
+            >
+              <Text style={[styles.freeDismissText, { color: tokens.muted }]}>
+                {`Continue with ${PRODUCTION_FREE_CAPTURE_LIMIT} Free AI Scans`}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+
+        {/* Terms · Privacy · Restore */}
         <View style={styles.linksRow}>
-          <Pressable
-            accessibilityRole="button"
-            disabled={processing}
-            onPress={handleRestore}
-            style={({ pressed }) => [styles.linkHit, pressed && styles.pressed]}
-          >
-            <Text style={[styles.linkText, { color: tokens.muted }]}>Restore</Text>
-          </Pressable>
-          <Text style={[styles.linkDot, { color: tokens.muted }]}>·</Text>
           <Pressable
             accessibilityRole="button"
             onPress={() =>
@@ -557,7 +766,7 @@ export function PaywallScreen({ onBack, paywallType }: Props) {
             }
             style={({ pressed }) => [styles.linkHit, pressed && styles.pressed]}
           >
-            <Text style={[styles.linkText, { color: tokens.muted }]}>Terms</Text>
+            <Text style={[styles.linkText, { color: tokens.muted }]}>Terms of Use</Text>
           </Pressable>
           <Text style={[styles.linkDot, { color: tokens.muted }]}>·</Text>
           <Pressable
@@ -570,7 +779,16 @@ export function PaywallScreen({ onBack, paywallType }: Props) {
             }
             style={({ pressed }) => [styles.linkHit, pressed && styles.pressed]}
           >
-            <Text style={[styles.linkText, { color: tokens.muted }]}>Privacy</Text>
+            <Text style={[styles.linkText, { color: tokens.muted }]}>Privacy Policy</Text>
+          </Pressable>
+          <Text style={[styles.linkDot, { color: tokens.muted }]}>·</Text>
+          <Pressable
+            accessibilityRole="button"
+            disabled={processing}
+            onPress={handleRestore}
+            style={({ pressed }) => [styles.linkHit, pressed && styles.pressed]}
+          >
+            <Text style={[styles.linkText, { color: tokens.muted }]}>Restore</Text>
           </Pressable>
         </View>
 
@@ -626,7 +844,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingBottom: 10
+    paddingBottom: 8
+  },
+  topLeftGroup: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 6
+  },
+  backPill: {
+    alignItems: 'center',
+    borderRadius: 999,
+    borderWidth: 1,
+    height: 30,
+    justifyContent: 'center',
+    width: 32
   },
   proHeaderPill: {
     borderRadius: 999,
@@ -636,27 +867,27 @@ const styles = StyleSheet.create({
   },
   proHeaderPillText: {
     fontFamily: monoFont,
-    fontSize: 11.5,
-    fontWeight: '800'
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.3
   },
   closeButton: {
     alignItems: 'center',
-    borderRadius: 20,
+    borderRadius: 999,
     borderWidth: 1,
-    height: 40,
+    height: 32,
     justifyContent: 'center',
-    width: 40
+    width: 32
   },
   scrollContent: {
-    gap: 14,
-    paddingBottom: spacing.xl,
+    gap: 10,
     paddingTop: 2
   },
   heroBezelCore: {
-    padding: 8
+    padding: 6
   },
   heroStage: {
-    backgroundColor: '#000000',
+    backgroundColor: '#06080C',
     borderCurve: 'continuous',
     borderRadius: 16,
     overflow: 'hidden',
@@ -666,53 +897,136 @@ const styles = StyleSheet.create({
     height: '100%',
     width: '100%'
   },
-  heroHeadlineWrap: {
-    bottom: 12,
-    left: 14,
+  heroOutline: {
+    height: '100%',
+    opacity: 0.92,
+    width: '100%'
+  },
+  heroTagPill: {
+    backgroundColor: 'rgba(15,23,42,0.78)',
+    borderColor: 'rgba(255,255,255,0.20)',
+    borderRadius: 999,
+    borderWidth: 1,
+    left: 10,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
     position: 'absolute',
-    right: 14
+    top: 10,
+    zIndex: 5
+  },
+  heroCounterPill: {
+    backgroundColor: 'rgba(15,23,42,0.78)',
+    borderColor: 'rgba(255,255,255,0.20)',
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    position: 'absolute',
+    right: 10,
+    top: 10,
+    zIndex: 6
+  },
+  heroTagText: {
+    color: '#FFFFFF',
+    fontFamily: monoFont,
+    fontSize: 10,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '800',
+    letterSpacing: 0.4
+  },
+  heroCaption: {
+    bottom: 22,
+    left: 12,
+    position: 'absolute',
+    right: 12,
+    zIndex: 4
   },
   heroHeadline: {
     color: '#FFFFFF',
-    fontSize: 19,
+    fontSize: 16,
     fontWeight: '800',
-    letterSpacing: -0.45,
-    lineHeight: 23
+    letterSpacing: -0.35,
+    lineHeight: 20
   },
-  benefitsGrid: {
+  heroSub: {
+    color: 'rgba(255,255,255,0.88)',
+    fontSize: 12,
+    lineHeight: 16,
+    marginTop: 2
+  },
+  heroProgressRow: {
+    bottom: 6,
     flexDirection: 'row',
-    flexWrap: 'wrap',
+    gap: 5,
+    left: 12,
+    position: 'absolute',
+    right: 12,
+    zIndex: 6
+  },
+  heroSegHit: {
+    flex: 1,
+    paddingVertical: 6
+  },
+  heroSegTrack: {
+    backgroundColor: 'rgba(255,255,255,0.30)',
+    borderRadius: 999,
+    height: 3.5,
+    overflow: 'hidden',
+    width: '100%'
+  },
+  heroSegFill: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 999,
+    height: '100%'
+  },
+  timelineCard: {
+    borderCurve: 'continuous',
+    borderRadius: 16,
+    borderWidth: 1,
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 10
+  },
+  timelineRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
     gap: 8
   },
-  benefitCard: {
-    borderCurve: 'continuous',
-    borderRadius: 18,
-    borderWidth: 1,
-    padding: 11,
-    width: '48.7%'
+  timelinePill: {
+    borderRadius: 999,
+    minWidth: 50,
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
+    alignItems: 'center'
   },
-  benefitTitle: {
-    fontSize: 12.5,
+  timelinePillText: {
+    fontFamily: monoFont,
+    fontSize: 9.5,
+    fontVariant: ['tabular-nums'],
     fontWeight: '800'
   },
-  benefitSub: {
-    fontSize: 11.5,
-    lineHeight: 15,
-    marginTop: 3
+  timelineTextBold: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: '700'
+  },
+  timelineTextMuted: {
+    flex: 1,
+    fontSize: 11.5
   },
   planList: {
-    gap: 8
+    gap: 6
   },
   planCard: {
     alignItems: 'center',
     borderCurve: 'continuous',
-    borderRadius: 18,
+    borderRadius: 16,
     borderWidth: 1,
     flexDirection: 'row',
     gap: 10,
     justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 13
+    paddingHorizontal: 13,
+    paddingVertical: 10
   },
   disabledCard: {
     opacity: 0.55
@@ -724,36 +1038,49 @@ const styles = StyleSheet.create({
   planTitleRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 8
+    gap: 6
   },
   planTitle: {
     flexShrink: 1,
-    fontSize: 13.5,
+    fontSize: 13,
     fontWeight: '800'
   },
   popularBadge: {
-    borderRadius: 6,
-    paddingHorizontal: 6,
+    borderRadius: 999,
+    paddingHorizontal: 7,
     paddingVertical: 2
   },
   popularBadgeText: {
     fontFamily: monoFont,
-    fontSize: 10,
+    fontSize: 9,
     fontWeight: '800'
   },
   planSubtitle: {
-    fontSize: 12,
-    marginTop: 3
+    fontSize: 11,
+    marginTop: 2
   },
   planPrice: {
     fontFamily: monoFont,
-    fontSize: 13.5,
+    fontSize: 12.5,
     fontVariant: ['tabular-nums'],
     fontWeight: '800'
   },
+  ctaGroup: {
+    gap: 6,
+    marginTop: 2
+  },
+  freeDismissBtn: {
+    alignItems: 'center',
+    paddingVertical: 5
+  },
+  freeDismissText: {
+    fontSize: 12,
+    fontWeight: '700',
+    textDecorationLine: 'underline'
+  },
   statusCard: {
     borderCurve: 'continuous',
-    borderRadius: 18,
+    borderRadius: 16,
     borderWidth: 1,
     gap: 6,
     padding: 14
@@ -769,26 +1096,24 @@ const styles = StyleSheet.create({
   linksRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 12,
-    justifyContent: 'center',
-    paddingTop: 2
+    gap: 10,
+    justifyContent: 'center'
   },
   linkHit: {
     paddingHorizontal: 4,
-    paddingVertical: 4
+    paddingVertical: 3
   },
   linkText: {
-    fontSize: 12.5,
-    fontWeight: '600',
-    textDecorationLine: 'underline'
+    fontSize: 11.5,
+    fontWeight: '600'
   },
   linkDot: {
     fontSize: 12,
     fontWeight: '700'
   },
   termsText: {
-    fontSize: 11,
-    lineHeight: 16,
+    fontSize: 10.5,
+    lineHeight: 15,
     textAlign: 'center'
   },
   progressOverlay: {

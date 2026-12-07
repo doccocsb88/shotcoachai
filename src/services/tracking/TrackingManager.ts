@@ -116,6 +116,21 @@ export const TrackingManager = {
     pageViewed(pageIndex: number, pageCount: number) {
       return track('onboarding_page_view', { page_index: pageIndex, page_count: pageCount });
     },
+    coachModeSwitched(coachMode: 'original' | 'pose' | 'full') {
+      return track('onboarding_coach_mode_switched', { coach_mode: coachMode });
+    },
+    poseSwitched(poseId: string) {
+      return track('onboarding_pose_switched', { pose_id: poseId });
+    },
+    outlinesToggled(enabled: boolean) {
+      return track('onboarding_outlines_toggled', { enabled });
+    },
+    filmPreviewed(filmId: string) {
+      return track('onboarding_film_previewed', { film_id: filmId });
+    },
+    skipped(stepIndex: number) {
+      return track('onboarding_skipped', { step_index: stepIndex });
+    },
     completed() {
       return track('onboarding_completed');
     }
@@ -178,6 +193,12 @@ export const TrackingManager = {
     },
     impression() {
       return track('paywall_impression');
+    },
+    heroSlideViewed(slideIndex: number, slideTag: string) {
+      return track('paywall_hero_slide_viewed', {
+        slide_index: slideIndex,
+        slide_tag: slideTag
+      });
     },
     productsLoaded(productCount: number, productIds: string) {
       return track('paywall_products_loaded', { product_count: productCount, product_ids: productIds });

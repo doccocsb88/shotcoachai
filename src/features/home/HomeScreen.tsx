@@ -34,7 +34,7 @@ import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { RecipeCard } from '../photo-recipes/components/RecipeCard';
 import { getFeaturedPoses, queryPoses } from '../pose-collection/poseLibrary';
 
-const heroCoachPhoto = require('../../../assets/onboarding/page1.jpg');
+const heroCoachPhoto = require('../../../assets/onboarding/step1-fullcoach.webp');
 
 type HomeCoachPreviewId = 'all' | 'pose' | 'thirds' | 'angle';
 type HomePoseFilterId = 'all' | 'couple' | 'solo' | 'beach' | 'street';

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -9,18 +9,21 @@ import { type LaunchPaywallSource } from './src/core/navigation/navigationTypes'
 import { useStudioThemeStore, useV3Theme } from './src/core/store/studioThemeStore';
 import { LoadingScreen } from './src/features/onboarding/LoadingScreen';
 import { OnboardingScreen } from './src/features/onboarding/OnboardingScreen';
+import { PaywallScreen } from './src/features/paywall/PaywallScreen';
 import { prepareAdsTrackingForOnboarding } from './src/services/ads/mobileAds';
 import { FirebaseSession } from './src/services/firebase/firebaseSession';
 import { getOnboardingComplete, setOnboardingComplete } from './src/services/storage/onboardingStorage';
 import { TrackingManager } from './src/services/tracking/TrackingManager';
 import { UserManager } from './src/services/user/UserManager';
 
-type AppGate = 'loading' | 'onboarding' | 'main';
+type AppGate = 'loading' | 'onboarding' | 'onboarding_paywall' | 'main';
 
 function AppRootShell() {
   const { tokens, isDark } = useV3Theme();
   const [gate, setGate] = useState<AppGate>('loading');
+  const [onboardingInitialStep, setOnboardingInitialStep] = useState(0);
   const [launchPaywallSource, setLaunchPaywallSource] = useState<LaunchPaywallSource | null>(null);
+  const onboardingCompletedRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -66,11 +69,33 @@ function AppRootShell() {
   }, []);
 
   const handleOnboardingDone = useCallback(async () => {
-    void TrackingManager.onboarding.completed();
-    await setOnboardingComplete();
-    await prepareAdsTrackingForOnboarding();
-    setLaunchPaywallSource('onboarding');
+    if (!onboardingCompletedRef.current) {
+      onboardingCompletedRef.current = true;
+      void TrackingManager.onboarding.completed();
+      await setOnboardingComplete();
+      await prepareAdsTrackingForOnboarding();
+    }
+
+    if (UserManager.getState().isPremium) {
+      setLaunchPaywallSource(null);
+      setGate('main');
+      return;
+    }
+
+    void TrackingManager.paywall.opened('onboarding', 'DirectStore');
+    setLaunchPaywallSource(null);
+    setGate('onboarding_paywall');
+  }, []);
+
+  const handleOnboardingPaywallBack = useCallback(() => {
+    setOnboardingInitialStep(2);
+    setGate('onboarding');
+  }, []);
+
+  const handleOnboardingPaywallDone = useCallback(() => {
+    setLaunchPaywallSource(null);
     setGate('main');
+    void UserManager.refresh();
   }, []);
 
   return (
@@ -79,7 +104,17 @@ function AppRootShell() {
       {gate === 'loading' ? (
         <LoadingScreen />
       ) : gate === 'onboarding' ? (
-        <OnboardingScreen onDone={handleOnboardingDone} />
+        <OnboardingScreen
+          initialStep={onboardingInitialStep}
+          onDone={handleOnboardingDone}
+        />
+      ) : gate === 'onboarding_paywall' ? (
+        <PaywallScreen
+          paywallType="DirectStore"
+          source="onboarding"
+          onStepBack={handleOnboardingPaywallBack}
+          onBack={handleOnboardingPaywallDone}
+        />
       ) : (
         <View style={[styles.root, { backgroundColor: tokens.bg }]}>
           <AppNavigator launchPaywallSource={launchPaywallSource} />
