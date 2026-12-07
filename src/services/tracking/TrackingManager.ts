@@ -172,8 +172,21 @@ export const TrackingManager = {
     opened() {
       return track('settings_opened');
     },
-    action(action: 'store' | 'manage_subscription' | 'review' | 'contact' | 'share' | 'privacy_policy' | 'terms_of_use') {
+    action(
+      action:
+        | 'store'
+        | 'manage_subscription'
+        | 'review'
+        | 'contact'
+        | 'share'
+        | 'privacy_policy'
+        | 'terms_of_use'
+        | 'app_icon'
+    ) {
       return track('settings_action', { action });
+    },
+    appIconChanged(iconId: string) {
+      return track('settings_app_icon_changed', { icon_id: iconId });
     }
   },
 

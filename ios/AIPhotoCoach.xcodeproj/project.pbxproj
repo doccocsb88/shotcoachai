@@ -14,6 +14,8 @@
 		4697E3832649836D0CEA8BEF /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B9E41257A6F6F21B3E726225 /* PrivacyInfo.xcprivacy */; };
 		61B11A1F3022B00100E5A001 /* PurchaseModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61B11A1D3022B00100E5A001 /* PurchaseModule.swift */; };
 		61B11A203022B00100E5A001 /* PurchaseModuleBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 61B11A1E3022B00100E5A001 /* PurchaseModuleBridge.m */; };
+		61B11A233022B00100E5A001 /* AppIconModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61B11A213022B00100E5A001 /* AppIconModule.swift */; };
+		61B11A243022B00100E5A001 /* AppIconModuleBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 61B11A223022B00100E5A001 /* AppIconModuleBridge.m */; };
 		6F6C07E501EC7DC3195C2942 /* Pods_AIPhotoCoach.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 19DFCF5FD3FC0C99B2980595 /* Pods_AIPhotoCoach.framework */; };
 		A1954D24D54B441FB83107EA /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 359D4090C23641F5A9870C49 /* GoogleService-Info.plist */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
@@ -32,6 +34,8 @@
 		468F076DF3EC96C6B0FD3467 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-AIPhotoCoach/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		61B11A1D3022B00100E5A001 /* PurchaseModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIPhotoCoach/PurchaseModule.swift; sourceTree = "<group>"; };
 		61B11A1E3022B00100E5A001 /* PurchaseModuleBridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AIPhotoCoach/PurchaseModuleBridge.m; sourceTree = "<group>"; };
+		61B11A213022B00100E5A001 /* AppIconModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIPhotoCoach/AppIconModule.swift; sourceTree = "<group>"; };
+		61B11A223022B00100E5A001 /* AppIconModuleBridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AIPhotoCoach/AppIconModuleBridge.m; sourceTree = "<group>"; };
 		870A24AB6467A0A3CFA3D3C1 /* Pods-AIPhotoCoach.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AIPhotoCoach.debug.xcconfig"; path = "Target Support Files/Pods-AIPhotoCoach/Pods-AIPhotoCoach.debug.xcconfig"; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = AIPhotoCoach/SplashScreen.storyboard; sourceTree = "<group>"; };
 		B9E41257A6F6F21B3E726225 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = AIPhotoCoach/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -63,6 +67,8 @@
 				F11748442D0722820044C1D9 /* AIPhotoCoach-Bridging-Header.h */,
 				61B11A1D3022B00100E5A001 /* PurchaseModule.swift */,
 				61B11A1E3022B00100E5A001 /* PurchaseModuleBridge.m */,
+				61B11A213022B00100E5A001 /* AppIconModule.swift */,
+				61B11A223022B00100E5A001 /* AppIconModuleBridge.m */,
 				BB2F792B24A3F905000567C9 /* Supporting */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
@@ -444,6 +450,8 @@
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
 				61B11A1F3022B00100E5A001 /* PurchaseModule.swift in Sources */,
 				61B11A203022B00100E5A001 /* PurchaseModuleBridge.m in Sources */,
+				61B11A233022B00100E5A001 /* AppIconModule.swift in Sources */,
+				61B11A243022B00100E5A001 /* AppIconModuleBridge.m in Sources */,
 				0C67CB42462685E08CA52345 /* ExpoModulesProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -456,6 +464,7 @@
 			baseConfigurationReference = 870A24AB6467A0A3CFA3D3C1 /* Pods-AIPhotoCoach.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = AIPhotoCoach/AIPhotoCoach.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
@@ -493,6 +502,7 @@
 			baseConfigurationReference = C55797053894F342DFB8FD68 /* Pods-AIPhotoCoach.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = AIPhotoCoach/AIPhotoCoach.entitlements;
 				CURRENT_PROJECT_VERSION = 1;

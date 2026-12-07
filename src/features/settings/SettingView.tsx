@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useState } from 'react';
 import {
   Alert,
+  Image,
   Linking,
   Modal,
   Platform,
@@ -27,6 +28,11 @@ import {
   type OpticalPrefKey,
   useV3Theme
 } from '../../core/store/studioThemeStore';
+import {
+  type AppIconId,
+  getAppIconOption
+} from '../../services/app-icon/appIconCatalog';
+import { AppIconService } from '../../services/app-icon/AppIconService';
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { PurchaseService } from '../../services/purchase/PurchaseService';
 import { clearAiProcessingConsent } from '../../services/storage/aiProcessingConsentStorage';
@@ -34,6 +40,7 @@ import { clearOnboardingComplete } from '../../services/storage/onboardingStorag
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { isDebugUsageEnvironment } from '../../services/user/usageLimits';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
+import { AppIconPickerScreen } from './AppIconPickerScreen';
 
 const APP_STORE_ID = '6773058480';
 const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;
@@ -102,14 +109,30 @@ export function SettingView({
     showToast
   } = useV3Theme();
   const [accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
+  const [appIconPickerOpen, setAppIconPickerOpen] = useState(false);
+  const [activeIconId, setActiveIconId] = useState<AppIconId>('default');
+  const [appIconSupported, setAppIconSupported] = useState(
+    Platform.OS === 'ios' || Platform.OS === 'android'
+  );
 
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
     if (visible) {
       void UserManager.refresh();
+      void Promise.all([
+        AppIconService.isSupported(),
+        AppIconService.getCurrentAppIcon()
+      ]).then(([supported, currentIcon]) => {
+        setAppIconSupported(supported);
+        setActiveIconId(currentIcon);
+      });
+    } else {
+      setAppIconPickerOpen(false);
     }
     return unsubscribe;
   }, [visible]);
+
+  const activeAppIcon = getAppIconOption(activeIconId);
 
   const prefValues: Record<OpticalPrefKey, boolean> = {
     prefGrid,
@@ -264,22 +287,40 @@ export function SettingView({
       animationType="slide"
       transparent={false}
       visible={visible}
-      onRequestClose={onClose}
+      onRequestClose={() => {
+        if (appIconPickerOpen) {
+          setAppIconPickerOpen(false);
+          return;
+        }
+        onClose();
+      }}
       statusBarTranslucent
     >
       <View style={[styles.root, { backgroundColor: tokens.bg }]}>
         <StatusBar style={isDark ? 'light' : 'dark'} />
 
-        <SubHeader
-          title="Studio Settings"
-          subtitle="APPEARANCE & CAMERA PREFS"
-          onBack={onClose}
-        />
+        {appIconPickerOpen ? (
+          <AppIconPickerScreen
+            activeIconId={activeIconId}
+            onSelectSuccess={nextId => {
+              setActiveIconId(nextId);
+            }}
+            onBack={() => {
+              setAppIconPickerOpen(false);
+            }}
+          />
+        ) : (
+          <>
+            <SubHeader
+              title="Studio Settings"
+              subtitle="APPEARANCE & CAMERA PREFS"
+              onBack={onClose}
+            />
 
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
+            <ScrollView
+              contentContainerStyle={styles.scrollContent}
+              showsVerticalScrollIndicator={false}
+            >
           {/* PRO Studio Banner inside Double-Bezel */}
           <Pressable
             accessibilityRole="button"
@@ -407,6 +448,54 @@ export function SettingView({
               })}
             </View>
           </View>
+
+          {/* App Icon Switcher Entry */}
+          {appIconSupported ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                void TrackingManager.settings.action('app_icon');
+                setAppIconPickerOpen(true);
+              }}
+              style={({ pressed }) => [
+                styles.machinedListCard,
+                {
+                  backgroundColor: tokens.card,
+                  borderColor: tokens.cardBorder
+                },
+                cardShadow,
+                pressed && styles.pressedCard
+              ]}
+            >
+              <View style={styles.appIconRow}>
+                <View
+                  style={[
+                    styles.appIconThumbWrap,
+                    { borderColor: tokens.cardBorder }
+                  ]}
+                >
+                  <Image
+                    source={activeAppIcon.preview}
+                    style={styles.appIconThumbImg}
+                  />
+                </View>
+
+                <View style={styles.toggleTextCol}>
+                  <Text style={[styles.rowTitle, { color: tokens.text }]}>
+                    App Icon
+                  </Text>
+                  <Text
+                    numberOfLines={1}
+                    style={[styles.rowSubtitle, { color: tokens.muted }]}
+                  >
+                    {activeAppIcon.title}
+                  </Text>
+                </View>
+
+                <CaretRight size={15} color={tokens.muted} weight="bold" />
+              </View>
+            </Pressable>
+          ) : null}
 
           {/* Optical Viewfinder Toggles */}
           <View
@@ -628,7 +717,9 @@ export function SettingView({
               </Pressable>
             </View>
           ) : null}
-        </ScrollView>
+            </ScrollView>
+          </>
+        )}
 
         <StudioToast />
         {children}
@@ -748,6 +839,25 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 1,
     overflow: 'hidden'
+  },
+  appIconRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12
+  },
+  appIconThumbWrap: {
+    borderCurve: 'continuous',
+    borderRadius: 11,
+    borderWidth: 1,
+    height: 44,
+    overflow: 'hidden',
+    width: 44
+  },
+  appIconThumbImg: {
+    height: '100%',
+    width: '100%'
   },
   toggleRow: {
     alignItems: 'center',

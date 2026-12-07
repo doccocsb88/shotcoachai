@@ -28,8 +28,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/app-icon-foreground.png",
-        "monochromeImage": "./assets/app-icon-monochrome.png",
-        "backgroundColor": "#2F6BFF"
+        "backgroundColor": "#2557FF"
       },
       "googleServicesFile": "./google-services.json",
       "package": "co.q7labs.shotcoachai",
