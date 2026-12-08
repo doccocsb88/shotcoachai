@@ -1,0 +1,21 @@
+# ShotCoach AI
+
+Expo 54 / React Native 0.81 mobile app (`co.q7labs.shotcoachai`) for AI photo coaching, film recipes, direct AI editing tools, and live pose-overlay capture.
+
+## Where to go
+
+| Need | Go to | Notes |
+|---|---|---|
+| Architecture, nouns, flows, impact | [System Map](map/AGENTS.md) | Read before editing across `src/`, `ios/`, or `android/` |
+| Pre-edit blast radius | [Change-Impact Index](map/effects/CONTEXT.md) | Which cards to open before changing a model or service |
+| GA4 analytics & ad/rating specs | [GA4 Tracking Reference](src/services/tracking/README.md) | Event parameters, funnels, and interstitial grace rules |
+
+## Commands
+
+| Task | Command |
+|---|---|
+| TypeScript check | `npm run typecheck` |
+| Regenerate pose TS catalog | `npm run generate:poses` |
+| Convert pose images to WebP | `npm run convert:poses:webp` |
+| Verify all ICM links | `python3 -I map/_tools/links.py . --skip node_modules --skip graphify-out --skip ios --skip android --skip demos --skip screenshots` |
+| Rebuild a map `_index.md` | `python3 -I map/_tools/index.py <folder-under-map>` |
