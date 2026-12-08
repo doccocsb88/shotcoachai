@@ -14,7 +14,7 @@ import {
   PoseQuickFilterId
 } from './components/PoseCollectionFiltersSheet';
 import { PoseCard } from './components/PoseCard';
-import { getCollectionById } from './poseCollectionCatalog';
+import { formatCollectionSubtitle, getCollectionById } from './poseCollectionCatalog';
 
 interface Props {
   collectionId: string;
@@ -142,7 +142,7 @@ export function PoseCollectionDetailScreen({
       <View style={[styles.root, { backgroundColor: tokens.bg }]}>
         <SubHeader
           title={collection.title}
-          subtitle={`${poses.length} POSES · ${collection.subtitle.toUpperCase()}`}
+          subtitle={formatCollectionSubtitle(poses.length, collection.subtitle).toUpperCase()}
           onBack={onBack}
           rightSlot={
             <Pressable

@@ -5,6 +5,7 @@ import { DoubleBezel } from '../../../components/v3/DoubleBezel';
 import { monoFont } from '../../../constants/theme';
 import { useV3Theme } from '../../../core/store/studioThemeStore';
 import { PoseAsset } from '../../../models/pose';
+import { formatCollectionSubtitle } from '../poseCollectionCatalog';
 
 interface Props {
   title: string;
@@ -67,7 +68,7 @@ export function CollectionCard({
           </Text>
 
           <Text numberOfLines={1} style={[styles.subtitle, { color: tokens.muted }]}>
-            {poseCount} poses · {subtitle}
+            {formatCollectionSubtitle(poseCount, subtitle)}
           </Text>
         </View>
 
