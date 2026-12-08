@@ -2,7 +2,7 @@
   "expo": {
     "name": "AI Photo Coach",
     "slug": "shotcoach-ai",
-    "version": "0.1.3",
+    "version": "0.1.4",
     "icon": "./assets/app-icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
@@ -19,6 +19,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "co.q7labs.shotcoachai",
+      "buildNumber": "2",
       "appleTeamId": "F59XSVKP6X",
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
@@ -53,10 +54,19 @@
       "@react-native-firebase/app-check",
       "@react-native-firebase/crashlytics",
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow AI Photo Coach to take photos for analysis.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "Allow AI Photo Coach to pick photos for analysis.",
-          "cameraPermission": "Allow AI Photo Coach to take photos for analysis."
+          "cameraPermission": "Allow AI Photo Coach to take photos for analysis.",
+          "microphonePermission": false
         }
       ],
       [
