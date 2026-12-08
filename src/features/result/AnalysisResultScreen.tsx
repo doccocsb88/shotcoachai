@@ -9,14 +9,19 @@ import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { AnalysisResult, getStoredGenerationUri } from '../../models/analysis';
+import { Pose } from '../../models/pose';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
+import { RecommendedPosesStrip } from './RecommendedPosesStrip';
+import { usePoseRecommendations } from './usePoseRecommendations';
 
 interface Props {
   result: AnalysisResult;
   onBack: () => void;
   onOpenPaywall: (suggestionIndex?: number) => void;
   onSelectSuggestion: (suggestionIndex: number) => void;
+  onTryRecommendedPose?: (pose: Pose) => void;
+  onReposeRecommendedPose?: (pose: Pose) => void;
 }
 
 function normalizeScore(raw: number | undefined, fallback: number): number {
@@ -29,11 +34,18 @@ export function AnalysisResultScreen({
   result,
   onBack,
   onOpenPaywall,
-  onSelectSuggestion
+  onSelectSuggestion,
+  onTryRecommendedPose,
+  onReposeRecommendedPose
 }: Props) {
   const insets = useSafeAreaInsets();
   const { tokens, cardShadow } = useV3Theme();
   const [_accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
+  const {
+    recommendations,
+    isRefreshing: isRefreshingPoses,
+    source: poseRecommendationSource
+  } = usePoseRecommendations(result, { enabled: Boolean(onTryRecommendedPose) });
 
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
@@ -67,6 +79,19 @@ export function AnalysisResultScreen({
     reportTrackedIdRef.current = result.analysisId;
     void TrackingManager.studio.reportView(result.suggestions.length, overallScore, false);
   }, [overallScore, result.analysisId, result.suggestions.length]);
+
+  const poseViewTrackedKeyRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!onTryRecommendedPose || recommendations.length === 0) return;
+    const viewKey = `${result.analysisId}:${poseRecommendationSource}`;
+    if (poseViewTrackedKeyRef.current === viewKey) return;
+    poseViewTrackedKeyRef.current = viewKey;
+    void TrackingManager.studio.poseRecommendationView(
+      'analysis_result',
+      recommendations.length,
+      poseRecommendationSource
+    );
+  }, [onTryRecommendedPose, poseRecommendationSource, recommendations.length, result.analysisId]);
 
   const handleSelectSuggestion = (index: number) => {
     const isLocked = !canUseSuggestion(index);
@@ -307,6 +332,30 @@ export function AnalysisResultScreen({
               );
             })}
           </View>
+
+          {onTryRecommendedPose && recommendations.length > 0 ? (
+            <RecommendedPosesStrip
+              recommendations={recommendations}
+              isRefreshing={isRefreshingPoses}
+              source={poseRecommendationSource}
+              layout="horizontal"
+              reposeLocked={!UserManager.canUseAiRepose()}
+              onSelectPose={(item, rank) => {
+                void TrackingManager.studio.poseRecommendationSelect(
+                  item.pose.id,
+                  rank,
+                  'analysis_result',
+                  item.source
+                );
+                onTryRecommendedPose(item.pose);
+              }}
+              onReposePose={
+                onReposeRecommendedPose
+                  ? item => onReposeRecommendedPose(item.pose)
+                  : undefined
+              }
+            />
+          ) : null}
         </ScrollView>
       </View>
     </Screen>

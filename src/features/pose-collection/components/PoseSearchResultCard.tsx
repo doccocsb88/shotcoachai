@@ -9,6 +9,11 @@ interface Props {
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
   isHighlighted?: boolean;
+  isFavorite?: boolean;
+  onToggleFavorite?: () => void;
+  isLocked?: boolean;
+  onRepose?: () => void;
+  isReposeLocked?: boolean;
 }
 
 export function PoseSearchResultCard({
@@ -16,13 +21,23 @@ export function PoseSearchResultCard({
   collectionTitle,
   onPress,
   style,
-  isHighlighted = false
+  isHighlighted = false,
+  isFavorite = false,
+  onToggleFavorite,
+  isLocked = false,
+  onRepose,
+  isReposeLocked = false
 }: Props) {
   return (
     <PoseCard
       pose={pose}
       collectionLabel={collectionTitle}
       isHighlighted={isHighlighted}
+      isFavorite={isFavorite}
+      onToggleFavorite={onToggleFavorite}
+      isLocked={isLocked}
+      onRepose={onRepose}
+      isReposeLocked={isReposeLocked}
       onPress={onPress}
       showOutline
       style={style}

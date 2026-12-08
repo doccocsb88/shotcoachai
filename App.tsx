@@ -14,6 +14,7 @@ import { OnboardingScreen } from './src/features/onboarding/OnboardingScreen';
 import { PaywallScreen } from './src/features/paywall/PaywallScreen';
 import { AdsManager } from './src/services/ads/AdsManager';
 import { prepareAdsTrackingForOnboarding } from './src/services/ads/mobileAds';
+import { hydrateApiEnvironment } from './src/services/api/apiEnvironment';
 import { FirebaseSession } from './src/services/firebase/firebaseSession';
 import { PurchaseService } from './src/services/purchase/PurchaseService';
 import { RatingManager } from './src/services/rating/RatingManager';
@@ -119,6 +120,9 @@ function AppRootShell() {
           }),
           RatingManager.ensureHydrated().catch(error => {
             console.warn('[RatingManager] bootstrap failed', error);
+          }),
+          hydrateApiEnvironment().catch(error => {
+            console.warn('[ApiEnvironment] hydrate failed', error);
           })
         ]);
         if (!cancelled) {

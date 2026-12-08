@@ -1,29 +1,54 @@
+import { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Heart, Sparkle } from 'phosphor-react-native';
 
+import { CrownLockIcon } from '../../components/icons/CrownLockIcon';
 import { Screen } from '../../components/common/Screen';
 import { DoubleBezel } from '../../components/v3/DoubleBezel';
 import { IslandButton } from '../../components/v3/IslandButton';
 import { SubHeader } from '../../components/v3/SubHeader';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { Pose } from '../../models/pose';
+import { TrackingManager } from '../../services/tracking/TrackingManager';
+import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { getCollectionById } from './poseCollectionCatalog';
+import { usePoseFavorites } from './usePoseFavorites';
 
 interface Props {
   pose: Pose;
   onBack: () => void;
   onOpenCollection?: () => void;
   onUsePose: (pose: Pose) => void;
+  onReposePose?: (pose: Pose) => void;
 }
 
 function chipLabel(value: string): string {
   return value.replace(/_/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase());
 }
 
-export function PoseDetailScreen({ pose, onBack, onOpenCollection, onUsePose }: Props) {
+export function PoseDetailScreen({
+  pose,
+  onBack,
+  onOpenCollection,
+  onUsePose,
+  onReposePose
+}: Props) {
   const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { tokens, cardShadow } = useV3Theme();
+  const { isFavorite, toggleFavorite } = usePoseFavorites();
+  const [_accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
+
+  useEffect(() => {
+    const unsubscribe = UserManager.subscribe(setAccessState);
+    void UserManager.refresh();
+    return unsubscribe;
+  }, []);
+
+  const favorited = isFavorite(pose.id);
+  const poseLocked = !UserManager.canUsePose(pose.id);
+  const reposeLocked = !UserManager.canUseAiRepose();
   const heroHeight = Math.min(280, Math.round(windowHeight * 0.34));
   const collection = pose.collectionId ? getCollectionById(pose.collectionId) : undefined;
   const breadcrumbLabel = collection
@@ -47,22 +72,56 @@ export function PoseDetailScreen({ pose, onBack, onOpenCollection, onUsePose }: 
           subtitle={breadcrumbLabel.toUpperCase()}
           onBack={onBack}
           rightSlot={
-            onOpenCollection ? (
+            <View style={styles.headerActions}>
               <Pressable
-                onPress={onOpenCollection}
+                accessibilityRole="button"
+                accessibilityLabel={favorited ? 'Remove from favorites' : 'Save to favorites'}
+                onPress={() => {
+                  void toggleFavorite(pose.id).then(nextFav => {
+                    void TrackingManager.studio.poseFavoriteToggle(
+                      pose.id,
+                      nextFav,
+                      'pose_detail'
+                    );
+                  });
+                }}
                 style={[
-                  styles.collectionBtn,
-                  {
-                    backgroundColor: tokens.chipBg,
-                    borderColor: tokens.chipBorder
-                  }
+                  styles.favoriteBtn,
+                  favorited
+                    ? {
+                        backgroundColor: 'rgba(239, 68, 68, 0.14)',
+                        borderColor: 'rgba(239, 68, 68, 0.35)'
+                      }
+                    : {
+                        backgroundColor: tokens.chipBg,
+                        borderColor: tokens.chipBorder
+                      }
                 ]}
               >
-                <Text style={[styles.collectionBtnText, { color: tokens.accentText }]}>
-                  Collection
-                </Text>
+                <Heart
+                  size={15}
+                  color={favorited ? '#EF4444' : tokens.muted}
+                  weight={favorited ? 'fill' : 'bold'}
+                />
               </Pressable>
-            ) : undefined
+
+              {onOpenCollection ? (
+                <Pressable
+                  onPress={onOpenCollection}
+                  style={[
+                    styles.collectionBtn,
+                    {
+                      backgroundColor: tokens.chipBg,
+                      borderColor: tokens.chipBorder
+                    }
+                  ]}
+                >
+                  <Text style={[styles.collectionBtnText, { color: tokens.accentText }]}>
+                    Collection
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
           }
         />
 
@@ -133,8 +192,39 @@ export function PoseDetailScreen({ pose, onBack, onOpenCollection, onUsePose }: 
         </ScrollView>
 
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+          {onReposePose ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`AI Repose my photo using ${pose.title}`}
+              onPress={() => onReposePose(pose)}
+              style={({ pressed }) => [
+                styles.reposeBtn,
+                {
+                  backgroundColor: tokens.card,
+                  borderColor: tokens.cardBorder
+                },
+                pressed && styles.pressed
+              ]}
+            >
+              {reposeLocked ? (
+                <CrownLockIcon size={16} color={tokens.accentText} />
+              ) : (
+                <Sparkle size={16} color={tokens.accentText} weight="fill" />
+              )}
+              <Text style={[styles.reposeBtnText, { color: tokens.text }]}>
+                AI Repose My Photo
+              </Text>
+            </Pressable>
+          ) : null}
+
           <IslandButton
-            title={pose.overlayImage ? 'Open in Pose Camera' : 'Guide Coming Soon'}
+            title={
+              !pose.overlayImage
+                ? 'Guide Coming Soon'
+                : poseLocked
+                  ? 'Unlock Pose with PRO'
+                  : 'Open in Pose Camera'
+            }
             onPress={() => onUsePose(pose)}
             disabled={!pose.overlayImage}
           />
@@ -147,6 +237,19 @@ export function PoseDetailScreen({ pose, onBack, onOpenCollection, onUsePose }: 
 const styles = StyleSheet.create({
   root: {
     flex: 1
+  },
+  headerActions: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 6
+  },
+  favoriteBtn: {
+    alignItems: 'center',
+    borderRadius: 16,
+    borderWidth: 1,
+    height: 32,
+    justifyContent: 'center',
+    width: 32
   },
   collectionBtn: {
     borderRadius: 999,
@@ -219,8 +322,27 @@ const styles = StyleSheet.create({
     lineHeight: 19.5
   },
   footer: {
+    gap: 10,
     paddingBottom: 24,
     paddingHorizontal: 16,
     paddingTop: 8
+  },
+  reposeBtn: {
+    alignItems: 'center',
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'center',
+    minHeight: 46,
+    paddingHorizontal: 16
+  },
+  reposeBtnText: {
+    fontSize: 13.5,
+    fontWeight: '800',
+    letterSpacing: -0.2
+  },
+  pressed: {
+    opacity: 0.78
   }
 });

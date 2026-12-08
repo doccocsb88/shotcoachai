@@ -8,6 +8,7 @@ import { SubHeader } from '../../components/v3/SubHeader';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { Pose, PoseLocationTab } from '../../models/pose';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
+import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import {
   countActivePoseFilters,
   PoseCollectionFiltersSheet,
@@ -15,6 +16,7 @@ import {
 } from './components/PoseCollectionFiltersSheet';
 import { PoseCard } from './components/PoseCard';
 import { formatCollectionSubtitle, getCollectionById } from './poseCollectionCatalog';
+import { usePoseFavorites } from './usePoseFavorites';
 
 interface Props {
   collectionId: string;
@@ -22,6 +24,7 @@ interface Props {
   onInitialPoseHandled?: () => void;
   onBack: () => void;
   onOpenPose: (pose: Pose) => void;
+  onReposePose?: (pose: Pose) => void;
 }
 
 function matchesSearch(pose: Pose, searchText: string): boolean {
@@ -47,12 +50,21 @@ export function PoseCollectionDetailScreen({
   initialPoseId,
   onInitialPoseHandled,
   onBack,
-  onOpenPose
+  onOpenPose,
+  onReposePose
 }: Props) {
   const insets = useSafeAreaInsets();
   const { tokens, cardShadow } = useV3Theme();
+  const { isFavorite, toggleFavorite } = usePoseFavorites();
+  const [_accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
   const collection = getCollectionById(collectionId);
   const listRef = useRef<FlatList<Pose>>(null);
+
+  useEffect(() => {
+    const unsubscribe = UserManager.subscribe(setAccessState);
+    void UserManager.refresh();
+    return unsubscribe;
+  }, []);
 
   const [searchText, setSearchText] = useState('');
   const [selectedLocation, setSelectedLocation] = useState<PoseLocationTab>('all');
@@ -244,7 +256,7 @@ export function PoseCollectionDetailScreen({
         </View>
 
         <Text style={[styles.helperCaption, { color: tokens.muted }]}>
-          Tap any pose to open Live Camera with its silhouette pre-aligned.
+          Tap a pose for Live Camera silhouette, or tap AI Repose on any card to re-pose a photo.
         </Text>
 
         <FlatList
@@ -275,6 +287,19 @@ export function PoseCollectionDetailScreen({
               pose={item}
               showOutline={showOutlines}
               isHighlighted={item.id === highlightedPoseId}
+              isFavorite={isFavorite(item.id)}
+              onToggleFavorite={() => {
+                void toggleFavorite(item.id).then(nextFav => {
+                  void TrackingManager.studio.poseFavoriteToggle(
+                    item.id,
+                    nextFav,
+                    'pose_collection_detail'
+                  );
+                });
+              }}
+              isLocked={!UserManager.canUsePose(item.id)}
+              onRepose={onReposePose ? () => onReposePose(item) : undefined}
+              isReposeLocked={!UserManager.canUseAiRepose()}
               onPress={() => {
                 setHighlightedPoseId(null);
                 onOpenPose(item);

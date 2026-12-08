@@ -1,6 +1,7 @@
 import { AnalysisResult, getFlowType, PickedPhoto } from '../../models/analysis';
 import { PhotoAiTool } from '../../models/photoAiTool';
 import { PhotoRecipe } from '../../models/photoRecipe';
+import { Pose } from '../../models/pose';
 import { buildDirectToolImagePrompt } from '../../services/photo-tools/directToolPromptBuilder';
 import { buildPhotoRecipePrompt } from '../../services/photo-recipes/photoRecipePromptBuilder';
 import { buildPhotoRecipePromptV2 } from '../../services/photo-recipes/photoRecipePromptBuilderV2';
@@ -69,4 +70,39 @@ export function getRecipeFromResult(result?: AnalysisResult): PhotoRecipe | unde
   const analysisId = result.sourceAnalysisId ?? result.analysisId;
   const recipeId = analysisId.split(':')[1];
   return recipeId ? getPhotoRecipe(recipeId) : undefined;
+}
+
+export function createPoseReposeResult(photo: PickedPhoto, pose: Pose): AnalysisResult {
+  const now = new Date().toISOString();
+
+  return {
+    analysisId: `repose:${pose.id}:${Date.now()}`,
+    flowType: 'editingTool',
+    overallAssessment: `AI Repose guided by "${pose.title}".`,
+    originalImageUri: photo.uri,
+    originalImageMimeType: photo.mimeType,
+    createdAt: now,
+    suggestions: [
+      {
+        title: `AI Repose · ${pose.title}`,
+        concept: pose.howToPose,
+        composition: `Framing: ${pose.framing.replace(/_/g, ' ')}`,
+        camera_angle: pose.cameraGuidance,
+        changes: [pose.howToPose, pose.cameraGuidance].filter(Boolean),
+        image_prompt: ''
+      }
+    ]
+  };
+}
+
+export function getPoseIdFromReposeResult(result?: AnalysisResult): string | undefined {
+  if (!result) return undefined;
+  const rawId =
+    result.sourceAnalysisId?.startsWith('repose:')
+      ? result.sourceAnalysisId
+      : result.analysisId;
+  if (!rawId?.startsWith('repose:')) {
+    return undefined;
+  }
+  return rawId.split(':')[1] || undefined;
 }

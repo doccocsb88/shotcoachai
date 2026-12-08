@@ -97,10 +97,19 @@ const PRIMARY_TO_BODY = {
 };
 
 function humanizeCollectionId(collectionId) {
-  const match = collectionId.match(/^(girl|couple)_(\d+)$/i);
+  const match = collectionId.match(/^(girl|male|couple|group|selfie|cafe)_(\d+)$/i);
   if (match) {
-    const kind = match[1].toLowerCase() === 'couple' ? 'Couple' : 'Solo';
-    return { title: `${kind} ${match[2]}`, kind: match[1].toLowerCase() };
+    const rawKind = match[1].toLowerCase();
+    const labelMap = {
+      girl: 'Solo',
+      male: 'Male',
+      couple: 'Couple',
+      group: 'Group',
+      selfie: 'Selfie',
+      cafe: 'Café'
+    };
+    const kind = rawKind === 'cafe' ? 'selfie' : rawKind;
+    return { title: `${labelMap[rawKind] ?? 'Solo'} ${match[2]}`, kind };
   }
   return {
     title: collectionId.replace(/_/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase()),

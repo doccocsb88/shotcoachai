@@ -9,8 +9,9 @@ import {
   ViewStyle
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowUpRight } from 'phosphor-react-native';
+import { ArrowUpRight, Heart, Sparkle } from 'phosphor-react-native';
 
+import { CrownLockIcon } from '../../../components/icons/CrownLockIcon';
 import { monoFont } from '../../../constants/theme';
 import { useV3Theme } from '../../../core/store/studioThemeStore';
 import { Pose } from '../../../models/pose';
@@ -22,6 +23,11 @@ interface Props {
   isHighlighted?: boolean;
   collectionLabel?: string;
   showOutline?: boolean;
+  isFavorite?: boolean;
+  onToggleFavorite?: () => void;
+  isLocked?: boolean;
+  onRepose?: () => void;
+  isReposeLocked?: boolean;
 }
 
 function formatFramingLine(pose: Pose): string {
@@ -36,7 +42,12 @@ export function PoseCard({
   style,
   isHighlighted = false,
   collectionLabel,
-  showOutline = true
+  showOutline = true,
+  isFavorite = false,
+  onToggleFavorite,
+  isLocked = false,
+  onRepose,
+  isReposeLocked = false
 }: Props) {
   const { tokens } = useV3Theme();
 
@@ -85,8 +96,42 @@ export function PoseCard({
             <View />
           )}
 
-          <View style={[styles.openBadge, { backgroundColor: tokens.accent }]}>
-            <ArrowUpRight size={14} color={tokens.onAccent} weight="bold" />
+          <View style={styles.topRightRow}>
+            {onToggleFavorite ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={isFavorite ? 'Remove pose from favorites' : 'Save pose to favorites'}
+                hitSlop={6}
+                onPress={event => {
+                  event.stopPropagation();
+                  onToggleFavorite();
+                }}
+                style={({ pressed }) => [
+                  styles.favoriteBadge,
+                  isFavorite && {
+                    backgroundColor: 'rgba(239, 68, 68, 0.85)',
+                    borderColor: 'rgba(255, 255, 255, 0.32)'
+                  },
+                  pressed && styles.pressed
+                ]}
+              >
+                <Heart
+                  size={13}
+                  color="#FFFFFF"
+                  weight={isFavorite ? 'fill' : 'bold'}
+                />
+              </Pressable>
+            ) : null}
+
+            {isLocked ? (
+              <View style={styles.lockBadge}>
+                <CrownLockIcon size={13} color={tokens.accent} />
+              </View>
+            ) : (
+              <View style={[styles.openBadge, { backgroundColor: tokens.accent }]}>
+                <ArrowUpRight size={14} color={tokens.onAccent} weight="bold" />
+              </View>
+            )}
           </View>
         </View>
 
@@ -94,9 +139,30 @@ export function PoseCard({
           <Text style={styles.title} numberOfLines={1}>
             {pose.title}
           </Text>
-          <Text style={styles.framingMeta} numberOfLines={1}>
-            {formatFramingLine(pose)}
-          </Text>
+          <View style={styles.metaRow}>
+            <Text style={styles.framingMeta} numberOfLines={1}>
+              {formatFramingLine(pose)}
+            </Text>
+            {onRepose ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`AI Repose using ${pose.title}`}
+                hitSlop={6}
+                onPress={event => {
+                  event.stopPropagation();
+                  onRepose();
+                }}
+                style={({ pressed }) => [styles.reposePill, pressed && styles.pressed]}
+              >
+                {isReposeLocked ? (
+                  <CrownLockIcon size={10} color={tokens.accent} />
+                ) : (
+                  <Sparkle size={10} color="#FFFFFF" weight="fill" />
+                )}
+                <Text style={styles.reposePillText}>AI Repose</Text>
+              </Pressable>
+            ) : null}
+          </View>
         </View>
       </ImageBackground>
     </Pressable>
@@ -128,7 +194,33 @@ const styles = StyleSheet.create({
   topRow: {
     alignItems: 'center',
     flexDirection: 'row',
+    gap: 6,
     justifyContent: 'space-between'
+  },
+  topRightRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 5
+  },
+  favoriteBadge: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.56)',
+    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderRadius: 14,
+    borderWidth: 1,
+    height: 28,
+    justifyContent: 'center',
+    width: 28
+  },
+  lockBadge: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(6, 8, 12, 0.78)',
+    borderColor: 'rgba(255, 255, 255, 0.24)',
+    borderRadius: 14,
+    borderWidth: 1,
+    height: 28,
+    justifyContent: 'center',
+    width: 28
   },
   collectionChip: {
     backgroundColor: 'rgba(0, 0, 0, 0.62)',
@@ -152,7 +244,7 @@ const styles = StyleSheet.create({
     width: 28
   },
   bottomBlock: {
-    gap: 2
+    gap: 4
   },
   title: {
     color: '#FFFFFF',
@@ -160,11 +252,34 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: -0.2
   },
+  metaRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 6,
+    justifyContent: 'space-between'
+  },
   framingMeta: {
     color: 'rgba(255, 255, 255, 0.76)',
+    flex: 1,
     fontFamily: monoFont,
     fontSize: 10.5,
     fontWeight: '600'
+  },
+  reposePill: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(15, 23, 42, 0.82)',
+    borderColor: 'rgba(255, 255, 255, 0.24)',
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 3,
+    paddingHorizontal: 7,
+    paddingVertical: 3
+  },
+  reposePillText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '800'
   },
   pressed: {
     opacity: 0.88,

@@ -20,6 +20,7 @@ import {
   CameraRotate,
   CameraSlash,
   CaretLeft,
+  Compass,
   FlipHorizontal,
   Images,
   Lightning,
@@ -51,9 +52,11 @@ import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { useAnalyzePhoto } from '../analysis/useAnalyzePhoto';
 import { getPosesForCollection } from '../pose-collection/poseCollectionCatalog';
 import { logCameraLifecycle, logCameraLifecycleError } from './cameraLifecycleLog';
+import { CameraAngleCoachHud } from './CameraAngleCoachHud';
 import { OpticalApertureLoadingHud } from './OpticalApertureLoadingHud';
 import { PoseGuideBottomDeck, PoseSilhouetteOverlay } from './PoseGuideControls';
 import { useCameraAppLifecycle } from './useCameraAppLifecycle';
+import { useCameraOrientationCoach } from './useCameraOrientationCoach';
 import { useCameraReadyWatchdog } from './useCameraReadyWatchdog';
 
 const USE_DIRECT_COACH_FLOW = true;
@@ -67,6 +70,7 @@ interface Props {
   onCoachReferenceCreated?: (uri: string) => void;
   onCoachGalleryResultReady?: (result: AnalysisResult) => void;
   onOpenPaywall: () => void;
+  onOpenLockedPosePaywall?: (poseId: string) => void;
   viewMode?: CameraViewMode;
   pose?: Pose | null;
   onSelectViewMode?: (mode: CameraViewMode) => void;
@@ -87,6 +91,7 @@ export function CameraScreen({
   onCoachReferenceCreated,
   onCoachGalleryResultReady,
   onOpenPaywall,
+  onOpenLockedPosePaywall,
   viewMode = 'coach',
   pose,
   onSelectViewMode,
@@ -136,6 +141,7 @@ export function CameraScreen({
   const [overlayOpacity, setOverlayOpacity] = useState(DEFAULT_OVERLAY_OPACITY);
   const [isOverlayHidden, setIsOverlayHidden] = useState(false);
   const [isOverlayMirrored, setIsOverlayMirrored] = useState(false);
+  const [isAngleCoachEnabled, setIsAngleCoachEnabled] = useState(true);
 
   const referenceWidth = Math.min(220, Math.round((Math.min(width, height) * 2) / 5));
   const mountErrorRetryCountRef = useRef(0);
@@ -258,6 +264,13 @@ export function CameraScreen({
   const isCoachIntent = !intent || intent.type === 'coach';
   const hasCoachReference = Boolean(coachReferencePreviewUri);
   const isPoseMode = isCoachIntent && viewMode === 'pose' && Boolean(pose);
+
+  const orientationCoach = useCameraOrientationCoach({
+    enabled: isAngleCoachEnabled && cameraPreviewEnabled,
+    targetAngle: isPoseMode && pose ? pose.cameraAngle : null,
+    cameraFacing: cameraFacing === 'front' ? 'front' : 'back',
+    hapticsEnabled: isPoseMode
+  });
 
   const collectionPoses = useMemo(() => {
     if (!pose) return [];
@@ -460,6 +473,21 @@ export function CameraScreen({
 
   const handleSelectPose = (nextPose: Pose) => {
     if (!pose || nextPose.id === pose.id) return;
+    if (!UserManager.canUsePose(nextPose.id)) {
+      void TrackingManager.gate.hit(
+        'locked_pose',
+        'camera_pose',
+        nextPose.id,
+        UserManager.getState().usedPoses.length
+      );
+      if (onOpenLockedPosePaywall) {
+        onOpenLockedPosePaywall(nextPose.id);
+      } else {
+        onOpenPaywall();
+      }
+      return;
+    }
+    void UserManager.trackPoseUsed(nextPose.id);
     void TrackingManager.studio.cameraAction('pose_switch', nextPose.id);
     onPoseChange?.(nextPose);
   };
@@ -839,11 +867,14 @@ export function CameraScreen({
       const recipe = getPhotoRecipe(intent.recipeId);
       return `${recipe?.filmSimulation ?? recipe?.title ?? 'Film Profile'} · Identity locked`;
     }
+    const horizonPart = orientationCoach.evaluation
+      ? `Horizon ${orientationCoach.evaluation.horizonLabel}`
+      : 'Horizon 0.0°';
     if (!accessState.isPremium) {
       const left = UserManager.remainingFreeCaptures();
-      return `Horizon 0.0° · ${left} free capture${left === 1 ? '' : 's'} remaining`;
+      return `${horizonPart} · ${left} free capture${left === 1 ? '' : 's'} remaining`;
     }
-    return 'Horizon 0.0° · Subject aligned on upper-right third';
+    return `${horizonPart} · Subject aligned on upper-right third`;
   })();
 
   const activeCueText =
@@ -931,6 +962,14 @@ export function CameraScreen({
               mirrored={isOverlayMirrored}
             />
           ) : null}
+
+          {/* Camera Angle & Horizon Coach HUD */}
+          <CameraAngleCoachHud
+            evaluation={isAngleCoachEnabled ? orientationCoach.evaluation : null}
+            top={topInset + 98}
+            bottom={gridBottomInset}
+            showAnglePill={isPoseMode && Boolean(pose)}
+          />
 
           {/* Coach Reference Floating Card */}
           {!isPoseMode && isCoachIntent && coachReferencePreviewUri ? (
@@ -1049,6 +1088,37 @@ export function CameraScreen({
             )}
 
             <View style={styles.topRightActions}>
+              <Pressable
+                accessibilityLabel={
+                  isAngleCoachEnabled ? 'Hide angle & horizon guide' : 'Show angle & horizon guide'
+                }
+                accessibilityRole="button"
+                onPress={() =>
+                  setIsAngleCoachEnabled(current => {
+                    const next = !current;
+                    void TrackingManager.studio.cameraAction(
+                      'angle_coach_toggle',
+                      next ? 'on' : 'off'
+                    );
+                    return next;
+                  })
+                }
+                style={({ pressed }) => [
+                  styles.smallGlassCircleBtn,
+                  isAngleCoachEnabled && {
+                    backgroundColor: tokens.accentSoft,
+                    borderColor: tokens.accent
+                  },
+                  pressed && styles.pressed
+                ]}
+              >
+                <Compass
+                  size={16}
+                  color={isAngleCoachEnabled ? tokens.accent : '#FFFFFF'}
+                  weight="bold"
+                />
+              </Pressable>
+
               <Pressable
                 accessibilityLabel={flashMode === 'on' ? 'Turn flash off' : 'Turn flash on'}
                 accessibilityRole="button"
@@ -1443,11 +1513,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.56)',
     borderColor: 'rgba(255, 255, 255, 0.16)',
-    borderRadius: 20,
+    borderRadius: 18,
     borderWidth: 1,
-    height: 40,
+    height: 36,
     justifyContent: 'center',
-    width: 40
+    width: 36
   },
   modeSwitcherPill: {
     alignItems: 'center',

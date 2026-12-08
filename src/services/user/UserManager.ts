@@ -15,13 +15,17 @@ import { ActivePlanId, SubscriptionStatus } from '../tracking/trackingTypes';
 import {
   getFreeCaptureLimit,
   getFreePhotoRecipeCount,
+  getFreePoseLimit,
+  getFreeReposeLimit,
   isDebugUsageEnvironment
 } from './usageLimits';
 
 const FREE_SUGGESTION_INDEX = 0;
 const CAPTURE_COUNT_KEY = '@shotcoach/free_capture_count';
+const FREE_REPOSE_COUNT_KEY = '@shotcoach/free_repose_count';
 const USED_AI_TOOLS_KEY = '@shotcoach/used_ai_tools';
 const USED_RECIPES_KEY = '@shotcoach/used_recipes';
+const USED_POSES_KEY = '@shotcoach/used_poses';
 
 export type UserAccessState = {
   isPremium: boolean;
@@ -29,8 +33,12 @@ export type UserAccessState = {
   subscriptionStatus: SubscriptionStatus;
   freeCaptureCount: number;
   freeCaptureLimit: number;
+  freeReposeCount: number;
+  freeReposeLimit: number;
   usedAiTools: string[];
   usedRecipes: string[];
+  usedPoses: string[];
+  freePoseLimit: number;
 };
 
 type Listener = (state: UserAccessState) => void;
@@ -70,8 +78,12 @@ class ShotCoachUserManager {
     subscriptionStatus: 'free',
     freeCaptureCount: 0,
     freeCaptureLimit: getFreeCaptureLimit(),
+    freeReposeCount: 0,
+    freeReposeLimit: getFreeReposeLimit(),
     usedAiTools: [],
-    usedRecipes: []
+    usedRecipes: [],
+    usedPoses: [],
+    freePoseLimit: getFreePoseLimit()
   };
 
   private hydrated = false;
@@ -131,11 +143,13 @@ class ShotCoachUserManager {
   }
 
   private async loadState(): Promise<UserAccessState> {
-    const [freeCaptureCount, verification, usedAiTools, usedRecipes] = await Promise.all([
-      this.loadFreeCaptureCount(),
+    const [freeCaptureCount, freeReposeCount, verification, usedAiTools, usedRecipes, usedPoses] = await Promise.all([
+      this.loadBoundedCount(CAPTURE_COUNT_KEY, getFreeCaptureLimit()),
+      this.loadBoundedCount(FREE_REPOSE_COUNT_KEY, getFreeReposeLimit()),
       this.verifyEntitlements(),
       this.loadUsedItems(USED_AI_TOOLS_KEY),
-      this.loadUsedItems(USED_RECIPES_KEY)
+      this.loadUsedItems(USED_RECIPES_KEY),
+      this.loadUsedItems(USED_POSES_KEY)
     ]);
 
     const { activePlanId, subscriptionStatus } = derivePlanAndStatus(
@@ -145,12 +159,16 @@ class ShotCoachUserManager {
 
     this.setState({
       freeCaptureCount,
+      freeReposeCount,
       isPremium: verification.isPremium,
       activePlanId,
       subscriptionStatus,
       usedAiTools,
       usedRecipes,
-      freeCaptureLimit: getFreeCaptureLimit()
+      usedPoses,
+      freeCaptureLimit: getFreeCaptureLimit(),
+      freeReposeLimit: getFreeReposeLimit(),
+      freePoseLimit: getFreePoseLimit()
     });
     this.syncUserProperties();
 
@@ -262,17 +280,75 @@ class ShotCoachUserManager {
     return this.state;
   }
 
+  canUsePose(poseId: string): boolean {
+    if (this.state.isPremium) {
+      return true;
+    }
+    if (this.state.usedPoses.includes(poseId)) {
+      return true;
+    }
+    return this.state.usedPoses.length < getFreePoseLimit();
+  }
+
+  remainingFreePoses(): number {
+    if (this.state.isPremium) {
+      return Number.POSITIVE_INFINITY;
+    }
+    return Math.max(0, getFreePoseLimit() - this.state.usedPoses.length);
+  }
+
+  async trackPoseUsed(poseId: string): Promise<UserAccessState> {
+    if (this.state.isPremium || this.state.usedPoses.includes(poseId)) {
+      return this.state;
+    }
+    const nextPoses = [...this.state.usedPoses, poseId];
+    await EncryptedStorage.setItem(USED_POSES_KEY, JSON.stringify(nextPoses));
+    this.setState({ usedPoses: nextPoses, freePoseLimit: getFreePoseLimit() });
+    return this.state;
+  }
+
+  canUseAiRepose(): boolean {
+    if (this.state.isPremium) {
+      return true;
+    }
+    return this.state.freeReposeCount < getFreeReposeLimit() && this.canStartCapture();
+  }
+
+  remainingFreeReposes(): number {
+    if (this.state.isPremium) {
+      return Number.POSITIVE_INFINITY;
+    }
+    return Math.max(0, getFreeReposeLimit() - this.state.freeReposeCount);
+  }
+
+  async trackAiReposeUsed(): Promise<UserAccessState> {
+    if (this.state.isPremium) {
+      return this.state;
+    }
+    const freeReposeLimit = getFreeReposeLimit();
+    const nextCount = Math.min(this.state.freeReposeCount + 1, freeReposeLimit);
+    await EncryptedStorage.setItem(FREE_REPOSE_COUNT_KEY, String(nextCount));
+    this.setState({ freeReposeCount: nextCount, freeReposeLimit });
+    return this.state;
+  }
+
   async resetCredits(): Promise<UserAccessState> {
     await Promise.allSettled([
       EncryptedStorage.removeItem(CAPTURE_COUNT_KEY),
+      EncryptedStorage.removeItem(FREE_REPOSE_COUNT_KEY),
       EncryptedStorage.removeItem(USED_AI_TOOLS_KEY),
-      EncryptedStorage.removeItem(USED_RECIPES_KEY)
+      EncryptedStorage.removeItem(USED_RECIPES_KEY),
+      EncryptedStorage.removeItem(USED_POSES_KEY)
     ]);
     this.setState({
       freeCaptureCount: 0,
       freeCaptureLimit: getFreeCaptureLimit(),
+      freeReposeCount: 0,
+      freeReposeLimit: getFreeReposeLimit(),
       usedAiTools: [],
-      usedRecipes: []
+      usedRecipes: [],
+      usedPoses: [],
+      freePoseLimit: getFreePoseLimit()
     });
     this.syncUserProperties();
     return this.state;
@@ -286,11 +362,10 @@ class ShotCoachUserManager {
     });
   }
 
-  private async loadFreeCaptureCount(): Promise<number> {
-    const raw = await EncryptedStorage.getItem(CAPTURE_COUNT_KEY);
+  private async loadBoundedCount(key: string, limit: number): Promise<number> {
+    const raw = await EncryptedStorage.getItem(key);
     const value = Number(raw);
-    const freeCaptureLimit = getFreeCaptureLimit();
-    return Number.isFinite(value) ? Math.max(0, Math.min(value, freeCaptureLimit)) : 0;
+    return Number.isFinite(value) ? Math.max(0, Math.min(value, limit)) : 0;
   }
 
   private async verifyEntitlements(): Promise<{

@@ -36,6 +36,7 @@ export type RootStackParamList = {
     suggestionIndex?: number;
     openedFromHistory?: boolean;
     canReturnToAnalysis?: boolean;
+    useReposeResult?: boolean;
   };
   RecipeList: {
     source?: 'home';

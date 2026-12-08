@@ -317,7 +317,11 @@ export function getFlowType(result: AnalysisResult): FlowType {
   if (targetAnalysisId.startsWith('recipe:')) {
     return 'photoRecipe';
   }
-  if (analysisId.startsWith('direct:')) {
+  if (
+    analysisId.startsWith('direct:') ||
+    analysisId.startsWith('repose:') ||
+    sourceAnalysisId.startsWith('repose:')
+  ) {
     return 'editingTool';
   }
   return 'aiCoach';

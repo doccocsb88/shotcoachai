@@ -3,11 +3,20 @@ import { AnalysisResult, CoachDirectionV2, CoachPhotoAnalysisV2, ImageQualityEva
 import { CoachPreferences } from '../../models/coachPreferences';
 import { PhotoAiToolId } from '../../models/photoAiTool';
 import { PhotoRecipe } from '../../models/photoRecipe';
+import {
+  PoseBodyPosition,
+  PoseCameraAngle,
+  PoseFraming,
+  PoseLocation,
+  PoseSubjectCount
+} from '../../models/pose';
+import type { PoseRecommendationCandidate, PoseRecommendSceneSummary } from '../coach/poseRecommendationEngine';
 import { FirebaseSession } from '../firebase/firebaseSession';
+import { getActiveApiBaseUrl } from './apiEnvironment';
 import { recordShotCoachTiming } from './timingLogger';
 
-const DEFAULT_BASE_URL = 'https://shotcoachai-backend.vercel.app';
 const DEFAULT_TIMEOUT_MS = 90_000;
+const POSE_RECOMMEND_TIMEOUT_MS = 30_000;
 const IMAGE_GENERATION_TIMEOUT_MS = 300_000;
 
 export interface ShotCoachApiErrorPayload {
@@ -115,15 +124,63 @@ export interface RecipeApplyRequest {
   originalImageBase64?: string;
 }
 
+export interface PoseRecommendRequest {
+  imageBase64: string;
+  mimeType?: string;
+  limit?: number;
+  coachMode?: CoachMode;
+  sceneSummary?: PoseRecommendSceneSummary;
+  candidates: PoseRecommendationCandidate[];
+}
+
+export interface PoseRecommendApiItem {
+  poseId: string;
+  matchScore?: number;
+  reason: string;
+  cameraAngleTip?: string;
+}
+
+export interface PoseRecommendResponse {
+  recommendations: PoseRecommendApiItem[];
+  detectedScene?: {
+    location?: PoseLocation;
+    subjectCount?: number;
+    framing?: PoseFraming;
+  };
+  model?: string;
+  timings?: Record<string, unknown>;
+}
+
+export interface PoseReposeMetadata {
+  title: string;
+  howToPose?: string;
+  cameraGuidance?: string;
+  framing?: PoseFraming;
+  bodyPosition?: PoseBodyPosition;
+  cameraAngle?: PoseCameraAngle;
+  subjectCount?: PoseSubjectCount;
+}
+
+export interface PoseReposeRequest {
+  imageBase64: string;
+  mimeType?: string;
+  poseReferenceImageBase64: string;
+  poseReferenceMimeType?: string;
+  poseId: string;
+  poseMetadata: PoseReposeMetadata;
+  evaluateQuality?: boolean;
+  originalImageBase64?: string;
+}
+
 export class ApiClient {
-  private readonly baseUrl: string;
+  private readonly explicitBaseUrl?: string;
   private readonly timeoutMs: number;
   private readonly defaultHeaders: Record<string, string>;
   private readonly fetchImpl: typeof fetch;
   private readonly authHeadersProvider?: (forceRefresh?: boolean) => Promise<Record<string, string>>;
 
   constructor(options: ApiClientOptions = {}) {
-    this.baseUrl = (options.baseUrl ?? process.env.EXPO_PUBLIC_SHOTCOACH_API_URL ?? DEFAULT_BASE_URL).replace(/\/+$/, '');
+    this.explicitBaseUrl = options.baseUrl?.trim() ? options.baseUrl.replace(/\/+$/, '') : undefined;
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.defaultHeaders = {
       'Content-Type': 'application/json',
@@ -131,6 +188,10 @@ export class ApiClient {
     };
     this.fetchImpl = options.fetchImpl ?? fetch;
     this.authHeadersProvider = options.authHeadersProvider;
+  }
+
+  private getBaseUrl(): string {
+    return (this.explicitBaseUrl ?? getActiveApiBaseUrl()).replace(/\/+$/, '');
   }
 
   analyzePhoto(request: AnalyzePhotoRequest, signal?: AbortSignal): Promise<CoachAnalyzeResponse> {
@@ -214,6 +275,42 @@ export class ApiClient {
     );
   }
 
+  recommendPoses(request: PoseRecommendRequest, signal?: AbortSignal): Promise<PoseRecommendResponse> {
+    return this.post(
+      '/api/v1/pose/recommend',
+      {
+        imageBase64: request.imageBase64,
+        mimeType: request.mimeType ?? 'image/jpeg',
+        limit: request.limit ?? 3,
+        coachMode: request.coachMode,
+        sceneSummary: request.sceneSummary,
+        candidates: request.candidates
+      },
+      signal,
+      false,
+      POSE_RECOMMEND_TIMEOUT_MS
+    );
+  }
+
+  poseRepose(request: PoseReposeRequest, signal?: AbortSignal): Promise<PromptImageEditResponse> {
+    return this.post(
+      '/api/v1/pose/repose',
+      {
+        imageBase64: request.imageBase64,
+        mimeType: request.mimeType ?? 'image/jpeg',
+        poseReferenceImageBase64: request.poseReferenceImageBase64,
+        poseReferenceMimeType: request.poseReferenceMimeType ?? 'image/webp',
+        poseId: request.poseId,
+        poseMetadata: request.poseMetadata,
+        evaluateQuality: request.evaluateQuality ?? true,
+        originalImageBase64: request.originalImageBase64
+      },
+      signal,
+      false,
+      IMAGE_GENERATION_TIMEOUT_MS
+    );
+  }
+
   private async post<TResponse>(
     path: string,
     body: Record<string, unknown>,
@@ -235,8 +332,10 @@ export class ApiClient {
       const authHeaders = this.authHeadersProvider ? await this.authHeadersProvider(false) : undefined;
       authMs = Date.now() - authStart;
 
+      const baseUrl = this.getBaseUrl();
       serializedBody = JSON.stringify(this.removeUndefined(body));
       console.log(`[ShotCoach][API][start] ${path}`, {
+        baseUrl,
         payloadBytes: serializedBody.length,
         timeoutMs,
         didRetry,
@@ -244,7 +343,7 @@ export class ApiClient {
       });
 
       const fetchStart = Date.now();
-      const response = await this.fetchImpl(`${this.baseUrl}${path}`, {
+      const response = await this.fetchImpl(`${baseUrl}${path}`, {
         method: 'POST',
         headers: {
           ...this.defaultHeaders,
