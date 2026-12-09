@@ -201,7 +201,7 @@ export function AppIconPickerScreen({
                           backgroundColor: isActive ? tokens.accentSoft : tokens.card,
                           borderColor: isActive ? tokens.accent : tokens.cardBorder
                         },
-                        cardShadow,
+                        !isActive && cardShadow,
                         pressed && switchingId === null && styles.pressed
                       ]}
                     >

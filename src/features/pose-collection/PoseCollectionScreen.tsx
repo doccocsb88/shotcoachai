@@ -437,7 +437,7 @@ export function PoseCollectionScreen({
                           backgroundColor: tokens.card,
                           borderColor: tokens.cardBorder
                         },
-                    cardShadow,
+                    !savedOnly && cardShadow,
                     pressed && styles.pressed
                   ]}
                 >
@@ -471,7 +471,6 @@ export function PoseCollectionScreen({
                         backgroundColor: tokens.accentSoft,
                         borderColor: tokens.accentBorder
                       },
-                      cardShadow,
                       pressed && styles.pressed
                     ]}
                   >
@@ -537,7 +536,7 @@ export function PoseCollectionScreen({
                       backgroundColor: tokens.card,
                       borderColor: tokens.cardBorder
                     },
-                cardShadow,
+                sheetFilterCount === 0 && cardShadow,
                 pressed && styles.pressed
               ]}
             >

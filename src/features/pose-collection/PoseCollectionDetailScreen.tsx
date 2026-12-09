@@ -228,7 +228,7 @@ export function PoseCollectionDetailScreen({
                         backgroundColor: tokens.card,
                         borderColor: tokens.cardBorder
                       },
-                  cardShadow,
+                  !isSaved && cardShadow,
                   pressed && styles.pressed
                 ]}
               >

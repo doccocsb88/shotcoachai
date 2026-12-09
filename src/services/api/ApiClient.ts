@@ -10,8 +10,7 @@ import { PhotoRecipe } from '../../models/photoRecipe';
 import { FirebaseSession } from '../firebase/firebaseSession';
 import { recordShotCoachTiming } from './timingLogger';
 
-// TODO(local-test): revert to 'https://shotcoachai-backend.vercel.app' before release
-const DEFAULT_BASE_URL = 'http://172.16.2.16:3000';
+const DEFAULT_BASE_URL = 'https://shotcoachai-backend.vercel.app';
 const DEFAULT_TIMEOUT_MS = 90_000;
 const IMAGE_GENERATION_TIMEOUT_MS = 300_000;
 
