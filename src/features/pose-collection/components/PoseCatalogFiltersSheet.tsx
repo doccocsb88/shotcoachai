@@ -1,0 +1,321 @@
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import {
+  Animated,
+  Modal,
+  PanResponder,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { IslandButton } from '../../../components/v3/IslandButton';
+import { radius, spacing } from '../../../constants/theme';
+import { useV3Theme } from '../../../core/store/studioThemeStore';
+
+export type CollectionKindFilter = 'all' | 'travel' | 'girl' | 'couple';
+
+export interface SceneFilterOption {
+  id: string;
+  label: string;
+}
+
+export const KIND_FILTERS: Array<{ id: CollectionKindFilter; label: string }> = [
+  { id: 'all', label: 'All Collections' },
+  { id: 'travel', label: 'Travel' },
+  { id: 'girl', label: 'Solo' },
+  { id: 'couple', label: 'Couple' }
+];
+
+export function countActiveCollectionFilters(
+  selectedKind: CollectionKindFilter,
+  selectedScene: string
+): number {
+  return (selectedKind !== 'all' ? 1 : 0) + (selectedScene !== 'all' ? 1 : 0);
+}
+
+interface Props {
+  visible: boolean;
+  selectedKind: CollectionKindFilter;
+  sceneFilters: SceneFilterOption[];
+  selectedScene: string;
+  onClose: () => void;
+  onSelectKind: (kind: CollectionKindFilter) => void;
+  onSelectScene: (sceneId: string) => void;
+  onClearAll: () => void;
+}
+
+export function PoseCatalogFiltersSheet({
+  visible,
+  selectedKind,
+  sceneFilters,
+  selectedScene,
+  onClose,
+  onSelectKind,
+  onSelectScene,
+  onClearAll
+}: Props) {
+  const { tokens } = useV3Theme();
+  const insets = useSafeAreaInsets();
+  const translateY = useRef(new Animated.Value(420)).current;
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  const activeFilterCount = useMemo(
+    () => countActiveCollectionFilters(selectedKind, selectedScene),
+    [selectedKind, selectedScene]
+  );
+
+  const closeWithAnimation = useCallback(() => {
+    Animated.timing(translateY, {
+      duration: 180,
+      toValue: 420,
+      useNativeDriver: true
+    }).start(() => onCloseRef.current());
+  }, [translateY]);
+
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, gestureState) =>
+          gestureState.dy > 8 && Math.abs(gestureState.dy) > Math.abs(gestureState.dx),
+        onPanResponderMove: (_, gestureState) => {
+          translateY.setValue(Math.max(0, gestureState.dy));
+        },
+        onPanResponderRelease: (_, gestureState) => {
+          if (gestureState.dy > 90 || gestureState.vy > 0.9) {
+            closeWithAnimation();
+            return;
+          }
+          Animated.spring(translateY, {
+            damping: 18,
+            stiffness: 180,
+            toValue: 0,
+            useNativeDriver: true
+          }).start();
+        }
+      }),
+    [closeWithAnimation, translateY]
+  );
+
+  useEffect(() => {
+    if (!visible) return;
+    translateY.setValue(420);
+    Animated.spring(translateY, {
+      damping: 20,
+      stiffness: 180,
+      toValue: 0,
+      useNativeDriver: true
+    }).start();
+  }, [translateY, visible]);
+
+  return (
+    <Modal
+      animationType="none"
+      transparent
+      visible={visible}
+      onRequestClose={closeWithAnimation}
+      statusBarTranslucent
+    >
+      <View style={styles.root}>
+        <Pressable
+          accessibilityLabel="Close filters"
+          accessibilityRole="button"
+          onPress={closeWithAnimation}
+          style={styles.backdrop}
+        />
+        <Animated.View
+          style={[
+            styles.sheet,
+            {
+              backgroundColor: tokens.bg,
+              borderColor: tokens.cardBorder,
+              paddingBottom: Math.max(insets.bottom, spacing.lg),
+              transform: [{ translateY }]
+            }
+          ]}
+        >
+          <View {...panResponder.panHandlers} style={styles.dragArea}>
+            <View style={[styles.handle, { backgroundColor: tokens.cardBorder }]} />
+          </View>
+          <View style={styles.header}>
+            <View>
+              <Text style={[styles.title, { color: tokens.text }]}>Collection Filters</Text>
+              <Text style={[styles.subtitle, { color: tokens.muted }]}>
+                {activeFilterCount === 0 ? 'No filters applied' : `${activeFilterCount} active`}
+              </Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={onClearAll}
+              style={styles.clearButton}
+            >
+              <Text style={[styles.clearButtonText, { color: tokens.accentText }]}>
+                Clear all
+              </Text>
+            </Pressable>
+          </View>
+          <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+            <Text style={[styles.sectionTitle, { color: tokens.text }]}>Category</Text>
+            <View style={styles.chipRow}>
+              {KIND_FILTERS.map(filter => {
+                const selected = filter.id === selectedKind;
+                return (
+                  <Pressable
+                    key={filter.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    onPress={() => onSelectKind(filter.id)}
+                    style={[
+                      styles.chip,
+                      selected
+                        ? {
+                            backgroundColor: tokens.accentSoft,
+                            borderColor: tokens.accentBorder
+                          }
+                        : {
+                            backgroundColor: tokens.chipBg,
+                            borderColor: tokens.chipBorder
+                          }
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.chipLabel,
+                        { color: selected ? tokens.accentText : tokens.muted }
+                      ]}
+                    >
+                      {filter.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            <Text style={[styles.sectionTitle, { color: tokens.text }]}>Scene</Text>
+            <View style={styles.chipRow}>
+              {sceneFilters.map(scene => {
+                const selected = scene.id === selectedScene;
+                return (
+                  <Pressable
+                    key={scene.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    onPress={() => onSelectScene(scene.id)}
+                    style={[
+                      styles.chip,
+                      selected
+                        ? {
+                            backgroundColor: tokens.accentSoft,
+                            borderColor: tokens.accentBorder
+                          }
+                        : {
+                            backgroundColor: tokens.chipBg,
+                            borderColor: tokens.chipBorder
+                          }
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.chipLabel,
+                        { color: selected ? tokens.accentText : tokens.muted }
+                      ]}
+                    >
+                      {scene.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </ScrollView>
+
+          <View style={styles.footerWrap}>
+            <IslandButton title="Show Results" onPress={closeWithAnimation} />
+          </View>
+        </Animated.View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    justifyContent: 'flex-end'
+  },
+  backdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(6, 8, 12, 0.56)'
+  },
+  sheet: {
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    borderTopWidth: 1,
+    maxHeight: '72%'
+  },
+  dragArea: {
+    alignItems: 'center',
+    paddingTop: 10
+  },
+  handle: {
+    borderRadius: radius.pill,
+    height: 4,
+    width: 40
+  },
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 18,
+    paddingTop: 8
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: '800'
+  },
+  subtitle: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    marginTop: 2
+  },
+  clearButton: {
+    paddingHorizontal: 8,
+    paddingVertical: 6
+  },
+  clearButtonText: {
+    fontSize: 13,
+    fontWeight: '800'
+  },
+  content: {
+    paddingBottom: 12,
+    paddingHorizontal: 18,
+    paddingTop: 14
+  },
+  sectionTitle: {
+    fontSize: 13,
+    fontWeight: '800',
+    marginBottom: 8,
+    marginTop: 8
+  },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8
+  },
+  chip: {
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    paddingHorizontal: 13,
+    paddingVertical: 8
+  },
+  chipLabel: {
+    fontSize: 12.5,
+    fontWeight: '700'
+  },
+  footerWrap: {
+    paddingHorizontal: 18,
+    paddingTop: 8
+  }
+});

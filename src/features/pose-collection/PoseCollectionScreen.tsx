@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -10,7 +9,7 @@ import {
 } from 'react-native';
 import { useScrollToTop } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Camera, MagnifyingGlass, Sparkle } from 'phosphor-react-native';
+import { Camera, Funnel, MagnifyingGlass, Sparkle } from 'phosphor-react-native';
 
 import { Screen } from '../../components/common/Screen';
 import { SubHeader } from '../../components/v3/SubHeader';
@@ -19,6 +18,11 @@ import { useV3Theme } from '../../core/store/studioThemeStore';
 import { Pose } from '../../models/pose';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { CollectionCard } from './components/CollectionCard';
+import {
+  CollectionKindFilter,
+  countActiveCollectionFilters,
+  PoseCatalogFiltersSheet
+} from './components/PoseCatalogFiltersSheet';
 import { PoseSearchResultCard } from './components/PoseSearchResultCard';
 import {
   getAllCollections,
@@ -35,15 +39,6 @@ interface Props {
   onOpenPose: (pose: Pose) => void;
   onOpenPoseReferenceCamera?: () => void;
 }
-
-type CollectionKindFilter = 'all' | 'travel' | 'girl' | 'couple';
-
-const KIND_FILTERS: Array<{ id: CollectionKindFilter; label: string }> = [
-  { id: 'all', label: 'All Collections' },
-  { id: 'travel', label: 'Travel' },
-  { id: 'girl', label: 'Solo' },
-  { id: 'couple', label: 'Couple' }
-];
 
 function kindLabel(kind: string): string {
   if (kind === 'travel') return 'Travel';
@@ -69,8 +64,15 @@ export function PoseCollectionScreen({
   const [searchText, setSearchText] = useState('');
   const [selectedKind, setSelectedKind] = useState<CollectionKindFilter>('all');
   const [selectedScene, setSelectedScene] = useState<string>('all');
+  const [filtersVisible, setFiltersVisible] = useState(false);
   const collections = getAllCollections();
   const isGlobalSearch = searchText.trim().length > 0;
+  const activeFilterCount = countActiveCollectionFilters(selectedKind, selectedScene);
+
+  const clearAllFilters = () => {
+    setSelectedKind('all');
+    setSelectedScene('all');
+  };
 
   const sceneFilters = useMemo(() => {
     const counts = new Map<string, { label: string; collectionCount: number; poseCount: number }>();
@@ -165,120 +167,65 @@ export function PoseCollectionScreen({
           onBack={onBack}
         />
 
-        {/* Machined Search Input */}
-        <View
-          style={[
-            styles.searchWrap,
-            {
-              backgroundColor: tokens.card,
-              borderColor: tokens.cardBorder
-            },
-            cardShadow
-          ]}
-        >
-          <MagnifyingGlass size={16} color={tokens.muted} weight="bold" />
-          <TextInput
-            value={searchText}
-            onChangeText={setSearchText}
-            placeholder="Search park, beach, studio, couple..."
-            placeholderTextColor={tokens.tertiary}
-            style={[styles.searchInput, { color: tokens.text }]}
-            autoCorrect={false}
-            autoCapitalize="none"
-            clearButtonMode="while-editing"
-          />
-        </View>
+        {/* Search + Filter Toolbar */}
+        <View style={styles.toolbar}>
+          <View
+            style={[
+              styles.searchWrap,
+              {
+                backgroundColor: tokens.card,
+                borderColor: tokens.cardBorder
+              },
+              cardShadow
+            ]}
+          >
+            <MagnifyingGlass size={16} color={tokens.muted} weight="bold" />
+            <TextInput
+              value={searchText}
+              onChangeText={setSearchText}
+              placeholder="Search park, beach, studio, couple..."
+              placeholderTextColor={tokens.tertiary}
+              style={[styles.searchInput, { color: tokens.text }]}
+              autoCorrect={false}
+              autoCapitalize="none"
+              clearButtonMode="while-editing"
+            />
+          </View>
 
-        {/* Solo / Couple Filter Pills */}
-        <View style={styles.filterRow}>
-          {KIND_FILTERS.map(filter => {
-            const selected = filter.id === selectedKind;
-            return (
-              <Pressable
-                key={filter.id}
-                accessibilityRole="tab"
-                accessibilityState={{ selected }}
-                onPress={() => {
-                  setSelectedKind(filter.id);
-                  void TrackingManager.studio.poseFilter('kind', filter.id);
-                }}
-                style={({ pressed }) => [
-                  styles.filterPill,
-                  selected
-                    ? {
-                        backgroundColor: tokens.accent,
-                        borderColor: tokens.accent
-                      }
-                    : {
-                        backgroundColor: tokens.chipBg,
-                        borderColor: tokens.chipBorder
-                      },
-                  pressed && styles.pressed
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.filterPillText,
-                    {
-                      color: selected ? tokens.onAccent : tokens.muted,
-                      fontWeight: selected ? '800' : '600'
-                    }
-                  ]}
-                >
-                  {filter.label}
-                </Text>
-              </Pressable>
-            );
-          })}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Open filters"
+            onPress={() => setFiltersVisible(true)}
+            style={({ pressed }) => [
+              styles.filterButton,
+              activeFilterCount > 0
+                ? {
+                    backgroundColor: tokens.accentSoft,
+                    borderColor: tokens.accentBorder
+                  }
+                : {
+                    backgroundColor: tokens.card,
+                    borderColor: tokens.cardBorder
+                  },
+              cardShadow,
+              pressed && styles.pressed
+            ]}
+          >
+            <Funnel
+              size={15}
+              color={activeFilterCount > 0 ? tokens.accentText : tokens.muted}
+              weight="bold"
+            />
+            <Text
+              style={[
+                styles.filterButtonText,
+                { color: activeFilterCount > 0 ? tokens.accentText : tokens.text }
+              ]}
+            >
+              {activeFilterCount > 0 ? `Filters (${activeFilterCount})` : 'Filters'}
+            </Text>
+          </Pressable>
         </View>
-
-        {/* Scene Filter Pills */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.sceneFilterRow}
-          style={styles.sceneFilterScroll}
-        >
-          {sceneFilters.map(scene => {
-            const selected = scene.id === selectedScene;
-            return (
-              <Pressable
-                key={scene.id}
-                accessibilityRole="tab"
-                accessibilityState={{ selected }}
-                onPress={() => {
-                  setSelectedScene(scene.id);
-                  void TrackingManager.studio.poseFilter('location', scene.id);
-                }}
-                style={({ pressed }) => [
-                  styles.scenePill,
-                  selected
-                    ? {
-                        backgroundColor: tokens.accent,
-                        borderColor: tokens.accent
-                      }
-                    : {
-                        backgroundColor: tokens.chipBg,
-                        borderColor: tokens.chipBorder
-                      },
-                  pressed && styles.pressed
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.scenePillText,
-                    {
-                      color: selected ? tokens.onAccent : tokens.muted,
-                      fontWeight: selected ? '800' : '600'
-                    }
-                  ]}
-                >
-                  {scene.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
 
         {isGlobalSearch ? (
           <FlatList
@@ -403,6 +350,23 @@ export function PoseCollectionScreen({
           />
         )}
       </View>
+
+      <PoseCatalogFiltersSheet
+        visible={filtersVisible}
+        selectedKind={selectedKind}
+        sceneFilters={sceneFilters}
+        selectedScene={selectedScene}
+        onClose={() => setFiltersVisible(false)}
+        onSelectKind={kind => {
+          setSelectedKind(kind);
+          void TrackingManager.studio.poseFilter('kind', kind);
+        }}
+        onSelectScene={sceneId => {
+          setSelectedScene(sceneId);
+          void TrackingManager.studio.poseFilter('location', sceneId);
+        }}
+        onClearAll={clearAllFilters}
+      />
     </Screen>
   );
 }
@@ -411,73 +375,51 @@ const styles = StyleSheet.create({
   root: {
     flex: 1
   },
+  toolbar: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    marginHorizontal: 16,
+    marginTop: 4
+  },
   searchWrap: {
     alignItems: 'center',
     borderCurve: 'continuous',
     borderRadius: 16,
     borderWidth: 1,
+    flex: 1,
     flexDirection: 'row',
     gap: 8,
-    minHeight: 44,
-    marginHorizontal: 16,
-    marginTop: 4,
-    paddingHorizontal: 14
+    minHeight: 42,
+    paddingHorizontal: 12
   },
   searchInput: {
     flex: 1,
     fontSize: 13.5,
     fontWeight: '600'
   },
-  filterRow: {
-    flexDirection: 'row',
-    gap: 7,
-    paddingBottom: 8,
-    paddingHorizontal: 16,
-    paddingTop: 12
-  },
-  filterPill: {
+  filterButton: {
     alignItems: 'center',
-    borderRadius: 999,
+    borderCurve: 'continuous',
+    borderRadius: 16,
     borderWidth: 1,
-    justifyContent: 'center',
-    minHeight: 36,
-    paddingHorizontal: 14,
-    paddingVertical: 6
-  },
-  filterPillText: {
-    fontSize: 12.5
-  },
-  sceneFilterScroll: {
-    flexGrow: 0,
-    flexShrink: 0
-  },
-  sceneFilterRow: {
     flexDirection: 'row',
-    gap: 7,
-    paddingBottom: 10,
-    paddingHorizontal: 16,
-    paddingTop: 2
+    gap: 6,
+    minHeight: 42,
+    paddingHorizontal: 12
   },
-  scenePill: {
-    alignItems: 'center',
-    borderRadius: 999,
-    borderWidth: 1,
-    justifyContent: 'center',
-    minHeight: 32,
-    paddingHorizontal: 12,
-    paddingVertical: 5
-  },
-  scenePillText: {
-    fontSize: 12
+  filterButtonText: {
+    fontSize: 12.5,
+    fontWeight: '700'
   },
   collectionListContent: {
     gap: 12,
     paddingHorizontal: 16,
-    paddingTop: 6
+    paddingTop: 12
   },
   listContent: {
     paddingHorizontal: 16,
-    paddingTop: 6
+    paddingTop: 12
   },
   gridRow: {
     gap: 10,
