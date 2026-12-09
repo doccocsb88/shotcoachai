@@ -2,9 +2,15 @@ import { BlurView } from 'expo-blur';
 import { Check } from 'phosphor-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
 
+import { OpticalApertureSpinner } from '../../components/common/OpticalApertureSpinner';
 import { monoFont } from '../../constants/theme';
+
+export interface OpticalApertureStepSpec {
+  id: number;
+  label: string;
+  activeTag: string;
+}
 
 export interface OpticalApertureLoadingHudProps {
   visible: boolean;
@@ -14,16 +20,19 @@ export interface OpticalApertureLoadingHudProps {
   accentSoft: string;
   accentBorder: string;
   successColor?: string;
+  steps?: readonly OpticalApertureStepSpec[];
+  analyzingHeadline?: string;
+  generatingHeadline?: string;
+  readyHeadline?: string;
+  cancelAccessibilityLabel?: string;
+  autoAdvanceAllSteps?: boolean;
+  footerLabel?: string;
+  skipCompletionFlash?: boolean;
+  stepThresholdsMs?: readonly [number, number];
   onCancel?: () => void;
 }
 
-interface StepSpec {
-  id: number;
-  label: string;
-  activeTag: string;
-}
-
-const STEPS: readonly StepSpec[] = [
+const DEFAULT_STEPS: readonly OpticalApertureStepSpec[] = [
   { id: 1, label: 'Light & Framing', activeTag: 'SCAN' },
   { id: 2, label: 'Subject & Pose', activeTag: 'POSE' },
   { id: 3, label: 'Coach Reference', activeTag: 'GEN' }
@@ -44,6 +53,15 @@ export function OpticalApertureLoadingHud({
   accentSoft,
   accentBorder,
   successColor = DEFAULT_SUCCESS_COLOR,
+  steps = DEFAULT_STEPS,
+  analyzingHeadline = 'Analyzing optical frame…',
+  generatingHeadline = 'Generating coach reference…',
+  readyHeadline = 'Coach reference ready',
+  cancelAccessibilityLabel = 'Cancel coach reference generation',
+  autoAdvanceAllSteps = false,
+  footerLabel = 'AI ENGINE',
+  skipCompletionFlash = false,
+  stepThresholdsMs,
   onCancel
 }: OpticalApertureLoadingHudProps) {
   const [shouldRender, setShouldRender] = useState(visible);
@@ -51,17 +69,15 @@ export function OpticalApertureLoadingHud({
   const [elapsedMs, setElapsedMs] = useState(0);
 
   const cancelledRef = useRef(false);
+  const skipCompletionFlashRef = useRef(skipCompletionFlash);
+  skipCompletionFlashRef.current = skipCompletionFlash;
   const startTimeRef = useRef<number>(Date.now());
   const wasVisibleRef = useRef(visible);
   const completionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Native-driver animated values for overlay, card scale, aperture, and dot
+  // Native-driver animated values for overlay and card scale
   const overlayOpacity = useRef(new Animated.Value(visible ? 1 : 0)).current;
   const cardScale = useRef(new Animated.Value(visible ? 1 : 0.94)).current;
-  const outerRingSpin = useRef(new Animated.Value(0)).current;
-  const apertureSpin = useRef(new Animated.Value(0)).current;
-  const apertureBreath = useRef(new Animated.Value(0)).current;
-  const dotPulse = useRef(new Animated.Value(0)).current;
 
   // Non-native animated value for percentage width bar
   const progressValue = useRef(new Animated.Value(0)).current;
@@ -133,7 +149,7 @@ export function OpticalApertureLoadingHud({
       });
     };
 
-    if (cancelledRef.current) {
+    if (cancelledRef.current || skipCompletionFlashRef.current) {
       fadeOut(150);
       return;
     }
@@ -147,82 +163,6 @@ export function OpticalApertureLoadingHud({
       clearCompletionTimer();
     };
   }, [visible, overlayOpacity, cardScale, progressValue]);
-
-  // Continuous mechanical aperture & pulse loops while mounted/active
-  useEffect(() => {
-    if (!shouldRender) {
-      return;
-    }
-
-    outerRingSpin.setValue(0);
-    apertureSpin.setValue(0);
-    apertureBreath.setValue(0);
-    dotPulse.setValue(0);
-
-    const outerLoop = Animated.loop(
-      Animated.timing(outerRingSpin, {
-        toValue: 1,
-        duration: 10000,
-        easing: Easing.linear,
-        useNativeDriver: true
-      })
-    );
-
-    const innerSpinLoop = Animated.loop(
-      Animated.timing(apertureSpin, {
-        toValue: 1,
-        duration: 3800,
-        easing: Easing.linear,
-        useNativeDriver: true
-      })
-    );
-
-    const breathLoop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(apertureBreath, {
-          toValue: 1,
-          duration: 1900,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true
-        }),
-        Animated.timing(apertureBreath, {
-          toValue: 0,
-          duration: 1900,
-          easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true
-        })
-      ])
-    );
-
-    const dotLoop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(dotPulse, {
-          toValue: 1,
-          duration: 650,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true
-        }),
-        Animated.timing(dotPulse, {
-          toValue: 0,
-          duration: 650,
-          easing: Easing.inOut(Easing.ease),
-          useNativeDriver: true
-        })
-      ])
-    );
-
-    outerLoop.start();
-    innerSpinLoop.start();
-    breathLoop.start();
-    dotLoop.start();
-
-    return () => {
-      outerLoop.stop();
-      innerSpinLoop.stop();
-      breathLoop.stop();
-      dotLoop.stop();
-    };
-  }, [shouldRender, outerRingSpin, apertureSpin, apertureBreath, dotPulse]);
 
   // Live elapsed telemetry timer (100ms tick)
   useEffect(() => {
@@ -239,22 +179,29 @@ export function OpticalApertureLoadingHud({
     };
   }, [visible]);
 
+  const [step1Ms, step2Ms] = stepThresholdsMs ?? (autoAdvanceAllSteps ? [900, 2000] : [1300, 2900]);
+
   const activeStep = useMemo(() => {
     if (isCompleting) return 3;
-    if (isAnalyzing && !isGeneratingImage) {
-      return elapsedMs < 1300 ? 0 : 1;
+    if (autoAdvanceAllSteps) {
+      if (elapsedMs < step1Ms) return 0;
+      if (elapsedMs < step2Ms) return 1;
+      return 2;
     }
-    if (elapsedMs < 1300) return 0;
-    if (elapsedMs < 2900) return 1;
+    if (isAnalyzing && !isGeneratingImage) {
+      return elapsedMs < step1Ms ? 0 : 1;
+    }
+    if (elapsedMs < step1Ms) return 0;
+    if (elapsedMs < step2Ms) return 1;
     return 2;
-  }, [elapsedMs, isAnalyzing, isCompleting, isGeneratingImage]);
+  }, [autoAdvanceAllSteps, elapsedMs, isAnalyzing, isCompleting, isGeneratingImage, step1Ms, step2Ms]);
 
   const targetProgress = useMemo(() => {
     if (isCompleting) return 100;
     if (activeStep === 0) return 28;
     if (activeStep === 1) return 58;
-    return Math.min(92, 76 + Math.floor(Math.max(0, elapsedMs - 2900) / 800) * 2);
-  }, [activeStep, elapsedMs, isCompleting]);
+    return Math.min(92, 76 + Math.floor(Math.max(0, elapsedMs - step2Ms) / 800) * 2);
+  }, [activeStep, elapsedMs, isCompleting, step2Ms]);
 
   useEffect(() => {
     if (!shouldRender) {
@@ -269,39 +216,26 @@ export function OpticalApertureLoadingHud({
   }, [shouldRender, targetProgress, isCompleting, progressValue]);
 
   const headline = useMemo(() => {
-    if (isCompleting) return 'Coach reference ready';
-    if (isAnalyzing && !isGeneratingImage) return 'Analyzing optical frame…';
-    return 'Generating coach reference…';
-  }, [isAnalyzing, isCompleting, isGeneratingImage]);
+    if (isCompleting) return readyHeadline;
+    if (autoAdvanceAllSteps) {
+      return activeStep >= 2 ? generatingHeadline : analyzingHeadline;
+    }
+    if (isAnalyzing && !isGeneratingImage) return analyzingHeadline;
+    return generatingHeadline;
+  }, [
+    activeStep,
+    analyzingHeadline,
+    autoAdvanceAllSteps,
+    generatingHeadline,
+    isAnalyzing,
+    isCompleting,
+    isGeneratingImage,
+    readyHeadline
+  ]);
 
   if (!shouldRender) {
     return null;
   }
-
-  const outerRotate = outerRingSpin.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '360deg']
-  });
-
-  const innerRotate = apertureSpin.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '360deg']
-  });
-
-  const innerScale = apertureBreath.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1, 0.88]
-  });
-
-  const dotScale = dotPulse.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1, 0.84]
-  });
-
-  const dotOpacity = dotPulse.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1, 0.45]
-  });
 
   const progressWidth = progressValue.interpolate({
     inputRange: [0, 100],
@@ -349,61 +283,19 @@ export function OpticalApertureLoadingHud({
         <View pointerEvents="none" style={[styles.tick, styles.tickBR, { borderColor: activeAccent }]} />
 
         {/* 6-Blade Mechanical Camera Aperture Emblem */}
-        <View style={styles.apertureWrap}>
-          <Animated.View
-            style={[styles.outerRingWrap, { transform: [{ rotate: outerRotate }] }]}
-          >
-            <Svg width={58} height={58} viewBox="0 0 58 58" fill="none">
-              <Circle
-                cx={29}
-                cy={29}
-                r={27.5}
-                stroke="rgba(255, 255, 255, 0.20)"
-                strokeWidth={1}
-                strokeDasharray="3 4"
-              />
-            </Svg>
-          </Animated.View>
-
-          <Animated.View
-            style={{
-              transform: [{ rotate: innerRotate }, { scale: innerScale }]
-            }}
-          >
-            <Svg width={44} height={44} viewBox="0 0 48 48" fill="none">
-              <Circle
-                cx={24}
-                cy={24}
-                r={20}
-                stroke="rgba(255, 255, 255, 0.22)"
-                strokeWidth={1.3}
-              />
-              <Path
-                d="M24 4L33 19M41.3 14L27 21M41.3 34L27 27M24 44L15 29M6.7 34L21 27M6.7 14L21 21"
-                stroke={activeAccent}
-                strokeWidth={2}
-                strokeLinecap="round"
-              />
-            </Svg>
-          </Animated.View>
-
-          <Animated.View
-            style={[
-              styles.focalDot,
-              {
-                backgroundColor: activeAccent,
-                opacity: dotOpacity,
-                transform: [{ scale: dotScale }]
-              }
-            ]}
-          />
-        </View>
+        <OpticalApertureSpinner
+          size={58}
+          color={activeAccent}
+          tone="dark"
+          animated={shouldRender}
+          style={styles.apertureWrap}
+        />
 
         <Text style={styles.headline}>{headline}</Text>
 
         {/* 3-Step Live Micro-Stepper */}
         <View style={styles.stepper}>
-          {STEPS.map((step, index) => {
+          {steps.map((step, index) => {
             const isDone = activeStep > index;
             const isCurrent = activeStep === index;
             const tag = isDone ? 'OK' : isCurrent ? step.activeTag : 'WAIT';
@@ -475,11 +367,11 @@ export function OpticalApertureLoadingHud({
         {/* Telemetry Clock & Cancel Action */}
         <View style={styles.footer}>
           <Text style={styles.timerText}>
-            {`${isCompleting ? 'READY' : 'AI ENGINE'} · ${(elapsedMs / 1000).toFixed(1)}s`}
+            {`${isCompleting ? 'READY' : footerLabel} · ${(elapsedMs / 1000).toFixed(1)}s`}
           </Text>
           {onCancel && !isCompleting ? (
             <Pressable
-              accessibilityLabel="Cancel coach reference generation"
+              accessibilityLabel={cancelAccessibilityLabel}
               accessibilityRole="button"
               onPress={handleCancelPress}
               style={({ pressed }) => [styles.cancelBtn, pressed && styles.cancelBtnPressed]}
@@ -556,22 +448,7 @@ const styles = StyleSheet.create({
     right: 9
   },
   apertureWrap: {
-    alignItems: 'center',
-    height: 58,
-    justifyContent: 'center',
-    marginBottom: 12,
-    width: 58
-  },
-  outerRingWrap: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  focalDot: {
-    borderRadius: 999,
-    height: 7,
-    position: 'absolute',
-    width: 7
+    marginBottom: 12
   },
   headline: {
     color: '#FFFFFF',

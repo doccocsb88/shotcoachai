@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ActivityIndicator,
   Image,
   PanResponder,
   StyleSheet,
@@ -10,9 +9,19 @@ import {
 
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import {
+  OpticalApertureLoadingHud,
+  type OpticalApertureStepSpec
+} from '../../features/camera/OpticalApertureLoadingHud';
 
 const SPLIT_MIN = 0.05;
 const SPLIT_MAX = 0.95;
+
+const BEFORE_AFTER_LOADING_STEPS: readonly OpticalApertureStepSpec[] = [
+  { id: 1, label: 'Identity Lock', activeTag: 'LOCK' },
+  { id: 2, label: 'Tone & Lighting', activeTag: 'GRADE' },
+  { id: 3, label: 'Final Composite', activeTag: 'RENDER' }
+];
 
 export interface BeforeAfterSliderProps {
   beforeUri: string;
@@ -25,7 +34,7 @@ export function BeforeAfterSlider({
   afterUri,
   isLoadingAfter
 }: BeforeAfterSliderProps) {
-  const { tokens, cardShadow } = useV3Theme();
+  const { tokens } = useV3Theme();
   const [layout, setLayout] = useState({ width: 0, height: 0 });
   const [splitRatio, setSplitRatio] = useState(0.54);
 
@@ -131,34 +140,22 @@ export function BeforeAfterSlider({
             <Text style={[styles.badgeAfterText, { color: tokens.onAccent }]}>AFTER</Text>
           </View>
 
-          {isLoadingAfter ? (
-            <View
-              pointerEvents="none"
-              style={[
-                styles.loadingOverlay,
-                { width: layout.width, height: layout.height }
-              ]}
-            >
-              <View
-                style={[
-                  styles.loadingCard,
-                  {
-                    backgroundColor: tokens.card,
-                    borderColor: tokens.cardBorder
-                  },
-                  cardShadow
-                ]}
-              >
-                <ActivityIndicator size="large" color={tokens.accent} />
-                <Text style={[styles.afterLoadingCaption, { color: tokens.text }]}>
-                  Rendering studio grade…
-                </Text>
-                <Text style={[styles.afterLoadingCode, { color: tokens.accentText }]}>
-                  IDENTITY LOCKED · RAW PIPELINE
-                </Text>
-              </View>
-            </View>
-          ) : null}
+          <OpticalApertureLoadingHud
+            visible={isLoadingAfter}
+            isAnalyzing={false}
+            isGeneratingImage={isLoadingAfter}
+            autoAdvanceAllSteps
+            stepThresholdsMs={[1000, 2400]}
+            accentColor={tokens.accent}
+            accentSoft={tokens.accentSoft}
+            accentBorder={tokens.accentBorder}
+            successColor={tokens.success}
+            steps={BEFORE_AFTER_LOADING_STEPS}
+            analyzingHeadline="Preparing studio grade…"
+            generatingHeadline="Rendering studio grade…"
+            readyHeadline="Studio grade ready"
+            footerLabel="RAW PIPELINE"
+          />
 
           {/* Vertical Divider Line + Handle */}
           <View
@@ -207,37 +204,6 @@ const styles = StyleSheet.create({
   afterLoadingFill: {
     borderLeftColor: 'rgba(255,255,255,0.4)',
     borderLeftWidth: 1
-  },
-  loadingOverlay: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    left: 0,
-    padding: 20,
-    position: 'absolute',
-    top: 0,
-    zIndex: 5
-  },
-  loadingCard: {
-    alignItems: 'center',
-    borderCurve: 'continuous',
-    borderRadius: 22,
-    borderWidth: 1,
-    gap: 8,
-    maxWidth: 280,
-    paddingHorizontal: 22,
-    paddingVertical: 20
-  },
-  afterLoadingCaption: {
-    fontSize: 15,
-    fontWeight: '800',
-    marginTop: 4,
-    textAlign: 'center'
-  },
-  afterLoadingCode: {
-    fontFamily: monoFont,
-    fontSize: 10.5,
-    fontWeight: '800',
-    textAlign: 'center'
   },
   badgePill: {
     borderRadius: 7,

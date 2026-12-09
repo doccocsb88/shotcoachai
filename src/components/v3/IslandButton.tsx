@@ -1,6 +1,5 @@
 import { ReactNode } from 'react';
 import {
-  ActivityIndicator,
   Pressable,
   StyleProp,
   StyleSheet,
@@ -10,6 +9,7 @@ import {
 } from 'react-native';
 import { ArrowRight } from 'phosphor-react-native';
 
+import { OpticalApertureSpinner } from '../common/OpticalApertureSpinner';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 
 interface Props {
@@ -78,7 +78,12 @@ export function IslandButton({
         ]}
       >
         {loading ? (
-          <ActivityIndicator size="small" color={tokens.onAccent} />
+          <OpticalApertureSpinner
+            size={compact ? 18 : 20}
+            color={tokens.onAccent}
+            tone="onAccent"
+            showOuterRing={false}
+          />
         ) : (
           trailingIcon ?? (
             <ArrowRight

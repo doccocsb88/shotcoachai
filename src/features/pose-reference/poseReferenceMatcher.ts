@@ -13,6 +13,7 @@ export interface PoseMatchOptions {
   subjectOverride?: PoseSubjectOverride;
   disabledTags?: string[];
   maxResults?: number;
+  minMatchPercent?: number;
 }
 
 export interface PoseMatchEvaluation {
@@ -103,106 +104,183 @@ const LOCATION_FALLBACKS: Record<string, LocationFallbackRule> = {
   },
   park: {
     fallbackLocations: ['nature'],
-    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path']
+    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path'],
+    preferredEnv: 'outdoor'
   },
   garden: {
     fallbackLocations: ['nature'],
-    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path']
+    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path'],
+    preferredEnv: 'outdoor'
   },
   forest: {
     fallbackLocations: ['nature'],
-    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path']
+    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path'],
+    preferredEnv: 'outdoor'
   },
   meadow: {
     fallbackLocations: ['nature'],
-    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path']
+    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path'],
+    preferredEnv: 'outdoor'
   },
   field: {
     fallbackLocations: ['nature'],
-    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path']
+    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path'],
+    preferredEnv: 'outdoor'
   },
   hill: {
     fallbackLocations: ['nature'],
-    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path']
+    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path'],
+    preferredEnv: 'outdoor'
   },
   hillside: {
     fallbackLocations: ['nature'],
-    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path']
+    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path'],
+    preferredEnv: 'outdoor'
   },
   mountain: {
     fallbackLocations: ['nature'],
-    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path']
+    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path'],
+    preferredEnv: 'outdoor'
   },
   grass: {
     fallbackLocations: ['nature'],
-    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path']
+    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path'],
+    preferredEnv: 'outdoor'
   },
   nature: {
     fallbackLocations: ['nature'],
-    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path']
+    sceneCategories: ['park', 'meadow', 'field', 'hillside', 'hillside_pathway', 'outdoor_path'],
+    preferredEnv: 'outdoor'
   },
   ocean: {
     fallbackLocations: ['beach'],
-    sceneCategories: ['beach']
+    sceneCategories: ['beach'],
+    preferredEnv: 'outdoor'
   },
   sea: {
     fallbackLocations: ['beach'],
-    sceneCategories: ['beach']
+    sceneCategories: ['beach'],
+    preferredEnv: 'outdoor'
   },
   shore: {
     fallbackLocations: ['beach'],
-    sceneCategories: ['beach']
+    sceneCategories: ['beach'],
+    preferredEnv: 'outdoor'
   },
   coast: {
     fallbackLocations: ['beach'],
-    sceneCategories: ['beach']
+    sceneCategories: ['beach'],
+    preferredEnv: 'outdoor'
   },
   sand: {
     fallbackLocations: ['beach'],
-    sceneCategories: ['beach']
+    sceneCategories: ['beach'],
+    preferredEnv: 'outdoor'
   },
   beach: {
     fallbackLocations: ['beach'],
-    sceneCategories: ['beach']
-  },
-  city: {
-    fallbackLocations: ['street'],
-    sceneCategories: ['urban', 'urban_outdoor', 'street', 'bridge', 'staircase', 'stairs']
-  },
-  urban: {
-    fallbackLocations: ['street'],
-    sceneCategories: ['urban', 'urban_outdoor', 'street', 'bridge', 'staircase', 'stairs']
-  },
-  street: {
-    fallbackLocations: ['street'],
-    sceneCategories: ['urban', 'urban_outdoor', 'street', 'bridge', 'staircase', 'stairs']
-  },
-  road: {
-    fallbackLocations: ['street'],
-    sceneCategories: ['urban', 'urban_outdoor', 'street', 'bridge', 'staircase', 'stairs']
+    sceneCategories: ['beach'],
+    preferredEnv: 'outdoor'
   },
   bridge: {
-    fallbackLocations: ['street'],
-    sceneCategories: ['urban', 'urban_outdoor', 'street', 'bridge', 'staircase', 'stairs']
+    fallbackLocations: ['street', 'nature', 'beach'],
+    sceneCategories: ['bridge', 'urban_outdoor', 'street', 'outdoor', 'lifestyle', 'sky'],
+    preferredEnv: 'outdoor'
+  },
+  river: {
+    fallbackLocations: ['beach', 'nature', 'street'],
+    sceneCategories: ['bridge', 'beach', 'park', 'outdoor', 'lifestyle', 'sky'],
+    preferredEnv: 'outdoor'
+  },
+  riverside: {
+    fallbackLocations: ['beach', 'nature', 'street'],
+    sceneCategories: ['bridge', 'beach', 'park', 'outdoor', 'lifestyle', 'sky'],
+    preferredEnv: 'outdoor'
+  },
+  waterfront: {
+    fallbackLocations: ['beach', 'nature', 'street'],
+    sceneCategories: ['bridge', 'beach', 'park', 'outdoor', 'lifestyle', 'sky'],
+    preferredEnv: 'outdoor'
+  },
+  canal: {
+    fallbackLocations: ['beach', 'nature', 'street'],
+    sceneCategories: ['bridge', 'beach', 'park', 'outdoor', 'lifestyle', 'sky'],
+    preferredEnv: 'outdoor'
+  },
+  lake: {
+    fallbackLocations: ['beach', 'nature', 'street'],
+    sceneCategories: ['bridge', 'beach', 'park', 'outdoor', 'lifestyle', 'sky'],
+    preferredEnv: 'outdoor'
   },
   stairs: {
     fallbackLocations: ['street'],
-    sceneCategories: ['urban', 'urban_outdoor', 'street', 'bridge', 'staircase', 'stairs']
+    sceneCategories: ['staircase', 'stairs', 'urban', 'urban_outdoor'],
+    preferredEnv: 'outdoor',
+    preferredPositions: ['sitting', 'standing']
   },
   staircase: {
     fallbackLocations: ['street'],
-    sceneCategories: ['urban', 'urban_outdoor', 'street', 'bridge', 'staircase', 'stairs']
+    sceneCategories: ['staircase', 'stairs', 'urban', 'urban_outdoor'],
+    preferredEnv: 'outdoor',
+    preferredPositions: ['sitting', 'standing']
+  },
+  steps: {
+    fallbackLocations: ['street'],
+    sceneCategories: ['staircase', 'stairs', 'urban', 'urban_outdoor'],
+    preferredEnv: 'outdoor',
+    preferredPositions: ['sitting', 'standing']
+  },
+  city: {
+    fallbackLocations: ['street', 'nature'],
+    sceneCategories: ['urban', 'urban_outdoor', 'street', 'bridge', 'lifestyle', 'outdoor'],
+    preferredEnv: 'outdoor'
+  },
+  urban: {
+    fallbackLocations: ['street', 'nature'],
+    sceneCategories: ['urban', 'urban_outdoor', 'street', 'bridge', 'lifestyle', 'outdoor'],
+    preferredEnv: 'outdoor'
+  },
+  street: {
+    fallbackLocations: ['street', 'nature'],
+    sceneCategories: ['urban', 'urban_outdoor', 'street', 'bridge', 'lifestyle', 'outdoor'],
+    preferredEnv: 'outdoor'
+  },
+  road: {
+    fallbackLocations: ['street', 'nature'],
+    sceneCategories: ['urban', 'urban_outdoor', 'street', 'bridge', 'lifestyle', 'outdoor'],
+    preferredEnv: 'outdoor'
   },
   crosswalk: {
-    fallbackLocations: ['street'],
-    sceneCategories: ['urban', 'urban_outdoor', 'street', 'bridge', 'staircase', 'stairs']
+    fallbackLocations: ['street', 'nature'],
+    sceneCategories: ['urban', 'urban_outdoor', 'street', 'bridge', 'lifestyle', 'outdoor'],
+    preferredEnv: 'outdoor'
   }
 };
 
 const MAX_SELECTABLE_TAGS = 16;
 const DEFAULT_MAX_RESULTS = 12;
-const MAX_PER_COLLECTION_PASS_ONE = 4;
-const THEORETICAL_MAX_SCORE = 96;
+const DEFAULT_MIN_MATCH_PERCENT = 60;
+const MAX_PER_COLLECTION_DIRECT_SCENE = 6;
+const MAX_PER_COLLECTION_FALLBACK = 3;
+const MATCH_SCORE_SCALE = 104;
+const AUTO_SUBJECT_MIN_COMPATIBLE_SCORE = 55;
+
+const STAIR_TOKENS = new Set(['stairs', 'staircase', 'sitting_on_stairs', 'steps']);
+const LEDGE_SITTING_TOKENS = new Set(['ledge_sitting', 'ledge_pose', 'brick_wall']);
+const SITTING_AFFORDANCE_TOKENS = new Set([
+  'sitting',
+  'bench',
+  'chair',
+  'table',
+  'cafe',
+  'coffee_shop',
+  'ledge',
+  'window_seat'
+]);
+
+interface ScoredPoseEntry extends MatchedPoseItem {
+  hasDirectSceneCategory: boolean;
+}
 
 export function normalizeSlug(raw: string): string {
   return raw
@@ -258,6 +336,33 @@ function getPosePrimaryTag(pose: Pose): string | null {
   return typeof rawPose?.primary === 'string' ? normalizeSlug(rawPose.primary) : null;
 }
 
+function hasAnyToken(tokens: Set<string>, candidates: Set<string>): boolean {
+  for (const token of candidates) {
+    if (tokens.has(token)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function isStairPose(poseSceneCategory: string, poseTokens: Set<string>): boolean {
+  return (
+    poseSceneCategory === 'staircase' ||
+    poseSceneCategory === 'stairs' ||
+    hasAnyToken(poseTokens, STAIR_TOKENS)
+  );
+}
+
+function isLedgeSittingPose(poseBodyPos: string, poseTokens: Set<string>): boolean {
+  return poseBodyPos === 'sitting' && hasAnyToken(poseTokens, LEDGE_SITTING_TOKENS);
+}
+
+function compareScoredEntries(a: ScoredPoseEntry, b: ScoredPoseEntry): number {
+  if (b.rawScore !== a.rawScore) return b.rawScore - a.rawScore;
+  if (a.pose.isFeatured !== b.pose.isFeatured) return a.pose.isFeatured ? -1 : 1;
+  return a.pose.sortOrder - b.pose.sortOrder;
+}
+
 function formatAngleReason(cameraAngle: string): string {
   if (cameraAngle === 'low_angle') return 'Low Angle';
   if (cameraAngle === 'high_angle') return 'High Angle';
@@ -281,6 +386,7 @@ export function matchPosesForScene(
 ): PoseMatchEvaluation {
   const subjectOverride: PoseSubjectOverride = options.subjectOverride ?? 'auto';
   const maxResults = options.maxResults ?? DEFAULT_MAX_RESULTS;
+  const minMatchPercent = options.minMatchPercent ?? DEFAULT_MIN_MATCH_PERCENT;
   const disabledSet = new Set((options.disabledTags ?? []).map(normalizeSlug).filter(Boolean));
 
   const validPoses = allPoses.filter(
@@ -311,7 +417,13 @@ export function matchPosesForScene(
   }
 
   const normalizedPrimaryLocation = normalizeSlug(analysis.primaryLocation || 'other');
+  const activeSlugsList = (analysis.sceneSlugs ?? [])
+    .map(normalizeSlug)
+    .filter(slug => Boolean(slug) && !disabledSet.has(slug));
+  const normalizedSlugs = new Set(activeSlugsList);
+
   const fallbackRule =
+    activeSlugsList.map(slug => LOCATION_FALLBACKS[slug]).find(Boolean) ??
     LOCATION_FALLBACKS[normalizedPrimaryLocation] ??
     activeTags.map(tag => LOCATION_FALLBACKS[tag]).find(Boolean);
 
@@ -325,9 +437,6 @@ export function matchPosesForScene(
     );
   }
 
-  const normalizedSlugs = new Set(
-    (analysis.sceneSlugs ?? []).map(normalizeSlug).filter(slug => slug && !disabledSet.has(slug))
-  );
   const preferredPositions = new Set(
     [
       ...(analysis.bodyPositions ?? []),
@@ -336,6 +445,24 @@ export function matchPosesForScene(
       .map(normalizeSlug)
       .filter(Boolean)
   );
+  const wantsStandingFamily =
+    preferredPositions.has('standing') ||
+    preferredPositions.has('leaning') ||
+    preferredPositions.has('walking') ||
+    preferredPositions.has('action');
+
+  const sceneHasStairs =
+    normalizedPrimaryLocation === 'stairs' ||
+    normalizedPrimaryLocation === 'staircase' ||
+    normalizedPrimaryLocation === 'steps' ||
+    hasAnyToken(normalizedSlugs, STAIR_TOKENS) ||
+    hasAnyToken(activeTagSet, STAIR_TOKENS);
+
+  const sceneAllowsSitting =
+    preferredPositions.has('sitting') ||
+    sceneHasStairs ||
+    hasAnyToken(activeTagSet, SITTING_AFFORDANCE_TOKENS);
+
   const preferredFraming = normalizeSlug(
     analysis.framing || fallbackRule?.preferredFraming || ''
   );
@@ -352,91 +479,155 @@ export function matchPosesForScene(
     return pose.subjectCount === effectiveSubjectCount;
   });
 
-  const scored: MatchedPoseItem[] = candidatePoses.map(pose => {
+  const scored: ScoredPoseEntry[] = candidatePoses.map(pose => {
     let score = 0;
 
-    // 1. Subject fit
+    // 1. Subject fit (no Solo bias in Auto mode when scene has no subject)
     if (effectiveSubjectCount === null) {
-      score += pose.subjectCount === 1 ? 24 : 18;
+      score += 18;
     } else {
-      score += 30;
+      score += 20;
     }
 
-    // 2. Primary location & fallback location
-    const poseLocation = normalizeSlug(pose.primaryLocation);
-    const fallbackLocations = fallbackRule?.fallbackLocations ?? [];
-    if (poseLocation === normalizedPrimaryLocation) {
-      score += 22;
-    } else if (fallbackLocations.includes(poseLocation)) {
-      score += 12;
-    }
-
-    // 3. Scene category match
-    const poseSceneCategory = normalizeSlug(pose.sceneCategory ?? '');
-    const fallbackCategories = fallbackRule?.sceneCategories ?? [];
-    if (
-      poseSceneCategory &&
-      (normalizedSlugs.has(poseSceneCategory) || fallbackCategories.includes(poseSceneCategory))
-    ) {
-      score += 14;
-    }
-
-    // 4. Environment match
-    const poseEnv = getPoseEnvironment(pose);
-    if (poseEnv === targetEnv) {
-      score += 12;
-    }
-
-    // 5. Body position
-    const poseBodyPos = normalizeSlug(pose.bodyPosition);
-    if (preferredPositions.has(poseBodyPos)) {
-      score += 10;
-    }
-
-    // 6. Framing
-    if (preferredFraming && normalizeSlug(pose.framing) === preferredFraming) {
-      score += 6;
-    }
-
-    // 7. Camera angle
-    if (preferredAngle && normalizeSlug(pose.cameraAngle) === preferredAngle) {
-      score += 6;
-    }
-
-    // 8. Active tag overlap
+    // Build tokens early so posture/prop rules can inspect pose attributes
     const primaryPoseTag = getPosePrimaryTag(pose);
+    const titleTokens = pose.title
+      .split(/[\s·,/]+/)
+      .map(normalizeSlug)
+      .filter(Boolean);
     const poseTokens = new Set<string>(
       [
         ...pose.searchTerms,
         ...(pose.mood ?? []),
         ...pose.styles,
         pose.sceneCategory ?? '',
-        primaryPoseTag ?? ''
+        primaryPoseTag ?? '',
+        ...titleTokens
       ]
         .map(normalizeSlug)
         .filter(Boolean)
     );
 
+    // 2. Environment match & mismatch penalty
+    const poseEnv = getPoseEnvironment(pose);
+    if (poseEnv === targetEnv) {
+      score += 16;
+    } else {
+      score -= 18;
+    }
+
+    // 3. Body position / posture usability fit
+    const poseBodyPos = normalizeSlug(pose.bodyPosition);
+    if (poseBodyPos === 'sitting') {
+      if (preferredPositions.has('sitting')) {
+        score += 22;
+      } else if (!sceneAllowsSitting) {
+        score -= 28;
+      } else {
+        score += 4;
+      }
+    } else if (poseBodyPos === 'standing') {
+      if (preferredPositions.has('standing')) {
+        score += 22;
+      } else if (preferredPositions.has('leaning') && poseTokens.has('leaning')) {
+        score += 22;
+      } else if (wantsStandingFamily) {
+        score += 18;
+      } else if (preferredPositions.size === 0) {
+        score += 12;
+      } else {
+        score += 2;
+      }
+    } else if (poseBodyPos === 'leaning') {
+      if (preferredPositions.has('leaning')) {
+        score += 22;
+      } else if (wantsStandingFamily) {
+        score += 18;
+      } else {
+        score += 4;
+      }
+    } else if (poseBodyPos === 'action') {
+      if (preferredPositions.has('action') || preferredPositions.has('walking')) {
+        score += 20;
+      } else if (wantsStandingFamily) {
+        score += 14;
+      } else {
+        score += 2;
+      }
+    } else if (preferredPositions.has(poseBodyPos)) {
+      score += 20;
+    }
+
+    // 4. Prop / surface mismatch penalties
+    const poseSceneCategory = normalizeSlug(pose.sceneCategory ?? '');
+    const stairPose = isStairPose(poseSceneCategory, poseTokens);
+    const ledgeSittingPose = isLedgeSittingPose(poseBodyPos, poseTokens);
+    if (stairPose && !sceneHasStairs) {
+      score -= 24;
+    }
+    if (ledgeSittingPose && !sceneAllowsSitting) {
+      score -= 10;
+    }
+
+    // 5. Scene category & primary location fit
+    const fallbackCategories = fallbackRule?.sceneCategories ?? [];
+    const hasDirectSceneCategory = Boolean(
+      poseSceneCategory && normalizedSlugs.has(poseSceneCategory)
+    );
+    if (hasDirectSceneCategory) {
+      score += 18;
+    } else if (poseSceneCategory && fallbackCategories.includes(poseSceneCategory)) {
+      score += 8;
+    }
+
+    const poseLocation = normalizeSlug(pose.primaryLocation);
+    const fallbackLocations = fallbackRule?.fallbackLocations ?? [];
+    if (poseLocation === normalizedPrimaryLocation) {
+      score += 10;
+    } else if (fallbackLocations.includes(poseLocation)) {
+      score += 6;
+    }
+
+    // 6. Framing & camera angle
+    if (preferredFraming && normalizeSlug(pose.framing) === preferredFraming) {
+      score += 5;
+    }
+    if (preferredAngle && normalizeSlug(pose.cameraAngle) === preferredAngle) {
+      score += 5;
+    }
+
+    // 7. Active tag overlap (skip generic outdoor/indoor already counted in env)
     const matchedTags: string[] = [];
     for (const token of activeTagSet) {
+      if (token === 'outdoor' || token === 'indoor') {
+        continue;
+      }
       if (poseTokens.has(token)) {
         matchedTags.push(token);
       }
     }
-    score += Math.min(20, matchedTags.length * 4);
+    score += Math.min(12, matchedTags.length * 3);
 
-    // 9. Soft presentation tie-breaker (never hard filters)
+    // 8. Soft presentation tie-breaker (never hard filters)
     if (presentationHints.size > 0) {
       const posePresentations = getPosePresentations(pose);
       if (posePresentations.some(p => presentationHints.has(p))) {
-        score += 3;
+        score += 2;
       }
     }
 
-    const matchPercent = Math.min(
-      99,
-      Math.max(45, Math.round((score / THEORETICAL_MAX_SCORE) * 100))
+    const hasMajorUsabilityMismatch =
+      (poseBodyPos === 'sitting' && !sceneAllowsSitting) ||
+      (stairPose && !sceneHasStairs) ||
+      poseEnv !== targetEnv;
+
+    let matchPercent = Math.min(
+      98,
+      Math.max(35, Math.round((score / MATCH_SCORE_SCALE) * 100))
     );
+    if (hasMajorUsabilityMismatch) {
+      matchPercent = Math.min(matchPercent, 68);
+    }
 
     const reasonParts = [
       formatLocationReason(pose.sceneCategory || pose.primaryLocation),
@@ -449,35 +640,63 @@ export function matchPosesForScene(
       rawScore: score,
       matchPercent,
       matchedTags,
-      reason: reasonParts.join(' · ')
+      reason: reasonParts.join(' · '),
+      hasDirectSceneCategory
     };
   });
 
-  scored.sort((a, b) => {
-    if (b.rawScore !== a.rawScore) return b.rawScore - a.rawScore;
-    if (a.pose.isFeatured !== b.pose.isFeatured) return a.pose.isFeatured ? -1 : 1;
-    return a.pose.sortOrder - b.pose.sortOrder;
-  });
+  scored.sort(compareScoredEntries);
 
-  // Pass 1: encourage variety across collections (up to 4 per collectionId)
-  const selected: MatchedPoseItem[] = [];
+  const eligible = scored.filter(item => item.matchPercent >= minMatchPercent);
+
+  // Pass 1: encourage variety across collections while keeping direct scene matches intact
+  const selected: ScoredPoseEntry[] = [];
   const selectedIds = new Set<string>();
   const collectionCounts = new Map<string, number>();
 
-  for (const item of scored) {
-    if (selected.length >= maxResults) break;
+  const trySelect = (item: ScoredPoseEntry): boolean => {
+    if (selected.length >= maxResults || selectedIds.has(item.pose.id)) {
+      return false;
+    }
     const colKey = item.pose.collectionId || '__default__';
+    const cap = item.hasDirectSceneCategory
+      ? MAX_PER_COLLECTION_DIRECT_SCENE
+      : MAX_PER_COLLECTION_FALLBACK;
     const currentCount = collectionCounts.get(colKey) ?? 0;
-    if (currentCount < MAX_PER_COLLECTION_PASS_ONE) {
-      selected.push(item);
-      selectedIds.add(item.pose.id);
-      collectionCounts.set(colKey, currentCount + 1);
+    if (currentCount >= cap) {
+      return false;
+    }
+    selected.push(item);
+    selectedIds.add(item.pose.id);
+    collectionCounts.set(colKey, currentCount + 1);
+    return true;
+  };
+
+  if (effectiveSubjectCount === null && maxResults >= 6) {
+    const reservedPerSubject = Math.min(4, Math.floor(maxResults / 3));
+    for (const targetSubject of [1, 2] as const) {
+      let picked = 0;
+      for (const item of eligible) {
+        if (picked >= reservedPerSubject) break;
+        if (
+          item.pose.subjectCount === targetSubject &&
+          item.rawScore >= AUTO_SUBJECT_MIN_COMPATIBLE_SCORE &&
+          trySelect(item)
+        ) {
+          picked += 1;
+        }
+      }
     }
   }
 
-  // Pass 2: fill remaining slots if needed
+  for (const item of eligible) {
+    if (selected.length >= maxResults) break;
+    trySelect(item);
+  }
+
+  // Pass 2: fill remaining slots if collection caps left fewer than maxResults
   if (selected.length < maxResults) {
-    for (const item of scored) {
+    for (const item of eligible) {
       if (selected.length >= maxResults) break;
       if (!selectedIds.has(item.pose.id)) {
         selected.push(item);
@@ -486,8 +705,10 @@ export function matchPosesForScene(
     }
   }
 
+  selected.sort(compareScoredEntries);
+
   return {
-    items: selected,
+    items: selected.map(({ hasDirectSceneCategory: _direct, ...publicItem }) => publicItem),
     allSelectableTags,
     effectiveSubjectCount,
     fallbackNotes

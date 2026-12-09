@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   Image,
   Modal,
@@ -43,7 +42,29 @@ import { saveImageToLibrary, shareImage } from '../../services/share/shareGuide'
 import { TrackingFlowType, TrackingManager } from '../../services/tracking/TrackingManager';
 import { UserManager } from '../../services/user/UserManager';
 import { withTimeout } from '../../utils/async';
+import {
+  OpticalApertureLoadingHud,
+  type OpticalApertureStepSpec
+} from '../camera/OpticalApertureLoadingHud';
 import { RecipeDetailScreen } from '../photo-recipes/RecipeDetailScreen';
+
+const FILM_RECIPE_HUD_STEPS: readonly OpticalApertureStepSpec[] = [
+  { id: 1, label: 'Identity Lock', activeTag: 'LOCK' },
+  { id: 2, label: 'Film Color Grade', activeTag: 'FILM' },
+  { id: 3, label: 'Studio Render', activeTag: 'GEN' }
+];
+
+const DIRECT_TOOL_HUD_STEPS: readonly OpticalApertureStepSpec[] = [
+  { id: 1, label: 'Identity Lock', activeTag: 'LOCK' },
+  { id: 2, label: 'AI Retouch Pass', activeTag: 'EDIT' },
+  { id: 3, label: 'Studio Render', activeTag: 'GEN' }
+];
+
+const STUDIO_RENDER_HUD_STEPS: readonly OpticalApertureStepSpec[] = [
+  { id: 1, label: 'Identity Lock', activeTag: 'LOCK' },
+  { id: 2, label: 'Light & Color Pass', activeTag: 'GRADE' },
+  { id: 3, label: 'Studio Render', activeTag: 'GEN' }
+];
 
 const IMAGE_GENERATION_TIMEOUT_MS = 300_000;
 const GENERATE_EDIT_ERROR_MESSAGE =
@@ -480,6 +501,46 @@ export function GeneratedResultScreen({
     onBackToAnalysis();
   };
 
+  const handleCancelGeneration = () => {
+    generationAbortRef.current?.abort();
+    generationAbortRef.current = null;
+    activeGenerationKeyRef.current = null;
+    setIsGenerating(false);
+    if (!canReturnToAnalysis || openedFromHistory) {
+      onBack();
+      return;
+    }
+    onBackToAnalysis();
+  };
+
+  const studioHudConfig = useMemo(() => {
+    if (isPhotoRecipeResult) {
+      return {
+        steps: FILM_RECIPE_HUD_STEPS,
+        analyzingHeadline: 'Preparing film stock…',
+        generatingHeadline: 'Applying film recipe…',
+        readyHeadline: 'Film grade ready',
+        footerLabel: 'FILM ENGINE'
+      };
+    }
+    if (isDirectToolResult) {
+      return {
+        steps: DIRECT_TOOL_HUD_STEPS,
+        analyzingHeadline: 'Analyzing source frame…',
+        generatingHeadline: 'Synthesizing studio edit…',
+        readyHeadline: 'Studio edit ready',
+        footerLabel: 'STUDIO AI'
+      };
+    }
+    return {
+      steps: STUDIO_RENDER_HUD_STEPS,
+      analyzingHeadline: 'Preparing studio frame…',
+      generatingHeadline: 'Synthesizing studio frame…',
+      readyHeadline: 'Studio frame ready',
+      footerLabel: 'STUDIO AI'
+    };
+  }, [isDirectToolResult, isPhotoRecipeResult]);
+
   const saveDisabled = busy || isGenerating || !generatedImageUri;
   const shareDisabled = busy || isGenerating || !generatedImageUri;
   const headerActionsDisabled = isGenerating;
@@ -548,30 +609,28 @@ export function GeneratedResultScreen({
                     style={StyleSheet.absoluteFill}
                     resizeMode="cover"
                   />
-                  <View style={styles.loadingScrim}>
-                    <View
-                      style={[
-                        styles.loadingCard,
-                        {
-                          backgroundColor: tokens.card,
-                          borderColor: tokens.cardBorder
-                        },
-                        cardShadow
-                      ]}
-                    >
-                      <ActivityIndicator size="large" color={tokens.accent} />
-                      <Text style={[styles.loadingTitle, { color: tokens.text }]}>
-                        Synthesizing studio frame…
-                      </Text>
-                      <Text
-                        style={[styles.loadingSubtitle, { color: tokens.accentText }]}
-                      >
-                        IDENTITY LOCKED · NON-DESTRUCTIVE
-                      </Text>
-                    </View>
-                  </View>
                 </View>
               )}
+
+              <OpticalApertureLoadingHud
+                visible={isGenerating}
+                isAnalyzing={false}
+                isGeneratingImage={isGenerating}
+                autoAdvanceAllSteps
+                stepThresholdsMs={[1200, 2800]}
+                skipCompletionFlash={Boolean(generationError)}
+                accentColor={tokens.accent}
+                accentSoft={tokens.accentSoft}
+                accentBorder={tokens.accentBorder}
+                successColor={tokens.success}
+                steps={studioHudConfig.steps}
+                analyzingHeadline={studioHudConfig.analyzingHeadline}
+                generatingHeadline={studioHudConfig.generatingHeadline}
+                readyHeadline={studioHudConfig.readyHeadline}
+                footerLabel={studioHudConfig.footerLabel}
+                cancelAccessibilityLabel="Cancel studio image generation"
+                onCancel={handleCancelGeneration}
+              />
 
               {generationError ? (
                 <View style={styles.errorOverlay}>
@@ -795,41 +854,13 @@ const styles = StyleSheet.create({
   loadingHost: {
     ...StyleSheet.absoluteFillObject
   },
-  loadingScrim: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: 'center',
-    backgroundColor: 'rgba(6, 8, 12, 0.48)',
-    justifyContent: 'center',
-    padding: 20
-  },
-  loadingCard: {
-    alignItems: 'center',
-    borderCurve: 'continuous',
-    borderRadius: 22,
-    borderWidth: 1,
-    gap: 8,
-    maxWidth: 280,
-    paddingHorizontal: 22,
-    paddingVertical: 20
-  },
-  loadingTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    marginTop: 4,
-    textAlign: 'center'
-  },
-  loadingSubtitle: {
-    fontFamily: monoFont,
-    fontSize: 10.5,
-    fontWeight: '800',
-    textAlign: 'center'
-  },
   errorOverlay: {
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center',
     backgroundColor: 'rgba(6, 8, 12, 0.65)',
     justifyContent: 'center',
-    padding: 20
+    padding: 20,
+    zIndex: 30
   },
   errorCard: {
     alignItems: 'center',

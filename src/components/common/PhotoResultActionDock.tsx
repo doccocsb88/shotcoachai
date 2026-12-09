@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -8,6 +8,7 @@ import {
   Sliders
 } from 'phosphor-react-native';
 
+import { OpticalApertureSpinner } from './OpticalApertureSpinner';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 
 export type PhotoResultActionDockVariant = 'light' | 'immersive';
@@ -135,7 +136,12 @@ export function PhotoResultActionDock({
           ]}
         >
           {busy ? (
-            <ActivityIndicator color={tokens.onAccent} size="small" />
+            <OpticalApertureSpinner
+              size={22}
+              color={tokens.onAccent}
+              tone="onAccent"
+              showOuterRing={false}
+            />
           ) : (
             <>
               <Check size={18} color={tokens.onAccent} weight="bold" />

@@ -103,7 +103,7 @@ export function PoseMatchReviewScreen({
       <View style={[styles.root, { backgroundColor: tokens.bg }]}>
         <SubHeader
           title="Matched Poses"
-          subtitle={`${evaluation.items.length} VALID GUIDES`}
+          subtitle={`${evaluation.items.length} VALID ${evaluation.items.length === 1 ? 'GUIDE' : 'GUIDES'}`}
           onBack={onBack}
           rightSlot={
             <Pressable
@@ -267,68 +267,126 @@ export function PoseMatchReviewScreen({
             </View>
           ) : null}
 
-          {/* Matched Valid Poses Grid */}
-          <Text style={[styles.gridHeading, { color: tokens.muted }]}>
-            Tap a starting pose · All {evaluation.items.length} guides load in Camera
-          </Text>
-
-          <View style={styles.grid}>
-            {evaluation.items.map(item => {
-              const isSelected = selectedPose?.id === item.pose.id;
-              return (
+          {/* Matched Valid Poses Grid or Empty State */}
+          {evaluation.items.length === 0 ? (
+            <View
+              style={[
+                styles.card,
+                styles.emptyCard,
+                { backgroundColor: tokens.card, borderColor: tokens.cardBorder },
+                cardShadow
+              ]}
+            >
+              <Text style={[styles.emptyTitle, { color: tokens.text }]}>
+                No poses reached 60% match
+              </Text>
+              <Text style={[styles.emptySubtitle, { color: tokens.muted }]}>
+                Try switching back to Auto, re-enabling tags, or taking another scene photo.
+              </Text>
+              <View style={styles.emptyActions}>
+                {subjectOverride !== 'auto' || disabledTags.length > 0 ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => {
+                      triggerControlHaptic(prefHaptic);
+                      setSubjectOverride('auto');
+                      setDisabledTags([]);
+                    }}
+                    style={({ pressed }) => [
+                      styles.emptyBtn,
+                      { backgroundColor: tokens.accent },
+                      pressed && styles.pressed
+                    ]}
+                  >
+                    <Text style={[styles.emptyBtnText, { color: tokens.onAccent }]}>
+                      Reset Filters
+                    </Text>
+                  </Pressable>
+                ) : null}
                 <Pressable
-                  key={item.pose.id}
                   accessibilityRole="button"
-                  accessibilityState={{ selected: isSelected }}
                   onPress={() => {
                     triggerControlHaptic(prefHaptic);
-                    setSelectedPoseId(item.pose.id);
+                    onRetake();
                   }}
                   style={({ pressed }) => [
-                    styles.poseCard,
-                    {
-                      borderColor: isSelected ? tokens.accent : tokens.cardBorder,
-                      borderWidth: isSelected ? 2 : 1
-                    },
+                    styles.emptyBtn,
+                    { backgroundColor: tokens.chipBg, borderColor: tokens.chipBorder, borderWidth: 1 },
                     pressed && styles.pressed
                   ]}
                 >
-                  <ImageBackground
-                    source={item.pose.browsingImage.source}
-                    style={styles.poseImage}
-                    imageStyle={styles.poseImageInner}
-                    resizeMode="cover"
-                  >
-                    <LinearGradient
-                      colors={['rgba(0,0,0,0.34)', 'transparent', 'rgba(0,0,0,0.92)']}
-                      locations={[0, 0.42, 1]}
-                      style={StyleSheet.absoluteFill}
-                    />
-
-                    <View style={styles.poseTopRow}>
-                      <View style={styles.scoreBadge}>
-                        <Text style={styles.scoreBadgeText}>{item.matchPercent}%</Text>
-                      </View>
-                      {isSelected ? (
-                        <View style={[styles.checkCircle, { backgroundColor: tokens.accent }]}>
-                          <Check size={14} color={tokens.onAccent} weight="bold" />
-                        </View>
-                      ) : null}
-                    </View>
-
-                    <View style={styles.poseBottomBlock}>
-                      <Text style={styles.poseTitle} numberOfLines={1}>
-                        {item.pose.title}
-                      </Text>
-                      <Text style={styles.poseMeta} numberOfLines={1}>
-                        {item.reason}
-                      </Text>
-                    </View>
-                  </ImageBackground>
+                  <Text style={[styles.emptyBtnText, { color: tokens.text }]}>
+                    Retake Photo
+                  </Text>
                 </Pressable>
-              );
-            })}
-          </View>
+              </View>
+            </View>
+          ) : (
+            <>
+              <Text style={[styles.gridHeading, { color: tokens.muted }]}>
+                Tap a starting pose · All {evaluation.items.length}{' '}
+                {evaluation.items.length === 1 ? 'guide loads' : 'guides load'} in Camera
+              </Text>
+
+              <View style={styles.grid}>
+                {evaluation.items.map(item => {
+                  const isSelected = selectedPose?.id === item.pose.id;
+                  return (
+                    <Pressable
+                      key={item.pose.id}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: isSelected }}
+                      onPress={() => {
+                        triggerControlHaptic(prefHaptic);
+                        setSelectedPoseId(item.pose.id);
+                      }}
+                      style={({ pressed }) => [
+                        styles.poseCard,
+                        {
+                          borderColor: isSelected ? tokens.accent : tokens.cardBorder,
+                          borderWidth: isSelected ? 2 : 1
+                        },
+                        pressed && styles.pressed
+                      ]}
+                    >
+                      <ImageBackground
+                        source={item.pose.browsingImage.source}
+                        style={styles.poseImage}
+                        imageStyle={styles.poseImageInner}
+                        resizeMode="cover"
+                      >
+                        <LinearGradient
+                          colors={['rgba(0,0,0,0.34)', 'transparent', 'rgba(0,0,0,0.92)']}
+                          locations={[0, 0.42, 1]}
+                          style={StyleSheet.absoluteFill}
+                        />
+
+                        <View style={styles.poseTopRow}>
+                          <View style={styles.scoreBadge}>
+                            <Text style={styles.scoreBadgeText}>{item.matchPercent}%</Text>
+                          </View>
+                          {isSelected ? (
+                            <View style={[styles.checkCircle, { backgroundColor: tokens.accent }]}>
+                              <Check size={14} color={tokens.onAccent} weight="bold" />
+                            </View>
+                          ) : null}
+                        </View>
+
+                        <View style={styles.poseBottomBlock}>
+                          <Text style={styles.poseTitle} numberOfLines={1}>
+                            {item.pose.title}
+                          </Text>
+                          <Text style={styles.poseMeta} numberOfLines={1}>
+                            {item.reason}
+                          </Text>
+                        </View>
+                      </ImageBackground>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </>
+          )}
         </ScrollView>
 
         {/* Sticky Bottom CTA */}
@@ -568,6 +626,40 @@ const styles = StyleSheet.create({
   confirmBtnText: {
     fontSize: 15,
     fontWeight: '800'
+  },
+  emptyCard: {
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 4,
+    paddingHorizontal: 20,
+    paddingVertical: 24
+  },
+  emptyTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    textAlign: 'center'
+  },
+  emptySubtitle: {
+    fontSize: 13,
+    fontWeight: '500',
+    lineHeight: 18,
+    textAlign: 'center'
+  },
+  emptyActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    justifyContent: 'center',
+    marginTop: 6
+  },
+  emptyBtn: {
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 9
+  },
+  emptyBtnText: {
+    fontSize: 13,
+    fontWeight: '700'
   },
   disabledBtn: {
     opacity: 0.45

@@ -13,6 +13,10 @@ export function isDebugUsageEnvironment(): boolean {
     return true;
   }
 
+  if (Constants.debugMode) {
+    return true;
+  }
+
   return isSimulatorOrEmulator();
 }
 

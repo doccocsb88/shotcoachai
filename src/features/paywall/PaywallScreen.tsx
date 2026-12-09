@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   Animated,
   Easing,
@@ -19,6 +18,7 @@ import { CaretLeft, Check, X } from 'phosphor-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppWebView } from '../../components/common/AppWebView';
+import { OpticalApertureSpinner } from '../../components/common/OpticalApertureSpinner';
 import { DoubleBezel } from '../../components/v3/DoubleBezel';
 import { IslandButton } from '../../components/v3/IslandButton';
 import { useNavBarTopInset } from '../../constants/layout';
@@ -41,9 +41,29 @@ import {
 } from '../../services/tracking/TrackingManager';
 import { PRODUCTION_FREE_CAPTURE_LIMIT } from '../../services/user/usageLimits';
 import { UserManager } from '../../services/user/UserManager';
+import {
+  OpticalApertureLoadingHud,
+  type OpticalApertureStepSpec
+} from '../camera/OpticalApertureLoadingHud';
 import { PAYWALL_HERO_SLIDES } from '../onboarding/onboardingData';
 
 const HERO_SLIDE_INTERVAL_MS = 3200;
+
+const PURCHASE_HUD_STEPS: readonly OpticalApertureStepSpec[] = [
+  {
+    id: 1,
+    label: Platform.OS === 'ios' ? 'Connect App Store' : 'Connect Google Play',
+    activeTag: 'SYNC'
+  },
+  { id: 2, label: 'Verify Subscription', activeTag: 'AUTH' },
+  { id: 3, label: 'Unlock Pro Studio', activeTag: 'PRO' }
+];
+
+const RESTORE_HUD_STEPS: readonly OpticalApertureStepSpec[] = [
+  { id: 1, label: 'Check Store Receipts', activeTag: 'SCAN' },
+  { id: 2, label: 'Verify Entitlement', activeTag: 'AUTH' },
+  { id: 3, label: 'Sync Pro Access', activeTag: 'SYNC' }
+];
 
 type LegalDocument = {
   title: string;
@@ -622,7 +642,7 @@ export function PaywallScreen({
                 cardShadow
               ]}
             >
-              <ActivityIndicator color={tokens.accent} size="small" />
+              <OpticalApertureSpinner size={34} color={tokens.accent} />
               <Text style={[styles.statusTitle, { color: tokens.text }]}>
                 {Platform.OS === 'ios' ? 'Loading StoreKit plans…' : 'Loading Google Play plans…'}
               </Text>
@@ -822,25 +842,22 @@ export function PaywallScreen({
         onClose={() => setLegalDocument(null)}
       />
 
-      {processing ? (
-        <View style={styles.progressOverlay} pointerEvents="auto">
-          <View
-            style={[
-              styles.progressHub,
-              {
-                backgroundColor: tokens.card,
-                borderColor: tokens.cardBorder
-              },
-              cardShadow
-            ]}
-          >
-            <ActivityIndicator color={tokens.accent} size="large" />
-            <Text style={[styles.progressTitle, { color: tokens.text }]}>
-              {restoring ? 'Restoring purchases…' : 'Processing purchase…'}
-            </Text>
-          </View>
-        </View>
-      ) : null}
+      <OpticalApertureLoadingHud
+        visible={processing}
+        isAnalyzing={false}
+        isGeneratingImage={processing}
+        autoAdvanceAllSteps
+        skipCompletionFlash
+        accentColor={tokens.accent}
+        accentSoft={tokens.accentSoft}
+        accentBorder={tokens.accentBorder}
+        successColor={tokens.success}
+        steps={restoring ? RESTORE_HUD_STEPS : PURCHASE_HUD_STEPS}
+        analyzingHeadline={restoring ? 'Checking store receipts…' : 'Connecting to store…'}
+        generatingHeadline={restoring ? 'Restoring purchases…' : 'Processing purchase…'}
+        readyHeadline={restoring ? 'Purchases restored' : 'Pro unlocked'}
+        footerLabel={Platform.OS === 'ios' ? 'APP STORE' : 'GOOGLE PLAY'}
+      />
     </View>
   );
 }
@@ -1124,26 +1141,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 16,
     textAlign: 'left'
-  },
-  progressOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: 'center',
-    backgroundColor: 'rgba(6, 8, 12, 0.36)',
-    justifyContent: 'center',
-    padding: spacing.lg
-  },
-  progressHub: {
-    alignItems: 'center',
-    borderRadius: 22,
-    borderWidth: 1,
-    gap: 12,
-    minWidth: 190,
-    padding: 20
-  },
-  progressTitle: {
-    fontSize: 14,
-    fontWeight: '800',
-    textAlign: 'center'
   },
   pressed: {
     opacity: 0.72,

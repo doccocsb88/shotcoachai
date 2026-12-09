@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   Image,
   Platform,
@@ -13,6 +12,7 @@ import {
 import { CheckCircle } from 'phosphor-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { OpticalApertureSpinner } from '../../components/common/OpticalApertureSpinner';
 import { DoubleBezel } from '../../components/v3/DoubleBezel';
 import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont } from '../../constants/theme';
@@ -217,7 +217,11 @@ export function AppIconPickerScreen({
 
                         <View style={styles.cardStatusCol}>
                           {isSwitching ? (
-                            <ActivityIndicator size="small" color={tokens.accent} />
+                            <OpticalApertureSpinner
+                              size={22}
+                              color={tokens.accent}
+                              showOuterRing={false}
+                            />
                           ) : isActive ? (
                             <CheckCircle
                               size={20}

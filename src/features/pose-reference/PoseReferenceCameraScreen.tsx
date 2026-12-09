@@ -1,11 +1,12 @@
 import { CameraType, CameraView, useCameraPermissions } from 'expo-camera';
+import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   Linking,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -15,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   CameraRotate,
   CameraSlash,
+  Images,
   Lightning,
   LightningSlash,
   Sparkle,
@@ -32,10 +34,17 @@ import {
   setAiProcessingConsent
 } from '../../services/storage/aiProcessingConsentStorage';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
-import { getFreePoseMatchLimit } from '../../services/user/usageLimits';
+import {
+  getFreePoseMatchLimit,
+  isDebugUsageEnvironment
+} from '../../services/user/usageLimits';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { logCameraLifecycle, logCameraLifecycleError } from '../camera/cameraLifecycleLog';
 import { triggerControlHaptic, triggerShutterHaptic } from '../camera/cameraHaptics';
+import {
+  OpticalApertureLoadingHud,
+  OpticalApertureStepSpec
+} from '../camera/OpticalApertureLoadingHud';
 import { useCameraAppLifecycle } from '../camera/useCameraAppLifecycle';
 import { useCameraReadyWatchdog } from '../camera/useCameraReadyWatchdog';
 import { getAllPoses } from '../pose-collection/poseCollectionCatalog';
@@ -43,6 +52,12 @@ import { matchPosesForScene } from './poseReferenceMatcher';
 import { PoseReferenceSession, PoseSubjectOverride } from './poseSceneTypes';
 
 const CAMERA_SENSOR_BG = '#06080C';
+
+const POSE_MATCH_LOADING_STEPS: readonly OpticalApertureStepSpec[] = [
+  { id: 1, label: 'Scene & Lighting', activeTag: 'SCAN' },
+  { id: 2, label: 'Subject & Posture', activeTag: 'POSE' },
+  { id: 3, label: 'Matching Guides', activeTag: 'MATCH' }
+];
 
 const SUBJECT_OPTIONS: Array<{ id: PoseSubjectOverride; label: string }> = [
   { id: 'auto', label: 'Auto' },
@@ -143,7 +158,11 @@ export function PoseReferenceCameraScreen({
   };
 
   const analyzeCapturedScene = useCallback(
-    async (photoUri: string, hintOverride: PoseSubjectOverride) => {
+    async (
+      photoUri: string,
+      hintOverride: PoseSubjectOverride,
+      mimeType = 'image/jpeg'
+    ) => {
       analyzeAbortRef.current?.abort();
       const abortController = new AbortController();
       analyzeAbortRef.current = abortController;
@@ -154,7 +173,7 @@ export function PoseReferenceCameraScreen({
       try {
         const analysis = await analyzePoseSceneWithBackend({
           imageUri: photoUri,
-          mimeType: 'image/jpeg',
+          mimeType,
           subjectCountHint: hintOverride === 'auto' ? undefined : hintOverride,
           signal: abortController.signal
         });
@@ -192,7 +211,7 @@ export function PoseReferenceCameraScreen({
           {
             text: 'Retry',
             onPress: () => {
-              void analyzeCapturedScene(photoUri, hintOverride);
+              void analyzeCapturedScene(photoUri, hintOverride, mimeType);
             }
           }
         ]);
@@ -252,71 +271,118 @@ export function PoseReferenceCameraScreen({
     subjectOverride
   ]);
 
-  const handleCapturePress = useCallback(async () => {
+  const performPickTestImage = useCallback(async () => {
     if (isCapturing || isAnalyzing) {
       return;
     }
 
-    await UserManager.ensureReady();
-    if (!UserManager.canStartPoseMatch()) {
-      const limit = getFreePoseMatchLimit();
-      void TrackingManager.gate.hit(
-        'pose_match_limit',
-        'pose_reference_camera',
-        undefined,
-        UserManager.getState().freePoseMatchCount
-      );
-      Alert.alert(
-        'Unlock unlimited AI Pose Match',
-        `Free users get up to ${limit} AI scene scans. Upgrade to ShotCoach PRO for unlimited smart pose matching.`,
-        [
-          {
-            text: 'Not now',
-            style: 'cancel',
-            onPress: () => {
-              void TrackingManager.gate.action('pose_match_limit', 'dismiss');
-            }
-          },
-          {
-            text: 'Upgrade',
-            onPress: () => {
-              void TrackingManager.gate.action('pose_match_limit', 'upgrade');
-              onOpenPaywall();
-            }
-          }
-        ]
-      );
+    triggerControlHaptic(prefHaptic);
+
+    if (Platform.OS !== 'android') {
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        void TrackingManager.studio.photoRejected('permission_denied', 'pose_reference');
+        Alert.alert('Permission needed', 'Please allow photo access to choose a test image.');
+        return;
+      }
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      allowsEditing: false,
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      quality: 0.85
+    });
+
+    if (result.canceled || !result.assets?.[0]?.uri || !isMountedRef.current) {
       return;
     }
 
-    const hasConsent = await getAiProcessingConsent();
-    if (!hasConsent) {
-      void TrackingManager.studio.consentPrompt('pose_reference');
-      Alert.alert(
-        'AI Processing Notice',
-        'To recommend matching poses, your captured scene photo will be securely sent to our AI service for analysis.',
-        [
-          {
-            text: 'Cancel',
-            style: 'cancel',
-            onPress: () => {
-              void TrackingManager.studio.consentDecision('pose_reference', 'declined');
-            }
-          },
-          {
-            text: 'Continue',
-            onPress: () => {
-              void TrackingManager.studio.consentDecision('pose_reference', 'accepted');
-              void setAiProcessingConsent().then(() => performCapture());
-            }
-          }
-        ]
-      );
-      return;
-    }
+    const asset = result.assets[0];
+    void TrackingManager.studio.photoAcquired('gallery', {
+      flowType: 'pose_reference'
+    });
 
-    await performCapture();
-  }, [isAnalyzing, isCapturing, onOpenPaywall, performCapture]);
+    await analyzeCapturedScene(asset.uri, subjectOverride, asset.mimeType ?? 'image/jpeg');
+  }, [analyzeCapturedScene, isAnalyzing, isCapturing, prefHaptic, subjectOverride]);
+
+  const runWithPoseMatchGate = useCallback(
+    async (action: () => Promise<void>) => {
+      if (isCapturing || isAnalyzing) {
+        return;
+      }
+
+      await UserManager.ensureReady();
+      if (!UserManager.canStartPoseMatch()) {
+        const limit = getFreePoseMatchLimit();
+        void TrackingManager.gate.hit(
+          'pose_match_limit',
+          'pose_reference_camera',
+          undefined,
+          UserManager.getState().freePoseMatchCount
+        );
+        Alert.alert(
+          'Unlock unlimited AI Pose Match',
+          `Free users get up to ${limit} AI scene scans. Upgrade to ShotCoach PRO for unlimited smart pose matching.`,
+          [
+            {
+              text: 'Not now',
+              style: 'cancel',
+              onPress: () => {
+                void TrackingManager.gate.action('pose_match_limit', 'dismiss');
+              }
+            },
+            {
+              text: 'Upgrade',
+              onPress: () => {
+                void TrackingManager.gate.action('pose_match_limit', 'upgrade');
+                onOpenPaywall();
+              }
+            }
+          ]
+        );
+        return;
+      }
+
+      const hasConsent = await getAiProcessingConsent();
+      if (!hasConsent) {
+        void TrackingManager.studio.consentPrompt('pose_reference');
+        Alert.alert(
+          'AI Processing Notice',
+          'To recommend matching poses, your captured scene photo will be securely sent to our AI service for analysis.',
+          [
+            {
+              text: 'Cancel',
+              style: 'cancel',
+              onPress: () => {
+                void TrackingManager.studio.consentDecision('pose_reference', 'declined');
+              }
+            },
+            {
+              text: 'Continue',
+              onPress: () => {
+                void TrackingManager.studio.consentDecision('pose_reference', 'accepted');
+                void setAiProcessingConsent().then(() => action());
+              }
+            }
+          ]
+        );
+        return;
+      }
+
+      await action();
+    },
+    [isAnalyzing, isCapturing, onOpenPaywall]
+  );
+
+  const handleCapturePress = useCallback(
+    () => runWithPoseMatchGate(performCapture),
+    [performCapture, runWithPoseMatchGate]
+  );
+
+  const handlePickImagePress = useCallback(
+    () => runWithPoseMatchGate(performPickTestImage),
+    [performPickTestImage, runWithPoseMatchGate]
+  );
 
   const handleCancelAnalyzing = () => {
     analyzeAbortRef.current?.abort();
@@ -324,6 +390,7 @@ export function PoseReferenceCameraScreen({
     setIsAnalyzing(false);
   };
 
+  const showTestImagePicker = isDebugUsageEnvironment();
   const remainingScans = UserManager.remainingFreePoseMatches();
   const bottomPadding = Math.max(insets.bottom, 18);
   const gridBottomInset = bottomPadding + 166;
@@ -415,25 +482,23 @@ export function PoseReferenceCameraScreen({
             </View>
           ) : null}
 
-          {/* Analyzing Overlay */}
-          {isAnalyzing ? (
-            <View style={styles.analyzingOverlay}>
-              <View style={styles.analyzingCard}>
-                <ActivityIndicator size="large" color={tokens.accent} />
-                <Text style={styles.analyzingTitle}>Analyzing Scene…</Text>
-                <Text style={styles.analyzingSubtitle}>
-                  Detecting location, lighting &amp; posture to match our pose guides.
-                </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={handleCancelAnalyzing}
-                  style={({ pressed }) => [styles.cancelBtn, pressed && styles.pressed]}
-                >
-                  <Text style={styles.cancelBtnText}>Cancel</Text>
-                </Pressable>
-              </View>
-            </View>
-          ) : null}
+          {/* Optical Aperture Loading HUD (matches AI Coach) */}
+          <OpticalApertureLoadingHud
+            visible={isAnalyzing}
+            isAnalyzing={isAnalyzing}
+            isGeneratingImage={false}
+            autoAdvanceAllSteps
+            steps={POSE_MATCH_LOADING_STEPS}
+            analyzingHeadline="Analyzing scene…"
+            generatingHeadline="Matching pose guides…"
+            readyHeadline="Pose guides ready"
+            cancelAccessibilityLabel="Cancel scene analysis"
+            accentColor={tokens.accent}
+            accentSoft={tokens.accentSoft}
+            accentBorder={tokens.accentBorder}
+            successColor={tokens.success}
+            onCancel={handleCancelAnalyzing}
+          />
         </View>
 
         {/* Top Bar */}
@@ -495,10 +560,13 @@ export function PoseReferenceCameraScreen({
 
           <View style={styles.hintRow}>
             <View style={styles.hintPill}>
+              {isAnalyzing ? <View style={styles.hintStatusDot} /> : null}
               <Text style={styles.hintText} numberOfLines={1}>
-                {accessState.isPremium
-                  ? 'Snap your scene or subject to match poses'
-                  : `Snap scene to match · ${remainingScans} free scan${remainingScans === 1 ? '' : 's'} left`}
+                {isAnalyzing
+                  ? 'Analyzing scene & matching poses…'
+                  : accessState.isPremium
+                    ? 'Snap your scene or subject to match poses'
+                    : `Snap scene to match · ${remainingScans} free scan${remainingScans === 1 ? '' : 's'} left`}
               </Text>
             </View>
           </View>
@@ -550,6 +618,24 @@ export function PoseReferenceCameraScreen({
           </View>
 
           <View style={styles.shutterBar}>
+            {showTestImagePicker ? (
+              <Pressable
+                accessibilityLabel="Pick test photo from library"
+                accessibilityRole="button"
+                disabled={isCapturing || isAnalyzing}
+                onPress={() => {
+                  void handlePickImagePress();
+                }}
+                style={({ pressed }) => [
+                  styles.deckSquareBtn,
+                  (isCapturing || isAnalyzing) && styles.disabledBtn,
+                  pressed && styles.pressed
+                ]}
+              >
+                <Images size={21} color="#FFFFFF" weight="bold" />
+              </Pressable>
+            ) : null}
+
             <Pressable
               accessibilityLabel="Capture scene for AI pose matching"
               accessibilityRole="button"
@@ -568,6 +654,8 @@ export function PoseReferenceCameraScreen({
                 <View style={[styles.shutterCenterDot, { backgroundColor: tokens.accent }]} />
               </View>
             </Pressable>
+
+            {showTestImagePicker ? <View style={styles.deckSpacer} pointerEvents="none" /> : null}
           </View>
         </LinearGradient>
       </View>
@@ -684,52 +772,6 @@ const styles = StyleSheet.create({
     bottom: 10,
     right: 10
   },
-  analyzingOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: 'center',
-    backgroundColor: 'rgba(6, 8, 12, 0.78)',
-    justifyContent: 'center',
-    paddingHorizontal: 28,
-    zIndex: 30
-  },
-  analyzingCard: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(15, 23, 42, 0.94)',
-    borderColor: 'rgba(255,255,255,0.18)',
-    borderCurve: 'continuous',
-    borderRadius: 24,
-    borderWidth: 1,
-    gap: 10,
-    maxWidth: 300,
-    padding: 24,
-    width: '100%'
-  },
-  analyzingTitle: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '800',
-    marginTop: 4
-  },
-  analyzingSubtitle: {
-    color: 'rgba(255,255,255,0.72)',
-    fontSize: 13,
-    lineHeight: 18,
-    textAlign: 'center'
-  },
-  cancelBtn: {
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderColor: 'rgba(255,255,255,0.2)',
-    borderRadius: 999,
-    borderWidth: 1,
-    marginTop: 4,
-    paddingHorizontal: 18,
-    paddingVertical: 8
-  },
-  cancelBtnText: {
-    color: '#FFFFFF',
-    fontSize: 12.5,
-    fontWeight: '700'
-  },
   topControlsWrap: {
     gap: 10,
     paddingHorizontal: 16,
@@ -787,16 +829,26 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   hintPill: {
+    alignItems: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.68)',
     borderColor: 'rgba(255, 255, 255, 0.15)',
     borderRadius: 999,
     borderWidth: 1,
+    flexDirection: 'row',
+    gap: 6,
     maxWidth: '94%',
     paddingHorizontal: 14,
     paddingVertical: 6
   },
+  hintStatusDot: {
+    backgroundColor: '#4ADE80',
+    borderRadius: 3.5,
+    height: 7,
+    width: 7
+  },
   hintText: {
     color: '#FFFFFF',
+    flexShrink: 1,
     fontSize: 12,
     fontWeight: '600'
   },
@@ -829,7 +881,27 @@ const styles = StyleSheet.create({
   },
   shutterBar: {
     alignItems: 'center',
-    justifyContent: 'center'
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    width: '100%'
+  },
+  deckSquareBtn: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderCurve: 'continuous',
+    borderRadius: 16,
+    borderWidth: 1,
+    height: 48,
+    justifyContent: 'center',
+    width: 48
+  },
+  deckSpacer: {
+    height: 48,
+    width: 48
+  },
+  disabledBtn: {
+    opacity: 0.45
   },
   shutterOuter: {
     alignItems: 'center',
