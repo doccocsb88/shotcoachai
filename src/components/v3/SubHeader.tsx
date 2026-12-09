@@ -9,7 +9,7 @@ import { useV3Theme } from '../../core/store/studioThemeStore';
 interface Props {
   title: string;
   subtitle?: string;
-  onBack: () => void;
+  onBack?: () => void;
   rightSlot?: ReactNode;
   backDisabled?: boolean;
   withTopInset?: boolean;
@@ -38,25 +38,27 @@ export function SubHeader({
       ]}
     >
       <View style={styles.leftRow}>
-        <Pressable
-          accessibilityLabel="Go back"
-          accessibilityRole="button"
-          disabled={backDisabled}
-          hitSlop={8}
-          onPress={onBack}
-          style={({ pressed }) => [
-            styles.backButton,
-            {
-              backgroundColor: tokens.card,
-              borderColor: tokens.cardBorder
-            },
-            cardShadow,
-            backDisabled && styles.disabled,
-            pressed && !backDisabled && styles.pressed
-          ]}
-        >
-          <CaretLeft size={18} color={tokens.text} weight="bold" />
-        </Pressable>
+        {onBack ? (
+          <Pressable
+            accessibilityLabel="Go back"
+            accessibilityRole="button"
+            disabled={backDisabled}
+            hitSlop={8}
+            onPress={onBack}
+            style={({ pressed }) => [
+              styles.backButton,
+              {
+                backgroundColor: tokens.card,
+                borderColor: tokens.cardBorder
+              },
+              cardShadow,
+              backDisabled && styles.disabled,
+              pressed && !backDisabled && styles.pressed
+            ]}
+          >
+            <CaretLeft size={18} color={tokens.text} weight="bold" />
+          </Pressable>
+        ) : null}
 
         <View style={styles.titleBlock}>
           <Text
@@ -96,6 +98,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     gap: 10,
+    minHeight: 44,
     minWidth: 0
   },
   backButton: {

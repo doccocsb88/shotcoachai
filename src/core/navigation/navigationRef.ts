@@ -1,24 +1,38 @@
-import { createNavigationContainerRef, StackActions } from '@react-navigation/native';
+import { CommonActions, createNavigationContainerRef, StackActions } from '@react-navigation/native';
 
-import { RootStackParamList } from './navigationTypes';
+import { AppRouteName, MainTabsParamList, RootStackParamList } from './navigationTypes';
 
 export const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
-export function getCurrentRouteName(): keyof RootStackParamList {
+export function getCurrentRouteName(): AppRouteName {
   if (!navigationRef.isReady()) {
     return 'Home';
   }
-  return (navigationRef.getCurrentRoute()?.name as keyof RootStackParamList) ?? 'Home';
+  return (navigationRef.getCurrentRoute()?.name as AppRouteName) ?? 'Home';
 }
 
-export function resetToHome() {
+export function navigateToTab(screen: keyof MainTabsParamList) {
   if (!navigationRef.isReady()) {
+    return;
+  }
+  if (hasScreenInStack('MainTabs')) {
+    navigationRef.dispatch(
+      CommonActions.navigate({
+        name: 'MainTabs',
+        params: { screen },
+        pop: true
+      })
+    );
     return;
   }
   navigationRef.reset({
     index: 0,
-    routes: [{ name: 'Home' }]
+    routes: [{ name: 'MainTabs', state: { index: 0, routes: [{ name: screen }] } }]
   });
+}
+
+export function resetToHome() {
+  navigateToTab('Home');
 }
 
 export function navigate<RouteName extends keyof RootStackParamList>(

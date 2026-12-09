@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useScrollToTop } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Screen } from '../../components/common/Screen';
-import { FloatingBottomDock, type V3DockTab } from '../../components/v3/FloatingBottomDock';
 import {
   matchesRecipeFilterTab,
   type RecipeFilterTab
@@ -17,11 +17,10 @@ import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { RecipeCard } from './components/RecipeCard';
 
 interface Props {
-  onBack: () => void;
+  onBack?: () => void;
+  hasBottomDock?: boolean;
   onSelectRecipe: (recipe: PhotoRecipe) => void;
   onOpenPaywall: () => void;
-  onOpenCoachCamera?: () => void;
-  onSelectDockTab?: (tab: V3DockTab) => void;
 }
 
 const FILTER_TABS: Array<{ id: RecipeFilterTab; label: string }> = [
@@ -34,10 +33,11 @@ const FILTER_TABS: Array<{ id: RecipeFilterTab; label: string }> = [
 
 export function RecipeListScreen({
   onBack,
-  onSelectRecipe,
-  onOpenCoachCamera,
-  onSelectDockTab
+  hasBottomDock = false,
+  onSelectRecipe
 }: Props) {
+  const listRef = useRef<FlatList<PhotoRecipe>>(null);
+  useScrollToTop(listRef);
   const insets = useSafeAreaInsets();
   const { tokens } = useV3Theme();
   const [_accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
@@ -54,7 +54,9 @@ export function RecipeListScreen({
     [activeCat]
   );
 
-  const bottomPad = Math.max(insets.bottom, 12) + 96;
+  const bottomPad = hasBottomDock
+    ? Math.max(insets.bottom, 12) + 96
+    : Math.max(insets.bottom, 16) + 24;
 
   return (
     <Screen scroll={false}>
@@ -115,6 +117,7 @@ export function RecipeListScreen({
         </View>
 
         <FlatList
+          ref={listRef}
           data={filteredRecipes}
           keyExtractor={item => item.id}
           numColumns={2}
@@ -132,14 +135,6 @@ export function RecipeListScreen({
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         />
-
-        {onSelectDockTab && onOpenCoachCamera ? (
-          <FloatingBottomDock
-            activeTab="films"
-            onSelectTab={onSelectDockTab}
-            onPressShutter={onOpenCoachCamera}
-          />
-        ) : null}
       </View>
     </Screen>
   );

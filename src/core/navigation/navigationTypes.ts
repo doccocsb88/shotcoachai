@@ -17,15 +17,21 @@ export type CameraSource = 'home' | 'recipeList';
 export type PoseBrowseSource = 'home' | 'collection';
 export type LaunchPaywallSource = 'onboarding' | 'app_open';
 
-export type RootStackParamList = {
+export type MainTabsParamList = {
   Home: undefined;
+  PosesTab: undefined;
+  FilmsTab: undefined;
+  SavedTab: undefined;
+};
+
+export type RootStackParamList = {
+  MainTabs: NavigatorScreenParams<MainTabsParamList> | undefined;
   Camera: {
     intent: CameraIntent;
     source: CameraSource;
     initialMode?: CameraViewMode;
     referenceImageUri?: string | null;
   };
-  History: undefined;
   PoseAssist: undefined;
   Preview: undefined;
   Analyzing: undefined;
@@ -65,9 +71,10 @@ export type RootStackParamList = {
 };
 
 export type RootStackParams = NavigatorScreenParams<RootStackParamList>;
+export type AppRouteName = keyof RootStackParamList | keyof MainTabsParamList;
 
 export function routeNameToTrackingScreen(
-  routeName: keyof RootStackParamList,
+  routeName: AppRouteName,
   params?: unknown
 ): TrackingScreenName {
   if (
@@ -80,10 +87,13 @@ export function routeNameToTrackingScreen(
     return 'camera_pose';
   }
 
-  const mapping: Record<keyof RootStackParamList, TrackingScreenName> = {
+  const mapping: Record<AppRouteName, TrackingScreenName> = {
+    MainTabs: 'home',
     Home: 'home',
+    PosesTab: 'pose_collection',
+    FilmsTab: 'recipe_list',
+    SavedTab: 'history',
     Camera: 'camera_coach',
-    History: 'history',
     PoseAssist: 'pose_collection',
     Preview: 'photo_preview',
     Analyzing: 'analyzing',

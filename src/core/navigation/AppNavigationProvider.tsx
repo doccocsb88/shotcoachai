@@ -39,8 +39,11 @@ import {
   getRecipeFromResult
 } from './createFlowResult';
 import {
+  getCurrentRouteName,
   goBack,
+  hasScreenInStack,
   navigate,
+  navigateToTab,
   navigationRef,
   popToScreen,
   resetToHome
@@ -50,6 +53,7 @@ import {
   CameraSource,
   CameraViewMode,
   LaunchPaywallSource,
+  MainTabsParamList,
   PoseBrowseSource,
   RootStackParamList
 } from './navigationTypes';
@@ -73,7 +77,7 @@ interface AppNavigationContextValue {
   currentResult: AnalysisResult | null;
   goHome: () => void;
   openHome: () => void;
-  selectDockTab: (tab: V3DockTab) => void;
+  selectDockTab: (tab: V3DockTab, trigger?: 'dock' | 'cta') => void;
   coachReferenceUri: string | null;
   handleCoachReferenceCreated: (uri: string) => void;
   openRetakeCapture: (referenceUri: string) => void;
@@ -85,13 +89,12 @@ interface AppNavigationContextValue {
   ) => void;
   openCoachDirectResult: (result: AnalysisResult) => void;
   openResultFromHistory: (result: AnalysisResult) => void;
-  openCamera: (intent?: CameraIntent, source?: CameraSource) => void;
+  openCamera: (intent?: CameraIntent, source?: CameraSource, entrySource?: FlowEntrySource) => void;
   importPhotoToStudio: (initialToolId?: PhotoAiToolId) => Promise<void>;
   importAndGenerateRecipe: (recipe: PhotoRecipe) => Promise<void>;
   switchCameraToPose: () => void;
   switchPoseToCoachCamera: () => void;
   openSelectedPreviewFlow: () => void;
-  openHistory: () => void;
   openPreview: () => void;
   openRecipeList: (source?: 'home') => void;
   openRecipeDetail: (recipe: PhotoRecipe, source?: string) => void;
@@ -264,10 +267,12 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
 
   const openHome = useCallback(() => {
     TrackingManager.studio.clearFlow();
+    clearCurrent();
     setCoachReferenceUri(null);
     setActivePoseList(null);
+    setInitialCollectionPoseId(null);
     resetToHome();
-  }, []);
+  }, [clearCurrent]);
 
   const openAnalysisResult = useCallback(
     (result?: AnalysisResult, openedFromHistory = false) => {
@@ -322,7 +327,11 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
   }, []);
 
   const openCamera = useCallback(
-    (intent: CameraIntent = { type: 'coach' }, source: CameraSource = 'home') => {
+    (
+      intent: CameraIntent = { type: 'coach' },
+      source: CameraSource = 'home',
+      explicitEntrySource?: FlowEntrySource
+    ) => {
       console.log('[ShotCoach][Navigator][open-camera]', {
         source,
         intentType: intent.type,
@@ -341,7 +350,8 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       setCameraIntent(intent);
       setCameraSource(source);
       setCameraViewMode('coach');
-      const entrySource: FlowEntrySource = source === 'recipeList' ? 'recipe_list' : 'home_hero';
+      const entrySource: FlowEntrySource =
+        explicitEntrySource ?? (source === 'recipeList' ? 'recipe_list' : 'home_hero');
       startTrackedCameraFlow(intent, entrySource);
       navigateToCamera({
         intent,
@@ -441,11 +451,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     });
   }, [openHome, openPaywall, setCurrentResult]);
 
-  const openHistory = useCallback(() => {
-    void TrackingManager.history.open();
-    navigate('History');
-  }, []);
-
   const openPreview = useCallback(() => {
     navigate('Preview');
   }, []);
@@ -528,7 +533,9 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
         return;
       }
       void TrackingManager.studio.startFlow('photo_recipe', 'recipe_detail', recipe.id);
-      const existingPhoto = useAnalysisStore.getState().currentPhoto;
+      const existingPhoto = hasScreenInStack('Preview')
+        ? useAnalysisStore.getState().currentPhoto
+        : undefined;
       if (existingPhoto) {
         if (!(await ensureLibraryCaptureAllowed())) {
           TrackingManager.studio.clearFlow();
@@ -637,43 +644,46 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
   }, []);
 
   const selectDockTab = useCallback(
-    (tab: V3DockTab) => {
+    (tab: V3DockTab, trigger: 'dock' | 'cta' = 'dock') => {
       if (!navigationRef.isReady()) return;
-      if (tab === 'home') {
-        openHome();
-        return;
+
+      const currentRoute = getCurrentRouteName();
+      const fromTab: V3DockTab =
+        currentRoute === 'PosesTab'
+          ? 'poses'
+          : currentRoute === 'FilmsTab'
+            ? 'films'
+            : currentRoute === 'SavedTab'
+              ? 'saved'
+              : 'home';
+
+      TrackingManager.studio.clearFlow();
+      clearCurrent();
+      setCoachReferenceUri(null);
+      setActivePoseList(null);
+      setInitialCollectionPoseId(null);
+      setPoseBrowseSource('home');
+
+      if (trigger === 'dock' && fromTab === 'home') {
+        void TrackingManager.home.click('dock_tab', { tab });
       }
       if (tab === 'poses') {
-        TrackingManager.studio.clearFlow();
-        setActivePoseList(null);
-        setInitialCollectionPoseId(null);
-        setPoseBrowseSource('home');
-        void TrackingManager.studio.poseCollectionView('home');
-        navigationRef.reset({
-          index: 1,
-          routes: [{ name: 'Home' }, { name: 'PoseCollection', params: { source: 'home' } }]
-        });
-        return;
-      }
-      if (tab === 'films') {
-        TrackingManager.studio.clearFlow();
-        void TrackingManager.studio.recipeListView('home');
-        navigationRef.reset({
-          index: 1,
-          routes: [{ name: 'Home' }, { name: 'RecipeList', params: { source: 'home' } }]
-        });
-        return;
-      }
-      if (tab === 'saved') {
-        TrackingManager.studio.clearFlow();
+        void TrackingManager.studio.poseCollectionView(fromTab);
+      } else if (tab === 'films') {
+        void TrackingManager.studio.recipeListView(fromTab);
+      } else if (tab === 'saved') {
         void TrackingManager.history.open();
-        navigationRef.reset({
-          index: 1,
-          routes: [{ name: 'Home' }, { name: 'History' }]
-        });
       }
+
+      const tabToRoute: Record<V3DockTab, keyof MainTabsParamList> = {
+        home: 'Home',
+        poses: 'PosesTab',
+        films: 'FilmsTab',
+        saved: 'SavedTab'
+      };
+      navigateToTab(tabToRoute[tab]);
     },
-    [openHome]
+    [clearCurrent]
   );
 
   const openPoseCollectionDetail = useCallback(
@@ -697,11 +707,22 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       return;
     }
     if (selectedPose?.collectionId) {
+      if (
+        popToScreen(
+          'PoseCollectionDetail',
+          {
+            collectionId: selectedPose.collectionId,
+            browseSource: 'collection'
+          },
+          { merge: true }
+        )
+      ) {
+        return;
+      }
       navigationRef.reset({
-        index: 2,
+        index: 1,
         routes: [
-          { name: 'Home' },
-          { name: 'PoseCollection', params: { source: 'collection' } },
+          { name: 'MainTabs', state: { index: 0, routes: [{ name: 'PosesTab' }] } },
           {
             name: 'PoseCollectionDetail',
             params: {
@@ -713,10 +734,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       });
       return;
     }
-    navigationRef.reset({
-      index: 1,
-      routes: [{ name: 'Home' }, { name: 'PoseCollection', params: { source: 'collection' } }]
-    });
+    navigateToTab('PosesTab');
   }, [openHome, poseBrowseSource, selectedPose]);
 
   const openPoseFromBrowse = useCallback(async (pose: Pose, source: PoseBrowseSource = 'collection') => {
@@ -923,7 +941,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       switchCameraToPose,
       switchPoseToCoachCamera,
       openSelectedPreviewFlow,
-      openHistory,
       openPreview,
       openRecipeList,
       openRecipeDetail,
@@ -987,7 +1004,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       switchCameraToPose,
       switchPoseToCoachCamera,
       openSelectedPreviewFlow,
-      openHistory,
       openPreview,
       openRecipeList,
       openRecipeDetail,

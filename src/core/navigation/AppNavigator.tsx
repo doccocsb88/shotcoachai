@@ -12,16 +12,16 @@ import { AppNavigationProvider, useAppNavigation } from './AppNavigationProvider
 import { navigationRef } from './navigationRef';
 import { RootStackNavigator } from './RootStackNavigator';
 import {
+  type AppRouteName,
   routeNameToTrackingScreen,
-  type LaunchPaywallSource,
-  type RootStackParamList
+  type LaunchPaywallSource
 } from './navigationTypes';
 
 enableScreens();
 
 function getActiveRoute(
   state: NavigationState | undefined
-): { name: keyof RootStackParamList; params?: unknown } {
+): { name: AppRouteName; params?: unknown } {
   if (!state) {
     return { name: 'Home' };
   }
@@ -30,7 +30,7 @@ function getActiveRoute(
     return getActiveRoute(route.state as NavigationState);
   }
   return {
-    name: route.name as keyof RootStackParamList,
+    name: route.name as AppRouteName,
     params: route.params
   };
 }
@@ -55,7 +55,7 @@ function NavigationOverlays({ onResetFlow }: { onResetFlow?: () => void | Promis
       const route = navigationRef.getCurrentRoute();
       if (route) {
         void TrackingManager.screen.view(
-          routeNameToTrackingScreen(route.name as keyof RootStackParamList, route.params)
+          routeNameToTrackingScreen(route.name as AppRouteName, route.params)
         );
       }
     }
@@ -152,7 +152,7 @@ export function AppNavigator({
       return;
     }
     const route = navigationRef.getCurrentRoute();
-    const routeName = (route?.name as keyof RootStackParamList | undefined) ?? 'Home';
+    const routeName = (route?.name as AppRouteName | undefined) ?? 'Home';
     void TrackingManager.screen.view(routeNameToTrackingScreen(routeName, route?.params));
   }, []);
 

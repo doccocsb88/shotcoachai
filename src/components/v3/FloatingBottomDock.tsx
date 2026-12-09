@@ -46,11 +46,7 @@ export function FloatingBottomDock({
         key={tab}
         accessibilityRole="tab"
         accessibilityState={{ selected: active }}
-        onPress={() => {
-          if (!active) {
-            onSelectTab(tab);
-          }
-        }}
+        onPress={() => onSelectTab(tab)}
         style={({ pressed }) => [styles.dockItem, pressed && styles.pressed]}
       >
         <IconComponent
@@ -153,6 +149,7 @@ const styles = StyleSheet.create({
   dockShadowWrap: {
     alignItems: 'center',
     justifyContent: 'center',
+    paddingTop: 14,
     position: 'relative',
     shadowOffset: { width: 0, height: 14 },
     shadowRadius: 24,
@@ -196,7 +193,7 @@ const styles = StyleSheet.create({
     height: 56,
     justifyContent: 'center',
     position: 'absolute',
-    top: -14,
+    top: 0,
     width: 56,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.32,

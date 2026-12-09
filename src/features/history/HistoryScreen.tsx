@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   FlatList,
@@ -9,6 +9,7 @@ import {
   useWindowDimensions,
   View
 } from 'react-native';
+import { useScrollToTop } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Check, Images } from 'phosphor-react-native';
@@ -16,7 +17,6 @@ import { Check, Images } from 'phosphor-react-native';
 import { SegmentedSwitch } from '../../components/common/SegmentedSwitch';
 import { Screen } from '../../components/common/Screen';
 import { DoubleBezel } from '../../components/v3/DoubleBezel';
-import { FloatingBottomDock, type V3DockTab } from '../../components/v3/FloatingBottomDock';
 import { getRecipeStockLabel } from '../../components/v3/recipeUiHelpers';
 import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont } from '../../constants/theme';
@@ -28,10 +28,10 @@ import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary'
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 
 interface Props {
-  onBack: () => void;
+  onBack?: () => void;
+  hasBottomDock?: boolean;
   onOpenResult: (result: AnalysisResult) => void;
   onOpenCoachCamera?: () => void;
-  onSelectDockTab?: (tab: V3DockTab) => void;
 }
 
 const COLUMN_COUNT = 3;
@@ -64,10 +64,12 @@ function getHistoryCardTag(item: AnalysisResult): string {
 
 export function HistoryScreen({
   onBack,
+  hasBottomDock = true,
   onOpenResult,
-  onOpenCoachCamera,
-  onSelectDockTab
+  onOpenCoachCamera
 }: Props) {
+  const listRef = useRef<FlatList<AnalysisResult>>(null);
+  useScrollToTop(listRef);
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { tokens, showToast } = useV3Theme();
@@ -129,7 +131,9 @@ export function HistoryScreen({
     );
   }, [selectedIds, removeRecentResult, showToast]);
 
-  const dockClearance = Math.max(insets.bottom, 12) + 98;
+  const dockClearance = hasBottomDock
+    ? Math.max(insets.bottom, 12) + 98
+    : Math.max(insets.bottom, 16) + 24;
 
   return (
     <Screen scroll={false}>
@@ -225,6 +229,7 @@ export function HistoryScreen({
             </View>
           ) : (
             <FlatList
+              ref={listRef}
               data={filteredResults}
               keyExtractor={item => item.analysisId}
               numColumns={COLUMN_COUNT}
@@ -268,14 +273,6 @@ export function HistoryScreen({
               </Text>
             </Pressable>
           </View>
-        ) : null}
-
-        {onSelectDockTab && onOpenCoachCamera ? (
-          <FloatingBottomDock
-            activeTab="saved"
-            onSelectTab={onSelectDockTab}
-            onPressShutter={onOpenCoachCamera}
-          />
         ) : null}
       </View>
     </Screen>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Image,
@@ -11,13 +11,13 @@ import {
   useWindowDimensions,
   View
 } from 'react-native';
+import { useScrollToTop } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Line } from 'react-native-svg';
 import { Crown, Sparkle } from 'phosphor-react-native';
 
 import { Screen } from '../../components/common/Screen';
-import { FloatingBottomDock, type V3DockTab } from '../../components/v3/FloatingBottomDock';
 import { useNavBarTopInset } from '../../constants/layout';
 import { monoFont } from '../../constants/theme';
 import { CameraIntent } from '../../core/navigation/navigationTypes';
@@ -62,13 +62,11 @@ interface Props {
   onOpenCamera: (intent: CameraIntent) => void;
   onImportPhoto: (initialToolId?: PhotoAiToolId) => Promise<void>;
   onOpenMenu: () => void;
-  onOpenHistory: () => void;
   onOpenPaywall: () => void;
   onOpenRecipeList: () => void;
   onOpenRecipeDetail: (recipe: PhotoRecipe) => void;
   onOpenPoseCollection: () => void;
   onOpenPose: (pose: Pose) => void;
-  onSelectDockTab: (tab: V3DockTab) => void;
 }
 
 export function HomeScreen({
@@ -79,9 +77,10 @@ export function HomeScreen({
   onOpenRecipeList,
   onOpenRecipeDetail,
   onOpenPoseCollection,
-  onOpenPose,
-  onSelectDockTab
+  onOpenPose
 }: Props) {
+  const scrollRef = useRef<ScrollView>(null);
+  useScrollToTop(scrollRef);
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const navBarTopInset = useNavBarTopInset();
@@ -215,6 +214,7 @@ export function HomeScreen({
         </View>
 
         <ScrollView
+          ref={scrollRef}
           style={styles.scroll}
           contentContainerStyle={[
             styles.scrollContent,
@@ -515,18 +515,6 @@ export function HomeScreen({
             </View>
           </View>
         </ScrollView>
-
-        <FloatingBottomDock
-          activeTab="home"
-          onSelectTab={tab => {
-            void TrackingManager.home.click('dock_tab', { tab });
-            onSelectDockTab(tab);
-          }}
-          onPressShutter={() => {
-            void TrackingManager.home.click('dock_shutter');
-            onOpenCamera({ type: 'coach' });
-          }}
-        />
       </View>
     </Screen>
   );

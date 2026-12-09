@@ -8,11 +8,11 @@ import {
   TextInput,
   View
 } from 'react-native';
+import { useScrollToTop } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Camera, MagnifyingGlass, Sparkle } from 'phosphor-react-native';
 
 import { Screen } from '../../components/common/Screen';
-import { FloatingBottomDock, type V3DockTab } from '../../components/v3/FloatingBottomDock';
 import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
@@ -26,14 +26,14 @@ import {
   getCollectionTitle,
   searchGlobalPoses
 } from './poseLibrary';
+import { type HydratedPoseCollection } from './poseCollectionCatalog';
 
 interface Props {
-  onBack: () => void;
+  onBack?: () => void;
+  hasBottomDock?: boolean;
   onOpenCollection: (collectionId: string) => void;
   onOpenPose: (pose: Pose) => void;
   onOpenPoseReferenceCamera?: () => void;
-  onOpenCoachCamera?: () => void;
-  onSelectDockTab?: (tab: V3DockTab) => void;
 }
 
 type CollectionKindFilter = 'all' | 'girl' | 'couple';
@@ -52,12 +52,15 @@ function kindLabel(kind: string): string {
 
 export function PoseCollectionScreen({
   onBack,
+  hasBottomDock = false,
   onOpenCollection,
   onOpenPose,
-  onOpenPoseReferenceCamera,
-  onOpenCoachCamera,
-  onSelectDockTab
+  onOpenPoseReferenceCamera
 }: Props) {
+  const poseGridRef = useRef<FlatList<Pose>>(null);
+  const collectionListRef = useRef<FlatList<HydratedPoseCollection>>(null);
+  useScrollToTop(poseGridRef);
+  useScrollToTop(collectionListRef);
   const insets = useSafeAreaInsets();
   const { tokens, cardShadow } = useV3Theme();
 
@@ -143,7 +146,9 @@ export function PoseCollectionScreen({
   }, [collections, searchText, selectedKind, selectedScene]);
 
   const totalPoses = filteredCollections.reduce((sum, collection) => sum + collection.poseCount, 0);
-  const bottomPad = Math.max(insets.bottom, 12) + 96;
+  const bottomPad = hasBottomDock
+    ? Math.max(insets.bottom, 12) + 96
+    : Math.max(insets.bottom, 16) + 24;
 
   return (
     <Screen scroll={false}>
@@ -275,6 +280,7 @@ export function PoseCollectionScreen({
 
         {isGlobalSearch ? (
           <FlatList
+            ref={poseGridRef}
             key="global-pose-grid"
             data={globalPoseResults}
             keyExtractor={item => item.id}
@@ -333,6 +339,7 @@ export function PoseCollectionScreen({
           />
         ) : (
           <FlatList
+            ref={collectionListRef}
             key="collection-bezel-list"
             data={filteredCollections}
             keyExtractor={item => item.id}
@@ -393,14 +400,6 @@ export function PoseCollectionScreen({
             }}
           />
         )}
-
-        {onSelectDockTab && onOpenCoachCamera ? (
-          <FloatingBottomDock
-            activeTab="poses"
-            onSelectTab={onSelectDockTab}
-            onPressShutter={onOpenCoachCamera}
-          />
-        ) : null}
       </View>
     </Screen>
   );

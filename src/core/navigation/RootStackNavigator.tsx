@@ -3,8 +3,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { AnalyzingScreen } from '../../features/analysis/AnalyzingScreen';
 import { CameraScreen } from '../../features/camera/CameraScreen';
-import { HistoryScreen } from '../../features/history/HistoryScreen';
-import { HomeScreen } from '../../features/home/HomeScreen';
 import { PhotoPreviewScreen } from '../../features/photo-preview/PhotoPreviewScreen';
 import { RecipeDetailScreen } from '../../features/photo-recipes/RecipeDetailScreen';
 import { RecipeListScreen } from '../../features/photo-recipes/RecipeListScreen';
@@ -22,6 +20,7 @@ import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { useV3Theme } from '../store/studioThemeStore';
 import { useAppNavigation } from './AppNavigationProvider';
 import { getRecipeFromResult } from './createFlowResult';
+import { MainTabsNavigator } from './MainTabsNavigator';
 import { goBack, navigate } from './navigationRef';
 import { RootStackParamList } from './navigationTypes';
 
@@ -33,27 +32,6 @@ const cameraScreenStackOptions = {
   animation: 'slide_from_bottom' as const,
   animationDuration: 300
 };
-
-function HomeRouteScreen() {
-  const navigation = useAppNavigation();
-  return (
-    <HomeScreen
-      onOpenCamera={navigation.openCamera}
-      onImportPhoto={navigation.importPhotoToStudio}
-      onOpenMenu={() => {
-        void TrackingManager.settings.open();
-        navigation.openMenu();
-      }}
-      onOpenHistory={() => navigation.selectDockTab('saved')}
-      onOpenPaywall={() => navigation.openPaywall('Store', 'home_pro_pill')}
-      onOpenRecipeList={() => navigation.selectDockTab('films')}
-      onOpenRecipeDetail={recipe => navigation.openRecipeDetail(recipe, 'home')}
-      onOpenPoseCollection={() => navigation.selectDockTab('poses')}
-      onOpenPose={navigation.openFeaturedPose}
-      onSelectDockTab={navigation.selectDockTab}
-    />
-  );
-}
 
 function CameraRouteScreen() {
   const navigation = useAppNavigation();
@@ -90,18 +68,6 @@ function CameraRouteScreen() {
           : route.params.referenceImageUri
       }
       intent={route.params.intent}
-    />
-  );
-}
-
-function HistoryRouteScreen() {
-  const navigation = useAppNavigation();
-  return (
-    <HistoryScreen
-      onBack={goBack}
-      onOpenResult={navigation.openResultFromHistory}
-      onOpenCoachCamera={() => navigation.openCamera({ type: 'coach' }, 'home')}
-      onSelectDockTab={navigation.selectDockTab}
     />
   );
 }
@@ -191,8 +157,6 @@ function RecipeListRouteScreen() {
       onBack={goBack}
       onSelectRecipe={recipe => navigation.openRecipeDetail(recipe, 'recipe_list')}
       onOpenPaywall={() => navigation.openPaywall('Store', 'locked_recipe')}
-      onOpenCoachCamera={() => navigation.openCamera({ type: 'coach' }, 'home')}
-      onSelectDockTab={navigation.selectDockTab}
     />
   );
 }
@@ -234,8 +198,6 @@ function PoseCollectionRouteScreen() {
       onOpenCollection={navigation.openPoseCollectionDetail}
       onOpenPose={pose => navigation.openPoseFromBrowse(pose, 'collection')}
       onOpenPoseReferenceCamera={navigation.openPoseReferenceCamera}
-      onOpenCoachCamera={() => navigation.openCamera({ type: 'coach' }, 'home')}
-      onSelectDockTab={navigation.selectDockTab}
     />
   );
 }
@@ -324,7 +286,7 @@ export function RootStackNavigator() {
 
   return (
     <Stack.Navigator
-      initialRouteName="Home"
+      initialRouteName="MainTabs"
       screenOptions={{
         headerShown: false,
         animation: 'slide_from_right',
@@ -336,9 +298,12 @@ export function RootStackNavigator() {
         }
       }}
     >
-      <Stack.Screen name="Home" component={HomeRouteScreen} />
+      <Stack.Screen
+        name="MainTabs"
+        component={MainTabsNavigator}
+        options={{ gestureEnabled: false, fullScreenGestureEnabled: false }}
+      />
       <Stack.Screen name="Camera" component={CameraRouteScreen} options={cameraScreenStackOptions} />
-      <Stack.Screen name="History" component={HistoryRouteScreen} />
       <Stack.Screen name="PoseAssist" component={PoseAssistRouteScreen} />
       <Stack.Screen name="Preview" component={PreviewRouteScreen} />
       <Stack.Screen
