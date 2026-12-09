@@ -163,7 +163,7 @@ export function fallbackProductFromTransaction(
   const id = transaction.productId;
   const variant = productPlanVariant(id);
   const isLifetime = variant === 'lifetime';
-  const isTrial = variant === 'monthly_trial';
+  const isTrial = id.toLowerCase().includes('trial');
   return {
     id,
     displayName: isLifetime ? 'Lifetime Pro' : isTrial ? 'Monthly Pro' : 'Weekly Pro',

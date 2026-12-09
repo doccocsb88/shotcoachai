@@ -2,7 +2,8 @@
 
 @interface RCT_EXTERN_MODULE(PurchaseModule, NSObject)
 
-RCT_EXTERN_METHOD(getProducts:(RCTPromiseResolveBlock)resolve
+RCT_EXTERN_METHOD(getProducts:(NSArray<NSString *> * _Nullable)requestedProductIds
+                  resolver:(RCTPromiseResolveBlock)resolve
                   rejecter:(RCTPromiseRejectBlock)reject)
 
 RCT_EXTERN_METHOD(purchase:(NSString *)productId

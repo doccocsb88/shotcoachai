@@ -52,7 +52,10 @@ import {
   getAppIconOption
 } from '../../services/app-icon/appIconCatalog';
 import { AppIconService } from '../../services/app-icon/AppIconService';
-import { RemoteConfigService } from '../../services/firebase/remoteConfigService';
+import {
+  type PaywallRemoteConfig,
+  RemoteConfigService
+} from '../../services/firebase/remoteConfigService';
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { PurchaseService } from '../../services/purchase/PurchaseService';
 import { RatingManager } from '../../services/rating/RatingManager';
@@ -142,12 +145,16 @@ export function SettingView({
   const [remoteOnboardingVersion, setRemoteOnboardingVersion] = useState<1 | 2>(() =>
     RemoteConfigService.getOnboardingVersion()
   );
+  const [remotePaywallConfig, setRemotePaywallConfig] = useState<PaywallRemoteConfig>(() =>
+    RemoteConfigService.getPaywallConfig()
+  );
 
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
     if (visible) {
       void UserManager.refresh();
       setRemoteOnboardingVersion(RemoteConfigService.getOnboardingVersion());
+      setRemotePaywallConfig(RemoteConfigService.getPaywallConfig());
       void Promise.all([
         AppIconService.isSupported(),
         AppIconService.getCurrentAppIcon(),
@@ -950,6 +957,25 @@ export function SettingView({
                       </Pressable>
                     );
                   })}
+                </View>
+              </View>
+
+              <View
+                style={[
+                  styles.toggleRow,
+                  {
+                    borderBottomColor: tokens.cardBorder,
+                    borderBottomWidth: StyleSheet.hairlineWidth
+                  }
+                ]}
+              >
+                <View style={styles.toggleTextCol}>
+                  <Text style={[styles.rowTitle, { color: tokens.text }]}>
+                    Paywall Plans
+                  </Text>
+                  <Text style={[styles.rowSubtitle, { color: tokens.muted }]}>
+                    {`Remote paywall_config = ${remotePaywallConfig.name} (${remotePaywallConfig.items.join(', ')})`}
+                  </Text>
                 </View>
               </View>
 

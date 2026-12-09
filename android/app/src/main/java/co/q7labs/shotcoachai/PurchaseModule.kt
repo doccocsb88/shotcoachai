@@ -18,6 +18,7 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.UiThreadUtil
 import com.facebook.react.bridge.WritableArray
 import com.facebook.react.bridge.WritableMap
@@ -32,6 +33,7 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
   ReactContextBaseJavaModule(reactContext), PurchasesUpdatedListener {
 
   companion object {
+    private const val PRODUCT_ID_PREFIX = "co.q7labs.shotcoachai."
     private val SUBS_PRODUCT_IDS = listOf(
       "co.q7labs.shotcoachai.weekly1",
       "co.q7labs.shotcoachai.monthlytrial1"
@@ -46,6 +48,9 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
     )
     private const val PURCHASE_UPDATED_EVENT = "ShotCoachPurchaseUpdated"
   }
+
+  private fun isInAppProductId(productId: String): Boolean =
+    productId.lowercase(Locale.US).contains("lifetime")
 
   private data class CachedProduct(
     val productDetails: ProductDetails,
@@ -100,10 +105,23 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
-  fun getProducts(promise: Promise) {
+  fun getProducts(requestedProductIds: ReadableArray?, promise: Promise) {
+    val parsedIds = mutableListOf<String>()
+    if (requestedProductIds != null) {
+      for (i in 0 until requestedProductIds.size()) {
+        val raw = requestedProductIds.getString(i)?.trim().orEmpty()
+        if (raw.isNotEmpty() && !parsedIds.contains(raw)) {
+          parsedIds.add(raw)
+        }
+      }
+    }
+    val targetIds = if (parsedIds.isEmpty()) ALL_PRODUCT_IDS else parsedIds
+    val subsIds = targetIds.filterNot(::isInAppProductId)
+    val inappIds = targetIds.filter(::isInAppProductId)
+
     ensureConnected(
       onReady = {
-        queryAllProducts { subsResult, subsDetails, inappResult, inappDetails ->
+        queryAllProducts(subsIds, inappIds) { subsResult, subsDetails, inappResult, inappDetails ->
           val merged = mutableListOf<WritableMap>()
 
           if (subsResult.responseCode == BillingClient.BillingResponseCode.OK) {
@@ -130,14 +148,14 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
           }
 
           if (merged.isEmpty()) {
-            if (subsResult.responseCode != BillingClient.BillingResponseCode.OK) {
+            if (subsIds.isNotEmpty() && subsResult.responseCode != BillingClient.BillingResponseCode.OK) {
               promise.reject(
                 "billing_query_subs:${billingCodeName(subsResult.responseCode)}",
                 subsResult.debugMessage.ifBlank { "Failed to query Play Store subscriptions." }
               )
               return@queryAllProducts
             }
-            if (inappResult.responseCode != BillingClient.BillingResponseCode.OK) {
+            if (inappIds.isNotEmpty() && inappResult.responseCode != BillingClient.BillingResponseCode.OK) {
               promise.reject(
                 "billing_query_inapp:${billingCodeName(inappResult.responseCode)}",
                 inappResult.debugMessage.ifBlank { "Failed to query Play Store in-app products." }
@@ -148,7 +166,7 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
 
           val sorted = merged.sortedBy { map ->
             val id = map.getString("id") ?: ""
-            val idx = ALL_PRODUCT_IDS.indexOf(id)
+            val idx = targetIds.indexOf(id)
             if (idx >= 0) idx else Int.MAX_VALUE
           }
 
@@ -184,7 +202,7 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
           if (fetched != null) {
             launchBillingForCachedProduct(productId, fetched, promise)
           } else if (queryResult != null && queryResult.responseCode != BillingClient.BillingResponseCode.OK) {
-            val stage = if (INAPP_PRODUCT_IDS.contains(productId)) "query_inapp" else "query_subs"
+            val stage = if (isInAppProductId(productId)) "query_inapp" else "query_subs"
             promise.reject(
               "billing_$stage:${billingCodeName(queryResult.responseCode)}",
               queryResult.debugMessage.ifBlank { "Could not load product $productId." }
@@ -502,6 +520,8 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
   }
 
   private fun queryAllProducts(
+    subsIds: List<String>,
+    inappIds: List<String>,
     onDone: (
       subsResult: BillingResult,
       subsDetails: List<ProductDetails>,
@@ -509,8 +529,8 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
       inappDetails: List<ProductDetails>
     ) -> Unit
   ) {
-    queryProductList(SUBS_PRODUCT_IDS, BillingClient.ProductType.SUBS) { subsResult, subsList ->
-      queryProductList(INAPP_PRODUCT_IDS, BillingClient.ProductType.INAPP) { inappResult, inappList ->
+    queryProductList(subsIds, BillingClient.ProductType.SUBS) { subsResult, subsList ->
+      queryProductList(inappIds, BillingClient.ProductType.INAPP) { inappResult, inappList ->
         onDone(subsResult, subsList, inappResult, inappList)
       }
     }
@@ -520,25 +540,44 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
     productId: String,
     onDone: (BillingResult?, CachedProduct?) -> Unit
   ) {
-    val productType = if (INAPP_PRODUCT_IDS.contains(productId)) {
+    val primaryType = if (isInAppProductId(productId)) {
       BillingClient.ProductType.INAPP
     } else {
       BillingClient.ProductType.SUBS
     }
+    val fallbackType = if (primaryType == BillingClient.ProductType.INAPP) {
+      BillingClient.ProductType.SUBS
+    } else {
+      BillingClient.ProductType.INAPP
+    }
 
-    queryProductList(listOf(productId), productType) { result, detailsList ->
+    queryProductList(listOf(productId), primaryType) { result, detailsList ->
       val details = detailsList.firstOrNull { it.productId == productId }
-      if (details == null) {
-        onDone(result, null)
+      if (details != null) {
+        val cached = CachedProduct(
+          productDetails = details,
+          productType = primaryType,
+          selectedOffer = if (primaryType == BillingClient.ProductType.SUBS) selectBestOffer(details) else null
+        )
+        productCache[productId] = cached
+        onDone(result, cached)
         return@queryProductList
       }
-      val cached = CachedProduct(
-        productDetails = details,
-        productType = productType,
-        selectedOffer = if (productType == BillingClient.ProductType.SUBS) selectBestOffer(details) else null
-      )
-      productCache[productId] = cached
-      onDone(result, cached)
+
+      queryProductList(listOf(productId), fallbackType) { fallbackResult, fallbackList ->
+        val fallbackDetails = fallbackList.firstOrNull { it.productId == productId }
+        if (fallbackDetails == null) {
+          onDone(if (result.responseCode != BillingClient.BillingResponseCode.OK) result else fallbackResult, null)
+          return@queryProductList
+        }
+        val cached = CachedProduct(
+          productDetails = fallbackDetails,
+          productType = fallbackType,
+          selectedOffer = if (fallbackType == BillingClient.ProductType.SUBS) selectBestOffer(fallbackDetails) else null
+        )
+        productCache[productId] = cached
+        onDone(fallbackResult, cached)
+      }
     }
   }
 
@@ -599,7 +638,7 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
 
         val activePurchases = (subsPurchases + inappPurchases).filter { purchase ->
           purchase.purchaseState == Purchase.PurchaseState.PURCHASED &&
-            purchase.products.any { ALL_PRODUCT_IDS.contains(it) }
+            purchase.products.any { it.startsWith(PRODUCT_ID_PREFIX) || ALL_PRODUCT_IDS.contains(it) }
         }
 
         if (activePurchases.isEmpty()) {

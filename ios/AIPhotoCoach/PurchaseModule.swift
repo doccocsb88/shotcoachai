@@ -5,7 +5,8 @@ import React
 
 @objc(PurchaseModule)
 final class PurchaseModule: NSObject {
-  private let productIds = [
+  private let productIdPrefix = "co.q7labs.shotcoachai."
+  private let defaultProductIds = [
     "co.q7labs.shotcoachai.weekly1",
     "co.q7labs.shotcoachai.monthlytrial1",
     "co.q7labs.shotcoachai.lifetime1"
@@ -16,16 +17,27 @@ final class PurchaseModule: NSObject {
     false
   }
 
-  @objc(getProducts:rejecter:)
+  @objc(getProducts:resolver:rejecter:)
   func getProducts(
-    _ resolve: @escaping RCTPromiseResolveBlock,
+    _ requestedProductIds: [String]?,
+    resolver resolve: @escaping RCTPromiseResolveBlock,
     rejecter reject: @escaping RCTPromiseRejectBlock
   ) {
+    var seen = Set<String>()
+    let parsedIds = (requestedProductIds ?? []).compactMap { raw -> String? in
+      let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !trimmed.isEmpty, seen.insert(trimmed).inserted else {
+        return nil
+      }
+      return trimmed
+    }
+    let targetIds = parsedIds.isEmpty ? defaultProductIds : parsedIds
+
     Task {
       do {
-        let products = try await Product.products(for: productIds)
+        let products = try await Product.products(for: targetIds)
         let sortedProducts = products.sorted { lhs, rhs in
-          productIds.firstIndex(of: lhs.id) ?? .max < productIds.firstIndex(of: rhs.id) ?? .max
+          targetIds.firstIndex(of: lhs.id) ?? .max < targetIds.firstIndex(of: rhs.id) ?? .max
         }
         resolve(sortedProducts.map(makeProductPayload))
       } catch {
@@ -148,7 +160,7 @@ final class PurchaseModule: NSObject {
       guard case .verified(let transaction) = result else {
         continue
       }
-      guard productIds.contains(transaction.productID) else {
+      guard transaction.productID.hasPrefix(productIdPrefix) || defaultProductIds.contains(transaction.productID) else {
         continue
       }
       guard transaction.revocationDate == nil else {

@@ -1,9 +1,21 @@
 import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
 
-export type PurchaseProductId =
+export const PRODUCT_ID_PREFIX = 'co.q7labs.shotcoachai.';
+
+export type DefaultPurchaseProductId =
   | 'co.q7labs.shotcoachai.weekly1'
   | 'co.q7labs.shotcoachai.monthlytrial1'
   | 'co.q7labs.shotcoachai.lifetime1';
+
+export type PurchaseProductId = DefaultPurchaseProductId | (string & {});
+
+export function normalizePurchaseProductId(rawId: string): PurchaseProductId | null {
+  const trimmed = rawId.trim();
+  if (!trimmed) {
+    return null;
+  }
+  return trimmed.includes('.') ? trimmed : `${PRODUCT_ID_PREFIX}${trimmed}`;
+}
 
 export type PurchaseStore = 'google_play' | 'app_store';
 export type PurchaseProductType = 'subs' | 'inapp';
@@ -75,7 +87,7 @@ export type VerifyResult = {
 };
 
 type NativePurchaseModule = {
-  getProducts: () => Promise<PurchaseProduct[]>;
+  getProducts: (productIds?: PurchaseProductId[]) => Promise<PurchaseProduct[]>;
   purchase: (productId: PurchaseProductId) => Promise<PurchaseResult>;
   restore: () => Promise<RestoreResult>;
   verify: () => Promise<VerifyResult>;
@@ -161,9 +173,10 @@ export const PurchaseService = {
   /** Whether in-app purchases are available on the current platform. */
   isAvailable,
 
-  getProducts(): Promise<PurchaseProduct[]> {
+  getProducts(productIds?: PurchaseProductId[]): Promise<PurchaseProduct[]> {
     if (!isAvailable) return Promise.resolve([]);
-    return requireNativePurchaseModule().getProducts();
+    const targetIds = productIds && productIds.length > 0 ? productIds : purchaseProductIds;
+    return requireNativePurchaseModule().getProducts(targetIds);
   },
 
   purchase(productId: PurchaseProductId): Promise<PurchaseResult> {

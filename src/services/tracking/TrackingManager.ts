@@ -545,7 +545,12 @@ export const TrackingManager = {
   },
 
   paywall: {
-    view(source: PaywallSource, paywallType: string, triggerItemId?: string) {
+    view(
+      source: PaywallSource,
+      paywallType: string,
+      triggerItemId?: string,
+      paywallName?: string
+    ) {
       paywallSession = {
         source,
         paywallType,
@@ -560,6 +565,7 @@ export const TrackingManager = {
         paywall_source: source,
         paywall_type: paywallType,
         ...(triggerItemId ? { trigger_item_id: triggerItemId } : {}),
+        ...(paywallName ? { paywall_name: paywallName } : {}),
         store: storeAffiliation()
       });
     },

@@ -26,6 +26,7 @@ import { type LegalDocumentKey } from '../../constants/legal';
 import { monoFont, spacing } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { toSafeActionMessage } from '../../services/errors/appError';
+import { RemoteConfigService } from '../../services/firebase/remoteConfigService';
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import {
   PurchaseProduct,
@@ -81,33 +82,11 @@ interface Props {
 
 export type PaywallType = 'Store' | 'DirectStore';
 
-type PaywallPlan = {
-  id: PurchaseProductId;
-  badge?: string;
-  description?: string | ((product: PurchaseProduct) => string);
-};
-
 type DisplayPlan = {
   product: PurchaseProduct;
   badge?: string;
   description: string;
 };
-
-const configuredPlans: PaywallPlan[] = [
-  {
-    id: 'co.q7labs.shotcoachai.weekly1',
-    description: 'Renews every week · Cancel anytime'
-  },
-  {
-    id: 'co.q7labs.shotcoachai.monthlytrial1',
-    badge: '3-DAY FREE TRIAL',
-    description: product => `Renews at ${product.displayPrice}/month after trial`
-  },
-  {
-    id: 'co.q7labs.shotcoachai.lifetime1',
-    description: 'One-time payment · Full access forever'
-  }
-];
 
 const proBenefits = [
   'Unlimited AI Photo Coach & angle guidance',
@@ -116,7 +95,87 @@ const proBenefits = [
   '100% ad-free studio experience'
 ];
 
-const defaultProductId: PurchaseProductId = 'co.q7labs.shotcoachai.monthlytrial1';
+const FALLBACK_DEFAULT_PRODUCT_ID: PurchaseProductId = 'co.q7labs.shotcoachai.monthlytrial1';
+
+function pickPreferredProductId(ids: PurchaseProductId[]): PurchaseProductId {
+  return (
+    ids.find(id => id === FALLBACK_DEFAULT_PRODUCT_ID) ??
+    ids.find(id => id.toLowerCase().includes('trial')) ??
+    ids[0] ??
+    FALLBACK_DEFAULT_PRODUCT_ID
+  );
+}
+
+function resolveBillingPeriodUnit(product: PurchaseProduct): 'week' | 'month' | 'year' | null {
+  const period = product.billingPeriod?.toUpperCase() ?? '';
+  if (period.endsWith('W')) return 'week';
+  if (period.endsWith('M')) return 'month';
+  if (period.endsWith('Y')) return 'year';
+
+  const idLower = product.id.toLowerCase();
+  if (idLower.includes('weekly') || idLower.includes('week')) return 'week';
+  if (idLower.includes('monthly') || idLower.includes('month')) return 'month';
+  if (idLower.includes('yearly') || idLower.includes('annual') || idLower.includes('year')) {
+    return 'year';
+  }
+  return null;
+}
+
+function buildDisplayPlan(product: PurchaseProduct): DisplayPlan {
+  if (product.id === 'co.q7labs.shotcoachai.weekly1') {
+    return {
+      product,
+      description: 'Renews every week · Cancel anytime'
+    };
+  }
+  if (product.id === 'co.q7labs.shotcoachai.monthlytrial1') {
+    return {
+      product,
+      badge: '3-DAY FREE TRIAL',
+      description: `Renews at ${product.displayPrice}/month after trial`
+    };
+  }
+  if (product.id === 'co.q7labs.shotcoachai.lifetime1') {
+    return {
+      product,
+      description: 'One-time payment · Full access forever'
+    };
+  }
+
+  const isLifetime =
+    product.productType === 'inapp' || product.id.toLowerCase().includes('lifetime');
+  if (isLifetime) {
+    return {
+      product,
+      description: 'One-time payment · Full access forever'
+    };
+  }
+
+  const hasTrial = isTrialProduct(product);
+  const trialDays = getTrialDays(product);
+  const badge = hasTrial && trialDays > 0 ? `${trialDays}-DAY FREE TRIAL` : undefined;
+  const periodUnit = resolveBillingPeriodUnit(product);
+
+  if (hasTrial && periodUnit) {
+    return {
+      product,
+      badge,
+      description: `Renews at ${product.displayPrice}/${periodUnit} after trial`
+    };
+  }
+  if (periodUnit) {
+    return {
+      product,
+      badge,
+      description: `Renews every ${periodUnit} · Cancel anytime`
+    };
+  }
+  return {
+    product,
+    badge,
+    description: product.description || `Renews at ${product.displayPrice}`
+  };
+}
 
 export function PaywallScreen({
   onBack,
@@ -153,10 +212,17 @@ export function PaywallScreen({
   const isDraggingHeroRef = useRef(false);
   const heroSlideIndexRef = useRef(0);
 
+  const paywallConfig = useMemo(() => RemoteConfigService.getPaywallConfig(), []);
+  const configuredProductIds = useMemo(() => RemoteConfigService.getPaywallProductIds(), []);
+
+  const [activeProductIds, setActiveProductIds] =
+    useState<PurchaseProductId[]>(configuredProductIds);
   const [products, setProducts] = useState<PurchaseProduct[]>([]);
   const [productsLoaded, setProductsLoaded] = useState(false);
   const [storeUnavailableMessage, setStoreUnavailableMessage] = useState<string | null>(null);
-  const [selectedProductId, setSelectedProductId] = useState<PurchaseProductId>(defaultProductId);
+  const [selectedProductId, setSelectedProductId] = useState<PurchaseProductId>(() =>
+    pickPreferredProductId(configuredProductIds)
+  );
   const [busyProductId, setBusyProductId] = useState<PurchaseProductId | null>(null);
   const [restoring, setRestoring] = useState(false);
   const [legalDocument, setLegalDocument] = useState<LegalDocument | null>(null);
@@ -233,18 +299,38 @@ export function PaywallScreen({
 
     if (!impressionTrackedRef.current) {
       impressionTrackedRef.current = true;
-      void TrackingManager.paywall.view(resolvedSource, paywallType, triggerItemId);
+      void TrackingManager.paywall.view(
+        resolvedSource,
+        paywallType,
+        triggerItemId,
+        paywallConfig.trackingName
+      );
     }
 
     const loadStartMs = Date.now();
-    PurchaseService.getProducts()
-      .then(storeProducts => {
-        void TrackingManager.paywall.productsLoaded(storeProducts, Date.now() - loadStartMs);
+    const shouldFallbackToDefaults =
+      configuredProductIds.join(',') !== purchaseProductIds.join(',');
+
+    PurchaseService.getProducts(configuredProductIds)
+      .then(async storeProducts => {
+        let resolvedProducts = storeProducts;
+        let resolvedIds = configuredProductIds;
+
+        if (resolvedProducts.length === 0 && shouldFallbackToDefaults) {
+          const fallbackProducts = await PurchaseService.getProducts(purchaseProductIds);
+          if (fallbackProducts.length > 0) {
+            resolvedProducts = fallbackProducts;
+            resolvedIds = purchaseProductIds;
+          }
+        }
+
+        void TrackingManager.paywall.productsLoaded(resolvedProducts, Date.now() - loadStartMs);
         if (mounted) {
-          setProducts(storeProducts);
+          setActiveProductIds(resolvedIds);
+          setProducts(resolvedProducts);
           setProductsLoaded(true);
           setStoreUnavailableMessage(
-            storeProducts.length === 0
+            resolvedProducts.length === 0
               ? Platform.OS === 'ios'
                 ? 'No StoreKit products were returned. Run from Xcode with Shot Coach AI.storekit enabled to test local purchases.'
                 : 'No Google Play products were returned. Check Play Console subscription/in-app setup and test track.'
@@ -265,7 +351,7 @@ export function PaywallScreen({
     return () => {
       mounted = false;
     };
-  }, [paywallSource, paywallType, source, triggerItemId]);
+  }, [configuredProductIds, paywallConfig.trackingName, paywallSource, paywallType, source, triggerItemId]);
 
   useEffect(() => {
     heroScrollRef.current?.scrollTo({
@@ -286,26 +372,23 @@ export function PaywallScreen({
   }, [products]);
 
   const displayPlans = useMemo<DisplayPlan[]>(() => {
-    return configuredPlans.flatMap(plan => {
-      const product = productById[plan.id];
+    return activeProductIds.flatMap(id => {
+      const product = productById[id];
       if (!product) return [];
-      const description =
-        typeof plan.description === 'function'
-          ? plan.description(product)
-          : (plan.description ?? product.description);
-      return [{ product, badge: plan.badge, description }];
+      return [buildDisplayPlan(product)];
     });
-  }, [productById]);
+  }, [activeProductIds, productById]);
 
   useEffect(() => {
     if (
       displayPlans.length > 0 &&
       !displayPlans.some(plan => plan.product.id === selectedProductId)
     ) {
-      setSelectedProductId(
-        displayPlans.find(plan => plan.product.id === defaultProductId)?.product.id ??
-          displayPlans[0].product.id
-      );
+      const preferred =
+        displayPlans.find(plan => plan.product.id === FALLBACK_DEFAULT_PRODUCT_ID) ??
+        displayPlans.find(plan => isTrialProduct(plan.product)) ??
+        displayPlans[0];
+      setSelectedProductId(preferred.product.id);
     }
   }, [displayPlans, selectedProductId]);
 
@@ -705,7 +788,7 @@ export function PaywallScreen({
               </Text>
               <Text style={[styles.statusBody, { color: tokens.muted }]}>
                 {storeUnavailableMessage ??
-                  `Store did not return configured products: ${purchaseProductIds.join(', ')}`}
+                  `Store did not return configured products: ${activeProductIds.join(', ')}`}
               </Text>
             </View>
           ) : (

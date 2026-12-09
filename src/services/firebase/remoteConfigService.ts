@@ -6,15 +6,113 @@ import {
   setDefaults
 } from '@react-native-firebase/remote-config';
 
+import {
+  normalizePurchaseProductId,
+  type PurchaseProductId,
+  purchaseProductIds
+} from '../purchase/PurchaseService';
 import { type OnboardingVariant } from '../storage/onboardingStorage';
 
 export const REMOTE_CONFIG_KEYS = {
-  ONBOARDING_VERSION: 'onboarding_version'
+  ONBOARDING_VERSION: 'onboarding_version',
+  PAYWALL_CONFIG: 'paywall_config'
 } as const;
 
 export type OnboardingVersion = 1 | 2;
 
 export const DEFAULT_ONBOARDING_VERSION: OnboardingVersion = 2;
+
+export type PaywallRemoteConfigType = 'direct' | 'store' | (string & {});
+
+export interface PaywallRemoteConfig {
+  name: string;
+  trackingName: string;
+  items: string[];
+  type: PaywallRemoteConfigType;
+  enabled: boolean;
+}
+
+export const DEFAULT_PAYWALL_CONFIG: PaywallRemoteConfig = {
+  name: 'default',
+  trackingName: 'default',
+  items: ['weekly1', 'monthlytrial1', 'lifetime1'],
+  type: 'direct',
+  enabled: true
+};
+
+function normalizePaywallConfigObject(candidate: unknown): PaywallRemoteConfig | null {
+  if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+    return null;
+  }
+
+  const record = candidate as Record<string, unknown>;
+  if (record.enabled === false) {
+    return null;
+  }
+
+  if (!Array.isArray(record.items)) {
+    return null;
+  }
+
+  const seen = new Set<string>();
+  const items: string[] = [];
+  for (const rawItem of record.items) {
+    if (typeof rawItem !== 'string') continue;
+    const trimmed = rawItem.trim();
+    if (!trimmed || seen.has(trimmed)) continue;
+    seen.add(trimmed);
+    items.push(trimmed);
+  }
+
+  if (items.length === 0) {
+    return null;
+  }
+
+  const name =
+    typeof record.name === 'string' && record.name.trim()
+      ? record.name.trim()
+      : DEFAULT_PAYWALL_CONFIG.name;
+  const trackingName =
+    typeof record.trackingName === 'string' && record.trackingName.trim()
+      ? record.trackingName.trim()
+      : name;
+  const type =
+    typeof record.type === 'string' && record.type.trim()
+      ? record.type.trim()
+      : DEFAULT_PAYWALL_CONFIG.type;
+
+  return {
+    name,
+    trackingName,
+    items,
+    type,
+    enabled: true
+  };
+}
+
+export function parsePaywallConfig(raw: string): PaywallRemoteConfig {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return DEFAULT_PAYWALL_CONFIG;
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(trimmed);
+    if (Array.isArray(parsed)) {
+      for (const entry of parsed) {
+        const normalized = normalizePaywallConfigObject(entry);
+        if (normalized) {
+          return normalized;
+        }
+      }
+      return DEFAULT_PAYWALL_CONFIG;
+    }
+
+    return normalizePaywallConfigObject(parsed) ?? DEFAULT_PAYWALL_CONFIG;
+  } catch {
+    return DEFAULT_PAYWALL_CONFIG;
+  }
+}
 
 const REMOTE_CONFIG_FETCH_TIMEOUT_MS = 3_200;
 
@@ -47,7 +145,8 @@ class RemoteConfigManager {
           fetchTimeMillis: 3_000
         });
         await setDefaults(instance, {
-          [REMOTE_CONFIG_KEYS.ONBOARDING_VERSION]: DEFAULT_ONBOARDING_VERSION
+          [REMOTE_CONFIG_KEYS.ONBOARDING_VERSION]: DEFAULT_ONBOARDING_VERSION,
+          [REMOTE_CONFIG_KEYS.PAYWALL_CONFIG]: JSON.stringify(DEFAULT_PAYWALL_CONFIG)
         });
         this.configured = true;
       }
@@ -95,6 +194,34 @@ class RemoteConfigManager {
 
   getOnboardingVariant(): OnboardingVariant {
     return this.getOnboardingVersion() === 1 ? 'classic' : 'viewfinder_b03';
+  }
+
+  getPaywallConfig(): PaywallRemoteConfig {
+    if (!remoteConfigInstance) {
+      return DEFAULT_PAYWALL_CONFIG;
+    }
+
+    try {
+      const raw = getValue(remoteConfigInstance, REMOTE_CONFIG_KEYS.PAYWALL_CONFIG).asString();
+      return parsePaywallConfig(raw);
+    } catch {
+      return DEFAULT_PAYWALL_CONFIG;
+    }
+  }
+
+  getPaywallProductIds(): PurchaseProductId[] {
+    const config = this.getPaywallConfig();
+    const seen = new Set<string>();
+    const resolved: PurchaseProductId[] = [];
+
+    for (const rawItem of config.items) {
+      const normalized = normalizePurchaseProductId(rawItem);
+      if (!normalized || seen.has(normalized)) continue;
+      seen.add(normalized);
+      resolved.push(normalized);
+    }
+
+    return resolved.length > 0 ? resolved : purchaseProductIds;
   }
 }
 
