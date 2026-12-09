@@ -1,0 +1,219 @@
+{
+  "paris_01": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "street",
+      "landmark": "Eiffel Tower · Trocadéro",
+      "environment": "outdoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["over_shoulder", "crossed_legs"],
+      "bodyDirection": "side",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["elegant", "editorial"],
+    "difficulty": "easy",
+    "searchTags": [
+      "paris",
+      "eiffel_tower",
+      "trocadero",
+      "france",
+      "travel",
+      "sitting",
+      "beret",
+      "trench_coat",
+      "over_shoulder"
+    ],
+    "semanticText": "Sit sideways on the stone ledge at Trocadéro with legs crossed and one hand resting behind you. Turn your head over your shoulder toward the camera so the Eiffel Tower rises cleanly beside you."
+  },
+  "paris_02": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "bridge",
+      "landmark": "Pont de Bir-Hakeim",
+      "environment": "outdoor",
+      "timeOfDay": "golden_hour"
+    },
+    "pose": {
+      "primary": "walking",
+      "secondary": ["hair_brush", "candid_turn"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "slightly_low_angle"
+    },
+    "mood": ["candid", "elegant"],
+    "difficulty": "easy",
+    "searchTags": [
+      "paris",
+      "eiffel_tower",
+      "bir_hakeim",
+      "bridge",
+      "france",
+      "travel",
+      "walking",
+      "golden_hour"
+    ],
+    "semanticText": "Walk slowly between the colonnade pillars toward the camera while lightly brushing hair back with one hand. Shoot from a slightly low angle to frame the Eiffel Tower between the arches."
+  },
+  "paris_03": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "park",
+      "landmark": "Champ de Mars",
+      "environment": "outdoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "standing",
+      "secondary": ["pinch_tower", "playful_gesture"],
+      "bodyDirection": "front",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "three_quarter",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["playful", "cheerful"],
+    "difficulty": "medium",
+    "searchTags": [
+      "paris",
+      "eiffel_tower",
+      "champ_de_mars",
+      "france",
+      "travel",
+      "forced_perspective",
+      "pinch_eiffel",
+      "playful"
+    ],
+    "semanticText": "Stand slightly off-center and raise one arm so your thumb and index finger pinch the tip of the distant Eiffel Tower. Have the photographer adjust slightly left or right until the spire aligns cleanly."
+  },
+  "paris_04": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "street",
+      "landmark": "Haussmann Balcony",
+      "environment": "outdoor",
+      "timeOfDay": "golden_hour"
+    },
+    "pose": {
+      "primary": "leaning",
+      "secondary": ["coffee_cup", "side_gaze"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "side",
+      "gazeDirection": "off_camera"
+    },
+    "framing": {
+      "shotType": "half_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["casual", "editorial"],
+    "difficulty": "easy",
+    "searchTags": [
+      "paris",
+      "eiffel_tower",
+      "balcony",
+      "coffee",
+      "france",
+      "travel",
+      "leaning",
+      "morning_vibe"
+    ],
+    "semanticText": "Lean lightly against a wrought-iron Parisian balcony railing holding a coffee cup in one hand and resting the other forearm on the rail. Look softly off to the side with the Eiffel Tower framed behind."
+  },
+  "paris_05": {
+    "people": {
+      "count": 2,
+      "presentation": ["masculine", "feminine"]
+    },
+    "scene": {
+      "category": "street",
+      "landmark": "Rue de l'Université",
+      "environment": "outdoor",
+      "timeOfDay": "golden_hour"
+    },
+    "pose": {
+      "primary": "walking",
+      "secondary": ["hand_in_hand", "back_view_glance"],
+      "bodyDirection": "back",
+      "headDirection": "over_shoulder",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["romantic", "candid"],
+    "difficulty": "easy",
+    "searchTags": [
+      "paris",
+      "eiffel_tower",
+      "rue_de_luniversite",
+      "couple",
+      "france",
+      "travel",
+      "walking",
+      "hand_in_hand"
+    ],
+    "semanticText": "Walk away together hand in hand down the center of the cobblestone street toward the Eiffel Tower. One partner looks toward the other while the second glances back over a shoulder toward the lens."
+  },
+  "paris_06": {
+    "people": {
+      "count": 2,
+      "presentation": ["masculine", "feminine"]
+    },
+    "scene": {
+      "category": "street",
+      "landmark": "Seine River Embankment",
+      "environment": "outdoor",
+      "timeOfDay": "golden_hour"
+    },
+    "pose": {
+      "primary": "standing",
+      "secondary": ["embrace", "forehead_touch"],
+      "bodyDirection": "side",
+      "headDirection": "partner",
+      "gazeDirection": "partner"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "slightly_low_angle"
+    },
+    "mood": ["romantic", "warm"],
+    "difficulty": "easy",
+    "searchTags": [
+      "paris",
+      "eiffel_tower",
+      "seine_river",
+      "couple",
+      "france",
+      "travel",
+      "embrace",
+      "sunset"
+    ],
+    "semanticText": "Stand close together in side profile along the Seine stone embankment, wrapping arms around each other and gently touching foreheads while golden sunlight frames the Eiffel Tower behind you."
+  }
+}

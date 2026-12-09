@@ -36,15 +36,17 @@ interface Props {
   onOpenPoseReferenceCamera?: () => void;
 }
 
-type CollectionKindFilter = 'all' | 'girl' | 'couple';
+type CollectionKindFilter = 'all' | 'travel' | 'girl' | 'couple';
 
 const KIND_FILTERS: Array<{ id: CollectionKindFilter; label: string }> = [
   { id: 'all', label: 'All Collections' },
+  { id: 'travel', label: 'Travel' },
   { id: 'girl', label: 'Solo' },
   { id: 'couple', label: 'Couple' }
 ];
 
 function kindLabel(kind: string): string {
+  if (kind === 'travel') return 'Travel';
   if (kind === 'couple') return 'Couple';
   if (kind === 'girl') return 'Solo';
   return 'Mixed';

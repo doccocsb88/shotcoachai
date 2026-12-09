@@ -97,6 +97,13 @@ const PRIMARY_TO_BODY = {
 };
 
 function humanizeCollectionId(collectionId) {
+  const travelMatch = collectionId.match(/^travel_(.+)$/i);
+  if (travelMatch) {
+    return {
+      title: travelMatch[1].replace(/_/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase()),
+      kind: 'travel'
+    };
+  }
   const match = collectionId.match(/^(girl|couple)_(\d+)$/i);
   if (match) {
     const kind = match[1].toLowerCase() === 'couple' ? 'Couple' : 'Solo';

@@ -1,0 +1,62 @@
+{
+  "london_01": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "bridge", "landmark": "Westminster Bridge & Big Ben", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "walking", "secondary": ["over_shoulder", "coat_stride"], "bodyDirection": "three_quarter", "headDirection": "camera", "gazeDirection": "camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "slightly_low_angle" },
+    "mood": ["editorial", "cheerful"],
+    "difficulty": "easy",
+    "searchTags": ["london", "big_ben", "westminster_bridge", "uk", "travel", "walking"],
+    "semanticText": "Walk smoothly along Westminster Bridge with Big Ben rising behind you and turn mid-stride toward the camera with a bright smile."
+  },
+  "london_02": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "street", "landmark": "Red Telephone Box", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "leaning", "secondary": ["phone_box", "coffee_cup"], "bodyDirection": "three_quarter", "headDirection": "camera", "gazeDirection": "camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["casual", "editorial"],
+    "difficulty": "easy",
+    "searchTags": ["london", "phone_box", "big_ben", "uk", "travel", "leaning", "coffee"],
+    "semanticText": "Lean one shoulder lightly against the classic red telephone box holding a coffee cup while keeping Big Ben framed softly in the distance."
+  },
+  "london_03": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "street", "landmark": "Notting Hill Townhouses", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "walking", "secondary": ["clear_umbrella", "over_shoulder"], "bodyDirection": "three_quarter", "headDirection": "camera", "gazeDirection": "camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["playful", "candid"],
+    "difficulty": "easy",
+    "searchTags": ["london", "notting_hill", "umbrella", "uk", "travel", "walking"],
+    "semanticText": "Hold a clear dome umbrella resting lightly above your shoulder as you stroll past pastel Notting Hill houses and glance back playfully."
+  },
+  "london_04": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "bridge", "landmark": "Tower Bridge Riverside", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "leaning", "secondary": ["balustrade", "side_gaze"], "bodyDirection": "three_quarter", "headDirection": "side", "gazeDirection": "off_camera" },
+    "framing": { "shotType": "three_quarter", "cameraAngle": "eye_level" },
+    "mood": ["elegant", "casual"],
+    "difficulty": "easy",
+    "searchTags": ["london", "tower_bridge", "thames", "uk", "travel", "leaning"],
+    "semanticText": "Lean lightly back against the Thames stone balustrade looking calmly off to the side with Tower Bridge framed neatly behind you."
+  },
+  "london_05": {
+    "people": { "count": 2, "presentation": ["masculine", "feminine"] },
+    "scene": { "category": "street", "landmark": "London Double-Decker Street", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "walking", "secondary": ["hand_in_hand", "partner_laugh"], "bodyDirection": "front", "headDirection": "partner", "gazeDirection": "partner" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["candid", "romantic"],
+    "difficulty": "easy",
+    "searchTags": ["london", "double_decker", "couple", "uk", "travel", "walking"],
+    "semanticText": "Walk hand in hand across the London street looking toward each other with easy laughter while a red double-decker bus passes behind."
+  },
+  "london_06": {
+    "people": { "count": 2, "presentation": ["masculine", "feminine"] },
+    "scene": { "category": "street", "landmark": "South Bank Dusk", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "standing", "secondary": ["embrace", "side_profile"], "bodyDirection": "side", "headDirection": "partner", "gazeDirection": "partner" },
+    "framing": { "shotType": "full_body", "cameraAngle": "slightly_low_angle" },
+    "mood": ["romantic", "warm"],
+    "difficulty": "easy",
+    "searchTags": ["london", "south_bank", "big_ben", "couple", "uk", "travel", "embrace"],
+    "semanticText": "Stand close along the South Bank promenade wrapped in a warm embrace in side profile as Big Ben lights up across the Thames."
+  }
+}

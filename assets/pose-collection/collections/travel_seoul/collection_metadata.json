@@ -1,0 +1,62 @@
+{
+  "seoul_01": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "street", "landmark": "Bukchon Hanok Village", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "standing", "secondary": ["hanbok", "clasped_hands"], "bodyDirection": "three_quarter", "headDirection": "camera", "gazeDirection": "camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "slightly_low_angle" },
+    "mood": ["elegant", "minimal"],
+    "difficulty": "easy",
+    "searchTags": ["seoul", "bukchon", "hanok", "hanbok", "korea", "travel", "standing"],
+    "semanticText": "Stand angled three-quarters up the sloped Bukchon stone lane with hands clasped gently in front so the tiled rooftops and Namsan Tower line up behind."
+  },
+  "seoul_02": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "park", "landmark": "Seoul Cherry Blossom Path", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "walking", "secondary": ["hair_touch", "over_shoulder"], "bodyDirection": "three_quarter", "headDirection": "camera", "gazeDirection": "camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["candid", "playful"],
+    "difficulty": "easy",
+    "searchTags": ["seoul", "cherry_blossom", "sakura", "korea", "travel", "walking"],
+    "semanticText": "Walk softly beneath blooming cherry blossom branches, lifting one hand lightly near your hair while glancing back toward the camera."
+  },
+  "seoul_03": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "cafe", "landmark": "Seongsu Cafe Bench", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "sitting", "secondary": ["iced_coffee", "editorial_lean"], "bodyDirection": "three_quarter", "headDirection": "side", "gazeDirection": "off_camera" },
+    "framing": { "shotType": "three_quarter", "cameraAngle": "eye_level" },
+    "mood": ["editorial", "minimal"],
+    "difficulty": "easy",
+    "searchTags": ["seoul", "seongsu", "cafe", "iced_americano", "korea", "travel", "sitting"],
+    "semanticText": "Sit casually on the concrete café bench holding an iced coffee on your knee and looking effortlessly off to the side."
+  },
+  "seoul_04": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "street", "landmark": "Gyeongbokgung Stone Wall", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "leaning", "secondary": ["wall_lean", "tucked_foot"], "bodyDirection": "three_quarter", "headDirection": "camera", "gazeDirection": "camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["casual", "elegant"],
+    "difficulty": "easy",
+    "searchTags": ["seoul", "gyeongbokgung", "palace_wall", "korea", "travel", "leaning"],
+    "semanticText": "Lean gently with one shoulder against the patterned Gyeongbokgung stone wall and tuck one foot back while smiling softly at the camera."
+  },
+  "seoul_05": {
+    "people": { "count": 2, "presentation": ["masculine", "feminine"] },
+    "scene": { "category": "street", "landmark": "Bukchon Hanok Alley", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "walking", "secondary": ["hand_in_hand", "back_view"], "bodyDirection": "back", "headDirection": "partner", "gazeDirection": "partner" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["romantic", "minimal"],
+    "difficulty": "easy",
+    "searchTags": ["seoul", "bukchon", "hanok", "couple", "korea", "travel", "walking"],
+    "semanticText": "Walk hand in hand up the quiet hanok alley in matching neutral coats while turning gently toward each other."
+  },
+  "seoul_06": {
+    "people": { "count": 2, "presentation": ["masculine", "feminine"] },
+    "scene": { "category": "street", "landmark": "Namsan Overlook", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "standing", "secondary": ["embrace", "head_lean"], "bodyDirection": "side", "headDirection": "partner", "gazeDirection": "partner" },
+    "framing": { "shotType": "full_body", "cameraAngle": "slightly_low_angle" },
+    "mood": ["romantic", "warm"],
+    "difficulty": "easy",
+    "searchTags": ["seoul", "namsan_tower", "sunset", "couple", "korea", "travel", "embrace"],
+    "semanticText": "Stand together at the terrace overlook hugging warmly with heads leaning together while Namsan Tower glows against the sunset sky."
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "kyoto_01": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "street", "landmark": "Fushimi Inari Shrine", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "walking", "secondary": ["over_shoulder", "kimono"], "bodyDirection": "back", "headDirection": "over_shoulder", "gazeDirection": "camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["elegant", "candid"],
+    "difficulty": "easy",
+    "searchTags": ["kyoto", "fushimi_inari", "torii", "japan", "travel", "kimono", "walking", "over_shoulder"],
+    "semanticText": "Walk away gently through the vermilion torii gate tunnel and pause mid-step to glance back over your shoulder with a soft smile."
+  },
+  "kyoto_02": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "street", "landmark": "Gion Hanamikoji", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "standing", "secondary": ["paper_parasol", "side_profile"], "bodyDirection": "three_quarter", "headDirection": "camera", "gazeDirection": "camera" },
+    "framing": { "shotType": "three_quarter", "cameraAngle": "slightly_low_angle" },
+    "mood": ["elegant", "editorial"],
+    "difficulty": "easy",
+    "searchTags": ["kyoto", "gion", "hanamikoji", "japan", "travel", "parasol", "machiya", "standing"],
+    "semanticText": "Stand slightly angled along the wooden machiya lane resting a traditional paper parasol lightly over one shoulder while turning toward the camera."
+  },
+  "kyoto_03": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "nature", "landmark": "Kyoto Temple Engawa", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "sitting", "secondary": ["veranda", "calm_gaze"], "bodyDirection": "side", "headDirection": "side", "gazeDirection": "off_camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["minimal", "candid"],
+    "difficulty": "easy",
+    "searchTags": ["kyoto", "temple", "engawa", "moss_garden", "japan", "travel", "sitting", "calm"],
+    "semanticText": "Sit sideways along the wooden temple veranda with knees tucked neatly together and hands resting on your lap, gazing calmly out toward the moss garden."
+  },
+  "kyoto_04": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "nature", "landmark": "Arashiyama Bamboo Grove", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "standing", "secondary": ["looking_up", "side_profile"], "bodyDirection": "side", "headDirection": "up", "gazeDirection": "off_camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "slightly_low_angle" },
+    "mood": ["candid", "minimal"],
+    "difficulty": "easy",
+    "searchTags": ["kyoto", "arashiyama", "bamboo_grove", "japan", "travel", "standing", "looking_up"],
+    "semanticText": "Stand slightly off-center on the bamboo pathway angled sideways and tilt your chin gently upward to admire the towering green bamboo stalks."
+  },
+  "kyoto_05": {
+    "people": { "count": 2, "presentation": ["masculine", "feminine"] },
+    "scene": { "category": "street", "landmark": "Ninenzaka & Yasaka Pagoda", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "walking", "secondary": ["hand_in_hand", "back_view_glance"], "bodyDirection": "back", "headDirection": "over_shoulder", "gazeDirection": "camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["romantic", "candid"],
+    "difficulty": "easy",
+    "searchTags": ["kyoto", "ninenzaka", "yasaka_pagoda", "couple", "japan", "travel", "walking", "hand_in_hand"],
+    "semanticText": "Walk hand in hand down the stone-paved slope toward Yasaka Pagoda while one partner glances back over a shoulder with a warm smile."
+  },
+  "kyoto_06": {
+    "people": { "count": 2, "presentation": ["masculine", "feminine"] },
+    "scene": { "category": "nature", "landmark": "Kyoto Cherry Blossom Canal", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "standing", "secondary": ["bridge_railing", "partner_gaze"], "bodyDirection": "side", "headDirection": "partner", "gazeDirection": "partner" },
+    "framing": { "shotType": "three_quarter", "cameraAngle": "eye_level" },
+    "mood": ["romantic", "warm"],
+    "difficulty": "easy",
+    "searchTags": ["kyoto", "cherry_blossom", "sakura", "bridge", "couple", "japan", "travel", "romantic"],
+    "semanticText": "Stand close together leaning lightly on the wooden canal bridge railing beneath cherry blossoms, turning toward each other with relaxed smiles."
+  }
+}

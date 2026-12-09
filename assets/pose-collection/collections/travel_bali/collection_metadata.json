@@ -1,0 +1,62 @@
+{
+  "bali_01": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "nature", "landmark": "Tegallalang Jungle Swing", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "sitting", "secondary": ["jungle_swing", "side_profile"], "bodyDirection": "side", "headDirection": "up", "gazeDirection": "off_camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["playful", "editorial"],
+    "difficulty": "medium",
+    "searchTags": ["bali", "ubud", "tegallalang", "swing", "indonesia", "travel", "sitting"],
+    "semanticText": "Sit poised on the wooden jungle swing gripping both ropes firmly, letting your dress trail back as you tilt your head slightly into the breeze."
+  },
+  "bali_02": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "nature", "landmark": "Lempuyang Temple Gate", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "standing", "secondary": ["centered_gate", "calm_posture"], "bodyDirection": "front", "headDirection": "camera", "gazeDirection": "camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "slightly_low_angle" },
+    "mood": ["elegant", "minimal"],
+    "difficulty": "easy",
+    "searchTags": ["bali", "lempuyang", "gates_of_heaven", "temple", "indonesia", "travel", "standing"],
+    "semanticText": "Stand centered right between the carved stone split gates with shoulders relaxed and chin level so symmetry frames both the gate and horizon."
+  },
+  "bali_03": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "nature", "landmark": "Ubud Rice Terraces", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "walking", "secondary": ["straw_hat", "over_shoulder"], "bodyDirection": "back", "headDirection": "over_shoulder", "gazeDirection": "camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["candid", "casual"],
+    "difficulty": "easy",
+    "searchTags": ["bali", "ubud", "rice_terraces", "indonesia", "travel", "walking", "hat"],
+    "semanticText": "Walk along the narrow emerald rice terrace path holding the brim of your straw hat with one hand while turning back over your shoulder."
+  },
+  "bali_04": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "beach", "landmark": "Ubud Infinity Pool", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "leaning", "secondary": ["pool_edge", "over_shoulder"], "bodyDirection": "back", "headDirection": "over_shoulder", "gazeDirection": "camera" },
+    "framing": { "shotType": "half_body", "cameraAngle": "eye_level" },
+    "mood": ["elegant", "relaxed"],
+    "difficulty": "easy",
+    "searchTags": ["bali", "ubud", "infinity_pool", "resort", "indonesia", "travel", "leaning"],
+    "semanticText": "Rest your forearms along the stone infinity pool rim looking out over the jungle canopy, then glance softly back over one shoulder."
+  },
+  "bali_05": {
+    "people": { "count": 2, "presentation": ["masculine", "feminine"] },
+    "scene": { "category": "beach", "landmark": "Bali Sunset Shoreline", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "walking", "secondary": ["hand_in_hand", "barefoot_beach"], "bodyDirection": "three_quarter", "headDirection": "partner", "gazeDirection": "partner" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["romantic", "warm"],
+    "difficulty": "easy",
+    "searchTags": ["bali", "beach", "sunset", "couple", "indonesia", "travel", "walking", "barefoot"],
+    "semanticText": "Walk barefoot hand in hand along the wet reflective shoreline at sunset, glancing warmly toward each other mid-stride."
+  },
+  "bali_06": {
+    "people": { "count": 2, "presentation": ["masculine", "feminine"] },
+    "scene": { "category": "nature", "landmark": "Uluwatu Cliffside", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "sitting", "secondary": ["shoulder_lean", "ocean_view"], "bodyDirection": "back", "headDirection": "partner", "gazeDirection": "off_camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "slightly_low_angle" },
+    "mood": ["romantic", "calm"],
+    "difficulty": "easy",
+    "searchTags": ["bali", "uluwatu", "cliff", "couple", "indonesia", "travel", "sitting"],
+    "semanticText": "Sit side by side on the coastal cliff edge leaning shoulders gently together while looking out over the turquoise ocean waves."
+  }
+}

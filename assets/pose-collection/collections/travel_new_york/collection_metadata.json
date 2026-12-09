@@ -1,0 +1,62 @@
+{
+  "new_york_01": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "street", "landmark": "DUMBO Washington Street", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "standing", "secondary": ["hands_in_pockets", "street_center"], "bodyDirection": "front", "headDirection": "camera", "gazeDirection": "camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "slightly_low_angle" },
+    "mood": ["editorial", "confident"],
+    "difficulty": "easy",
+    "searchTags": ["new_york", "nyc", "dumbo", "manhattan_bridge", "usa", "travel", "standing"],
+    "semanticText": "Stand centered along Washington Street with hands tucked casually in your coat pockets and one foot slightly forward while the Manhattan Bridge frames neatly behind."
+  },
+  "new_york_02": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "street", "landmark": "SoHo Crosswalk", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "walking", "secondary": ["crosswalk_stride", "coffee_cup"], "bodyDirection": "three_quarter", "headDirection": "camera", "gazeDirection": "camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["candid", "editorial"],
+    "difficulty": "easy",
+    "searchTags": ["new_york", "nyc", "soho", "crosswalk", "coffee", "usa", "travel", "walking"],
+    "semanticText": "Stride briskly across the crosswalk holding a takeaway coffee cup in one hand and glancing candidly toward the camera."
+  },
+  "new_york_03": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "bridge", "landmark": "Brooklyn Bridge Walkway", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "leaning", "secondary": ["bridge_cables", "side_gaze"], "bodyDirection": "side", "headDirection": "side", "gazeDirection": "off_camera" },
+    "framing": { "shotType": "three_quarter", "cameraAngle": "eye_level" },
+    "mood": ["candid", "casual"],
+    "difficulty": "easy",
+    "searchTags": ["new_york", "nyc", "brooklyn_bridge", "skyline", "usa", "travel", "leaning"],
+    "semanticText": "Lean lightly against the Brooklyn Bridge steel cables looking softly out toward the Manhattan skyline in warm golden hour light."
+  },
+  "new_york_04": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "park", "landmark": "Central Park Bench", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "sitting", "secondary": ["crossed_legs", "holding_book"], "bodyDirection": "side", "headDirection": "camera", "gazeDirection": "camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["elegant", "calm"],
+    "difficulty": "easy",
+    "searchTags": ["new_york", "nyc", "central_park", "autumn", "bench", "usa", "travel", "sitting"],
+    "semanticText": "Sit sideways on the park bench with legs crossed and a book resting on your lap, turning slightly toward the lens beneath autumn trees."
+  },
+  "new_york_05": {
+    "people": { "count": 2, "presentation": ["masculine", "feminine"] },
+    "scene": { "category": "bridge", "landmark": "Brooklyn Bridge Couple", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "walking", "secondary": ["hand_in_hand", "back_view"], "bodyDirection": "back", "headDirection": "partner", "gazeDirection": "partner" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["romantic", "candid"],
+    "difficulty": "easy",
+    "searchTags": ["new_york", "nyc", "brooklyn_bridge", "couple", "usa", "travel", "walking"],
+    "semanticText": "Walk hand in hand along the wooden Brooklyn Bridge walkway toward the skyline, glancing warmly toward each other mid-step."
+  },
+  "new_york_06": {
+    "people": { "count": 2, "presentation": ["masculine", "feminine"] },
+    "scene": { "category": "street", "landmark": "SoHo Cast-Iron Corner", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "standing", "secondary": ["playful_hug", "tiptoe"], "bodyDirection": "side", "headDirection": "partner", "gazeDirection": "partner" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["playful", "romantic"],
+    "difficulty": "easy",
+    "searchTags": ["new_york", "nyc", "soho", "couple", "hug", "usa", "travel"],
+    "semanticText": "Wrap into a warm street-corner embrace with one partner lifting onto tiptoes and both laughing naturally."
+  }
+}

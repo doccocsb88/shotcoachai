@@ -1,0 +1,62 @@
+{
+  "santorini_01": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "street", "landmark": "Oia Blue Domes", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "leaning", "secondary": ["over_shoulder", "sun_hat"], "bodyDirection": "three_quarter", "headDirection": "camera", "gazeDirection": "camera" },
+    "framing": { "shotType": "three_quarter", "cameraAngle": "eye_level" },
+    "mood": ["elegant", "editorial"],
+    "difficulty": "easy",
+    "searchTags": ["santorini", "oia", "blue_domes", "greece", "travel", "leaning", "sundress", "over_shoulder"],
+    "semanticText": "Lean lightly against the whitewashed terrace wall holding your sun hat brim and glance back over your shoulder so the Oia blue domes frame cleanly behind you."
+  },
+  "santorini_02": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "street", "landmark": "Oia White Steps", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "walking", "secondary": ["skirt_hold", "stairs"], "bodyDirection": "front", "headDirection": "camera", "gazeDirection": "camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "slightly_low_angle" },
+    "mood": ["playful", "candid"],
+    "difficulty": "easy",
+    "searchTags": ["santorini", "oia", "steps", "greece", "travel", "walking", "maxi_dress", "summer"],
+    "semanticText": "Walk slowly down the sunlit whitewashed steps while holding the side hem of your skirt lightly so it catches the Mediterranean breeze."
+  },
+  "santorini_03": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "beach", "landmark": "Santorini Caldera Ledge", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "sitting", "secondary": ["bent_knee", "caldera_view"], "bodyDirection": "side", "headDirection": "side", "gazeDirection": "off_camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["casual", "editorial"],
+    "difficulty": "easy",
+    "searchTags": ["santorini", "caldera", "ledge", "greece", "travel", "sitting", "sea_view"],
+    "semanticText": "Sit sideways along the low white caldera ledge with one knee bent up, resting a forearm relaxed across it while gazing toward the Aegean Sea."
+  },
+  "santorini_04": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "cafe", "landmark": "Oia Cliffside Balcony", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "leaning", "secondary": ["iced_coffee", "balcony_rail"], "bodyDirection": "front", "headDirection": "camera", "gazeDirection": "camera" },
+    "framing": { "shotType": "half_body", "cameraAngle": "eye_level" },
+    "mood": ["casual", "cheerful"],
+    "difficulty": "easy",
+    "searchTags": ["santorini", "oia", "balcony", "coffee", "greece", "travel", "leaning", "cafe"],
+    "semanticText": "Rest both forearms comfortably on the white cliffside balcony rail holding an iced coffee and smile softly toward the lens."
+  },
+  "santorini_05": {
+    "people": { "count": 2, "presentation": ["masculine", "feminine"] },
+    "scene": { "category": "beach", "landmark": "Oia Sunset Terrace", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "standing", "secondary": ["back_embrace", "sunset_gaze"], "bodyDirection": "back", "headDirection": "partner", "gazeDirection": "off_camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["romantic", "warm"],
+    "difficulty": "easy",
+    "searchTags": ["santorini", "oia", "sunset", "couple", "greece", "travel", "embrace", "aegean"],
+    "semanticText": "Stand together facing the glowing sunset sea while one partner wraps arms gently from behind around the other's waist."
+  },
+  "santorini_06": {
+    "people": { "count": 2, "presentation": ["masculine", "feminine"] },
+    "scene": { "category": "street", "landmark": "Santorini Bougainvillea Alley", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "walking", "secondary": ["hand_in_hand", "candid_laugh"], "bodyDirection": "three_quarter", "headDirection": "partner", "gazeDirection": "partner" },
+    "framing": { "shotType": "full_body", "cameraAngle": "slightly_low_angle" },
+    "mood": ["playful", "romantic"],
+    "difficulty": "easy",
+    "searchTags": ["santorini", "bougainvillea", "alley", "couple", "greece", "travel", "walking"],
+    "semanticText": "Walk hand in hand up the whitewashed alleyway beneath pink bougainvillea blooms, turning toward each other mid-stride with natural laughter."
+  }
+}

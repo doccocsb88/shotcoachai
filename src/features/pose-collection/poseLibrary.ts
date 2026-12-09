@@ -85,7 +85,7 @@ export function getPoseCountLabel(count: number): string {
 
 export function searchGlobalPoses(
   searchText: string,
-  kind: 'all' | 'girl' | 'couple' = 'all',
+  kind: 'all' | 'girl' | 'couple' | 'travel' = 'all',
   sceneFilter: string = 'all'
 ): Pose[] {
   const normalizedSearch = searchText.trim();
@@ -96,6 +96,13 @@ export function searchGlobalPoses(
     results = results.filter(pose => pose.subjectCount === 1);
   } else if (kind === 'couple') {
     results = results.filter(pose => pose.subjectCount === 2);
+  } else if (kind === 'travel') {
+    const travelCollectionIds = new Set(
+      getAllCollections()
+        .filter(collection => collection.kind === 'travel')
+        .map(collection => collection.id)
+    );
+    results = results.filter(pose => pose.collectionId != null && travelCollectionIds.has(pose.collectionId));
   }
   const normalizedScene = sceneFilter.trim().toLowerCase();
   if (normalizedScene && normalizedScene !== 'all') {

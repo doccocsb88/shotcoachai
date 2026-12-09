@@ -1,0 +1,62 @@
+{
+  "rome_01": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "street", "landmark": "Roman Colosseum", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "walking", "secondary": ["over_shoulder", "tote_bag"], "bodyDirection": "three_quarter", "headDirection": "camera", "gazeDirection": "camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "slightly_low_angle" },
+    "mood": ["editorial", "candid"],
+    "difficulty": "easy",
+    "searchTags": ["rome", "colosseum", "italy", "travel", "walking", "over_shoulder"],
+    "semanticText": "Walk along the stone walkway with the Colosseum rising behind you and glance back toward the camera mid-stride."
+  },
+  "rome_02": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "street", "landmark": "Trevi Fountain", "environment": "outdoor", "timeOfDay": "daylight" },
+    "pose": { "primary": "standing", "secondary": ["coin_toss", "over_shoulder"], "bodyDirection": "three_quarter", "headDirection": "over_shoulder", "gazeDirection": "camera" },
+    "framing": { "shotType": "three_quarter", "cameraAngle": "eye_level" },
+    "mood": ["playful", "cheerful"],
+    "difficulty": "medium",
+    "searchTags": ["rome", "trevi_fountain", "coin_toss", "italy", "travel", "playful"],
+    "semanticText": "Angle your shoulders three-quarters away from the Trevi Fountain and lift one hand near your opposite shoulder as if tossing a lucky coin."
+  },
+  "rome_03": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "street", "landmark": "Spanish Steps", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "sitting", "secondary": ["gelato", "crossed_ankles"], "bodyDirection": "front", "headDirection": "camera", "gazeDirection": "camera" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["casual", "cheerful"],
+    "difficulty": "easy",
+    "searchTags": ["rome", "spanish_steps", "gelato", "italy", "travel", "sitting"],
+    "semanticText": "Sit relaxed on the marble Spanish Steps with ankles lightly crossed, holding a gelato cone in one hand while smiling toward the camera."
+  },
+  "rome_04": {
+    "people": { "count": 1, "presentation": ["feminine"] },
+    "scene": { "category": "street", "landmark": "Trastevere Alley", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "leaning", "secondary": ["vespa", "tucked_foot"], "bodyDirection": "three_quarter", "headDirection": "camera", "gazeDirection": "camera" },
+    "framing": { "shotType": "three_quarter", "cameraAngle": "eye_level" },
+    "mood": ["casual", "editorial"],
+    "difficulty": "easy",
+    "searchTags": ["rome", "trastevere", "vespa", "scooter", "italy", "travel", "leaning"],
+    "semanticText": "Lean lightly against the warm stone wall beside a vintage scooter with one foot resting back against the wall and chin slightly turned toward camera."
+  },
+  "rome_05": {
+    "people": { "count": 2, "presentation": ["masculine", "feminine"] },
+    "scene": { "category": "bridge", "landmark": "Ponte Sant'Angelo", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "walking", "secondary": ["arm_in_arm", "partner_laugh"], "bodyDirection": "front", "headDirection": "partner", "gazeDirection": "partner" },
+    "framing": { "shotType": "full_body", "cameraAngle": "eye_level" },
+    "mood": ["romantic", "candid"],
+    "difficulty": "easy",
+    "searchTags": ["rome", "ponte_sant_angelo", "bridge", "couple", "italy", "travel", "walking"],
+    "semanticText": "Walk arm in arm across the stone bridge with St. Peter's dome in the background, turning toward each other mid-laugh."
+  },
+  "rome_06": {
+    "people": { "count": 2, "presentation": ["masculine", "feminine"] },
+    "scene": { "category": "street", "landmark": "Colosseum Overlook", "environment": "outdoor", "timeOfDay": "golden_hour" },
+    "pose": { "primary": "standing", "secondary": ["forehead_touch", "clasped_hands"], "bodyDirection": "side", "headDirection": "partner", "gazeDirection": "partner" },
+    "framing": { "shotType": "full_body", "cameraAngle": "slightly_low_angle" },
+    "mood": ["romantic", "warm"],
+    "difficulty": "easy",
+    "searchTags": ["rome", "colosseum", "couple", "italy", "travel", "embrace", "sunset"],
+    "semanticText": "Stand close in warm side profile facing each other with foreheads gently touching and hands clasped between you as golden sunset light catches the Colosseum."
+  }
+}
