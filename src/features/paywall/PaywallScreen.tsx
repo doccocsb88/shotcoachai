@@ -134,9 +134,17 @@ export function PaywallScreen({
   const isLargeScreen = Platform.OS === 'ios' ? width >= 768 : width >= 600;
   const horizontalPad = width >= 768 ? 140 : width >= 600 ? 64 : 16;
   const heroInnerWidth = Math.max(240, width - horizontalPad * 2 - 24);
+  const usableHeight = Math.max(0, height - topInset - insets.bottom);
+  const isCompact = !isLargeScreen && usableHeight < 720;
+  const nonHeroBudget = isCompact ? 448 : 532;
   const heroHeight = isLargeScreen
     ? 320
-    : Math.round(Math.min(Math.max(height * 0.31, 240), 288));
+    : Math.round(
+        Math.min(
+          Math.max(usableHeight - nonHeroBudget, isCompact ? 136 : 184),
+          isCompact ? 232 : 288
+        )
+      );
 
   const impressionTrackedRef = useRef(false);
   const heroScrollRef = useRef<ScrollView | null>(null);
@@ -420,9 +428,10 @@ export function PaywallScreen({
       <View
         style={[
           styles.topBar,
+          isCompact && styles.topBarCompact,
           {
             paddingHorizontal: horizontalPad,
-            paddingTop: topInset + 6
+            paddingTop: topInset + (isCompact ? 2 : 6)
           }
         ]}
       >
@@ -482,6 +491,7 @@ export function PaywallScreen({
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
+          isCompact && styles.scrollContentCompact,
           {
             paddingBottom: Math.max(insets.bottom, spacing.lg),
             paddingHorizontal: horizontalPad
@@ -557,19 +567,31 @@ export function PaywallScreen({
                     pointerEvents="none"
                     style={StyleSheet.absoluteFill}
                   />
-                  <View style={styles.heroTagPill}>
+                  <View style={[styles.heroTagPill, isCompact && styles.heroTagPillCompact]}>
                     <Text style={styles.heroTagText}>{slide.tag}</Text>
                   </View>
-                  <View pointerEvents="none" style={styles.heroCaption}>
-                    <Text style={styles.heroHeadline}>{slide.title}</Text>
-                    <Text style={styles.heroSub}>{slide.subtitle}</Text>
+                  <View
+                    pointerEvents="none"
+                    style={[styles.heroCaption, isCompact && styles.heroCaptionCompact]}
+                  >
+                    <Text
+                      style={[styles.heroHeadline, isCompact && styles.heroHeadlineCompact]}
+                    >
+                      {slide.title}
+                    </Text>
+                    <Text style={[styles.heroSub, isCompact && styles.heroSubCompact]}>
+                      {slide.subtitle}
+                    </Text>
                   </View>
                 </View>
               ))}
             </ScrollView>
 
             {/* Top-Right Slide Counter */}
-            <View pointerEvents="none" style={styles.heroCounterPill}>
+            <View
+              pointerEvents="none"
+              style={[styles.heroCounterPill, isCompact && styles.heroCounterPillCompact]}
+            >
               <Text style={styles.heroTagText}>
                 {`0${heroSlideIndex + 1} / 0${PAYWALL_HERO_SLIDES.length}`}
               </Text>
@@ -612,6 +634,7 @@ export function PaywallScreen({
         <View
           style={[
             styles.benefitsCard,
+            isCompact && styles.benefitsCardCompact,
             {
               backgroundColor: tokens.card,
               borderColor: tokens.cardBorder
@@ -621,16 +644,30 @@ export function PaywallScreen({
         >
           {proBenefits.map(benefit => (
             <View key={benefit} style={styles.benefitRow}>
-              <View style={[styles.benefitIconWrap, { backgroundColor: tokens.accentSoft }]}>
-                <Check size={11} color={tokens.accent} weight="bold" />
+              <View
+                style={[
+                  styles.benefitIconWrap,
+                  isCompact && styles.benefitIconWrapCompact,
+                  { backgroundColor: tokens.accentSoft }
+                ]}
+              >
+                <Check size={isCompact ? 10 : 11} color={tokens.accent} weight="bold" />
               </View>
-              <Text style={[styles.benefitText, { color: tokens.text }]}>{benefit}</Text>
+              <Text
+                style={[
+                  styles.benefitText,
+                  isCompact && styles.benefitTextCompact,
+                  { color: tokens.text }
+                ]}
+              >
+                {benefit}
+              </Text>
             </View>
           ))}
         </View>
 
         {/* 3 Plan Cards */}
-        <View style={styles.planList}>
+        <View style={[styles.planList, isCompact && styles.planListCompact]}>
           {!productsLoaded ? (
             <View
               style={[
@@ -688,6 +725,7 @@ export function PaywallScreen({
                   }}
                   style={({ pressed }) => [
                     styles.planCard,
+                    isCompact && styles.planCardCompact,
                     selected
                       ? {
                           backgroundColor: tokens.accentSoft,
@@ -706,7 +744,11 @@ export function PaywallScreen({
                     <View style={styles.planTitleRow}>
                       <Text
                         numberOfLines={1}
-                        style={[styles.planTitle, { color: tokens.text }]}
+                        style={[
+                          styles.planTitle,
+                          isCompact && styles.planTitleCompact,
+                          { color: tokens.text }
+                        ]}
                       >
                         {formatPlanTitle(plan.product.displayName)}
                       </Text>
@@ -730,13 +772,23 @@ export function PaywallScreen({
                     </View>
                     <Text
                       numberOfLines={2}
-                      style={[styles.planSubtitle, { color: tokens.muted }]}
+                      style={[
+                        styles.planSubtitle,
+                        isCompact && styles.planSubtitleCompact,
+                        { color: tokens.muted }
+                      ]}
                     >
                       {plan.description}
                     </Text>
                   </View>
 
-                  <Text style={[styles.planPrice, { color: tokens.text }]}>
+                  <Text
+                    style={[
+                      styles.planPrice,
+                      isCompact && styles.planPriceCompact,
+                      { color: tokens.text }
+                    ]}
+                  >
                     {plan.product.displayPrice}
                   </Text>
                 </Pressable>
@@ -746,9 +798,10 @@ export function PaywallScreen({
         </View>
 
         {/* Primary Island CTA + Soft Free Option */}
-        <View style={styles.ctaGroup}>
+        <View style={[styles.ctaGroup, isCompact && styles.ctaGroupCompact]}>
           <IslandButton
             title={ctaTitle}
+            compact={isCompact}
             disabled={processing || !selectedPlan}
             loading={processing && !restoring}
             onPress={() => {
@@ -765,9 +818,19 @@ export function PaywallScreen({
               onPress={() => {
                 onBack('continue_free');
               }}
-              style={({ pressed }) => [styles.freeDismissBtn, pressed && styles.pressed]}
+              style={({ pressed }) => [
+                styles.freeDismissBtn,
+                isCompact && styles.freeDismissBtnCompact,
+                pressed && styles.pressed
+              ]}
             >
-              <Text style={[styles.freeDismissText, { color: tokens.muted }]}>
+              <Text
+                style={[
+                  styles.freeDismissText,
+                  isCompact && styles.freeDismissTextCompact,
+                  { color: tokens.muted }
+                ]}
+              >
                 {`Continue with ${PRODUCTION_FREE_CAPTURE_LIMIT} Free AI Scans`}
               </Text>
             </Pressable>
@@ -784,9 +847,21 @@ export function PaywallScreen({
                 documentKey: 'termsOfUse'
               })
             }
-            style={({ pressed }) => [styles.linkHit, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.linkHit,
+              isCompact && styles.linkHitCompact,
+              pressed && styles.pressed
+            ]}
           >
-            <Text style={[styles.linkText, { color: tokens.muted }]}>Terms of Use</Text>
+            <Text
+              style={[
+                styles.linkText,
+                isCompact && styles.linkTextCompact,
+                { color: tokens.muted }
+              ]}
+            >
+              Terms of Use
+            </Text>
           </Pressable>
           <Text style={[styles.linkDot, { color: tokens.muted }]}>·</Text>
           <Pressable
@@ -797,18 +872,42 @@ export function PaywallScreen({
                 documentKey: 'privacyPolicy'
               })
             }
-            style={({ pressed }) => [styles.linkHit, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.linkHit,
+              isCompact && styles.linkHitCompact,
+              pressed && styles.pressed
+            ]}
           >
-            <Text style={[styles.linkText, { color: tokens.muted }]}>Privacy Policy</Text>
+            <Text
+              style={[
+                styles.linkText,
+                isCompact && styles.linkTextCompact,
+                { color: tokens.muted }
+              ]}
+            >
+              Privacy Policy
+            </Text>
           </Pressable>
           <Text style={[styles.linkDot, { color: tokens.muted }]}>·</Text>
           <Pressable
             accessibilityRole="button"
             disabled={processing}
             onPress={handleRestore}
-            style={({ pressed }) => [styles.linkHit, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.linkHit,
+              isCompact && styles.linkHitCompact,
+              pressed && styles.pressed
+            ]}
           >
-            <Text style={[styles.linkText, { color: tokens.muted }]}>Restore</Text>
+            <Text
+              style={[
+                styles.linkText,
+                isCompact && styles.linkTextCompact,
+                { color: tokens.muted }
+              ]}
+            >
+              Restore
+            </Text>
           </Pressable>
         </View>
 
@@ -876,6 +975,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingBottom: 8
   },
+  topBarCompact: {
+    paddingBottom: 5
+  },
   topLeftGroup: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -913,6 +1015,10 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingTop: 2
   },
+  scrollContentCompact: {
+    gap: 7,
+    paddingTop: 0
+  },
   heroBezelCore: {
     padding: 6
   },
@@ -944,6 +1050,11 @@ const styles = StyleSheet.create({
     top: 10,
     zIndex: 5
   },
+  heroTagPillCompact: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    top: 8
+  },
   heroCounterPill: {
     backgroundColor: 'rgba(15,23,42,0.78)',
     borderColor: 'rgba(255,255,255,0.20)',
@@ -955,6 +1066,11 @@ const styles = StyleSheet.create({
     right: 10,
     top: 10,
     zIndex: 6
+  },
+  heroCounterPillCompact: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    top: 8
   },
   heroTagText: {
     color: '#FFFFFF',
@@ -971,6 +1087,9 @@ const styles = StyleSheet.create({
     right: 12,
     zIndex: 4
   },
+  heroCaptionCompact: {
+    bottom: 19
+  },
   heroHeadline: {
     color: '#FFFFFF',
     fontSize: 16,
@@ -978,11 +1097,20 @@ const styles = StyleSheet.create({
     letterSpacing: -0.35,
     lineHeight: 20
   },
+  heroHeadlineCompact: {
+    fontSize: 15,
+    lineHeight: 18
+  },
   heroSub: {
     color: 'rgba(255,255,255,0.88)',
     fontSize: 12,
     lineHeight: 16,
     marginTop: 2
+  },
+  heroSubCompact: {
+    fontSize: 11.5,
+    lineHeight: 15,
+    marginTop: 1
   },
   heroProgressRow: {
     bottom: 6,
@@ -1017,6 +1145,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 10
   },
+  benefitsCardCompact: {
+    gap: 4,
+    paddingVertical: 7
+  },
   benefitRow: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -1029,14 +1161,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: 18
   },
+  benefitIconWrapCompact: {
+    height: 16,
+    width: 16
+  },
   benefitText: {
     flex: 1,
     fontSize: 12.5,
     fontWeight: '600',
     lineHeight: 17
   },
+  benefitTextCompact: {
+    fontSize: 12,
+    lineHeight: 16
+  },
   planList: {
     gap: 6
+  },
+  planListCompact: {
+    gap: 5
   },
   planCard: {
     alignItems: 'center',
@@ -1048,6 +1191,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 13,
     paddingVertical: 10
+  },
+  planCardCompact: {
+    paddingVertical: 7
   },
   disabledCard: {
     opacity: 0.55
@@ -1066,6 +1212,10 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '800'
   },
+  planTitleCompact: {
+    fontSize: 12.5,
+    lineHeight: 16
+  },
   popularBadge: {
     borderRadius: 999,
     paddingHorizontal: 7,
@@ -1080,24 +1230,42 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginTop: 2
   },
+  planSubtitleCompact: {
+    fontSize: 10.5,
+    lineHeight: 14,
+    marginTop: 1
+  },
   planPrice: {
     fontFamily: monoFont,
     fontSize: 12.5,
     fontVariant: ['tabular-nums'],
     fontWeight: '800'
   },
+  planPriceCompact: {
+    fontSize: 12
+  },
   ctaGroup: {
     gap: 6,
     marginTop: 2
+  },
+  ctaGroupCompact: {
+    gap: 4,
+    marginTop: 0
   },
   freeDismissBtn: {
     alignItems: 'center',
     paddingVertical: 5
   },
+  freeDismissBtnCompact: {
+    paddingVertical: 3
+  },
   freeDismissText: {
     fontSize: 12,
     fontWeight: '700',
     textDecorationLine: 'underline'
+  },
+  freeDismissTextCompact: {
+    fontSize: 11.5
   },
   statusCard: {
     borderCurve: 'continuous',
@@ -1124,9 +1292,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
     paddingVertical: 3
   },
+  linkHitCompact: {
+    paddingVertical: 2
+  },
   linkText: {
     fontSize: 11.5,
     fontWeight: '600'
+  },
+  linkTextCompact: {
+    fontSize: 11
   },
   linkDot: {
     fontSize: 12,
