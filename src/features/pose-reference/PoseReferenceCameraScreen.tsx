@@ -1,0 +1,863 @@
+import { CameraType, CameraView, useCameraPermissions } from 'expo-camera';
+import { LinearGradient } from 'expo-linear-gradient';
+import { StatusBar } from 'expo-status-bar';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Linking,
+  Pressable,
+  StyleSheet,
+  Text,
+  View
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import {
+  CameraRotate,
+  CameraSlash,
+  Lightning,
+  LightningSlash,
+  Sparkle,
+  X
+} from 'phosphor-react-native';
+
+import { Screen } from '../../components/common/Screen';
+import { useNavBarTopInset } from '../../constants/layout';
+import { monoFont, radius } from '../../constants/theme';
+import { useV3Theme } from '../../core/store/studioThemeStore';
+import { analyzePoseSceneWithBackend } from '../../services/api/shotCoachBackendService';
+import { toGuideImageMessage } from '../../services/errors/appError';
+import {
+  getAiProcessingConsent,
+  setAiProcessingConsent
+} from '../../services/storage/aiProcessingConsentStorage';
+import { TrackingManager } from '../../services/tracking/TrackingManager';
+import { getFreePoseMatchLimit } from '../../services/user/usageLimits';
+import { UserAccessState, UserManager } from '../../services/user/UserManager';
+import { logCameraLifecycle, logCameraLifecycleError } from '../camera/cameraLifecycleLog';
+import { triggerControlHaptic, triggerShutterHaptic } from '../camera/cameraHaptics';
+import { useCameraAppLifecycle } from '../camera/useCameraAppLifecycle';
+import { useCameraReadyWatchdog } from '../camera/useCameraReadyWatchdog';
+import { getAllPoses } from '../pose-collection/poseCollectionCatalog';
+import { matchPosesForScene } from './poseReferenceMatcher';
+import { PoseReferenceSession, PoseSubjectOverride } from './poseSceneTypes';
+
+const CAMERA_SENSOR_BG = '#06080C';
+
+const SUBJECT_OPTIONS: Array<{ id: PoseSubjectOverride; label: string }> = [
+  { id: 'auto', label: 'Auto' },
+  { id: 1, label: 'Solo (1)' },
+  { id: 2, label: 'Couple (2)' }
+];
+
+interface Props {
+  onBack: () => void;
+  onAnalysisComplete: (session: PoseReferenceSession) => void;
+  onOpenPaywall: () => void;
+}
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof Error && (error.name === 'AbortError' || /aborted/i.test(error.message));
+}
+
+export function PoseReferenceCameraScreen({
+  onBack,
+  onAnalysisComplete,
+  onOpenPaywall
+}: Props) {
+  const cameraRef = useRef<CameraView>(null);
+  const topInset = useNavBarTopInset();
+  const insets = useSafeAreaInsets();
+  const { tokens, prefGrid, prefHaptic } = useV3Theme();
+
+  const [cameraPermission, requestCameraPermission, getCameraPermission] = useCameraPermissions();
+  const { isCameraRuntimeActive, cameraSessionKey, bumpCameraSession } = useCameraAppLifecycle({
+    scope: 'pose',
+    intentType: 'pose_reference'
+  });
+
+  const [cameraFacing, setCameraFacing] = useState<CameraType>('back');
+  const [flashMode, setFlashMode] = useState<'off' | 'on'>('off');
+  const [subjectOverride, setSubjectOverride] = useState<PoseSubjectOverride>('auto');
+  const [isCapturing, setIsCapturing] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
+
+  const mountErrorRetryCountRef = useRef(0);
+  const analyzeAbortRef = useRef<AbortController | null>(null);
+  const isMountedRef = useRef(true);
+  const cameraPreviewEnabled = Boolean(cameraPermission?.granted && isCameraRuntimeActive);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    const unsubscribe = UserManager.subscribe(setAccessState);
+    void UserManager.refresh();
+    return () => {
+      isMountedRef.current = false;
+      analyzeAbortRef.current?.abort();
+      analyzeAbortRef.current = null;
+      unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    void (async () => {
+      const current = await getCameraPermission();
+      if (!current.granted && current.canAskAgain) {
+        await requestCameraPermission();
+      }
+    })();
+  }, [getCameraPermission, requestCameraPermission]);
+
+  const retryCameraSession = useCallback(
+    (reason: string) => {
+      if (mountErrorRetryCountRef.current >= 1) {
+        logCameraLifecycle('pose', 'session-retry-skipped', {
+          reason,
+          cameraSessionKey,
+          intentType: 'pose_reference'
+        });
+        return;
+      }
+      mountErrorRetryCountRef.current += 1;
+      bumpCameraSession(reason);
+    },
+    [bumpCameraSession, cameraSessionKey]
+  );
+
+  const { markCameraReady } = useCameraReadyWatchdog({
+    scope: 'pose',
+    enabled: cameraPreviewEnabled,
+    cameraSessionKey,
+    intentType: 'pose_reference',
+    onTimeout: () => retryCameraSession('ready-timeout')
+  });
+
+  const openCameraSettings = async () => {
+    const latest = await getCameraPermission();
+    if (!latest.granted && latest.canAskAgain) {
+      const requested = await requestCameraPermission();
+      if (requested.granted) return;
+    }
+    void Linking.openSettings();
+  };
+
+  const analyzeCapturedScene = useCallback(
+    async (photoUri: string, hintOverride: PoseSubjectOverride) => {
+      analyzeAbortRef.current?.abort();
+      const abortController = new AbortController();
+      analyzeAbortRef.current = abortController;
+
+      setIsAnalyzing(true);
+      const startedAt = Date.now();
+
+      try {
+        const analysis = await analyzePoseSceneWithBackend({
+          imageUri: photoUri,
+          mimeType: 'image/jpeg',
+          subjectCountHint: hintOverride === 'auto' ? undefined : hintOverride,
+          signal: abortController.signal
+        });
+
+        if (!isMountedRef.current || abortController.signal.aborted) {
+          return;
+        }
+
+        await UserManager.trackPoseMatchUsed();
+        const evaluation = matchPosesForScene(analysis, getAllPoses(), {
+          subjectOverride: hintOverride
+        });
+
+        void TrackingManager.studio.poseReferenceMatchSuccess(
+          evaluation.items.length,
+          Date.now() - startedAt,
+          analysis.subjectCount
+        );
+
+        setIsAnalyzing(false);
+        onAnalysisComplete({
+          capturedPhotoUri: photoUri,
+          analysis,
+          initialSubjectOverride: hintOverride
+        });
+      } catch (error) {
+        if (!isMountedRef.current || abortController.signal.aborted || isAbortError(error)) {
+          return;
+        }
+
+        setIsAnalyzing(false);
+        void TrackingManager.studio.poseReferenceMatchFail(error, Date.now() - startedAt);
+        Alert.alert('Scene Analysis Failed', toGuideImageMessage(error), [
+          { text: 'Dismiss', style: 'cancel' },
+          {
+            text: 'Retry',
+            onPress: () => {
+              void analyzeCapturedScene(photoUri, hintOverride);
+            }
+          }
+        ]);
+      }
+    },
+    [onAnalysisComplete]
+  );
+
+  const performCapture = useCallback(async () => {
+    if (!cameraRef.current || isCapturing || isAnalyzing) {
+      return;
+    }
+
+    setIsCapturing(true);
+    triggerShutterHaptic(prefHaptic);
+
+    try {
+      const photo = await cameraRef.current.takePictureAsync({
+        quality: 0.85,
+        skipProcessing: false
+      });
+
+      if (!isMountedRef.current) {
+        return;
+      }
+
+      if (!photo?.uri) {
+        void TrackingManager.studio.photoRejected('capture_failed', 'pose_reference');
+        Alert.alert('Capture failed', 'Could not capture scene photo. Please try again.');
+        return;
+      }
+
+      void TrackingManager.studio.photoAcquired('camera', {
+        flowType: 'pose_reference',
+        facing: cameraFacing
+      });
+
+      setIsCapturing(false);
+      await analyzeCapturedScene(photo.uri, subjectOverride);
+    } catch (error) {
+      logCameraLifecycleError('pose', 'reference-capture-failed', {
+        message: error instanceof Error ? error.message : String(error)
+      });
+      void TrackingManager.studio.photoRejected('capture_failed', 'pose_reference');
+      Alert.alert('Capture failed', 'Could not capture scene photo. Please try again.');
+    } finally {
+      if (isMountedRef.current) {
+        setIsCapturing(false);
+      }
+    }
+  }, [
+    analyzeCapturedScene,
+    cameraFacing,
+    isAnalyzing,
+    isCapturing,
+    prefHaptic,
+    subjectOverride
+  ]);
+
+  const handleCapturePress = useCallback(async () => {
+    if (isCapturing || isAnalyzing) {
+      return;
+    }
+
+    await UserManager.ensureReady();
+    if (!UserManager.canStartPoseMatch()) {
+      const limit = getFreePoseMatchLimit();
+      void TrackingManager.gate.hit(
+        'pose_match_limit',
+        'pose_reference_camera',
+        undefined,
+        UserManager.getState().freePoseMatchCount
+      );
+      Alert.alert(
+        'Unlock unlimited AI Pose Match',
+        `Free users get up to ${limit} AI scene scans. Upgrade to ShotCoach PRO for unlimited smart pose matching.`,
+        [
+          {
+            text: 'Not now',
+            style: 'cancel',
+            onPress: () => {
+              void TrackingManager.gate.action('pose_match_limit', 'dismiss');
+            }
+          },
+          {
+            text: 'Upgrade',
+            onPress: () => {
+              void TrackingManager.gate.action('pose_match_limit', 'upgrade');
+              onOpenPaywall();
+            }
+          }
+        ]
+      );
+      return;
+    }
+
+    const hasConsent = await getAiProcessingConsent();
+    if (!hasConsent) {
+      void TrackingManager.studio.consentPrompt('pose_reference');
+      Alert.alert(
+        'AI Processing Notice',
+        'To recommend matching poses, your captured scene photo will be securely sent to our AI service for analysis.',
+        [
+          {
+            text: 'Cancel',
+            style: 'cancel',
+            onPress: () => {
+              void TrackingManager.studio.consentDecision('pose_reference', 'declined');
+            }
+          },
+          {
+            text: 'Continue',
+            onPress: () => {
+              void TrackingManager.studio.consentDecision('pose_reference', 'accepted');
+              void setAiProcessingConsent().then(() => performCapture());
+            }
+          }
+        ]
+      );
+      return;
+    }
+
+    await performCapture();
+  }, [isAnalyzing, isCapturing, onOpenPaywall, performCapture]);
+
+  const handleCancelAnalyzing = () => {
+    analyzeAbortRef.current?.abort();
+    analyzeAbortRef.current = null;
+    setIsAnalyzing(false);
+  };
+
+  const remainingScans = UserManager.remainingFreePoseMatches();
+  const bottomPadding = Math.max(insets.bottom, 18);
+  const gridBottomInset = bottomPadding + 166;
+
+  return (
+    <Screen scroll={false} darkSurface>
+      <StatusBar style="light" />
+      <View style={styles.root}>
+        {/* Camera Feed */}
+        <View style={styles.previewLayer}>
+          {!cameraPermission?.granted ? (
+            <View style={styles.permissionWrap}>
+              <View style={styles.permissionCard}>
+                <View
+                  style={[
+                    styles.permissionIcon,
+                    { backgroundColor: tokens.accentSoft, borderColor: tokens.accentBorder }
+                  ]}
+                >
+                  <CameraSlash size={28} color={tokens.accent} weight="bold" />
+                </View>
+                <Text style={styles.permissionTitle}>Camera Permission Required</Text>
+                <Text style={styles.permissionSubtitle}>
+                  Allow camera access to scan your scene and match the best pose guides.
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    void openCameraSettings();
+                  }}
+                  style={({ pressed }) => [
+                    styles.permissionButton,
+                    { backgroundColor: tokens.accent },
+                    pressed && styles.pressed
+                  ]}
+                >
+                  <Text style={[styles.permissionButtonText, { color: tokens.onAccent }]}>
+                    Open Settings
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+          ) : !isCameraRuntimeActive ? (
+            <View style={styles.cameraFallback}>
+              <Text style={styles.cameraFallbackText}>Resuming optical sensor…</Text>
+            </View>
+          ) : (
+            <CameraView
+              key={cameraSessionKey}
+              ref={cameraRef}
+              active={isCameraRuntimeActive}
+              facing={cameraFacing}
+              flash={flashMode}
+              style={StyleSheet.absoluteFill}
+              mode="picture"
+              onCameraReady={() => {
+                mountErrorRetryCountRef.current = 0;
+                markCameraReady({ facing: cameraFacing, flashMode });
+              }}
+              onMountError={() => {
+                retryCameraSession('mount-error');
+              }}
+            />
+          )}
+
+          <LinearGradient
+            colors={['rgba(6,8,12,0.68)', 'transparent', 'rgba(6,8,12,0.90)']}
+            locations={[0, 0.45, 1]}
+            pointerEvents="none"
+            style={StyleSheet.absoluteFill}
+          />
+
+          {/* Framing Box + Corner Reticles */}
+          {prefGrid ? (
+            <View
+              pointerEvents="none"
+              style={[
+                styles.gridBox,
+                {
+                  top: topInset + 92,
+                  bottom: gridBottomInset
+                }
+              ]}
+            >
+              <View style={[styles.cornerMark, styles.cornerTL, { borderColor: tokens.accent }]} />
+              <View style={[styles.cornerMark, styles.cornerTR, { borderColor: tokens.accent }]} />
+              <View style={[styles.cornerMark, styles.cornerBL, { borderColor: tokens.accent }]} />
+              <View style={[styles.cornerMark, styles.cornerBR, { borderColor: tokens.accent }]} />
+            </View>
+          ) : null}
+
+          {/* Analyzing Overlay */}
+          {isAnalyzing ? (
+            <View style={styles.analyzingOverlay}>
+              <View style={styles.analyzingCard}>
+                <ActivityIndicator size="large" color={tokens.accent} />
+                <Text style={styles.analyzingTitle}>Analyzing Scene…</Text>
+                <Text style={styles.analyzingSubtitle}>
+                  Detecting location, lighting &amp; posture to match our pose guides.
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={handleCancelAnalyzing}
+                  style={({ pressed }) => [styles.cancelBtn, pressed && styles.pressed]}
+                >
+                  <Text style={styles.cancelBtnText}>Cancel</Text>
+                </Pressable>
+              </View>
+            </View>
+          ) : null}
+        </View>
+
+        {/* Top Bar */}
+        <View style={[styles.topControlsWrap, { paddingTop: topInset + 4 }]}>
+          <View style={styles.topRow}>
+            <Pressable
+              accessibilityLabel="Close Reference Camera"
+              accessibilityRole="button"
+              onPress={onBack}
+              style={({ pressed }) => [styles.glassCircleBtn, pressed && styles.pressed]}
+            >
+              <X size={20} color="#FFFFFF" weight="bold" />
+            </Pressable>
+
+            <View style={styles.modeBadgePill}>
+              <Sparkle size={14} color={tokens.accent} weight="fill" />
+              <Text style={styles.modeBadgeText}>AI POSE MATCH</Text>
+            </View>
+
+            <View style={styles.topRightActions}>
+              <Pressable
+                accessibilityLabel={flashMode === 'on' ? 'Turn flash off' : 'Turn flash on'}
+                accessibilityRole="button"
+                disabled={isCapturing || isAnalyzing}
+                onPress={() => {
+                  triggerControlHaptic(prefHaptic);
+                  setFlashMode(current => (current === 'off' ? 'on' : 'off'));
+                }}
+                style={({ pressed }) => [
+                  styles.smallGlassCircleBtn,
+                  flashMode === 'on' && {
+                    backgroundColor: tokens.accent,
+                    borderColor: tokens.accent
+                  },
+                  pressed && styles.pressed
+                ]}
+              >
+                {flashMode === 'on' ? (
+                  <Lightning size={16} color={tokens.onAccent} weight="fill" />
+                ) : (
+                  <LightningSlash size={16} color="#FFFFFF" weight="bold" />
+                )}
+              </Pressable>
+
+              <Pressable
+                accessibilityLabel="Flip camera"
+                accessibilityRole="button"
+                disabled={isCapturing || isAnalyzing}
+                onPress={() => {
+                  triggerControlHaptic(prefHaptic);
+                  setCameraFacing(current => (current === 'back' ? 'front' : 'back'));
+                }}
+                style={({ pressed }) => [styles.smallGlassCircleBtn, pressed && styles.pressed]}
+              >
+                <CameraRotate size={16} color="#FFFFFF" weight="bold" />
+              </Pressable>
+            </View>
+          </View>
+
+          <View style={styles.hintRow}>
+            <View style={styles.hintPill}>
+              <Text style={styles.hintText} numberOfLines={1}>
+                {accessState.isPremium
+                  ? 'Snap your scene or subject to match poses'
+                  : `Snap scene to match · ${remainingScans} free scan${remainingScans === 1 ? '' : 's'} left`}
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.spacer} pointerEvents="none" />
+
+        {/* Bottom Deck (Camera-Only Shutter + Subject Count Selector) */}
+        <LinearGradient
+          colors={['transparent', 'rgba(6,8,12,0.88)', CAMERA_SENSOR_BG]}
+          locations={[0, 0.35, 1]}
+          style={[styles.bottomDeck, { paddingBottom: bottomPadding }]}
+        >
+          <View style={styles.subjectRow} accessibilityRole="tablist">
+            {SUBJECT_OPTIONS.map(option => {
+              const selected = option.id === subjectOverride;
+              return (
+                <Pressable
+                  key={String(option.id)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected }}
+                  disabled={isCapturing || isAnalyzing}
+                  onPress={() => {
+                    if (option.id !== subjectOverride) {
+                      triggerControlHaptic(prefHaptic);
+                      setSubjectOverride(option.id);
+                    }
+                  }}
+                  style={({ pressed }) => [
+                    styles.subjectPill,
+                    selected && {
+                      backgroundColor: tokens.accent,
+                      borderColor: tokens.accent
+                    },
+                    pressed && styles.pressed
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.subjectPillText,
+                      { color: selected ? tokens.onAccent : 'rgba(255,255,255,0.82)' }
+                    ]}
+                  >
+                    {option.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <View style={styles.shutterBar}>
+            <Pressable
+              accessibilityLabel="Capture scene for AI pose matching"
+              accessibilityRole="button"
+              disabled={!cameraPermission?.granted || isCapturing || isAnalyzing}
+              onPress={() => {
+                void handleCapturePress();
+              }}
+              style={({ pressed }) => [
+                styles.shutterOuter,
+                { borderColor: tokens.accent },
+                (pressed || isCapturing || isAnalyzing || !cameraPermission?.granted) &&
+                  styles.shutterPressed
+              ]}
+            >
+              <View style={styles.shutterInnerWhite}>
+                <View style={[styles.shutterCenterDot, { backgroundColor: tokens.accent }]} />
+              </View>
+            </Pressable>
+          </View>
+        </LinearGradient>
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    backgroundColor: CAMERA_SENSOR_BG,
+    flex: 1
+  },
+  previewLayer: {
+    ...StyleSheet.absoluteFillObject
+  },
+  cameraFallback: {
+    alignItems: 'center',
+    backgroundColor: CAMERA_SENSOR_BG,
+    flex: 1,
+    justifyContent: 'center'
+  },
+  cameraFallbackText: {
+    color: 'rgba(255,255,255,0.72)',
+    fontSize: 13,
+    fontWeight: '600'
+  },
+  permissionWrap: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 28
+  },
+  permissionCard: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(15, 23, 42, 0.85)',
+    borderColor: 'rgba(255,255,255,0.14)',
+    borderCurve: 'continuous',
+    borderRadius: 24,
+    borderWidth: 1,
+    maxWidth: 320,
+    padding: 24
+  },
+  permissionIcon: {
+    alignItems: 'center',
+    borderRadius: 18,
+    borderWidth: 1,
+    height: 56,
+    justifyContent: 'center',
+    marginBottom: 14,
+    width: 56
+  },
+  permissionTitle: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '800',
+    marginBottom: 8,
+    textAlign: 'center'
+  },
+  permissionSubtitle: {
+    color: 'rgba(255,255,255,0.72)',
+    fontSize: 13,
+    lineHeight: 19,
+    marginBottom: 18,
+    textAlign: 'center'
+  },
+  permissionButton: {
+    borderRadius: radius.pill,
+    paddingHorizontal: 20,
+    paddingVertical: 11
+  },
+  permissionButtonText: {
+    fontSize: 13.5,
+    fontWeight: '800'
+  },
+  gridBox: {
+    borderColor: 'rgba(255,255,255,0.14)',
+    borderCurve: 'continuous',
+    borderRadius: 20,
+    borderWidth: 1,
+    left: 16,
+    position: 'absolute',
+    right: 16
+  },
+  cornerMark: {
+    height: 18,
+    position: 'absolute',
+    width: 18
+  },
+  cornerTL: {
+    borderLeftWidth: 2,
+    borderTopLeftRadius: 6,
+    borderTopWidth: 2,
+    left: 10,
+    top: 10
+  },
+  cornerTR: {
+    borderRightWidth: 2,
+    borderTopRightRadius: 6,
+    borderTopWidth: 2,
+    right: 10,
+    top: 10
+  },
+  cornerBL: {
+    borderBottomLeftRadius: 6,
+    borderBottomWidth: 2,
+    borderLeftWidth: 2,
+    bottom: 10,
+    left: 10
+  },
+  cornerBR: {
+    borderBottomRightRadius: 6,
+    borderBottomWidth: 2,
+    borderRightWidth: 2,
+    bottom: 10,
+    right: 10
+  },
+  analyzingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    backgroundColor: 'rgba(6, 8, 12, 0.78)',
+    justifyContent: 'center',
+    paddingHorizontal: 28,
+    zIndex: 30
+  },
+  analyzingCard: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(15, 23, 42, 0.94)',
+    borderColor: 'rgba(255,255,255,0.18)',
+    borderCurve: 'continuous',
+    borderRadius: 24,
+    borderWidth: 1,
+    gap: 10,
+    maxWidth: 300,
+    padding: 24,
+    width: '100%'
+  },
+  analyzingTitle: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '800',
+    marginTop: 4
+  },
+  analyzingSubtitle: {
+    color: 'rgba(255,255,255,0.72)',
+    fontSize: 13,
+    lineHeight: 18,
+    textAlign: 'center'
+  },
+  cancelBtn: {
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    borderColor: 'rgba(255,255,255,0.2)',
+    borderRadius: 999,
+    borderWidth: 1,
+    marginTop: 4,
+    paddingHorizontal: 18,
+    paddingVertical: 8
+  },
+  cancelBtnText: {
+    color: '#FFFFFF',
+    fontSize: 12.5,
+    fontWeight: '700'
+  },
+  topControlsWrap: {
+    gap: 10,
+    paddingHorizontal: 16,
+    zIndex: 20
+  },
+  topRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between'
+  },
+  glassCircleBtn: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.56)',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: 22,
+    borderWidth: 1,
+    height: 44,
+    justifyContent: 'center',
+    width: 44
+  },
+  modeBadgePill: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.64)',
+    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 8
+  },
+  modeBadgeText: {
+    color: '#FFFFFF',
+    fontFamily: monoFont,
+    fontSize: 11.5,
+    fontWeight: '800',
+    letterSpacing: 0.6
+  },
+  topRightActions: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 6
+  },
+  smallGlassCircleBtn: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.56)',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: 18,
+    borderWidth: 1,
+    height: 36,
+    justifyContent: 'center',
+    width: 36
+  },
+  hintRow: {
+    alignItems: 'center'
+  },
+  hintPill: {
+    backgroundColor: 'rgba(0, 0, 0, 0.68)',
+    borderColor: 'rgba(255, 255, 255, 0.15)',
+    borderRadius: 999,
+    borderWidth: 1,
+    maxWidth: '94%',
+    paddingHorizontal: 14,
+    paddingVertical: 6
+  },
+  hintText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '600'
+  },
+  spacer: {
+    flex: 1
+  },
+  bottomDeck: {
+    gap: 16,
+    paddingHorizontal: 16,
+    paddingTop: 22,
+    zIndex: 20
+  },
+  subjectRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'center'
+  },
+  subjectPill: {
+    backgroundColor: 'rgba(255, 255, 255, 0.10)',
+    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 7
+  },
+  subjectPillText: {
+    fontSize: 12.5,
+    fontWeight: '700'
+  },
+  shutterBar: {
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  shutterOuter: {
+    alignItems: 'center',
+    borderRadius: 38,
+    borderWidth: 3,
+    height: 76,
+    justifyContent: 'center',
+    padding: 4,
+    width: 76
+  },
+  shutterInnerWhite: {
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 32,
+    height: '100%',
+    justifyContent: 'center',
+    width: '100%'
+  },
+  shutterCenterDot: {
+    borderRadius: 11,
+    height: 22,
+    width: 22
+  },
+  pressed: {
+    opacity: 0.74
+  },
+  shutterPressed: {
+    opacity: 0.65,
+    transform: [{ scale: 0.95 }]
+  }
+});

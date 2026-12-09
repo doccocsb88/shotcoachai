@@ -12,6 +12,8 @@ import { PoseAssistScreen } from '../../features/pose-assist/PoseAssistScreen';
 import { PoseCapturePreviewScreen } from '../../features/pose-collection/PoseCapturePreviewScreen';
 import { PoseCollectionDetailScreen } from '../../features/pose-collection/PoseCollectionDetailScreen';
 import { PoseCollectionScreen } from '../../features/pose-collection/PoseCollectionScreen';
+import { PoseMatchReviewScreen } from '../../features/pose-reference/PoseMatchReviewScreen';
+import { PoseReferenceCameraScreen } from '../../features/pose-reference/PoseReferenceCameraScreen';
 import { AnalysisResultScreen } from '../../features/result/AnalysisResultScreen';
 import { GeneratedResultScreen } from '../../features/result/GeneratedResultScreen';
 import { ImageResultView } from '../../features/result/ImageResultView';
@@ -69,6 +71,7 @@ function CameraRouteScreen() {
       onOpenPaywall={() => navigation.openPaywall('DirectStore', 'capture_limit_camera')}
       viewMode={navigation.cameraViewMode}
       pose={navigation.selectedPose}
+      poseList={navigation.activePoseList}
       onSelectViewMode={mode => {
         if (mode === 'pose') {
           navigation.switchCameraToPose();
@@ -230,6 +233,7 @@ function PoseCollectionRouteScreen() {
       onBack={goBack}
       onOpenCollection={navigation.openPoseCollectionDetail}
       onOpenPose={pose => navigation.openPoseFromBrowse(pose, 'collection')}
+      onOpenPoseReferenceCamera={navigation.openPoseReferenceCamera}
       onOpenCoachCamera={() => navigation.openCamera({ type: 'coach' }, 'home')}
       onSelectDockTab={navigation.selectDockTab}
     />
@@ -266,6 +270,40 @@ function PoseCapturePreviewRouteScreen() {
       photoUri={route.params.photoUri}
       onBack={goBack}
       onRetake={goBack}
+    />
+  );
+}
+
+function PoseReferenceCameraRouteScreen() {
+  const navigation = useAppNavigation();
+  return (
+    <PoseReferenceCameraScreen
+      onBack={() => {
+        TrackingManager.studio.clearFlow();
+        goBack();
+      }}
+      onAnalysisComplete={navigation.openPoseMatchReview}
+      onOpenPaywall={() => navigation.openPaywall('DirectStore', 'pose_match_limit')}
+    />
+  );
+}
+
+function PoseMatchReviewRouteScreen() {
+  const navigation = useAppNavigation();
+  const session = navigation.poseReferenceSession;
+
+  if (!session) {
+    return null;
+  }
+
+  return (
+    <PoseMatchReviewScreen
+      session={session}
+      onBack={goBack}
+      onRetake={goBack}
+      onConfirmPoses={(poses, initialPose) => {
+        void navigation.openPoseListFromReference(poses, initialPose);
+      }}
     />
   );
 }
@@ -323,6 +361,12 @@ export function RootStackNavigator() {
       <Stack.Screen name="PoseCollection" component={PoseCollectionRouteScreen} />
       <Stack.Screen name="PoseCollectionDetail" component={PoseCollectionDetailRouteScreen} />
       <Stack.Screen name="PoseCapturePreview" component={PoseCapturePreviewRouteScreen} />
+      <Stack.Screen
+        name="PoseReferenceCamera"
+        component={PoseReferenceCameraRouteScreen}
+        options={cameraScreenStackOptions}
+      />
+      <Stack.Screen name="PoseMatchReview" component={PoseMatchReviewRouteScreen} />
       <Stack.Screen
         name="ImageViewer"
         component={ImageViewerRouteScreen}

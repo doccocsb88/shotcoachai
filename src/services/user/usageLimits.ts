@@ -3,6 +3,8 @@ import { Platform } from 'react-native';
 
 export const PRODUCTION_FREE_CAPTURE_LIMIT = 3;
 export const DEBUG_FREE_CAPTURE_LIMIT = 10;
+export const PRODUCTION_FREE_POSE_MATCH_LIMIT = 3;
+export const DEBUG_FREE_POSE_MATCH_LIMIT = 15;
 export const PRODUCTION_FREE_PHOTO_RECIPE_COUNT = 3;
 export const DEBUG_FREE_PHOTO_RECIPE_COUNT = 10;
 
@@ -16,6 +18,10 @@ export function isDebugUsageEnvironment(): boolean {
 
 export function getFreeCaptureLimit(): number {
   return isDebugUsageEnvironment() ? DEBUG_FREE_CAPTURE_LIMIT : PRODUCTION_FREE_CAPTURE_LIMIT;
+}
+
+export function getFreePoseMatchLimit(): number {
+  return isDebugUsageEnvironment() ? DEBUG_FREE_POSE_MATCH_LIMIT : PRODUCTION_FREE_POSE_MATCH_LIMIT;
 }
 
 export function getFreePhotoRecipeCount(): number {

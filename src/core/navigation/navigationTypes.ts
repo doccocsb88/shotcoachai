@@ -55,6 +55,8 @@ export type RootStackParamList = {
   PoseCapturePreview: {
     photoUri: string;
   };
+  PoseReferenceCamera: undefined;
+  PoseMatchReview: undefined;
   Paywall: {
     paywallType: PaywallType;
     source?: string;
@@ -92,6 +94,8 @@ export function routeNameToTrackingScreen(
     PoseCollection: 'pose_collection',
     PoseCollectionDetail: 'pose_collection_detail',
     PoseCapturePreview: 'pose_capture_preview',
+    PoseReferenceCamera: 'pose_reference_camera',
+    PoseMatchReview: 'pose_match_review',
     Paywall: 'paywall',
     ImageViewer: 'image_viewer'
   };

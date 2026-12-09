@@ -14,6 +14,7 @@ import { type V3DockTab } from '../../components/v3/FloatingBottomDock';
 import { PaywallType } from '../../features/paywall/PaywallScreen';
 import { getAllPoses } from '../../features/pose-collection/poseCollectionCatalog';
 import { getFeaturedPoses } from '../../features/pose-collection/poseLibrary';
+import { PoseReferenceSession } from '../../features/pose-reference/poseSceneTypes';
 import { LegalDocument } from '../../features/settings/SettingView';
 import { AnalysisResult, getFlowType, getStoredGenerationUri, PickedPhoto } from '../../models/analysis';
 import { getPhotoAiTool, PhotoAiToolId } from '../../models/photoAiTool';
@@ -55,6 +56,8 @@ import {
 
 interface AppNavigationContextValue {
   selectedPose: Pose | null;
+  activePoseList: Pose[] | null;
+  poseReferenceSession: PoseReferenceSession | null;
   selectedRecipe: PhotoRecipe | null;
   imageViewerResult: AnalysisResult | null;
   menuOpen: boolean;
@@ -99,6 +102,9 @@ interface AppNavigationContextValue {
   handleGeneratedResultBack: () => void;
   openPoseCollection: (source?: 'home' | 'collection') => void;
   openPoseCollectionDetail: (collectionId: string, initialPoseId?: string) => void;
+  openPoseReferenceCamera: () => void;
+  openPoseMatchReview: (session: PoseReferenceSession) => void;
+  openPoseListFromReference: (poses: Pose[], initialPose?: Pose) => Promise<void>;
   openPoseFromBrowse: (pose: Pose, source?: PoseBrowseSource) => Promise<void>;
   openFeaturedPose: (pose: Pose) => void;
   openPoseCapturePreview: (photoUri: string) => void;
@@ -134,6 +140,8 @@ interface Props {
 
 export function AppNavigationProvider({ children, launchPaywallSource = null }: Props) {
   const [selectedPose, setSelectedPose] = useState<Pose | null>(null);
+  const [activePoseList, setActivePoseList] = useState<Pose[] | null>(null);
+  const [poseReferenceSession, setPoseReferenceSession] = useState<PoseReferenceSession | null>(null);
   const [selectedRecipe, setSelectedRecipe] = useState<PhotoRecipe | null>(null);
   const [initialCollectionPoseId, setInitialCollectionPoseId] = useState<string | null>(null);
   const [poseBrowseSource, setPoseBrowseSource] = useState<PoseBrowseSource>('home');
@@ -250,12 +258,14 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     TrackingManager.studio.clearFlow();
     clearCurrent();
     setCoachReferenceUri(null);
+    setActivePoseList(null);
     resetToHome();
   }, [clearCurrent]);
 
   const openHome = useCallback(() => {
     TrackingManager.studio.clearFlow();
     setCoachReferenceUri(null);
+    setActivePoseList(null);
     resetToHome();
   }, []);
 
@@ -619,6 +629,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
   }, []);
 
   const openPoseCollection = useCallback((source: 'home' | 'collection' = 'home') => {
+    setActivePoseList(null);
     setInitialCollectionPoseId(null);
     setPoseBrowseSource(source);
     void TrackingManager.studio.poseCollectionView(source);
@@ -634,6 +645,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       }
       if (tab === 'poses') {
         TrackingManager.studio.clearFlow();
+        setActivePoseList(null);
         setInitialCollectionPoseId(null);
         setPoseBrowseSource('home');
         void TrackingManager.studio.poseCollectionView('home');
@@ -716,6 +728,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       pose_id: pose.id,
       source
     });
+    setActivePoseList(null);
     setSelectedPose(pose);
     setPoseBrowseSource(source);
     setCoachReferenceUri(null);
@@ -735,6 +748,52 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       referenceImageUri: null
     });
   }, [navigateToCamera]);
+
+  const openPoseReferenceCamera = useCallback(() => {
+    void TrackingManager.studio.poseReferenceOpen('pose_collection');
+    void TrackingManager.studio.startFlow('pose_reference', 'pose_collection');
+    navigate('PoseReferenceCamera');
+  }, []);
+
+  const openPoseMatchReview = useCallback((session: PoseReferenceSession) => {
+    setPoseReferenceSession(session);
+    navigate('PoseMatchReview');
+  }, []);
+
+  const openPoseListFromReference = useCallback(
+    async (poses: Pose[], initialPose?: Pose) => {
+      const validPoses = poses.filter(entry => Boolean(entry.overlayImage));
+      if (validPoses.length === 0) {
+        Alert.alert('No guides available', 'None of the matched poses have a camera guide overlay yet.');
+        return;
+      }
+
+      const startingPose =
+        (initialPose && initialPose.overlayImage ? initialPose : null) ?? validPoses[0];
+
+      await AdsManager.showInterstitialIfAppropriate('pose_entry', {
+        pose_id: startingPose.id,
+        source: 'pose_reference'
+      });
+
+      setActivePoseList(validPoses);
+      setSelectedPose(startingPose);
+      setPoseBrowseSource('collection');
+      setCoachReferenceUri(null);
+      setCameraIntent({ type: 'coach' });
+      setCameraSource('home');
+      setCameraViewMode('pose');
+      void TrackingManager.studio.startFlow('pose_guide', 'pose_reference', startingPose.id);
+      void TrackingManager.screen.view('camera_pose');
+      navigateToCamera({
+        intent: { type: 'coach' },
+        source: 'home',
+        initialMode: 'pose',
+        referenceImageUri: null
+      });
+    },
+    [navigateToCamera]
+  );
 
   const switchCameraToPose = useCallback(() => {
     const fallbackPose =
@@ -833,6 +892,8 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
   const value = useMemo<AppNavigationContextValue>(
     () => ({
       selectedPose,
+      activePoseList,
+      poseReferenceSession,
       selectedRecipe,
       imageViewerResult,
       menuOpen,
@@ -873,6 +934,9 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       handleGeneratedResultBack,
       openPoseCollection,
       openPoseCollectionDetail,
+      openPoseReferenceCamera,
+      openPoseMatchReview,
+      openPoseListFromReference,
       openPoseFromBrowse,
       openFeaturedPose,
       openPoseCapturePreview,
@@ -892,6 +956,8 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     }),
     [
       selectedPose,
+      activePoseList,
+      poseReferenceSession,
       selectedRecipe,
       imageViewerResult,
       menuOpen,
@@ -932,6 +998,9 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       handleGeneratedResultBack,
       openPoseCollection,
       openPoseCollectionDetail,
+      openPoseReferenceCamera,
+      openPoseMatchReview,
+      openPoseListFromReference,
       openPoseFromBrowse,
       openFeaturedPose,
       openPoseCapturePreview,

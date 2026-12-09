@@ -94,10 +94,14 @@ export function getPoseCountLabel(count: number): string {
   return count === 1 ? '1 pose' : `${count} poses`;
 }
 
-export function formatCollectionSubtitle(poseCount: number, subtitle: string): string {
-  const cleanedSubtitle = subtitle
+export function getCollectionSceneLabel(subtitle: string): string {
+  return subtitle
     .replace(/^\s*\d+\s+poses?\s*(?:[·•|–—-]\s*)?/i, '')
     .trim();
+}
+
+export function formatCollectionSubtitle(poseCount: number, subtitle: string): string {
+  const cleanedSubtitle = getCollectionSceneLabel(subtitle);
   const countLabel = getPoseCountLabel(poseCount);
   return cleanedSubtitle ? `${countLabel} · ${cleanedSubtitle}` : countLabel;
 }

@@ -474,6 +474,50 @@ export const TrackingManager = {
 
     poseSearch(resultCount: number) {
       return firebaseTrackEvent('pose_search', { result_count: resultCount });
+    },
+
+    poseReferenceOpen(source: string) {
+      return firebaseTrackEvent('pose_reference_open', { source });
+    },
+
+    poseReferenceMatchSuccess(matchCount: number, durationMs: number, subjectCount: number) {
+      return firebaseTrackEvent(
+        'pose_reference_match_success',
+        withFeatureContext(
+          {
+            match_count: matchCount,
+            duration_ms: Math.max(0, Math.round(durationMs)),
+            subject_count: subjectCount
+          },
+          'pose_reference'
+        )
+      );
+    },
+
+    poseReferenceMatchFail(error: unknown, durationMs: number) {
+      return firebaseTrackEvent(
+        'pose_reference_match_fail',
+        withFeatureContext(
+          {
+            error_code: normalizeErrorCode(error),
+            duration_ms: Math.max(0, Math.round(durationMs))
+          },
+          'pose_reference'
+        )
+      );
+    },
+
+    poseReferenceConfirm(selectedPoseId: string, poseCount: number) {
+      return firebaseTrackEvent(
+        'pose_reference_confirm',
+        withFeatureContext(
+          {
+            item_id: selectedPoseId,
+            pose_count: poseCount
+          },
+          'pose_reference'
+        )
+      );
     }
   },
 

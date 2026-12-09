@@ -1,5 +1,10 @@
 import { Pose, PoseLocationTab, PoseQuery } from '../../models/pose';
-import { getAllCollections, getAllPoses, getPoseById as getCatalogPoseById } from './poseCollectionCatalog';
+import {
+  getAllCollections,
+  getAllPoses,
+  getCollectionSceneLabel,
+  getPoseById as getCatalogPoseById
+} from './poseCollectionCatalog';
 
 function publishedPoses(): Pose[] {
   return getAllPoses()
@@ -78,7 +83,11 @@ export function getPoseCountLabel(count: number): string {
   return count === 1 ? '1 pose' : `${count} poses`;
 }
 
-export function searchGlobalPoses(searchText: string, kind: 'all' | 'girl' | 'couple' = 'all'): Pose[] {
+export function searchGlobalPoses(
+  searchText: string,
+  kind: 'all' | 'girl' | 'couple' = 'all',
+  sceneFilter: string = 'all'
+): Pose[] {
   const normalizedSearch = searchText.trim();
   if (!normalizedSearch) return [];
 
@@ -88,8 +97,17 @@ export function searchGlobalPoses(searchText: string, kind: 'all' | 'girl' | 'co
   } else if (kind === 'couple') {
     results = results.filter(pose => pose.subjectCount === 2);
   }
+  const normalizedScene = sceneFilter.trim().toLowerCase();
+  if (normalizedScene && normalizedScene !== 'all') {
+    const allowedCollectionIds = new Set(
+      getAllCollections()
+        .filter(collection => getCollectionSceneLabel(collection.subtitle).toLowerCase() === normalizedScene)
+        .map(collection => collection.id)
+    );
+    results = results.filter(pose => pose.collectionId != null && allowedCollectionIds.has(pose.collectionId));
+  }
   return results;
 }
 
-export { getAllCollections, getCollectionTitle, getPosesForCollection } from './poseCollectionCatalog';
+export { getAllCollections, getCollectionSceneLabel, getCollectionTitle, getPosesForCollection } from './poseCollectionCatalog';
 export type { PoseCollection } from './poseCollectionTypes';

@@ -1,4 +1,8 @@
 import { CoachMode } from '../../core/store/analysisStore';
+import {
+  PoseSceneAnalysisResponse,
+  PoseSceneAnalyzeRequest
+} from '../../features/pose-reference/poseSceneTypes';
 import { AnalysisResult, CoachDirectionV2, CoachPhotoAnalysisV2, ImageQualityEvaluation, Suggestion } from '../../models/analysis';
 import { CoachPreferences } from '../../models/coachPreferences';
 import { PhotoAiToolId } from '../../models/photoAiTool';
@@ -6,7 +10,8 @@ import { PhotoRecipe } from '../../models/photoRecipe';
 import { FirebaseSession } from '../firebase/firebaseSession';
 import { recordShotCoachTiming } from './timingLogger';
 
-const DEFAULT_BASE_URL = 'https://shotcoachai-backend.vercel.app';
+// TODO(local-test): revert to 'https://shotcoachai-backend.vercel.app' before release
+const DEFAULT_BASE_URL = 'http://172.16.2.16:3000';
 const DEFAULT_TIMEOUT_MS = 90_000;
 const IMAGE_GENERATION_TIMEOUT_MS = 300_000;
 
@@ -214,6 +219,21 @@ export class ApiClient {
     );
   }
 
+  analyzePoseScene(
+    request: PoseSceneAnalyzeRequest,
+    signal?: AbortSignal
+  ): Promise<PoseSceneAnalysisResponse> {
+    return this.post(
+      '/api/v1/poses/analyze-scene',
+      {
+        imageBase64: request.imageBase64,
+        mimeType: request.mimeType ?? 'image/jpeg',
+        subjectCountHint: request.subjectCountHint
+      },
+      signal
+    );
+  }
+
   private async post<TResponse>(
     path: string,
     body: Record<string, unknown>,
@@ -237,6 +257,7 @@ export class ApiClient {
 
       serializedBody = JSON.stringify(this.removeUndefined(body));
       console.log(`[ShotCoach][API][start] ${path}`, {
+        baseUrl: this.baseUrl,
         payloadBytes: serializedBody.length,
         timeoutMs,
         didRetry,

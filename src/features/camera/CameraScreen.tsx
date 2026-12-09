@@ -73,6 +73,7 @@ interface Props {
   onOpenPaywall: () => void;
   viewMode?: CameraViewMode;
   pose?: Pose | null;
+  poseList?: Pose[] | null;
   onSelectViewMode?: (mode: CameraViewMode) => void;
   onPoseChange?: (pose: Pose) => void;
   onPoseCaptured?: (photoUri: string) => void;
@@ -93,6 +94,7 @@ export function CameraScreen({
   onOpenPaywall,
   viewMode = 'coach',
   pose,
+  poseList,
   onSelectViewMode,
   onPoseChange,
   onPoseCaptured,
@@ -275,12 +277,16 @@ export function CameraScreen({
   });
 
   const collectionPoses = useMemo(() => {
+    if (poseList && poseList.length > 0) {
+      return poseList.filter(entry => entry.overlayImage);
+    }
     if (!pose) return [];
     if (!pose.collectionId) return [pose];
     return getPosesForCollection(pose.collectionId).filter(entry => entry.overlayImage);
-  }, [pose]);
+  }, [pose, poseList]);
 
   const showPoseStrip = isPoseMode && collectionPoses.length > 1;
+  const isMatchedPoseList = Boolean(isPoseMode && poseList && poseList.length > 0);
 
   useEffect(() => {
     setIsOverlayMirrored(cameraFacing === 'front');
@@ -872,7 +878,9 @@ export function CameraScreen({
 
   const activeCueText =
     isPoseMode && pose
-      ? pose.howToPose || pose.cameraGuidance || pose.title
+      ? isMatchedPoseList
+        ? `AI Match (${collectionPoses.length}) · ${pose.howToPose || pose.cameraGuidance || pose.title}`
+        : pose.howToPose || pose.cameraGuidance || pose.title
       : telemetryCueText;
 
   const bottomPadding = Math.max(insets.bottom, 18);

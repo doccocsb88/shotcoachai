@@ -1,4 +1,5 @@
 import { CoachMode } from '../../core/store/analysisStore';
+import { PoseSceneAnalysisResponse } from '../../features/pose-reference/poseSceneTypes';
 import { AnalysisResult, ImageQualityEvaluation } from '../../models/analysis';
 import { CoachPreferences } from '../../models/coachPreferences';
 import { PhotoAiToolId } from '../../models/photoAiTool';
@@ -23,6 +24,11 @@ import { recordShotCoachTiming } from './timingLogger';
 const ANALYSIS_TIMEOUT_MS = 90_000;
 const GENERATION_TIMEOUT_MS = 300_000;
 const LOCAL_STEP_TIMEOUT_MS = 20_000;
+const POSE_SCENE_IMAGE_PRESET: ResizeImageOptions = {
+  maxLongEdge: 768,
+  maxFileSizeBytes: 900_000,
+  jpegCompression: 0.78
+};
 
 const BENCHMARK_REFERENCE_MS = {
   baselineTotalMs: 62_816,
@@ -433,6 +439,83 @@ export async function applyRecipeWithBackend(input: {
     generatedImageUri,
     qualityEvaluation: response.qualityEvaluation
   };
+}
+
+export async function analyzePoseSceneWithBackend(input: {
+  imageUri: string;
+  mimeType?: string;
+  subjectCountHint?: 1 | 2;
+  client?: ApiClient;
+  signal?: AbortSignal;
+}): Promise<PoseSceneAnalysisResponse> {
+  const totalStart = Date.now();
+  const client = input.client ?? shotCoachApiClient;
+  const prepared = await prepareImagePayload(
+    input.imageUri,
+    input.mimeType ?? 'image/jpeg',
+    POSE_SCENE_IMAGE_PRESET
+  );
+
+  const apiStart = Date.now();
+  const response = await withTimeout(
+    client.analyzePoseScene(
+      {
+        imageBase64: prepared.imageBase64,
+        mimeType: prepared.mimeType,
+        subjectCountHint: input.subjectCountHint
+      },
+      input.signal
+    ),
+    ANALYSIS_TIMEOUT_MS,
+    'Pose scene analysis timeout'
+  );
+  const apiMs = Date.now() - apiStart;
+  const totalMs = Date.now() - totalStart;
+
+  if (!response || typeof response.primaryLocation !== 'string') {
+    throw new AppError('INVALID_RESPONSE', 'Invalid pose scene analysis response from backend.');
+  }
+
+  const normalized: PoseSceneAnalysisResponse = {
+    analysisId: response.analysisId,
+    subjectCount:
+      typeof response.subjectCount === 'number' && Number.isFinite(response.subjectCount)
+        ? Math.max(0, Math.round(response.subjectCount))
+        : input.subjectCountHint ?? 1,
+    detectedPeopleCount:
+      typeof response.detectedPeopleCount === 'number' ? response.detectedPeopleCount : undefined,
+    primaryLocation: response.primaryLocation.trim() || 'other',
+    sceneSlugs: Array.isArray(response.sceneSlugs) ? response.sceneSlugs : [],
+    environment: response.environment === 'indoor' ? 'indoor' : 'outdoor',
+    timeOfDay: response.timeOfDay,
+    bodyPositions: Array.isArray(response.bodyPositions) ? response.bodyPositions : [],
+    framing: response.framing,
+    cameraAngle: response.cameraAngle,
+    styles: Array.isArray(response.styles) ? response.styles : [],
+    moods: Array.isArray(response.moods) ? response.moods : [],
+    tags: Array.isArray(response.tags) ? response.tags : [],
+    presentationHints: Array.isArray(response.presentationHints)
+      ? response.presentationHints
+      : undefined,
+    sceneSummary:
+      typeof response.sceneSummary === 'string' && response.sceneSummary.trim().length > 0
+        ? response.sceneSummary.trim()
+        : 'Scene analyzed for pose matching.',
+    model: response.model
+  };
+
+  logStepTiming('pose-scene-analyze', {
+    route: '/api/v1/poses/analyze-scene',
+    resizeMs: prepared.resizeMs,
+    base64Ms: prepared.base64Ms,
+    apiMs,
+    totalMs,
+    imageBase64Length: prepared.imageBase64.length,
+    subjectCount: normalized.subjectCount,
+    primaryLocation: normalized.primaryLocation
+  });
+
+  return normalized;
 }
 
 async function prepareImagePayload(imageUri: string, mimeType: string, options?: ResizeImageOptions) {

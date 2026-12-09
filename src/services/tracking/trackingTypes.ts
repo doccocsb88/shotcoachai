@@ -14,6 +14,8 @@ export type TrackingScreenName =
   | 'pose_collection'
   | 'pose_collection_detail'
   | 'pose_capture_preview'
+  | 'pose_reference_camera'
+  | 'pose_match_review'
   | 'history'
   | 'image_viewer'
   | 'settings'
@@ -25,7 +27,8 @@ export type TrackingFlowType =
   | 'ai_coach_critique'
   | 'darkroom_tool'
   | 'photo_recipe'
-  | 'pose_guide';
+  | 'pose_guide'
+  | 'pose_reference';
 
 export type FlowEntrySource =
   | 'home_hero'
@@ -37,6 +40,7 @@ export type FlowEntrySource =
   | 'recipe_list'
   | 'recipe_detail'
   | 'pose_collection'
+  | 'pose_reference'
   | 'camera_switch'
   | 'retake'
   | 'history';
@@ -47,6 +51,7 @@ export type PaywallSource =
   | 'home_pro_pill'
   | 'capture_limit_camera'
   | 'capture_limit_gallery'
+  | 'pose_match_limit'
   | 'locked_tool'
   | 'locked_recipe'
   | 'locked_direction'
@@ -63,6 +68,7 @@ export type PaywallDismissMethod =
 
 export type GateType =
   | 'capture_limit'
+  | 'pose_match_limit'
   | 'locked_tool'
   | 'locked_recipe'
   | 'locked_direction';
