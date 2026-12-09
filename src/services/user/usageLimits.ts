@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 export const PRODUCTION_FREE_CAPTURE_LIMIT = 3;
 export const DEBUG_FREE_CAPTURE_LIMIT = 10;
 export const PRODUCTION_FREE_POSE_MATCH_LIMIT = 3;
-export const DEBUG_FREE_POSE_MATCH_LIMIT = 15;
+export const DEBUG_FREE_POSE_MATCH_LIMIT = 0;
 export const PRODUCTION_FREE_PHOTO_RECIPE_COUNT = 3;
 export const DEBUG_FREE_PHOTO_RECIPE_COUNT = 10;
 

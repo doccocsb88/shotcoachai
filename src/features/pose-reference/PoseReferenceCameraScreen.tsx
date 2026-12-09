@@ -16,6 +16,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   CameraRotate,
   CameraSlash,
+  CaretRight,
+  Crown,
   Images,
   Lightning,
   LightningSlash,
@@ -384,6 +386,18 @@ export function PoseReferenceCameraScreen({
     [performPickTestImage, runWithPoseMatchGate]
   );
 
+  const handleOpenUnlockPaywall = useCallback(() => {
+    triggerControlHaptic(prefHaptic);
+    void TrackingManager.gate.hit(
+      'pose_match_limit',
+      'pose_reference_camera',
+      undefined,
+      UserManager.getState().freePoseMatchCount
+    );
+    void TrackingManager.gate.action('pose_match_limit', 'upgrade');
+    onOpenPaywall();
+  }, [onOpenPaywall, prefHaptic]);
+
   const handleCancelAnalyzing = () => {
     analyzeAbortRef.current?.abort();
     analyzeAbortRef.current = null;
@@ -391,7 +405,10 @@ export function PoseReferenceCameraScreen({
   };
 
   const showTestImagePicker = isDebugUsageEnvironment();
-  const remainingScans = UserManager.remainingFreePoseMatches();
+  const remainingScans = accessState.isPremium
+    ? Number.POSITIVE_INFINITY
+    : Math.max(0, accessState.freePoseMatchLimit - accessState.freePoseMatchCount);
+  const isQuotaLocked = !accessState.isPremium && remainingScans <= 0;
   const bottomPadding = Math.max(insets.bottom, 18);
   const gridBottomInset = bottomPadding + 166;
 
@@ -559,16 +576,40 @@ export function PoseReferenceCameraScreen({
           </View>
 
           <View style={styles.hintRow}>
-            <View style={styles.hintPill}>
-              {isAnalyzing ? <View style={styles.hintStatusDot} /> : null}
-              <Text style={styles.hintText} numberOfLines={1}>
-                {isAnalyzing
-                  ? 'Analyzing scene & matching poses…'
-                  : accessState.isPremium
-                    ? 'Snap your scene or subject to match poses'
-                    : `Snap scene to match · ${remainingScans} free scan${remainingScans === 1 ? '' : 's'} left`}
-              </Text>
-            </View>
+            {!isAnalyzing && isQuotaLocked ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Free scans used. Unlock ShotCoach PRO"
+                hitSlop={6}
+                onPress={handleOpenUnlockPaywall}
+                style={({ pressed }) => [
+                  styles.hintPill,
+                  styles.hintPillLocked,
+                  { borderColor: tokens.reticle },
+                  pressed && styles.pressed
+                ]}
+              >
+                <Crown size={13} color={tokens.reticle} weight="fill" />
+                <Text style={styles.hintText} numberOfLines={1}>
+                  Free scans used ·{' '}
+                  <Text style={[styles.hintUnlockAccent, { color: tokens.reticle }]}>
+                    Unlock PRO
+                  </Text>
+                </Text>
+                <CaretRight size={12} color={tokens.reticle} weight="bold" />
+              </Pressable>
+            ) : (
+              <View style={styles.hintPill}>
+                {isAnalyzing ? <View style={styles.hintStatusDot} /> : null}
+                <Text style={styles.hintText} numberOfLines={1}>
+                  {isAnalyzing
+                    ? 'Analyzing scene & matching poses…'
+                    : accessState.isPremium
+                      ? 'Snap your scene or subject to match poses'
+                      : `Snap scene to match · ${remainingScans} free scan${remainingScans === 1 ? '' : 's'} left`}
+                </Text>
+              </View>
+            )}
           </View>
         </View>
 
@@ -580,7 +621,10 @@ export function PoseReferenceCameraScreen({
           locations={[0, 0.35, 1]}
           style={[styles.bottomDeck, { paddingBottom: bottomPadding }]}
         >
-          <View style={styles.subjectRow} accessibilityRole="tablist">
+          <View
+            style={[styles.subjectRow, isQuotaLocked && styles.lockedRowDimmed]}
+            accessibilityRole="tablist"
+          >
             {SUBJECT_OPTIONS.map(option => {
               const selected = option.id === subjectOverride;
               return (
@@ -588,7 +632,7 @@ export function PoseReferenceCameraScreen({
                   key={String(option.id)}
                   accessibilityRole="tab"
                   accessibilityState={{ selected }}
-                  disabled={isCapturing || isAnalyzing}
+                  disabled={isCapturing || isAnalyzing || isQuotaLocked}
                   onPress={() => {
                     if (option.id !== subjectOverride) {
                       triggerControlHaptic(prefHaptic);
@@ -618,44 +662,68 @@ export function PoseReferenceCameraScreen({
           </View>
 
           <View style={styles.shutterBar}>
-            {showTestImagePicker ? (
-              <Pressable
-                accessibilityLabel="Pick test photo from library"
-                accessibilityRole="button"
-                disabled={isCapturing || isAnalyzing}
-                onPress={() => {
-                  void handlePickImagePress();
-                }}
-                style={({ pressed }) => [
-                  styles.deckSquareBtn,
-                  (isCapturing || isAnalyzing) && styles.disabledBtn,
-                  pressed && styles.pressed
-                ]}
-              >
-                <Images size={21} color="#FFFFFF" weight="bold" />
-              </Pressable>
-            ) : null}
-
-            <Pressable
-              accessibilityLabel="Capture scene for AI pose matching"
-              accessibilityRole="button"
-              disabled={!cameraPermission?.granted || isCapturing || isAnalyzing}
-              onPress={() => {
-                void handleCapturePress();
-              }}
-              style={({ pressed }) => [
-                styles.shutterOuter,
-                { borderColor: tokens.accent },
-                (pressed || isCapturing || isAnalyzing || !cameraPermission?.granted) &&
-                  styles.shutterPressed
-              ]}
-            >
-              <View style={styles.shutterInnerWhite}>
-                <View style={[styles.shutterCenterDot, { backgroundColor: tokens.accent }]} />
+            {isQuotaLocked && !isAnalyzing ? (
+              <View style={styles.unlockCtaWrap}>
+                <Pressable
+                  accessibilityLabel="Unlock ShotCoach PRO for unlimited AI Pose Match"
+                  accessibilityRole="button"
+                  disabled={isCapturing || isAnalyzing}
+                  onPress={handleOpenUnlockPaywall}
+                  style={({ pressed }) => [
+                    styles.unlockShutterBtn,
+                    { backgroundColor: tokens.accent },
+                    pressed && styles.pressed
+                  ]}
+                >
+                  <Crown size={18} color={tokens.onAccent} weight="fill" />
+                  <Text style={[styles.unlockShutterText, { color: tokens.onAccent }]}>
+                    Unlock PRO
+                  </Text>
+                </Pressable>
+                <Text style={styles.unlockShutterSub}>Unlimited AI scene scans</Text>
               </View>
-            </Pressable>
+            ) : (
+              <>
+                {showTestImagePicker ? (
+                  <Pressable
+                    accessibilityLabel="Pick test photo from library"
+                    accessibilityRole="button"
+                    disabled={isCapturing || isAnalyzing}
+                    onPress={() => {
+                      void handlePickImagePress();
+                    }}
+                    style={({ pressed }) => [
+                      styles.deckSquareBtn,
+                      (isCapturing || isAnalyzing) && styles.disabledBtn,
+                      pressed && styles.pressed
+                    ]}
+                  >
+                    <Images size={21} color="#FFFFFF" weight="bold" />
+                  </Pressable>
+                ) : null}
 
-            {showTestImagePicker ? <View style={styles.deckSpacer} pointerEvents="none" /> : null}
+                <Pressable
+                  accessibilityLabel="Capture scene for AI pose matching"
+                  accessibilityRole="button"
+                  disabled={!cameraPermission?.granted || isCapturing || isAnalyzing}
+                  onPress={() => {
+                    void handleCapturePress();
+                  }}
+                  style={({ pressed }) => [
+                    styles.shutterOuter,
+                    { borderColor: tokens.accent },
+                    (pressed || isCapturing || isAnalyzing || !cameraPermission?.granted) &&
+                      styles.shutterPressed
+                  ]}
+                >
+                  <View style={styles.shutterInnerWhite}>
+                    <View style={[styles.shutterCenterDot, { backgroundColor: tokens.accent }]} />
+                  </View>
+                </Pressable>
+
+                {showTestImagePicker ? <View style={styles.deckSpacer} pointerEvents="none" /> : null}
+              </>
+            )}
           </View>
         </LinearGradient>
       </View>
@@ -840,6 +908,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 6
   },
+  hintPillLocked: {
+    backgroundColor: 'rgba(6, 8, 12, 0.82)',
+    paddingVertical: 7
+  },
   hintStatusDot: {
     backgroundColor: '#4ADE80',
     borderRadius: 3.5,
@@ -851,6 +923,9 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontSize: 12,
     fontWeight: '600'
+  },
+  hintUnlockAccent: {
+    fontWeight: '800'
   },
   spacer: {
     flex: 1
@@ -866,6 +941,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
     justifyContent: 'center'
+  },
+  lockedRowDimmed: {
+    opacity: 0.48
   },
   subjectPill: {
     backgroundColor: 'rgba(255, 255, 255, 0.10)',
@@ -884,6 +962,33 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     width: '100%'
+  },
+  unlockCtaWrap: {
+    alignItems: 'center',
+    gap: 6,
+    justifyContent: 'center',
+    minHeight: 76,
+    width: '100%'
+  },
+  unlockShutterBtn: {
+    alignItems: 'center',
+    borderRadius: radius.pill,
+    flexDirection: 'row',
+    gap: 8,
+    height: 54,
+    justifyContent: 'center',
+    minWidth: 224,
+    paddingHorizontal: 26
+  },
+  unlockShutterText: {
+    fontSize: 15,
+    fontWeight: '800',
+    letterSpacing: 0.2
+  },
+  unlockShutterSub: {
+    color: 'rgba(255, 255, 255, 0.72)',
+    fontSize: 12,
+    fontWeight: '600'
   },
   deckSquareBtn: {
     alignItems: 'center',
