@@ -1,6 +1,4 @@
 import {
-  Image,
-  ImageBackground,
   Pressable,
   StyleProp,
   StyleSheet,
@@ -14,6 +12,7 @@ import { ArrowUpRight } from 'phosphor-react-native';
 import { monoFont } from '../../../constants/theme';
 import { useV3Theme } from '../../../core/store/studioThemeStore';
 import { Pose } from '../../../models/pose';
+import { PoseAssetImage } from './PoseAssetImage';
 
 interface Props {
   pose: Pose;
@@ -54,16 +53,20 @@ export function PoseCard({
         pressed && styles.pressed
       ]}
     >
-      <ImageBackground
-        source={pose.browsingImage.source}
-        style={styles.image}
-        imageStyle={styles.imageInner}
-        resizeMode="cover"
-      >
+      <View style={styles.image}>
+        <PoseAssetImage
+          asset={pose.browsingImage}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          recyclingKey={pose.id}
+        />
+
         {showOutline && pose.overlayImage ? (
-          <Image
-            source={pose.overlayImage.source}
-            resizeMode="cover"
+          <PoseAssetImage
+            asset={pose.overlayImage}
+            contentFit="cover"
+            transition={80}
+            recyclingKey={`${pose.id}__outline`}
             style={styles.outlineOverlay}
           />
         ) : null}
@@ -98,7 +101,7 @@ export function PoseCard({
             {formatFramingLine(pose)}
           </Text>
         </View>
-      </ImageBackground>
+      </View>
     </Pressable>
   );
 }
@@ -115,9 +118,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'space-between',
     padding: 10
-  },
-  imageInner: {
-    borderRadius: 22
   },
   outlineOverlay: {
     ...StyleSheet.absoluteFillObject,

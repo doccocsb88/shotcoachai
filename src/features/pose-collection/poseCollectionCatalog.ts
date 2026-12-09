@@ -5,6 +5,7 @@ import { Pose, PoseAsset } from '../../models/pose';
 import { poseAssetMap } from './generated/poseAssetMap';
 import { POSE_COLLECTIONS } from './generated/poseCollectionsData';
 import { PoseCollection, PoseCollectionEntry } from './poseCollectionTypes';
+import { prefetchCatalogTier1 } from './poseImageCache';
 import {
   CachedRemotePoseCatalog,
   fetchRemotePoseCatalog,
@@ -30,6 +31,7 @@ export const DEFAULT_KIND_LABELS: Record<string, string> = {
   travel: 'Travel',
   cafe: 'Café',
   night: 'Night',
+  indoor: 'Indoor',
   men: 'Men',
   seasonal: 'Seasonal',
   girl: 'Solo',
@@ -165,6 +167,9 @@ function applyRemoteCatalog(
     source
   };
   notifyListeners();
+  if (source === 'remote') {
+    void prefetchCatalogTier1(snapshot.collections);
+  }
 }
 
 export function formatPoseKindLabel(
@@ -189,15 +194,17 @@ export async function hydratePoseCatalogFromCache(): Promise<void> {
 
   cacheHydrationPromise = (async () => {
     const cached = await loadCachedRemotePoseCatalog();
-    if (!cached) return;
+    if (cached) {
+      cachedCatalogState = cached;
+      cachedEtag = cached.etag;
+      lastFetchedAt = cached.fetchedAt;
 
-    cachedCatalogState = cached;
-    cachedEtag = cached.etag;
-    lastFetchedAt = cached.fetchedAt;
-
-    if (snapshot.source === 'bundled') {
-      applyRemoteCatalog(cached.collections, cached.kindLabels, cached.updatedAt, 'cache');
+      if (snapshot.source === 'bundled') {
+        applyRemoteCatalog(cached.collections, cached.kindLabels, cached.updatedAt, 'cache');
+      }
     }
+
+    void prefetchCatalogTier1(snapshot.collections);
   })();
 
   return cacheHydrationPromise;

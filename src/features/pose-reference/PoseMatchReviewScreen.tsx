@@ -2,7 +2,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Image,
-  ImageBackground,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -19,7 +18,9 @@ import { useV3Theme } from '../../core/store/studioThemeStore';
 import { Pose } from '../../models/pose';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { triggerControlHaptic } from '../camera/cameraHaptics';
+import { PoseAssetImage } from '../pose-collection/components/PoseAssetImage';
 import { usePoseCatalog } from '../pose-collection/poseCollectionCatalog';
+import { prefetchCollectionPoses } from '../pose-collection/poseImageCache';
 import { matchPosesForScene } from './poseReferenceMatcher';
 import { PoseReferenceSession, PoseSubjectOverride } from './poseSceneTypes';
 
@@ -77,6 +78,11 @@ export function PoseMatchReviewScreen({
     setDisabledTags([]);
     setSelectedPoseId(null);
   }, [session]);
+
+  useEffect(() => {
+    if (evaluation.items.length === 0) return;
+    void prefetchCollectionPoses(evaluation.items.map(item => item.pose));
+  }, [evaluation.items]);
 
   const toggleTag = (tag: string) => {
     triggerControlHaptic(prefHaptic);
@@ -349,12 +355,13 @@ export function PoseMatchReviewScreen({
                         pressed && styles.pressed
                       ]}
                     >
-                      <ImageBackground
-                        source={item.pose.browsingImage.source}
-                        style={styles.poseImage}
-                        imageStyle={styles.poseImageInner}
-                        resizeMode="cover"
-                      >
+                      <View style={styles.poseImage}>
+                        <PoseAssetImage
+                          asset={item.pose.browsingImage}
+                          style={StyleSheet.absoluteFill}
+                          contentFit="cover"
+                          recyclingKey={item.pose.id}
+                        />
                         <LinearGradient
                           colors={['rgba(0,0,0,0.34)', 'transparent', 'rgba(0,0,0,0.92)']}
                           locations={[0, 0.42, 1]}
@@ -380,7 +387,7 @@ export function PoseMatchReviewScreen({
                             {item.reason}
                           </Text>
                         </View>
-                      </ImageBackground>
+                      </View>
                     </Pressable>
                   );
                 })}
@@ -563,9 +570,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'space-between',
     padding: 10
-  },
-  poseImageInner: {
-    borderRadius: 20
   },
   poseTopRow: {
     alignItems: 'center',

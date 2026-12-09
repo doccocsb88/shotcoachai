@@ -1,0 +1,8 @@
+{
+  "id": "indoor_gallery",
+  "title": "Museum & Bookstore",
+  "kind": "indoor",
+  "kindLabel": "Indoor",
+  "sceneLabel": "Gallery & Books",
+  "sortOrder": -125
+}

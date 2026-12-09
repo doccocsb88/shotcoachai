@@ -45,7 +45,7 @@ interface Props {
   onOpenPoseReferenceCamera?: () => void;
 }
 
-const PREFERRED_KIND_ORDER = ['travel', 'cafe', 'night', 'men', 'seasonal', 'girl', 'couple'];
+const PREFERRED_KIND_ORDER = ['travel', 'cafe', 'night', 'indoor', 'men', 'seasonal', 'girl', 'couple'];
 
 export function PoseCollectionScreen({
   onBack,

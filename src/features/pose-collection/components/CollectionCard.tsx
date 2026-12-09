@@ -1,4 +1,4 @@
-import { Image, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { ArrowRight } from 'phosphor-react-native';
 
 import { DoubleBezel } from '../../../components/v3/DoubleBezel';
@@ -6,6 +6,7 @@ import { monoFont } from '../../../constants/theme';
 import { useV3Theme } from '../../../core/store/studioThemeStore';
 import { PoseAsset } from '../../../models/pose';
 import { formatCollectionSubtitle } from '../poseCollectionCatalog';
+import { PoseAssetImage } from './PoseAssetImage';
 
 interface Props {
   title: string;
@@ -38,12 +39,13 @@ export function CollectionCard({
     >
       <DoubleBezel coreStyle={styles.bezelCore}>
         <View style={styles.thumbFrame}>
-          <Image source={coverImage.source} style={styles.thumbImage} resizeMode="cover" />
+          <PoseAssetImage asset={coverImage} style={styles.thumbImage} contentFit="cover" />
           {outlineImage ? (
-            <Image
-              source={outlineImage.source}
+            <PoseAssetImage
+              asset={outlineImage}
               style={styles.outlineImage}
-              resizeMode="cover"
+              contentFit="cover"
+              transition={80}
             />
           ) : null}
         </View>

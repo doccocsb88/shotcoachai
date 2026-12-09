@@ -1,10 +1,11 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { CameraRotate, Eye, EyeSlash, UserFocus } from 'phosphor-react-native';
 
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { Pose } from '../../models/pose';
 import { OverlayOpacitySlider } from '../pose-collection/components/OverlayOpacitySlider';
+import { PoseAssetImage } from '../pose-collection/components/PoseAssetImage';
 import { PoseCameraPoseStrip } from '../pose-collection/components/PoseCameraPoseStrip';
 
 interface PoseSilhouetteOverlayProps {
@@ -40,10 +41,12 @@ export function PoseSilhouetteOverlay({
         }
       ]}
     >
-      <Image
+      <PoseAssetImage
         key={pose.overlayImage.assetKey}
-        source={pose.overlayImage.source}
-        resizeMode="contain"
+        asset={pose.overlayImage}
+        contentFit="contain"
+        transition={0}
+        priority="high"
         style={[
           styles.overlayImage,
           {

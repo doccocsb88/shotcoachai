@@ -51,6 +51,7 @@ import { getFreeCaptureLimit } from '../../services/user/usageLimits';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { useAnalyzePhoto } from '../analysis/useAnalyzePhoto';
 import { getPosesForCollection } from '../pose-collection/poseCollectionCatalog';
+import { prefetchCollectionPoses } from '../pose-collection/poseImageCache';
 import { logCameraLifecycle, logCameraLifecycleError } from './cameraLifecycleLog';
 import { CameraAngleCoachHud } from './CameraAngleCoachHud';
 import { triggerControlHaptic, triggerShutterHaptic } from './cameraHaptics';
@@ -297,6 +298,11 @@ export function CameraScreen({
       setIsOverlayHidden(false);
     }
   }, [pose?.id]);
+
+  useEffect(() => {
+    if (!isPoseMode || collectionPoses.length === 0) return;
+    void prefetchCollectionPoses(collectionPoses);
+  }, [collectionPoses, isPoseMode]);
 
   useEffect(() => {
     logCoachCamera('view-mode-changed', {

@@ -82,39 +82,124 @@ const LOCATION_FALLBACKS: Record<string, LocationFallbackRule> = {
     preferredFraming: 'half_body'
   },
   stores: {
-    fallbackLocations: ['street'],
-    sceneCategories: ['studio', 'urban', 'lifestyle'],
+    fallbackLocations: ['stores', 'street'],
+    sceneCategories: ['museum', 'gallery', 'bookstore', 'home', 'room', 'indoor', 'studio', 'lifestyle', 'urban'],
     preferredEnv: 'indoor'
   },
   mall: {
-    fallbackLocations: ['street'],
-    sceneCategories: ['studio', 'urban', 'lifestyle'],
+    fallbackLocations: ['stores', 'street'],
+    sceneCategories: ['museum', 'gallery', 'bookstore', 'home', 'room', 'indoor', 'studio', 'lifestyle', 'urban'],
     preferredEnv: 'indoor'
   },
   shop: {
-    fallbackLocations: ['street'],
-    sceneCategories: ['studio', 'urban', 'lifestyle'],
+    fallbackLocations: ['stores', 'street'],
+    sceneCategories: ['museum', 'gallery', 'bookstore', 'home', 'room', 'indoor', 'studio', 'lifestyle', 'urban'],
     preferredEnv: 'indoor'
   },
   indoor: {
-    fallbackLocations: ['street'],
-    sceneCategories: ['studio', 'urban', 'lifestyle'],
+    fallbackLocations: ['stores', 'street'],
+    sceneCategories: ['museum', 'gallery', 'bookstore', 'home', 'room', 'indoor', 'studio', 'lifestyle', 'urban'],
     preferredEnv: 'indoor'
   },
   room: {
-    fallbackLocations: ['street'],
-    sceneCategories: ['studio', 'urban', 'lifestyle'],
+    fallbackLocations: ['stores', 'street'],
+    sceneCategories: ['museum', 'gallery', 'bookstore', 'home', 'room', 'indoor', 'studio', 'lifestyle', 'urban'],
     preferredEnv: 'indoor'
   },
   home: {
-    fallbackLocations: ['street'],
-    sceneCategories: ['studio', 'urban', 'lifestyle'],
+    fallbackLocations: ['stores', 'street'],
+    sceneCategories: ['museum', 'gallery', 'bookstore', 'home', 'room', 'indoor', 'studio', 'lifestyle', 'urban'],
     preferredEnv: 'indoor'
   },
   studio: {
-    fallbackLocations: ['street'],
-    sceneCategories: ['studio', 'urban', 'lifestyle'],
+    fallbackLocations: ['stores', 'street'],
+    sceneCategories: ['museum', 'gallery', 'bookstore', 'home', 'room', 'indoor', 'studio', 'lifestyle', 'urban'],
     preferredEnv: 'indoor'
+  },
+  museum: {
+    fallbackLocations: ['stores', 'street'],
+    sceneCategories: ['museum', 'gallery', 'bookstore', 'indoor', 'studio', 'lifestyle'],
+    preferredEnv: 'indoor'
+  },
+  gallery: {
+    fallbackLocations: ['stores', 'street'],
+    sceneCategories: ['museum', 'gallery', 'bookstore', 'indoor', 'studio', 'lifestyle'],
+    preferredEnv: 'indoor'
+  },
+  exhibition: {
+    fallbackLocations: ['stores', 'street'],
+    sceneCategories: ['museum', 'gallery', 'bookstore', 'indoor', 'studio', 'lifestyle'],
+    preferredEnv: 'indoor'
+  },
+  bookstore: {
+    fallbackLocations: ['stores', 'street'],
+    sceneCategories: ['museum', 'gallery', 'bookstore', 'indoor', 'studio', 'lifestyle'],
+    preferredEnv: 'indoor'
+  },
+  library: {
+    fallbackLocations: ['stores', 'street'],
+    sceneCategories: ['museum', 'gallery', 'bookstore', 'indoor', 'studio', 'lifestyle'],
+    preferredEnv: 'indoor'
+  },
+  apartment: {
+    fallbackLocations: ['stores', 'cafe'],
+    sceneCategories: ['home', 'room', 'window_seat', 'indoor', 'studio', 'lifestyle'],
+    preferredEnv: 'indoor'
+  },
+  bedroom: {
+    fallbackLocations: ['stores', 'cafe'],
+    sceneCategories: ['home', 'room', 'window_seat', 'indoor', 'studio', 'lifestyle'],
+    preferredEnv: 'indoor'
+  },
+  living_room: {
+    fallbackLocations: ['stores', 'cafe'],
+    sceneCategories: ['home', 'room', 'window_seat', 'indoor', 'studio', 'lifestyle'],
+    preferredEnv: 'indoor'
+  },
+  sofa: {
+    fallbackLocations: ['stores', 'cafe'],
+    sceneCategories: ['home', 'room', 'window_seat', 'indoor', 'studio', 'lifestyle'],
+    preferredEnv: 'indoor'
+  },
+  window_seat: {
+    fallbackLocations: ['stores', 'cafe'],
+    sceneCategories: ['home', 'room', 'window_seat', 'indoor', 'studio', 'lifestyle'],
+    preferredEnv: 'indoor'
+  },
+  mirror: {
+    fallbackLocations: ['stores', 'cafe'],
+    sceneCategories: ['home', 'room', 'window_seat', 'indoor', 'studio', 'lifestyle'],
+    preferredEnv: 'indoor'
+  },
+  patio: {
+    fallbackLocations: ['cafe', 'street', 'nature'],
+    sceneCategories: ['cafe', 'coffee_shop', 'patio', 'garden', 'street', 'lifestyle'],
+    preferredEnv: 'outdoor',
+    preferredPositions: ['sitting', 'standing']
+  },
+  sidewalk_cafe: {
+    fallbackLocations: ['cafe', 'street', 'nature'],
+    sceneCategories: ['cafe', 'coffee_shop', 'patio', 'garden', 'street', 'lifestyle'],
+    preferredEnv: 'outdoor',
+    preferredPositions: ['sitting', 'standing']
+  },
+  garden_cafe: {
+    fallbackLocations: ['cafe', 'street', 'nature'],
+    sceneCategories: ['cafe', 'coffee_shop', 'patio', 'garden', 'street', 'lifestyle'],
+    preferredEnv: 'outdoor',
+    preferredPositions: ['sitting', 'standing']
+  },
+  terrace: {
+    fallbackLocations: ['cafe', 'street', 'nature'],
+    sceneCategories: ['cafe', 'coffee_shop', 'patio', 'garden', 'street', 'lifestyle'],
+    preferredEnv: 'outdoor',
+    preferredPositions: ['sitting', 'standing']
+  },
+  courtyard: {
+    fallbackLocations: ['cafe', 'street', 'nature'],
+    sceneCategories: ['cafe', 'coffee_shop', 'patio', 'garden', 'street', 'lifestyle'],
+    preferredEnv: 'outdoor',
+    preferredPositions: ['sitting', 'standing']
   },
   park: {
     fallbackLocations: ['nature'],
@@ -316,7 +401,13 @@ const SITTING_AFFORDANCE_TOKENS = new Set([
   'cafe',
   'coffee_shop',
   'ledge',
-  'window_seat'
+  'window_seat',
+  'sofa',
+  'couch',
+  'armchair',
+  'patio',
+  'wicker_chair',
+  'window'
 ]);
 
 interface ScoredPoseEntry extends MatchedPoseItem {

@@ -15,6 +15,7 @@ import {
 } from './components/PoseCollectionFiltersSheet';
 import { PoseCard } from './components/PoseCard';
 import { formatCollectionSubtitle, usePoseCatalog } from './poseCollectionCatalog';
+import { prefetchCollectionPoses } from './poseImageCache';
 
 interface Props {
   collectionId: string;
@@ -93,6 +94,11 @@ export function PoseCollectionDetailScreen({
   }, [activeQuickFilters, collection, searchText, selectedLocation]);
 
   const activeFilterCount = countActivePoseFilters(selectedLocation, activeQuickFilters);
+
+  useEffect(() => {
+    if (!collection) return;
+    void prefetchCollectionPoses(collection.poses);
+  }, [collection]);
 
   const toggleQuickFilter = (filterId: PoseQuickFilterId) => {
     setActiveQuickFilters(current => {

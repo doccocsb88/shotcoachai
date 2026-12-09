@@ -1,0 +1,229 @@
+{
+  "indoor_cozy_01": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "home",
+      "landmark": "Sunlit Apartment Window Seat",
+      "environment": "indoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["window_seat", "holding_mug"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "three_quarter",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["warm", "candid", "minimal"],
+    "difficulty": "easy",
+    "searchTags": [
+      "home",
+      "room",
+      "apartment",
+      "window",
+      "window_seat",
+      "morning",
+      "mug",
+      "cozy",
+      "indoor",
+      "sitting"
+    ],
+    "semanticText": "Sit sideways on a sunlit wooden window sill with one knee drawn up comfortably, holding a ceramic morning mug near your chest with a serene gaze at the camera."
+  },
+  "indoor_cozy_02": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "room",
+      "landmark": "Minimalist Cream Linen Sofa",
+      "environment": "indoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["sofa_relax", "resting_cheek"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "three_quarter",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["casual", "warm", "relaxed"],
+    "difficulty": "easy",
+    "searchTags": [
+      "home",
+      "room",
+      "living_room",
+      "sofa",
+      "couch",
+      "cozy",
+      "morning",
+      "indoor",
+      "sitting"
+    ],
+    "semanticText": "Curl comfortably sideways on a plush linen sofa with one elbow propped on the cushion and fingertips resting lightly against your cheek."
+  },
+  "indoor_cozy_03": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "room",
+      "landmark": "Full-Length Bedroom Floor Mirror",
+      "environment": "indoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "standing",
+      "secondary": ["mirror_selfie", "hip_shift"],
+      "bodyDirection": "front",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["casual", "editorial", "minimal"],
+    "difficulty": "easy",
+    "searchTags": [
+      "home",
+      "room",
+      "bedroom",
+      "mirror",
+      "mirror_selfie",
+      "ootd",
+      "cozy",
+      "indoor",
+      "standing"
+    ],
+    "semanticText": "Stand in front of a full-length bedroom mirror with weight shifted onto one hip and one knee bent, holding your phone slightly to the side so your face stays clear."
+  },
+  "indoor_cozy_04": {
+    "people": {
+      "count": 1,
+      "presentation": ["masculine"]
+    },
+    "scene": {
+      "category": "home",
+      "landmark": "Sunlit Apartment Window Frame",
+      "environment": "indoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "leaning",
+      "secondary": ["window_lean", "holding_mug"],
+      "bodyDirection": "side",
+      "headDirection": "side",
+      "gazeDirection": "off_camera"
+    },
+    "framing": {
+      "shotType": "half_body",
+      "cameraAngle": "side_angle"
+    },
+    "mood": ["candid", "warm", "casual"],
+    "difficulty": "easy",
+    "searchTags": [
+      "home",
+      "room",
+      "apartment",
+      "window",
+      "morning",
+      "mug",
+      "cozy",
+      "indoor",
+      "leaning",
+      "men",
+      "male"
+    ],
+    "semanticText": "Lean one forearm casually against the sunlit window casing while holding a ceramic coffee mug in your other hand, looking gently toward the morning light."
+  },
+  "indoor_cozy_05": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "home",
+      "landmark": "Woven Living Room Rug & Sofa",
+      "environment": "indoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["floor_cushion", "reading_magazine"],
+      "bodyDirection": "front",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "slightly_low_angle"
+    },
+    "mood": ["candid", "relaxed", "warm"],
+    "difficulty": "easy",
+    "searchTags": [
+      "home",
+      "room",
+      "living_room",
+      "sofa",
+      "rug",
+      "book",
+      "cozy",
+      "indoor",
+      "sitting"
+    ],
+    "semanticText": "Sit cross-legged on the woven living room rug leaning your back against the linen sofa with an open magazine on your lap, glancing up toward the camera."
+  },
+  "indoor_cozy_06": {
+    "people": {
+      "count": 2,
+      "presentation": ["masculine", "feminine"]
+    },
+    "scene": {
+      "category": "home",
+      "landmark": "Sunlit Living Room Linen Sofa",
+      "environment": "indoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["sofa_cuddle", "morning_mugs"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "partner",
+      "gazeDirection": "partner"
+    },
+    "framing": {
+      "shotType": "three_quarter",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["romantic", "warm", "candid"],
+    "difficulty": "easy",
+    "searchTags": [
+      "home",
+      "room",
+      "living_room",
+      "sofa",
+      "couch",
+      "couple",
+      "morning",
+      "mug",
+      "cozy",
+      "indoor",
+      "sitting"
+    ],
+    "semanticText": "Sit close together on the sunlit living room sofa holding warm morning mugs and leaning gently toward each other with relaxed candid smiles."
+  }
+}

@@ -1,0 +1,227 @@
+{
+  "indoor_gallery_01": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "museum",
+      "landmark": "Minimalist Contemporary Art Hall",
+      "environment": "indoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "standing",
+      "secondary": ["art_viewing", "back_three_quarter"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "side",
+      "gazeDirection": "off_camera"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["minimal", "editorial"],
+    "difficulty": "easy",
+    "searchTags": [
+      "museum",
+      "gallery",
+      "art",
+      "exhibition",
+      "minimal",
+      "architecture",
+      "indoor",
+      "stores",
+      "standing",
+      "back_view"
+    ],
+    "semanticText": "Stand at a three-quarter rear angle facing a framed gallery painting with your hands lightly clasped behind your back for a clean minimalist silhouette."
+  },
+  "indoor_gallery_02": {
+    "people": {
+      "count": 1,
+      "presentation": ["masculine"]
+    },
+    "scene": {
+      "category": "gallery",
+      "landmark": "Modern Photography Gallery Wall",
+      "environment": "indoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "standing",
+      "secondary": ["side_profile", "hands_in_pockets"],
+      "bodyDirection": "side",
+      "headDirection": "side",
+      "gazeDirection": "off_camera"
+    },
+    "framing": {
+      "shotType": "three_quarter",
+      "cameraAngle": "side_angle"
+    },
+    "mood": ["minimal", "editorial"],
+    "difficulty": "easy",
+    "searchTags": [
+      "gallery",
+      "museum",
+      "art",
+      "minimal",
+      "indoor",
+      "stores",
+      "standing",
+      "side_profile",
+      "men",
+      "male"
+    ],
+    "semanticText": "Stand in clean side profile before a framed exhibition piece with both hands tucked casually into your trouser pockets."
+  },
+  "indoor_gallery_03": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "bookstore",
+      "landmark": "Oak-Shelved Independent Bookstore",
+      "environment": "indoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["reading_book", "candid_look_down"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "down",
+      "gazeDirection": "down"
+    },
+    "framing": {
+      "shotType": "three_quarter",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["candid", "minimal", "relaxed"],
+    "difficulty": "easy",
+    "searchTags": [
+      "bookstore",
+      "library",
+      "book",
+      "reading",
+      "shop",
+      "stores",
+      "indoor",
+      "bench",
+      "sitting"
+    ],
+    "semanticText": "Sit sideways on a wooden bookstore bench holding an open hardcover book and look down softly at the pages in quiet window daylight."
+  },
+  "indoor_gallery_04": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "bookstore",
+      "landmark": "Tall Oak Art-Book Aisle",
+      "environment": "indoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "leaning",
+      "secondary": ["bookshelf_lean", "holding_book"],
+      "bodyDirection": "front",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["editorial", "casual"],
+    "difficulty": "easy",
+    "searchTags": [
+      "bookstore",
+      "bookshelf",
+      "library",
+      "book",
+      "shop",
+      "stores",
+      "mall",
+      "indoor",
+      "leaning"
+    ],
+    "semanticText": "Lean one shoulder casually against a tall wooden bookshelf with ankles crossed, holding a closed book at waist level while facing the camera."
+  },
+  "indoor_gallery_05": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "museum",
+      "landmark": "Minimalist Travertine Museum Atrium",
+      "environment": "indoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "standing",
+      "secondary": ["atrium_pose", "tote_bag"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "slightly_low_angle"
+    },
+    "mood": ["minimal", "editorial", "elegant"],
+    "difficulty": "easy",
+    "searchTags": [
+      "museum",
+      "gallery",
+      "architecture",
+      "atrium",
+      "minimal",
+      "mall",
+      "shop",
+      "stores",
+      "indoor",
+      "standing"
+    ],
+    "semanticText": "Stand poised in the museum atrium with one foot stepped slightly forward and weight shifted casually, turning your gaze cleanly toward the camera."
+  },
+  "indoor_gallery_06": {
+    "people": {
+      "count": 2,
+      "presentation": ["masculine", "feminine"]
+    },
+    "scene": {
+      "category": "gallery",
+      "landmark": "Sunlit Contemporary Art Gallery",
+      "environment": "indoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "standing",
+      "secondary": ["art_viewing", "back_three_quarter"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "partner",
+      "gazeDirection": "partner"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["romantic", "minimal", "candid"],
+    "difficulty": "easy",
+    "searchTags": [
+      "gallery",
+      "museum",
+      "art",
+      "exhibition",
+      "couple",
+      "minimal",
+      "indoor",
+      "stores",
+      "standing"
+    ],
+    "semanticText": "Stand close together from a three-quarter rear angle viewing a large framed artwork, leaning your heads gently toward each other in quiet conversation."
+  }
+}

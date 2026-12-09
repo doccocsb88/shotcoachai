@@ -42,12 +42,20 @@ const SCENE_TO_LOCATION = {
   bar: 'cafe',
   bakery: 'cafe',
   dinner: 'cafe',
+  patio: 'cafe',
   store: 'stores',
   shop: 'stores',
   bookstore: 'stores',
+  museum: 'stores',
+  gallery: 'stores',
+  library: 'stores',
   indoor: 'stores',
   home: 'stores',
   room: 'stores',
+  window_seat: 'stores',
+  apartment: 'stores',
+  living_room: 'stores',
+  bedroom: 'stores',
   street: 'street',
   urban: 'street',
   urban_outdoor: 'street',
@@ -143,6 +151,13 @@ function humanizeCollectionId(collectionId) {
     return {
       title: seasonalMatch[1].replace(/_/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase()),
       kind: 'seasonal'
+    };
+  }
+  const indoorMatch = collectionId.match(/^indoor_(.+)$/i);
+  if (indoorMatch) {
+    return {
+      title: indoorMatch[1].replace(/_/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase()),
+      kind: 'indoor'
     };
   }
   const match = collectionId.match(/^(girl|couple)_(\d+)$/i);

@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { useV3Theme } from '../../../core/store/studioThemeStore';
 import { Pose } from '../../../models/pose';
+import { PoseAssetImage } from './PoseAssetImage';
 
 interface Props {
   poses: Pose[];
@@ -65,10 +66,12 @@ export function PoseCameraPoseStrip({ poses, selectedPoseId, onSelectPose }: Pro
                   : styles.thumbFrameInactive
               ]}
             >
-              <Image
-                source={item.browsingImage.source}
+              <PoseAssetImage
+                asset={item.browsingImage}
                 style={styles.thumbImage}
-                resizeMode="cover"
+                contentFit="cover"
+                transition={80}
+                recyclingKey={item.id}
               />
             </View>
           </Pressable>

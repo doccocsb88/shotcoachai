@@ -10,6 +10,7 @@ export const DEFAULT_KIND_LABELS = {
   travel: 'Travel',
   cafe: 'Café',
   night: 'Night',
+  indoor: 'Indoor',
   men: 'Men',
   seasonal: 'Seasonal',
   girl: 'Solo',
@@ -45,12 +46,20 @@ const SCENE_TO_LOCATION = {
   bar: 'cafe',
   bakery: 'cafe',
   dinner: 'cafe',
+  patio: 'cafe',
   store: 'stores',
   shop: 'stores',
   bookstore: 'stores',
+  museum: 'stores',
+  gallery: 'stores',
+  library: 'stores',
   indoor: 'stores',
   home: 'stores',
   room: 'stores',
+  window_seat: 'stores',
+  apartment: 'stores',
+  living_room: 'stores',
+  bedroom: 'stores',
   street: 'street',
   urban: 'street',
   urban_outdoor: 'street',
@@ -202,7 +211,7 @@ export function buildR2Collections(r2Ids = getR2CollectionIds()) {
     }
 
     const defaultLabel = capitalize(
-      collectionId.replace(/^(travel|coffee|dinner|men|seasonal)_/, '').replace(/_/g, ' ')
+      collectionId.replace(/^(travel|coffee|dinner|men|seasonal|indoor)_/, '').replace(/_/g, ' ')
     );
     const title = config.title ?? defaultLabel;
     const kind = config.kind ?? 'other';

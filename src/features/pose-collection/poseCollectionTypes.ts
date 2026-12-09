@@ -6,6 +6,7 @@ export type PoseCollectionKind =
   | 'travel'
   | 'cafe'
   | 'night'
+  | 'indoor'
   | 'men'
   | 'seasonal'
   | 'other'

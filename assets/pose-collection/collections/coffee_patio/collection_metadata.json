@@ -1,0 +1,230 @@
+{
+  "coffee_patio_01": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "cafe",
+      "landmark": "European Sidewalk Bistro",
+      "environment": "outdoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["crossed_legs", "espresso_cup"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "three_quarter",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["casual", "warm"],
+    "difficulty": "easy",
+    "searchTags": [
+      "coffee",
+      "cafe",
+      "patio",
+      "sidewalk_cafe",
+      "wicker_chair",
+      "outdoor",
+      "table",
+      "cup",
+      "drink",
+      "sitting"
+    ],
+    "semanticText": "Sit sideways on a woven bistro chair with ankles crossed and one hand resting near your espresso cup on the marble table while smiling toward the camera."
+  },
+  "coffee_patio_02": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "cafe",
+      "landmark": "European Café Storefront",
+      "environment": "outdoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "leaning",
+      "secondary": ["takeaway_cup", "tote_bag"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["casual", "editorial"],
+    "difficulty": "easy",
+    "searchTags": [
+      "coffee",
+      "cafe",
+      "takeaway",
+      "iced_coffee",
+      "patio",
+      "sidewalk_cafe",
+      "outdoor",
+      "leaning",
+      "standing",
+      "ootd"
+    ],
+    "semanticText": "Lean one shoulder lightly beside the café doorway with one knee softly bent, holding an iced takeaway coffee in one hand and a tote bag over your shoulder."
+  },
+  "coffee_patio_03": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "cafe",
+      "landmark": "Sunlit Garden Café Patio",
+      "environment": "outdoor",
+      "timeOfDay": "golden_hour"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["table_lean", "candid_look"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "side",
+      "gazeDirection": "off_camera"
+    },
+    "framing": {
+      "shotType": "half_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["candid", "warm", "relaxed"],
+    "difficulty": "easy",
+    "searchTags": [
+      "coffee",
+      "cafe",
+      "garden_cafe",
+      "garden",
+      "patio",
+      "wicker_chair",
+      "outdoor",
+      "latte",
+      "table",
+      "sitting"
+    ],
+    "semanticText": "Settle into a woven garden armchair with one elbow resting on the patio table beside your iced latte and gaze softly off-camera in golden afternoon light."
+  },
+  "coffee_patio_04": {
+    "people": {
+      "count": 1,
+      "presentation": ["masculine"]
+    },
+    "scene": {
+      "category": "cafe",
+      "landmark": "Cobblestone Sidewalk Terrace",
+      "environment": "outdoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "walking",
+      "secondary": ["takeaway_cup", "hand_in_pocket"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "slightly_low_angle"
+    },
+    "mood": ["casual", "editorial", "confident"],
+    "difficulty": "easy",
+    "searchTags": [
+      "coffee",
+      "cafe",
+      "takeaway",
+      "sidewalk_cafe",
+      "patio",
+      "outdoor",
+      "walking",
+      "men",
+      "male",
+      "street"
+    ],
+    "semanticText": "Walk mid-stride along the cobblestone sidewalk past the café terrace with one hand in your pocket and a takeaway coffee cup in the other."
+  },
+  "coffee_patio_05": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "cafe",
+      "landmark": "Garden Patio Wooden Bench",
+      "environment": "outdoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["takeaway_cup", "bench_relax"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["casual", "candid"],
+    "difficulty": "easy",
+    "searchTags": [
+      "coffee",
+      "cafe",
+      "garden_cafe",
+      "garden",
+      "patio",
+      "bench",
+      "takeaway",
+      "cup",
+      "outdoor",
+      "sitting"
+    ],
+    "semanticText": "Sit slightly angled on a sunlit wooden garden bench with ankles neatly crossed, cradling a takeaway coffee cup in both hands with a relaxed smile."
+  },
+  "coffee_patio_06": {
+    "people": {
+      "count": 2,
+      "presentation": ["masculine", "feminine"]
+    },
+    "scene": {
+      "category": "cafe",
+      "landmark": "Sidewalk Marble Bistro Table",
+      "environment": "outdoor",
+      "timeOfDay": "golden_hour"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["leaning_in", "candid_laugh"],
+      "bodyDirection": "side",
+      "headDirection": "partner",
+      "gazeDirection": "partner"
+    },
+    "framing": {
+      "shotType": "three_quarter",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["romantic", "warm", "candid"],
+    "difficulty": "easy",
+    "searchTags": [
+      "coffee",
+      "cafe",
+      "sidewalk_cafe",
+      "patio",
+      "wicker_chair",
+      "outdoor",
+      "couple",
+      "table",
+      "drink",
+      "sitting"
+    ],
+    "semanticText": "Sit side-by-side on wicker café chairs at an outdoor bistro table, leaning gently toward each other over iced coffees with warm candid laughter."
+  }
+}

@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
-  Image,
-  ImageBackground,
   Platform,
   Pressable,
   ScrollView,
@@ -29,6 +27,7 @@ import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { RecipeCard } from '../photo-recipes/components/RecipeCard';
+import { PoseAssetImage } from '../pose-collection/components/PoseAssetImage';
 import { getFeaturedPoses, queryPoses } from '../pose-collection/poseLibrary';
 import { HomeCoachHeroCard } from './HomeCoachHeroCard';
 
@@ -541,15 +540,19 @@ function HomePoseGuideCard({
         pressed && styles.pressedCard
       ]}
     >
-      <ImageBackground
-        source={pose.browsingImage.source}
-        style={styles.poseGuideMedia}
-        resizeMode="cover"
-      >
+      <View style={styles.poseGuideMedia}>
+        <PoseAssetImage
+          asset={pose.browsingImage}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          recyclingKey={pose.id}
+        />
         {pose.overlayImage ? (
-          <Image
-            source={pose.overlayImage.source}
-            resizeMode="cover"
+          <PoseAssetImage
+            asset={pose.overlayImage}
+            contentFit="cover"
+            transition={80}
+            recyclingKey={`${pose.id}__outline`}
             style={styles.poseGuideOutline}
           />
         ) : null}
@@ -572,7 +575,7 @@ function HomePoseGuideCard({
             {formatPoseMeta(pose)}
           </Text>
         </View>
-      </ImageBackground>
+      </View>
     </Pressable>
   );
 }

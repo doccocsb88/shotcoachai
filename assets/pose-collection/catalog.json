@@ -1,10 +1,11 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09T14:01:29.481Z",
+  "updatedAt": "2026-12-09T14:39:33.555Z",
   "kindLabels": {
     "travel": "Travel",
     "cafe": "Café",
     "night": "Night",
+    "indoor": "Indoor",
     "men": "Men",
     "seasonal": "Seasonal",
     "girl": "Solo",
@@ -602,6 +603,589 @@
               "sitting"
             ],
             "semanticText": "Sit across the sunlit café table leaning slightly forward as you raise your coffee cups in a warm toast with relaxed smiles."
+          }
+        }
+      ]
+    },
+    {
+      "id": "coffee_patio",
+      "title": "Sidewalk & Garden Café",
+      "kind": "cafe",
+      "subtitle": "6 poses · Patio Café",
+      "poseCount": 6,
+      "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_patio/cleaned_photos/beauty__coffee_patio_01.webp",
+      "sortOrder": -155,
+      "poses": [
+        {
+          "id": "coffee_patio__coffee_patio_01",
+          "collectionId": "coffee_patio",
+          "poseId": "coffee_patio_01",
+          "title": "Sitting · Crossed Legs",
+          "subtitle": "Sit sideways on a woven bistro chair with ankles crossed and one hand resting near your espresso cup on the marble table while smiling toward the camera.",
+          "primaryLocation": "cafe",
+          "subjectCount": 1,
+          "ageApplicability": [
+            "teen",
+            "adult"
+          ],
+          "subjectTypes": [
+            "feminine"
+          ],
+          "styles": [
+            "casual",
+            "romantic"
+          ],
+          "framing": "three_quarter",
+          "bodyPosition": "sitting",
+          "cameraAngle": "eye_level",
+          "howToPose": "Sit sideways on a woven bistro chair with ankles crossed and one hand resting near your espresso cup on the marble table while smiling toward the camera.",
+          "cameraGuidance": "Three Quarter, Eye Level.",
+          "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_patio/cleaned_photos/beauty__coffee_patio_01.webp",
+          "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_patio/outlines/outline__coffee_patio_01.webp",
+          "searchTerms": [
+            "coffee",
+            "cafe",
+            "patio",
+            "sidewalk_cafe",
+            "wicker_chair",
+            "outdoor",
+            "table",
+            "cup",
+            "drink",
+            "sitting"
+          ],
+          "difficulty": "easy",
+          "sceneCategory": "cafe",
+          "mood": [
+            "casual",
+            "warm"
+          ],
+          "isFeatured": true,
+          "sortOrder": -1550,
+          "status": "published",
+          "rawMetadata": {
+            "people": {
+              "count": 1,
+              "presentation": [
+                "feminine"
+              ]
+            },
+            "scene": {
+              "category": "cafe",
+              "landmark": "European Sidewalk Bistro",
+              "environment": "outdoor",
+              "timeOfDay": "daylight"
+            },
+            "pose": {
+              "primary": "sitting",
+              "secondary": [
+                "crossed_legs",
+                "espresso_cup"
+              ],
+              "bodyDirection": "three_quarter",
+              "headDirection": "camera",
+              "gazeDirection": "camera"
+            },
+            "framing": {
+              "shotType": "three_quarter",
+              "cameraAngle": "eye_level"
+            },
+            "mood": [
+              "casual",
+              "warm"
+            ],
+            "difficulty": "easy",
+            "searchTags": [
+              "coffee",
+              "cafe",
+              "patio",
+              "sidewalk_cafe",
+              "wicker_chair",
+              "outdoor",
+              "table",
+              "cup",
+              "drink",
+              "sitting"
+            ],
+            "semanticText": "Sit sideways on a woven bistro chair with ankles crossed and one hand resting near your espresso cup on the marble table while smiling toward the camera."
+          }
+        },
+        {
+          "id": "coffee_patio__coffee_patio_02",
+          "collectionId": "coffee_patio",
+          "poseId": "coffee_patio_02",
+          "title": "Leaning · Takeaway Cup",
+          "subtitle": "Lean one shoulder lightly beside the café doorway with one knee softly bent, holding an iced takeaway coffee in one hand and a tote bag over your shoulder.",
+          "primaryLocation": "cafe",
+          "subjectCount": 1,
+          "ageApplicability": [
+            "teen",
+            "adult"
+          ],
+          "subjectTypes": [
+            "feminine"
+          ],
+          "styles": [
+            "casual",
+            "editorial"
+          ],
+          "framing": "full_body",
+          "bodyPosition": "leaning",
+          "cameraAngle": "eye_level",
+          "howToPose": "Lean one shoulder lightly beside the café doorway with one knee softly bent, holding an iced takeaway coffee in one hand and a tote bag over your shoulder.",
+          "cameraGuidance": "Full Body, Eye Level.",
+          "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_patio/cleaned_photos/beauty__coffee_patio_02.webp",
+          "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_patio/outlines/outline__coffee_patio_02.webp",
+          "searchTerms": [
+            "coffee",
+            "cafe",
+            "takeaway",
+            "iced_coffee",
+            "patio",
+            "sidewalk_cafe",
+            "outdoor",
+            "leaning",
+            "standing",
+            "ootd"
+          ],
+          "difficulty": "easy",
+          "sceneCategory": "cafe",
+          "mood": [
+            "casual",
+            "editorial"
+          ],
+          "isFeatured": true,
+          "sortOrder": -1549,
+          "status": "published",
+          "rawMetadata": {
+            "people": {
+              "count": 1,
+              "presentation": [
+                "feminine"
+              ]
+            },
+            "scene": {
+              "category": "cafe",
+              "landmark": "European Café Storefront",
+              "environment": "outdoor",
+              "timeOfDay": "daylight"
+            },
+            "pose": {
+              "primary": "leaning",
+              "secondary": [
+                "takeaway_cup",
+                "tote_bag"
+              ],
+              "bodyDirection": "three_quarter",
+              "headDirection": "camera",
+              "gazeDirection": "camera"
+            },
+            "framing": {
+              "shotType": "full_body",
+              "cameraAngle": "eye_level"
+            },
+            "mood": [
+              "casual",
+              "editorial"
+            ],
+            "difficulty": "easy",
+            "searchTags": [
+              "coffee",
+              "cafe",
+              "takeaway",
+              "iced_coffee",
+              "patio",
+              "sidewalk_cafe",
+              "outdoor",
+              "leaning",
+              "standing",
+              "ootd"
+            ],
+            "semanticText": "Lean one shoulder lightly beside the café doorway with one knee softly bent, holding an iced takeaway coffee in one hand and a tote bag over your shoulder."
+          }
+        },
+        {
+          "id": "coffee_patio__coffee_patio_03",
+          "collectionId": "coffee_patio",
+          "poseId": "coffee_patio_03",
+          "title": "Sitting · Table Lean",
+          "subtitle": "Settle into a woven garden armchair with one elbow resting on the patio table beside your iced latte and gaze softly off-camera in golden afternoon light.",
+          "primaryLocation": "cafe",
+          "subjectCount": 1,
+          "ageApplicability": [
+            "teen",
+            "adult"
+          ],
+          "subjectTypes": [
+            "feminine"
+          ],
+          "styles": [
+            "candid",
+            "romantic",
+            "casual"
+          ],
+          "framing": "half_body",
+          "bodyPosition": "sitting",
+          "cameraAngle": "eye_level",
+          "howToPose": "Settle into a woven garden armchair with one elbow resting on the patio table beside your iced latte and gaze softly off-camera in golden afternoon light.",
+          "cameraGuidance": "Half Body, Eye Level.",
+          "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_patio/cleaned_photos/beauty__coffee_patio_03.webp",
+          "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_patio/outlines/outline__coffee_patio_03.webp",
+          "searchTerms": [
+            "coffee",
+            "cafe",
+            "garden_cafe",
+            "garden",
+            "patio",
+            "wicker_chair",
+            "outdoor",
+            "latte",
+            "table",
+            "sitting"
+          ],
+          "difficulty": "easy",
+          "sceneCategory": "cafe",
+          "mood": [
+            "candid",
+            "warm",
+            "relaxed"
+          ],
+          "isFeatured": false,
+          "sortOrder": -1548,
+          "status": "published",
+          "rawMetadata": {
+            "people": {
+              "count": 1,
+              "presentation": [
+                "feminine"
+              ]
+            },
+            "scene": {
+              "category": "cafe",
+              "landmark": "Sunlit Garden Café Patio",
+              "environment": "outdoor",
+              "timeOfDay": "golden_hour"
+            },
+            "pose": {
+              "primary": "sitting",
+              "secondary": [
+                "table_lean",
+                "candid_look"
+              ],
+              "bodyDirection": "three_quarter",
+              "headDirection": "side",
+              "gazeDirection": "off_camera"
+            },
+            "framing": {
+              "shotType": "half_body",
+              "cameraAngle": "eye_level"
+            },
+            "mood": [
+              "candid",
+              "warm",
+              "relaxed"
+            ],
+            "difficulty": "easy",
+            "searchTags": [
+              "coffee",
+              "cafe",
+              "garden_cafe",
+              "garden",
+              "patio",
+              "wicker_chair",
+              "outdoor",
+              "latte",
+              "table",
+              "sitting"
+            ],
+            "semanticText": "Settle into a woven garden armchair with one elbow resting on the patio table beside your iced latte and gaze softly off-camera in golden afternoon light."
+          }
+        },
+        {
+          "id": "coffee_patio__coffee_patio_04",
+          "collectionId": "coffee_patio",
+          "poseId": "coffee_patio_04",
+          "title": "Walking · Takeaway Cup",
+          "subtitle": "Walk mid-stride along the cobblestone sidewalk past the café terrace with one hand in your pocket and a takeaway coffee cup in the other.",
+          "primaryLocation": "cafe",
+          "subjectCount": 1,
+          "ageApplicability": [
+            "teen",
+            "adult"
+          ],
+          "subjectTypes": [
+            "masculine"
+          ],
+          "styles": [
+            "casual",
+            "editorial"
+          ],
+          "framing": "full_body",
+          "bodyPosition": "walking",
+          "cameraAngle": "low_angle",
+          "howToPose": "Walk mid-stride along the cobblestone sidewalk past the café terrace with one hand in your pocket and a takeaway coffee cup in the other.",
+          "cameraGuidance": "Full Body, Slightly Low Angle.",
+          "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_patio/cleaned_photos/beauty__coffee_patio_04.webp",
+          "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_patio/outlines/outline__coffee_patio_04.webp",
+          "searchTerms": [
+            "coffee",
+            "cafe",
+            "takeaway",
+            "sidewalk_cafe",
+            "patio",
+            "outdoor",
+            "walking",
+            "men",
+            "male",
+            "street"
+          ],
+          "difficulty": "easy",
+          "sceneCategory": "cafe",
+          "mood": [
+            "casual",
+            "editorial",
+            "confident"
+          ],
+          "isFeatured": false,
+          "sortOrder": -1547,
+          "status": "published",
+          "rawMetadata": {
+            "people": {
+              "count": 1,
+              "presentation": [
+                "masculine"
+              ]
+            },
+            "scene": {
+              "category": "cafe",
+              "landmark": "Cobblestone Sidewalk Terrace",
+              "environment": "outdoor",
+              "timeOfDay": "daylight"
+            },
+            "pose": {
+              "primary": "walking",
+              "secondary": [
+                "takeaway_cup",
+                "hand_in_pocket"
+              ],
+              "bodyDirection": "three_quarter",
+              "headDirection": "camera",
+              "gazeDirection": "camera"
+            },
+            "framing": {
+              "shotType": "full_body",
+              "cameraAngle": "slightly_low_angle"
+            },
+            "mood": [
+              "casual",
+              "editorial",
+              "confident"
+            ],
+            "difficulty": "easy",
+            "searchTags": [
+              "coffee",
+              "cafe",
+              "takeaway",
+              "sidewalk_cafe",
+              "patio",
+              "outdoor",
+              "walking",
+              "men",
+              "male",
+              "street"
+            ],
+            "semanticText": "Walk mid-stride along the cobblestone sidewalk past the café terrace with one hand in your pocket and a takeaway coffee cup in the other."
+          }
+        },
+        {
+          "id": "coffee_patio__coffee_patio_05",
+          "collectionId": "coffee_patio",
+          "poseId": "coffee_patio_05",
+          "title": "Sitting · Takeaway Cup",
+          "subtitle": "Sit slightly angled on a sunlit wooden garden bench with ankles neatly crossed, cradling a takeaway coffee cup in both hands with a relaxed smile.",
+          "primaryLocation": "cafe",
+          "subjectCount": 1,
+          "ageApplicability": [
+            "teen",
+            "adult"
+          ],
+          "subjectTypes": [
+            "feminine"
+          ],
+          "styles": [
+            "casual",
+            "candid"
+          ],
+          "framing": "full_body",
+          "bodyPosition": "sitting",
+          "cameraAngle": "eye_level",
+          "howToPose": "Sit slightly angled on a sunlit wooden garden bench with ankles neatly crossed, cradling a takeaway coffee cup in both hands with a relaxed smile.",
+          "cameraGuidance": "Full Body, Eye Level.",
+          "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_patio/cleaned_photos/beauty__coffee_patio_05.webp",
+          "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_patio/outlines/outline__coffee_patio_05.webp",
+          "searchTerms": [
+            "coffee",
+            "cafe",
+            "garden_cafe",
+            "garden",
+            "patio",
+            "bench",
+            "takeaway",
+            "cup",
+            "outdoor",
+            "sitting"
+          ],
+          "difficulty": "easy",
+          "sceneCategory": "cafe",
+          "mood": [
+            "casual",
+            "candid"
+          ],
+          "isFeatured": false,
+          "sortOrder": -1546,
+          "status": "published",
+          "rawMetadata": {
+            "people": {
+              "count": 1,
+              "presentation": [
+                "feminine"
+              ]
+            },
+            "scene": {
+              "category": "cafe",
+              "landmark": "Garden Patio Wooden Bench",
+              "environment": "outdoor",
+              "timeOfDay": "daylight"
+            },
+            "pose": {
+              "primary": "sitting",
+              "secondary": [
+                "takeaway_cup",
+                "bench_relax"
+              ],
+              "bodyDirection": "three_quarter",
+              "headDirection": "camera",
+              "gazeDirection": "camera"
+            },
+            "framing": {
+              "shotType": "full_body",
+              "cameraAngle": "eye_level"
+            },
+            "mood": [
+              "casual",
+              "candid"
+            ],
+            "difficulty": "easy",
+            "searchTags": [
+              "coffee",
+              "cafe",
+              "garden_cafe",
+              "garden",
+              "patio",
+              "bench",
+              "takeaway",
+              "cup",
+              "outdoor",
+              "sitting"
+            ],
+            "semanticText": "Sit slightly angled on a sunlit wooden garden bench with ankles neatly crossed, cradling a takeaway coffee cup in both hands with a relaxed smile."
+          }
+        },
+        {
+          "id": "coffee_patio__coffee_patio_06",
+          "collectionId": "coffee_patio",
+          "poseId": "coffee_patio_06",
+          "title": "Sitting · Leaning In",
+          "subtitle": "Sit side-by-side on wicker café chairs at an outdoor bistro table, leaning gently toward each other over iced coffees with warm candid laughter.",
+          "primaryLocation": "cafe",
+          "subjectCount": 2,
+          "ageApplicability": [
+            "teen",
+            "adult"
+          ],
+          "subjectTypes": [
+            "any"
+          ],
+          "styles": [
+            "romantic",
+            "candid"
+          ],
+          "framing": "three_quarter",
+          "bodyPosition": "sitting",
+          "cameraAngle": "eye_level",
+          "howToPose": "Sit side-by-side on wicker café chairs at an outdoor bistro table, leaning gently toward each other over iced coffees with warm candid laughter.",
+          "cameraGuidance": "Three Quarter, Eye Level.",
+          "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_patio/cleaned_photos/beauty__coffee_patio_06.webp",
+          "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_patio/outlines/outline__coffee_patio_06.webp",
+          "searchTerms": [
+            "coffee",
+            "cafe",
+            "sidewalk_cafe",
+            "patio",
+            "wicker_chair",
+            "outdoor",
+            "couple",
+            "table",
+            "drink",
+            "sitting"
+          ],
+          "difficulty": "easy",
+          "sceneCategory": "cafe",
+          "mood": [
+            "romantic",
+            "warm",
+            "candid"
+          ],
+          "isFeatured": false,
+          "sortOrder": -1545,
+          "status": "published",
+          "rawMetadata": {
+            "people": {
+              "count": 2,
+              "presentation": [
+                "masculine",
+                "feminine"
+              ]
+            },
+            "scene": {
+              "category": "cafe",
+              "landmark": "Sidewalk Marble Bistro Table",
+              "environment": "outdoor",
+              "timeOfDay": "golden_hour"
+            },
+            "pose": {
+              "primary": "sitting",
+              "secondary": [
+                "leaning_in",
+                "candid_laugh"
+              ],
+              "bodyDirection": "side",
+              "headDirection": "partner",
+              "gazeDirection": "partner"
+            },
+            "framing": {
+              "shotType": "three_quarter",
+              "cameraAngle": "eye_level"
+            },
+            "mood": [
+              "romantic",
+              "warm",
+              "candid"
+            ],
+            "difficulty": "easy",
+            "searchTags": [
+              "coffee",
+              "cafe",
+              "sidewalk_cafe",
+              "patio",
+              "wicker_chair",
+              "outdoor",
+              "couple",
+              "table",
+              "drink",
+              "sitting"
+            ],
+            "semanticText": "Sit side-by-side on wicker café chairs at an outdoor bistro table, leaning gently toward each other over iced coffees with warm candid laughter."
           }
         }
       ]
@@ -2369,6 +2953,1175 @@
               "sitting"
             ],
             "semanticText": "Sit close together on the sofa in front of the Christmas tree holding warm mugs and sharing candid eye contact and laughter."
+          }
+        }
+      ]
+    },
+    {
+      "id": "indoor_gallery",
+      "title": "Museum & Bookstore",
+      "kind": "indoor",
+      "subtitle": "6 poses · Gallery & Books",
+      "poseCount": 6,
+      "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_gallery/cleaned_photos/beauty__indoor_gallery_01.webp",
+      "sortOrder": -125,
+      "poses": [
+        {
+          "id": "indoor_gallery__indoor_gallery_01",
+          "collectionId": "indoor_gallery",
+          "poseId": "indoor_gallery_01",
+          "title": "Standing · Art Viewing",
+          "subtitle": "Stand at a three-quarter rear angle facing a framed gallery painting with your hands lightly clasped behind your back for a clean minimalist silhouette.",
+          "primaryLocation": "stores",
+          "subjectCount": 1,
+          "ageApplicability": [
+            "teen",
+            "adult"
+          ],
+          "subjectTypes": [
+            "feminine"
+          ],
+          "styles": [
+            "minimal",
+            "editorial"
+          ],
+          "framing": "full_body",
+          "bodyPosition": "standing",
+          "cameraAngle": "eye_level",
+          "howToPose": "Stand at a three-quarter rear angle facing a framed gallery painting with your hands lightly clasped behind your back for a clean minimalist silhouette.",
+          "cameraGuidance": "Full Body, Eye Level.",
+          "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_gallery/cleaned_photos/beauty__indoor_gallery_01.webp",
+          "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_gallery/outlines/outline__indoor_gallery_01.webp",
+          "searchTerms": [
+            "museum",
+            "gallery",
+            "art",
+            "exhibition",
+            "minimal",
+            "architecture",
+            "indoor",
+            "stores",
+            "standing",
+            "back_view"
+          ],
+          "difficulty": "easy",
+          "sceneCategory": "museum",
+          "mood": [
+            "minimal",
+            "editorial"
+          ],
+          "isFeatured": true,
+          "sortOrder": -1250,
+          "status": "published",
+          "rawMetadata": {
+            "people": {
+              "count": 1,
+              "presentation": [
+                "feminine"
+              ]
+            },
+            "scene": {
+              "category": "museum",
+              "landmark": "Minimalist Contemporary Art Hall",
+              "environment": "indoor",
+              "timeOfDay": "daylight"
+            },
+            "pose": {
+              "primary": "standing",
+              "secondary": [
+                "art_viewing",
+                "back_three_quarter"
+              ],
+              "bodyDirection": "three_quarter",
+              "headDirection": "side",
+              "gazeDirection": "off_camera"
+            },
+            "framing": {
+              "shotType": "full_body",
+              "cameraAngle": "eye_level"
+            },
+            "mood": [
+              "minimal",
+              "editorial"
+            ],
+            "difficulty": "easy",
+            "searchTags": [
+              "museum",
+              "gallery",
+              "art",
+              "exhibition",
+              "minimal",
+              "architecture",
+              "indoor",
+              "stores",
+              "standing",
+              "back_view"
+            ],
+            "semanticText": "Stand at a three-quarter rear angle facing a framed gallery painting with your hands lightly clasped behind your back for a clean minimalist silhouette."
+          }
+        },
+        {
+          "id": "indoor_gallery__indoor_gallery_02",
+          "collectionId": "indoor_gallery",
+          "poseId": "indoor_gallery_02",
+          "title": "Standing · Side Profile",
+          "subtitle": "Stand in clean side profile before a framed exhibition piece with both hands tucked casually into your trouser pockets.",
+          "primaryLocation": "stores",
+          "subjectCount": 1,
+          "ageApplicability": [
+            "teen",
+            "adult"
+          ],
+          "subjectTypes": [
+            "masculine"
+          ],
+          "styles": [
+            "minimal",
+            "editorial"
+          ],
+          "framing": "three_quarter",
+          "bodyPosition": "standing",
+          "cameraAngle": "side_angle",
+          "howToPose": "Stand in clean side profile before a framed exhibition piece with both hands tucked casually into your trouser pockets.",
+          "cameraGuidance": "Three Quarter, Side Angle.",
+          "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_gallery/cleaned_photos/beauty__indoor_gallery_02.webp",
+          "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_gallery/outlines/outline__indoor_gallery_02.webp",
+          "searchTerms": [
+            "gallery",
+            "museum",
+            "art",
+            "minimal",
+            "indoor",
+            "stores",
+            "standing",
+            "side_profile",
+            "men",
+            "male"
+          ],
+          "difficulty": "easy",
+          "sceneCategory": "gallery",
+          "mood": [
+            "minimal",
+            "editorial"
+          ],
+          "isFeatured": true,
+          "sortOrder": -1249,
+          "status": "published",
+          "rawMetadata": {
+            "people": {
+              "count": 1,
+              "presentation": [
+                "masculine"
+              ]
+            },
+            "scene": {
+              "category": "gallery",
+              "landmark": "Modern Photography Gallery Wall",
+              "environment": "indoor",
+              "timeOfDay": "daylight"
+            },
+            "pose": {
+              "primary": "standing",
+              "secondary": [
+                "side_profile",
+                "hands_in_pockets"
+              ],
+              "bodyDirection": "side",
+              "headDirection": "side",
+              "gazeDirection": "off_camera"
+            },
+            "framing": {
+              "shotType": "three_quarter",
+              "cameraAngle": "side_angle"
+            },
+            "mood": [
+              "minimal",
+              "editorial"
+            ],
+            "difficulty": "easy",
+            "searchTags": [
+              "gallery",
+              "museum",
+              "art",
+              "minimal",
+              "indoor",
+              "stores",
+              "standing",
+              "side_profile",
+              "men",
+              "male"
+            ],
+            "semanticText": "Stand in clean side profile before a framed exhibition piece with both hands tucked casually into your trouser pockets."
+          }
+        },
+        {
+          "id": "indoor_gallery__indoor_gallery_03",
+          "collectionId": "indoor_gallery",
+          "poseId": "indoor_gallery_03",
+          "title": "Sitting · Reading Book",
+          "subtitle": "Sit sideways on a wooden bookstore bench holding an open hardcover book and look down softly at the pages in quiet window daylight.",
+          "primaryLocation": "stores",
+          "subjectCount": 1,
+          "ageApplicability": [
+            "teen",
+            "adult"
+          ],
+          "subjectTypes": [
+            "feminine"
+          ],
+          "styles": [
+            "candid",
+            "minimal",
+            "casual"
+          ],
+          "framing": "three_quarter",
+          "bodyPosition": "sitting",
+          "cameraAngle": "eye_level",
+          "howToPose": "Sit sideways on a wooden bookstore bench holding an open hardcover book and look down softly at the pages in quiet window daylight.",
+          "cameraGuidance": "Three Quarter, Eye Level.",
+          "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_gallery/cleaned_photos/beauty__indoor_gallery_03.webp",
+          "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_gallery/outlines/outline__indoor_gallery_03.webp",
+          "searchTerms": [
+            "bookstore",
+            "library",
+            "book",
+            "reading",
+            "shop",
+            "stores",
+            "indoor",
+            "bench",
+            "sitting"
+          ],
+          "difficulty": "easy",
+          "sceneCategory": "bookstore",
+          "mood": [
+            "candid",
+            "minimal",
+            "relaxed"
+          ],
+          "isFeatured": false,
+          "sortOrder": -1248,
+          "status": "published",
+          "rawMetadata": {
+            "people": {
+              "count": 1,
+              "presentation": [
+                "feminine"
+              ]
+            },
+            "scene": {
+              "category": "bookstore",
+              "landmark": "Oak-Shelved Independent Bookstore",
+              "environment": "indoor",
+              "timeOfDay": "daylight"
+            },
+            "pose": {
+              "primary": "sitting",
+              "secondary": [
+                "reading_book",
+                "candid_look_down"
+              ],
+              "bodyDirection": "three_quarter",
+              "headDirection": "down",
+              "gazeDirection": "down"
+            },
+            "framing": {
+              "shotType": "three_quarter",
+              "cameraAngle": "eye_level"
+            },
+            "mood": [
+              "candid",
+              "minimal",
+              "relaxed"
+            ],
+            "difficulty": "easy",
+            "searchTags": [
+              "bookstore",
+              "library",
+              "book",
+              "reading",
+              "shop",
+              "stores",
+              "indoor",
+              "bench",
+              "sitting"
+            ],
+            "semanticText": "Sit sideways on a wooden bookstore bench holding an open hardcover book and look down softly at the pages in quiet window daylight."
+          }
+        },
+        {
+          "id": "indoor_gallery__indoor_gallery_04",
+          "collectionId": "indoor_gallery",
+          "poseId": "indoor_gallery_04",
+          "title": "Leaning · Bookshelf Lean",
+          "subtitle": "Lean one shoulder casually against a tall wooden bookshelf with ankles crossed, holding a closed book at waist level while facing the camera.",
+          "primaryLocation": "stores",
+          "subjectCount": 1,
+          "ageApplicability": [
+            "teen",
+            "adult"
+          ],
+          "subjectTypes": [
+            "feminine"
+          ],
+          "styles": [
+            "editorial",
+            "casual"
+          ],
+          "framing": "full_body",
+          "bodyPosition": "leaning",
+          "cameraAngle": "eye_level",
+          "howToPose": "Lean one shoulder casually against a tall wooden bookshelf with ankles crossed, holding a closed book at waist level while facing the camera.",
+          "cameraGuidance": "Full Body, Eye Level.",
+          "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_gallery/cleaned_photos/beauty__indoor_gallery_04.webp",
+          "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_gallery/outlines/outline__indoor_gallery_04.webp",
+          "searchTerms": [
+            "bookstore",
+            "bookshelf",
+            "library",
+            "book",
+            "shop",
+            "stores",
+            "mall",
+            "indoor",
+            "leaning"
+          ],
+          "difficulty": "easy",
+          "sceneCategory": "bookstore",
+          "mood": [
+            "editorial",
+            "casual"
+          ],
+          "isFeatured": false,
+          "sortOrder": -1247,
+          "status": "published",
+          "rawMetadata": {
+            "people": {
+              "count": 1,
+              "presentation": [
+                "feminine"
+              ]
+            },
+            "scene": {
+              "category": "bookstore",
+              "landmark": "Tall Oak Art-Book Aisle",
+              "environment": "indoor",
+              "timeOfDay": "daylight"
+            },
+            "pose": {
+              "primary": "leaning",
+              "secondary": [
+                "bookshelf_lean",
+                "holding_book"
+              ],
+              "bodyDirection": "front",
+              "headDirection": "camera",
+              "gazeDirection": "camera"
+            },
+            "framing": {
+              "shotType": "full_body",
+              "cameraAngle": "eye_level"
+            },
+            "mood": [
+              "editorial",
+              "casual"
+            ],
+            "difficulty": "easy",
+            "searchTags": [
+              "bookstore",
+              "bookshelf",
+              "library",
+              "book",
+              "shop",
+              "stores",
+              "mall",
+              "indoor",
+              "leaning"
+            ],
+            "semanticText": "Lean one shoulder casually against a tall wooden bookshelf with ankles crossed, holding a closed book at waist level while facing the camera."
+          }
+        },
+        {
+          "id": "indoor_gallery__indoor_gallery_05",
+          "collectionId": "indoor_gallery",
+          "poseId": "indoor_gallery_05",
+          "title": "Standing · Atrium Pose",
+          "subtitle": "Stand poised in the museum atrium with one foot stepped slightly forward and weight shifted casually, turning your gaze cleanly toward the camera.",
+          "primaryLocation": "stores",
+          "subjectCount": 1,
+          "ageApplicability": [
+            "teen",
+            "adult"
+          ],
+          "subjectTypes": [
+            "feminine"
+          ],
+          "styles": [
+            "minimal",
+            "editorial",
+            "elegant"
+          ],
+          "framing": "full_body",
+          "bodyPosition": "standing",
+          "cameraAngle": "low_angle",
+          "howToPose": "Stand poised in the museum atrium with one foot stepped slightly forward and weight shifted casually, turning your gaze cleanly toward the camera.",
+          "cameraGuidance": "Full Body, Slightly Low Angle.",
+          "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_gallery/cleaned_photos/beauty__indoor_gallery_05.webp",
+          "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_gallery/outlines/outline__indoor_gallery_05.webp",
+          "searchTerms": [
+            "museum",
+            "gallery",
+            "architecture",
+            "atrium",
+            "minimal",
+            "mall",
+            "shop",
+            "stores",
+            "indoor",
+            "standing"
+          ],
+          "difficulty": "easy",
+          "sceneCategory": "museum",
+          "mood": [
+            "minimal",
+            "editorial",
+            "elegant"
+          ],
+          "isFeatured": false,
+          "sortOrder": -1246,
+          "status": "published",
+          "rawMetadata": {
+            "people": {
+              "count": 1,
+              "presentation": [
+                "feminine"
+              ]
+            },
+            "scene": {
+              "category": "museum",
+              "landmark": "Minimalist Travertine Museum Atrium",
+              "environment": "indoor",
+              "timeOfDay": "daylight"
+            },
+            "pose": {
+              "primary": "standing",
+              "secondary": [
+                "atrium_pose",
+                "tote_bag"
+              ],
+              "bodyDirection": "three_quarter",
+              "headDirection": "camera",
+              "gazeDirection": "camera"
+            },
+            "framing": {
+              "shotType": "full_body",
+              "cameraAngle": "slightly_low_angle"
+            },
+            "mood": [
+              "minimal",
+              "editorial",
+              "elegant"
+            ],
+            "difficulty": "easy",
+            "searchTags": [
+              "museum",
+              "gallery",
+              "architecture",
+              "atrium",
+              "minimal",
+              "mall",
+              "shop",
+              "stores",
+              "indoor",
+              "standing"
+            ],
+            "semanticText": "Stand poised in the museum atrium with one foot stepped slightly forward and weight shifted casually, turning your gaze cleanly toward the camera."
+          }
+        },
+        {
+          "id": "indoor_gallery__indoor_gallery_06",
+          "collectionId": "indoor_gallery",
+          "poseId": "indoor_gallery_06",
+          "title": "Standing · Art Viewing",
+          "subtitle": "Stand close together from a three-quarter rear angle viewing a large framed artwork, leaning your heads gently toward each other in quiet conversation.",
+          "primaryLocation": "stores",
+          "subjectCount": 2,
+          "ageApplicability": [
+            "teen",
+            "adult"
+          ],
+          "subjectTypes": [
+            "any"
+          ],
+          "styles": [
+            "romantic",
+            "minimal",
+            "candid"
+          ],
+          "framing": "full_body",
+          "bodyPosition": "standing",
+          "cameraAngle": "eye_level",
+          "howToPose": "Stand close together from a three-quarter rear angle viewing a large framed artwork, leaning your heads gently toward each other in quiet conversation.",
+          "cameraGuidance": "Full Body, Eye Level.",
+          "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_gallery/cleaned_photos/beauty__indoor_gallery_06.webp",
+          "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_gallery/outlines/outline__indoor_gallery_06.webp",
+          "searchTerms": [
+            "gallery",
+            "museum",
+            "art",
+            "exhibition",
+            "couple",
+            "minimal",
+            "indoor",
+            "stores",
+            "standing"
+          ],
+          "difficulty": "easy",
+          "sceneCategory": "gallery",
+          "mood": [
+            "romantic",
+            "minimal",
+            "candid"
+          ],
+          "isFeatured": false,
+          "sortOrder": -1245,
+          "status": "published",
+          "rawMetadata": {
+            "people": {
+              "count": 2,
+              "presentation": [
+                "masculine",
+                "feminine"
+              ]
+            },
+            "scene": {
+              "category": "gallery",
+              "landmark": "Sunlit Contemporary Art Gallery",
+              "environment": "indoor",
+              "timeOfDay": "daylight"
+            },
+            "pose": {
+              "primary": "standing",
+              "secondary": [
+                "art_viewing",
+                "back_three_quarter"
+              ],
+              "bodyDirection": "three_quarter",
+              "headDirection": "partner",
+              "gazeDirection": "partner"
+            },
+            "framing": {
+              "shotType": "full_body",
+              "cameraAngle": "eye_level"
+            },
+            "mood": [
+              "romantic",
+              "minimal",
+              "candid"
+            ],
+            "difficulty": "easy",
+            "searchTags": [
+              "gallery",
+              "museum",
+              "art",
+              "exhibition",
+              "couple",
+              "minimal",
+              "indoor",
+              "stores",
+              "standing"
+            ],
+            "semanticText": "Stand close together from a three-quarter rear angle viewing a large framed artwork, leaning your heads gently toward each other in quiet conversation."
+          }
+        }
+      ]
+    },
+    {
+      "id": "indoor_cozy",
+      "title": "Cozy Home & Window",
+      "kind": "indoor",
+      "subtitle": "6 poses · Cozy Home",
+      "poseCount": 6,
+      "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_cozy/cleaned_photos/beauty__indoor_cozy_01.webp",
+      "sortOrder": -120,
+      "poses": [
+        {
+          "id": "indoor_cozy__indoor_cozy_01",
+          "collectionId": "indoor_cozy",
+          "poseId": "indoor_cozy_01",
+          "title": "Sitting · Window Seat",
+          "subtitle": "Sit sideways on a sunlit wooden window sill with one knee drawn up comfortably, holding a ceramic morning mug near your chest with a serene gaze at the camera.",
+          "primaryLocation": "stores",
+          "subjectCount": 1,
+          "ageApplicability": [
+            "teen",
+            "adult"
+          ],
+          "subjectTypes": [
+            "feminine"
+          ],
+          "styles": [
+            "romantic",
+            "candid",
+            "minimal"
+          ],
+          "framing": "three_quarter",
+          "bodyPosition": "sitting",
+          "cameraAngle": "eye_level",
+          "howToPose": "Sit sideways on a sunlit wooden window sill with one knee drawn up comfortably, holding a ceramic morning mug near your chest with a serene gaze at the camera.",
+          "cameraGuidance": "Three Quarter, Eye Level.",
+          "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_cozy/cleaned_photos/beauty__indoor_cozy_01.webp",
+          "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_cozy/outlines/outline__indoor_cozy_01.webp",
+          "searchTerms": [
+            "home",
+            "room",
+            "apartment",
+            "window",
+            "window_seat",
+            "morning",
+            "mug",
+            "cozy",
+            "indoor",
+            "sitting"
+          ],
+          "difficulty": "easy",
+          "sceneCategory": "home",
+          "mood": [
+            "warm",
+            "candid",
+            "minimal"
+          ],
+          "isFeatured": true,
+          "sortOrder": -1200,
+          "status": "published",
+          "rawMetadata": {
+            "people": {
+              "count": 1,
+              "presentation": [
+                "feminine"
+              ]
+            },
+            "scene": {
+              "category": "home",
+              "landmark": "Sunlit Apartment Window Seat",
+              "environment": "indoor",
+              "timeOfDay": "daylight"
+            },
+            "pose": {
+              "primary": "sitting",
+              "secondary": [
+                "window_seat",
+                "holding_mug"
+              ],
+              "bodyDirection": "three_quarter",
+              "headDirection": "camera",
+              "gazeDirection": "camera"
+            },
+            "framing": {
+              "shotType": "three_quarter",
+              "cameraAngle": "eye_level"
+            },
+            "mood": [
+              "warm",
+              "candid",
+              "minimal"
+            ],
+            "difficulty": "easy",
+            "searchTags": [
+              "home",
+              "room",
+              "apartment",
+              "window",
+              "window_seat",
+              "morning",
+              "mug",
+              "cozy",
+              "indoor",
+              "sitting"
+            ],
+            "semanticText": "Sit sideways on a sunlit wooden window sill with one knee drawn up comfortably, holding a ceramic morning mug near your chest with a serene gaze at the camera."
+          }
+        },
+        {
+          "id": "indoor_cozy__indoor_cozy_02",
+          "collectionId": "indoor_cozy",
+          "poseId": "indoor_cozy_02",
+          "title": "Sitting · Sofa Relax",
+          "subtitle": "Curl comfortably sideways on a plush linen sofa with one elbow propped on the cushion and fingertips resting lightly against your cheek.",
+          "primaryLocation": "stores",
+          "subjectCount": 1,
+          "ageApplicability": [
+            "teen",
+            "adult"
+          ],
+          "subjectTypes": [
+            "feminine"
+          ],
+          "styles": [
+            "casual",
+            "romantic"
+          ],
+          "framing": "three_quarter",
+          "bodyPosition": "sitting",
+          "cameraAngle": "eye_level",
+          "howToPose": "Curl comfortably sideways on a plush linen sofa with one elbow propped on the cushion and fingertips resting lightly against your cheek.",
+          "cameraGuidance": "Three Quarter, Eye Level.",
+          "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_cozy/cleaned_photos/beauty__indoor_cozy_02.webp",
+          "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_cozy/outlines/outline__indoor_cozy_02.webp",
+          "searchTerms": [
+            "home",
+            "room",
+            "living_room",
+            "sofa",
+            "couch",
+            "cozy",
+            "morning",
+            "indoor",
+            "sitting"
+          ],
+          "difficulty": "easy",
+          "sceneCategory": "room",
+          "mood": [
+            "casual",
+            "warm",
+            "relaxed"
+          ],
+          "isFeatured": true,
+          "sortOrder": -1199,
+          "status": "published",
+          "rawMetadata": {
+            "people": {
+              "count": 1,
+              "presentation": [
+                "feminine"
+              ]
+            },
+            "scene": {
+              "category": "room",
+              "landmark": "Minimalist Cream Linen Sofa",
+              "environment": "indoor",
+              "timeOfDay": "daylight"
+            },
+            "pose": {
+              "primary": "sitting",
+              "secondary": [
+                "sofa_relax",
+                "resting_cheek"
+              ],
+              "bodyDirection": "three_quarter",
+              "headDirection": "camera",
+              "gazeDirection": "camera"
+            },
+            "framing": {
+              "shotType": "three_quarter",
+              "cameraAngle": "eye_level"
+            },
+            "mood": [
+              "casual",
+              "warm",
+              "relaxed"
+            ],
+            "difficulty": "easy",
+            "searchTags": [
+              "home",
+              "room",
+              "living_room",
+              "sofa",
+              "couch",
+              "cozy",
+              "morning",
+              "indoor",
+              "sitting"
+            ],
+            "semanticText": "Curl comfortably sideways on a plush linen sofa with one elbow propped on the cushion and fingertips resting lightly against your cheek."
+          }
+        },
+        {
+          "id": "indoor_cozy__indoor_cozy_03",
+          "collectionId": "indoor_cozy",
+          "poseId": "indoor_cozy_03",
+          "title": "Standing · Mirror Selfie",
+          "subtitle": "Stand in front of a full-length bedroom mirror with weight shifted onto one hip and one knee bent, holding your phone slightly to the side so your face stays clear.",
+          "primaryLocation": "stores",
+          "subjectCount": 1,
+          "ageApplicability": [
+            "teen",
+            "adult"
+          ],
+          "subjectTypes": [
+            "feminine"
+          ],
+          "styles": [
+            "casual",
+            "editorial",
+            "minimal"
+          ],
+          "framing": "full_body",
+          "bodyPosition": "standing",
+          "cameraAngle": "eye_level",
+          "howToPose": "Stand in front of a full-length bedroom mirror with weight shifted onto one hip and one knee bent, holding your phone slightly to the side so your face stays clear.",
+          "cameraGuidance": "Full Body, Eye Level.",
+          "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_cozy/cleaned_photos/beauty__indoor_cozy_03.webp",
+          "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_cozy/outlines/outline__indoor_cozy_03.webp",
+          "searchTerms": [
+            "home",
+            "room",
+            "bedroom",
+            "mirror",
+            "mirror_selfie",
+            "ootd",
+            "cozy",
+            "indoor",
+            "standing"
+          ],
+          "difficulty": "easy",
+          "sceneCategory": "room",
+          "mood": [
+            "casual",
+            "editorial",
+            "minimal"
+          ],
+          "isFeatured": false,
+          "sortOrder": -1198,
+          "status": "published",
+          "rawMetadata": {
+            "people": {
+              "count": 1,
+              "presentation": [
+                "feminine"
+              ]
+            },
+            "scene": {
+              "category": "room",
+              "landmark": "Full-Length Bedroom Floor Mirror",
+              "environment": "indoor",
+              "timeOfDay": "daylight"
+            },
+            "pose": {
+              "primary": "standing",
+              "secondary": [
+                "mirror_selfie",
+                "hip_shift"
+              ],
+              "bodyDirection": "front",
+              "headDirection": "camera",
+              "gazeDirection": "camera"
+            },
+            "framing": {
+              "shotType": "full_body",
+              "cameraAngle": "eye_level"
+            },
+            "mood": [
+              "casual",
+              "editorial",
+              "minimal"
+            ],
+            "difficulty": "easy",
+            "searchTags": [
+              "home",
+              "room",
+              "bedroom",
+              "mirror",
+              "mirror_selfie",
+              "ootd",
+              "cozy",
+              "indoor",
+              "standing"
+            ],
+            "semanticText": "Stand in front of a full-length bedroom mirror with weight shifted onto one hip and one knee bent, holding your phone slightly to the side so your face stays clear."
+          }
+        },
+        {
+          "id": "indoor_cozy__indoor_cozy_04",
+          "collectionId": "indoor_cozy",
+          "poseId": "indoor_cozy_04",
+          "title": "Leaning · Window Lean",
+          "subtitle": "Lean one forearm casually against the sunlit window casing while holding a ceramic coffee mug in your other hand, looking gently toward the morning light.",
+          "primaryLocation": "stores",
+          "subjectCount": 1,
+          "ageApplicability": [
+            "teen",
+            "adult"
+          ],
+          "subjectTypes": [
+            "masculine"
+          ],
+          "styles": [
+            "candid",
+            "romantic",
+            "casual"
+          ],
+          "framing": "half_body",
+          "bodyPosition": "leaning",
+          "cameraAngle": "side_angle",
+          "howToPose": "Lean one forearm casually against the sunlit window casing while holding a ceramic coffee mug in your other hand, looking gently toward the morning light.",
+          "cameraGuidance": "Half Body, Side Angle.",
+          "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_cozy/cleaned_photos/beauty__indoor_cozy_04.webp",
+          "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_cozy/outlines/outline__indoor_cozy_04.webp",
+          "searchTerms": [
+            "home",
+            "room",
+            "apartment",
+            "window",
+            "morning",
+            "mug",
+            "cozy",
+            "indoor",
+            "leaning",
+            "men",
+            "male"
+          ],
+          "difficulty": "easy",
+          "sceneCategory": "home",
+          "mood": [
+            "candid",
+            "warm",
+            "casual"
+          ],
+          "isFeatured": false,
+          "sortOrder": -1197,
+          "status": "published",
+          "rawMetadata": {
+            "people": {
+              "count": 1,
+              "presentation": [
+                "masculine"
+              ]
+            },
+            "scene": {
+              "category": "home",
+              "landmark": "Sunlit Apartment Window Frame",
+              "environment": "indoor",
+              "timeOfDay": "daylight"
+            },
+            "pose": {
+              "primary": "leaning",
+              "secondary": [
+                "window_lean",
+                "holding_mug"
+              ],
+              "bodyDirection": "side",
+              "headDirection": "side",
+              "gazeDirection": "off_camera"
+            },
+            "framing": {
+              "shotType": "half_body",
+              "cameraAngle": "side_angle"
+            },
+            "mood": [
+              "candid",
+              "warm",
+              "casual"
+            ],
+            "difficulty": "easy",
+            "searchTags": [
+              "home",
+              "room",
+              "apartment",
+              "window",
+              "morning",
+              "mug",
+              "cozy",
+              "indoor",
+              "leaning",
+              "men",
+              "male"
+            ],
+            "semanticText": "Lean one forearm casually against the sunlit window casing while holding a ceramic coffee mug in your other hand, looking gently toward the morning light."
+          }
+        },
+        {
+          "id": "indoor_cozy__indoor_cozy_05",
+          "collectionId": "indoor_cozy",
+          "poseId": "indoor_cozy_05",
+          "title": "Sitting · Floor Cushion",
+          "subtitle": "Sit cross-legged on the woven living room rug leaning your back against the linen sofa with an open magazine on your lap, glancing up toward the camera.",
+          "primaryLocation": "stores",
+          "subjectCount": 1,
+          "ageApplicability": [
+            "teen",
+            "adult"
+          ],
+          "subjectTypes": [
+            "feminine"
+          ],
+          "styles": [
+            "candid",
+            "casual",
+            "romantic"
+          ],
+          "framing": "full_body",
+          "bodyPosition": "sitting",
+          "cameraAngle": "low_angle",
+          "howToPose": "Sit cross-legged on the woven living room rug leaning your back against the linen sofa with an open magazine on your lap, glancing up toward the camera.",
+          "cameraGuidance": "Full Body, Slightly Low Angle.",
+          "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_cozy/cleaned_photos/beauty__indoor_cozy_05.webp",
+          "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_cozy/outlines/outline__indoor_cozy_05.webp",
+          "searchTerms": [
+            "home",
+            "room",
+            "living_room",
+            "sofa",
+            "rug",
+            "book",
+            "cozy",
+            "indoor",
+            "sitting"
+          ],
+          "difficulty": "easy",
+          "sceneCategory": "home",
+          "mood": [
+            "candid",
+            "relaxed",
+            "warm"
+          ],
+          "isFeatured": false,
+          "sortOrder": -1196,
+          "status": "published",
+          "rawMetadata": {
+            "people": {
+              "count": 1,
+              "presentation": [
+                "feminine"
+              ]
+            },
+            "scene": {
+              "category": "home",
+              "landmark": "Woven Living Room Rug & Sofa",
+              "environment": "indoor",
+              "timeOfDay": "daylight"
+            },
+            "pose": {
+              "primary": "sitting",
+              "secondary": [
+                "floor_cushion",
+                "reading_magazine"
+              ],
+              "bodyDirection": "front",
+              "headDirection": "camera",
+              "gazeDirection": "camera"
+            },
+            "framing": {
+              "shotType": "full_body",
+              "cameraAngle": "slightly_low_angle"
+            },
+            "mood": [
+              "candid",
+              "relaxed",
+              "warm"
+            ],
+            "difficulty": "easy",
+            "searchTags": [
+              "home",
+              "room",
+              "living_room",
+              "sofa",
+              "rug",
+              "book",
+              "cozy",
+              "indoor",
+              "sitting"
+            ],
+            "semanticText": "Sit cross-legged on the woven living room rug leaning your back against the linen sofa with an open magazine on your lap, glancing up toward the camera."
+          }
+        },
+        {
+          "id": "indoor_cozy__indoor_cozy_06",
+          "collectionId": "indoor_cozy",
+          "poseId": "indoor_cozy_06",
+          "title": "Sitting · Sofa Cuddle",
+          "subtitle": "Sit close together on the sunlit living room sofa holding warm morning mugs and leaning gently toward each other with relaxed candid smiles.",
+          "primaryLocation": "stores",
+          "subjectCount": 2,
+          "ageApplicability": [
+            "teen",
+            "adult"
+          ],
+          "subjectTypes": [
+            "any"
+          ],
+          "styles": [
+            "romantic",
+            "candid"
+          ],
+          "framing": "three_quarter",
+          "bodyPosition": "sitting",
+          "cameraAngle": "eye_level",
+          "howToPose": "Sit close together on the sunlit living room sofa holding warm morning mugs and leaning gently toward each other with relaxed candid smiles.",
+          "cameraGuidance": "Three Quarter, Eye Level.",
+          "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_cozy/cleaned_photos/beauty__indoor_cozy_06.webp",
+          "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/indoor_cozy/outlines/outline__indoor_cozy_06.webp",
+          "searchTerms": [
+            "home",
+            "room",
+            "living_room",
+            "sofa",
+            "couch",
+            "couple",
+            "morning",
+            "mug",
+            "cozy",
+            "indoor",
+            "sitting"
+          ],
+          "difficulty": "easy",
+          "sceneCategory": "home",
+          "mood": [
+            "romantic",
+            "warm",
+            "candid"
+          ],
+          "isFeatured": false,
+          "sortOrder": -1195,
+          "status": "published",
+          "rawMetadata": {
+            "people": {
+              "count": 2,
+              "presentation": [
+                "masculine",
+                "feminine"
+              ]
+            },
+            "scene": {
+              "category": "home",
+              "landmark": "Sunlit Living Room Linen Sofa",
+              "environment": "indoor",
+              "timeOfDay": "daylight"
+            },
+            "pose": {
+              "primary": "sitting",
+              "secondary": [
+                "sofa_cuddle",
+                "morning_mugs"
+              ],
+              "bodyDirection": "three_quarter",
+              "headDirection": "partner",
+              "gazeDirection": "partner"
+            },
+            "framing": {
+              "shotType": "three_quarter",
+              "cameraAngle": "eye_level"
+            },
+            "mood": [
+              "romantic",
+              "warm",
+              "candid"
+            ],
+            "difficulty": "easy",
+            "searchTags": [
+              "home",
+              "room",
+              "living_room",
+              "sofa",
+              "couch",
+              "couple",
+              "morning",
+              "mug",
+              "cozy",
+              "indoor",
+              "sitting"
+            ],
+            "semanticText": "Sit close together on the sunlit living room sofa holding warm morning mugs and leaning gently toward each other with relaxed candid smiles."
           }
         }
       ]
