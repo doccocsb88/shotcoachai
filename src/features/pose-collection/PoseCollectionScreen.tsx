@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
+  ListRenderItem,
   Pressable,
   RefreshControl,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -10,18 +12,28 @@ import {
 } from 'react-native';
 import { useScrollToTop } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Camera, Funnel, MagnifyingGlass, Sparkle } from 'phosphor-react-native';
+import {
+  BookmarkSimple,
+  Camera,
+  Check,
+  Funnel,
+  MagnifyingGlass,
+  Rows,
+  SquaresFour,
+  UserFocus,
+  X
+} from 'phosphor-react-native';
 
 import { Screen } from '../../components/common/Screen';
 import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
-import { Pose } from '../../models/pose';
+import { Pose, PoseFraming } from '../../models/pose';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { CollectionCard } from './components/CollectionCard';
 import {
   CollectionKindFilter,
-  countActiveCollectionFilters,
+  FramingFilter,
   KindFilterOption,
   PoseCatalogFiltersSheet
 } from './components/PoseCatalogFiltersSheet';
@@ -36,6 +48,7 @@ import {
   type HydratedPoseCollection,
   usePoseCatalog
 } from './poseCollectionCatalog';
+import { usePoseSavedStore } from './poseSavedStore';
 
 interface Props {
   onBack?: () => void;
@@ -47,6 +60,33 @@ interface Props {
 
 const PREFERRED_KIND_ORDER = ['travel', 'cafe', 'night', 'indoor', 'men', 'seasonal', 'girl', 'couple'];
 
+const FRAMING_LABELS: Record<PoseFraming, string> = {
+  close_up: 'Close Up',
+  half_body: 'Half Body',
+  three_quarter: '3/4 Frame',
+  full_body: 'Full Body'
+};
+
+const ANGLE_LABELS: Record<string, string> = {
+  eye_level: 'Eye Level',
+  low_angle: 'Low Angle',
+  high_angle: 'High Angle',
+  side_angle: 'Side Angle',
+  over_shoulder: 'Over Shoulder'
+};
+
+function formatHumanToken(raw: string): string {
+  return raw.replace(/[_-]+/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase());
+}
+
+function formatCollectionFramingMeta(collection: HydratedPoseCollection): string {
+  const firstPose = collection.poses[0];
+  if (!firstPose) return '';
+  const framing = FRAMING_LABELS[firstPose.framing] ?? formatHumanToken(firstPose.framing);
+  const angle = ANGLE_LABELS[firstPose.cameraAngle] ?? formatHumanToken(firstPose.cameraAngle);
+  return `${framing} · ${angle}`;
+}
+
 export function PoseCollectionScreen({
   onBack,
   hasBottomDock = false,
@@ -56,6 +96,7 @@ export function PoseCollectionScreen({
 }: Props) {
   const poseGridRef = useRef<FlatList<Pose>>(null);
   const collectionListRef = useRef<FlatList<HydratedPoseCollection>>(null);
+  const searchInputRef = useRef<TextInput>(null);
   useScrollToTop(poseGridRef);
   useScrollToTop(collectionListRef);
   const insets = useSafeAreaInsets();
@@ -64,14 +105,27 @@ export function PoseCollectionScreen({
   const [searchText, setSearchText] = useState('');
   const [selectedKind, setSelectedKind] = useState<CollectionKindFilter>('all');
   const [selectedScene, setSelectedScene] = useState<string>('all');
+  const [selectedFraming, setSelectedFraming] = useState<FramingFilter>('all');
+  const [savedOnly, setSavedOnly] = useState(false);
   const [filtersVisible, setFiltersVisible] = useState(false);
+
   const { collections, kindLabels, isRefreshing, refresh } = usePoseCatalog();
+  const savedIds = usePoseSavedStore(state => state.savedIds);
+  const layoutMode = usePoseSavedStore(state => state.layoutMode);
+  const showGuides = usePoseSavedStore(state => state.showGuides);
+  const hydrateSavedStore = usePoseSavedStore(state => state.hydrate);
+  const toggleSaved = usePoseSavedStore(state => state.toggleSaved);
+  const setLayoutMode = usePoseSavedStore(state => state.setLayoutMode);
+  const toggleShowGuides = usePoseSavedStore(state => state.toggleShowGuides);
+
+  const savedIdSet = useMemo(() => new Set(savedIds), [savedIds]);
   const isGlobalSearch = searchText.trim().length > 0;
-  const activeFilterCount = countActiveCollectionFilters(selectedKind, selectedScene);
+  const sheetFilterCount = (selectedScene !== 'all' ? 1 : 0) + (selectedFraming !== 'all' ? 1 : 0);
 
   useEffect(() => {
+    void hydrateSavedStore();
     void refresh(false);
-  }, [refresh]);
+  }, [hydrateSavedStore, refresh]);
 
   const kindFilters = useMemo<KindFilterOption[]>(() => {
     const presentKinds = new Set<string>();
@@ -81,7 +135,7 @@ export function PoseCollectionScreen({
       }
     }
 
-    const ordered: KindFilterOption[] = [{ id: 'all', label: 'All Collections' }];
+    const ordered: KindFilterOption[] = [{ id: 'all', label: 'All' }];
     for (const kind of PREFERRED_KIND_ORDER) {
       if (presentKinds.has(kind)) {
         ordered.push({ id: kind, label: formatPoseKindLabel(kind, kindLabels) });
@@ -108,10 +162,19 @@ export function PoseCollectionScreen({
     }
   }, [kindFilters, selectedKind]);
 
-  const clearAllFilters = () => {
+  const clearAllFilters = useCallback(() => {
     setSelectedKind('all');
     setSelectedScene('all');
-  };
+    setSelectedFraming('all');
+    setSavedOnly(false);
+    setSearchText('');
+  }, []);
+
+  const clearSheetFilters = useCallback(() => {
+    setSelectedKind('all');
+    setSelectedScene('all');
+    setSelectedFraming('all');
+  }, []);
 
   const sceneFilters = useMemo(() => {
     const counts = new Map<string, { label: string; collectionCount: number; poseCount: number }>();
@@ -152,10 +215,16 @@ export function PoseCollectionScreen({
     }
   }, [sceneFilters, selectedScene]);
 
-  const globalPoseResults = useMemo(
-    () => searchGlobalPoses(searchText, selectedKind, selectedScene),
-    [collections, searchText, selectedKind, selectedScene]
-  );
+  const globalPoseResults = useMemo(() => {
+    let results = searchGlobalPoses(searchText, selectedKind, selectedScene);
+    if (selectedFraming !== 'all') {
+      results = results.filter(pose => pose.framing === selectedFraming);
+    }
+    if (savedOnly) {
+      results = results.filter(pose => pose.collectionId != null && savedIdSet.has(pose.collectionId));
+    }
+    return results;
+  }, [collections, savedIdSet, savedOnly, searchText, selectedFraming, selectedKind, selectedScene]);
 
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
@@ -173,6 +242,7 @@ export function PoseCollectionScreen({
   const filteredCollections = useMemo(() => {
     const normalizedSearch = searchText.trim().toLowerCase();
     return collections.filter(collection => {
+      if (savedOnly && !savedIdSet.has(collection.id)) return false;
       if (selectedKind !== 'all' && collection.kind !== selectedKind) return false;
       if (
         selectedScene !== 'all' &&
@@ -180,90 +250,460 @@ export function PoseCollectionScreen({
       ) {
         return false;
       }
+      if (
+        selectedFraming !== 'all' &&
+        !collection.poses.some(pose => pose.framing === selectedFraming)
+      ) {
+        return false;
+      }
       if (!normalizedSearch) return true;
-      const haystack = [collection.title, collection.subtitle, collection.kind, collection.id]
+      const haystack = [
+        collection.title,
+        collection.subtitle,
+        collection.kind,
+        collection.id,
+        ...collection.poses.map(pose => `${pose.title} ${pose.howToPose}`)
+      ]
         .join(' ')
         .toLowerCase();
       return haystack.includes(normalizedSearch);
     });
-  }, [collections, searchText, selectedKind, selectedScene]);
+  }, [collections, savedIdSet, savedOnly, searchText, selectedFraming, selectedKind, selectedScene]);
 
-  const totalPoses = filteredCollections.reduce((sum, collection) => sum + collection.poseCount, 0);
+  const totalPoses = useMemo(
+    () => filteredCollections.reduce((sum, collection) => sum + collection.poseCount, 0),
+    [filteredCollections]
+  );
+
+  const hasAnyFilter =
+    selectedKind !== 'all' ||
+    selectedScene !== 'all' ||
+    selectedFraming !== 'all' ||
+    savedOnly ||
+    searchText.trim().length > 0;
+
   const bottomPad = hasBottomDock
     ? Math.max(insets.bottom, 12) + 96
     : Math.max(insets.bottom, 16) + 24;
 
-  return (
-    <Screen scroll={false}>
-      <View style={[styles.root, { backgroundColor: tokens.bg }]}>
-        <SubHeader
-          title="Pose Collections"
-          subtitle={
-            isGlobalSearch
-              ? `${globalPoseResults.length} MATCHING SILHOUETTES`
-              : `${totalPoses} SILHOUETTE GUIDES`
-          }
-          onBack={onBack}
+  const handleClearSearch = useCallback(() => {
+    setSearchText('');
+    searchInputRef.current?.focus();
+  }, []);
+
+  const handleToggleSavedOnly = useCallback(() => {
+    setSavedOnly(prev => !prev);
+  }, []);
+
+  const handleToggleLayout = useCallback(() => {
+    setLayoutMode(layoutMode === 'grid' ? 'list' : 'grid');
+  }, [layoutMode, setLayoutMode]);
+
+  const handleToggleGuides = useCallback(() => {
+    const next = !showGuides;
+    toggleShowGuides();
+    void TrackingManager.studio.poseFilter('outlines', next ? 'on' : 'off');
+  }, [showGuides, toggleShowGuides]);
+
+  const handleQuickShoot = useCallback(
+    (collectionId: string) => {
+      const target = filteredCollections.find(item => item.id === collectionId);
+      const firstPose = target?.poses[0];
+      if (firstPose) {
+        onOpenPose(firstPose);
+      } else {
+        onOpenCollection(collectionId);
+      }
+    },
+    [filteredCollections, onOpenCollection, onOpenPose]
+  );
+
+  const renderCollectionItem = useCallback<ListRenderItem<HydratedPoseCollection>>(
+    ({ item }) => {
+      const firstPose = item.poses[0];
+      const secondPose = item.poses[1];
+      const firstOutline = item.poses.find(p => p.overlayImage)?.overlayImage;
+      const difficulty = firstPose?.difficulty ? formatHumanToken(firstPose.difficulty) : undefined;
+
+      return (
+        <CollectionCard
+          id={item.id}
+          title={item.title}
+          subtitle={item.subtitle}
+          poseCount={item.poseCount}
+          coverImage={item.coverImage}
+          outlineImage={firstOutline}
+          secondPoseImage={secondPose?.browsingImage}
+          secondOutlineImage={secondPose?.overlayImage}
+          kindLabel={formatPoseKindLabel(item.kind, kindLabels)}
+          framingMeta={formatCollectionFramingMeta(item)}
+          difficultyLabel={difficulty}
+          howToPose={firstPose?.howToPose}
+          layout={layoutMode}
+          showGuides={showGuides}
+          isSaved={savedIdSet.has(item.id)}
+          onPress={onOpenCollection}
+          onToggleSave={toggleSaved}
+          onQuickShoot={handleQuickShoot}
+          style={layoutMode === 'grid' ? styles.gridItem : undefined}
         />
+      );
+    },
+    [
+      handleQuickShoot,
+      kindLabels,
+      layoutMode,
+      onOpenCollection,
+      savedIdSet,
+      showGuides,
+      toggleSaved
+    ]
+  );
 
-        {/* Search + Filter Toolbar */}
-        <View style={styles.toolbar}>
-          <View
-            style={[
-              styles.searchWrap,
-              {
-                backgroundColor: tokens.card,
-                borderColor: tokens.cardBorder
-              },
-              cardShadow
-            ]}
-          >
-            <MagnifyingGlass size={16} color={tokens.muted} weight="bold" />
-            <TextInput
-              value={searchText}
-              onChangeText={setSearchText}
-              placeholder="Search café, night, men, christmas, park..."
-              placeholderTextColor={tokens.tertiary}
-              style={[styles.searchInput, { color: tokens.text }]}
-              autoCorrect={false}
-              autoCapitalize="none"
-              clearButtonMode="while-editing"
-            />
-          </View>
-
+  const renderEmptyState = useCallback(
+    (emptyTitle: string, emptyBody: string) => (
+      <View
+        style={[
+          styles.emptyCard,
+          {
+            backgroundColor: tokens.card,
+            borderColor: tokens.cardBorder
+          },
+          cardShadow
+        ]}
+      >
+        <MagnifyingGlass size={28} color={tokens.muted} weight="bold" />
+        <Text style={[styles.emptyTitle, { color: tokens.text }]}>{emptyTitle}</Text>
+        <Text style={[styles.emptyBody, { color: tokens.muted }]}>{emptyBody}</Text>
+        {hasAnyFilter ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Open filters"
-            onPress={() => setFiltersVisible(true)}
+            accessibilityLabel="Reset filters and search"
+            onPress={clearAllFilters}
             style={({ pressed }) => [
-              styles.filterButton,
-              activeFilterCount > 0
-                ? {
-                    backgroundColor: tokens.accentSoft,
-                    borderColor: tokens.accentBorder
-                  }
-                : {
-                    backgroundColor: tokens.card,
-                    borderColor: tokens.cardBorder
-                  },
-              cardShadow,
+              styles.emptyResetButton,
+              { backgroundColor: tokens.accent },
               pressed && styles.pressed
             ]}
           >
-            <Funnel
-              size={15}
-              color={activeFilterCount > 0 ? tokens.accentText : tokens.muted}
-              weight="bold"
-            />
-            <Text
-              style={[
-                styles.filterButtonText,
-                { color: activeFilterCount > 0 ? tokens.accentText : tokens.text }
-              ]}
-            >
-              {activeFilterCount > 0 ? `Filters (${activeFilterCount})` : 'Filters'}
+            <Text style={[styles.emptyResetText, { color: tokens.onAccent }]}>
+              Reset Filters &amp; Search
             </Text>
           </Pressable>
+        ) : null}
+      </View>
+    ),
+    [cardShadow, clearAllFilters, hasAnyFilter, tokens]
+  );
+
+  return (
+    <Screen scroll={false}>
+      <View style={[styles.root, { backgroundColor: tokens.bg }]}>
+        {/* Sticky Chrome Header */}
+        <View
+          style={[
+            styles.stickyChrome,
+            {
+              backgroundColor: tokens.bg,
+              borderBottomColor: tokens.cardBorder
+            }
+          ]}
+        >
+          <SubHeader
+            title="Pose Collections"
+            subtitle={
+              isGlobalSearch
+                ? `${globalPoseResults.length} MATCHING SILHOUETTES`
+                : `${totalPoses} SILHOUETTE GUIDES`
+            }
+            onBack={onBack}
+            rightSlot={
+              <View style={styles.headerActions}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    savedOnly ? 'Show all collections' : `Filter saved collections (${savedIds.length})`
+                  }
+                  accessibilityState={{ selected: savedOnly }}
+                  onPress={handleToggleSavedOnly}
+                  style={({ pressed }) => [
+                    styles.iconSquare44,
+                    savedOnly
+                      ? {
+                          backgroundColor: tokens.accentSoft,
+                          borderColor: tokens.accentBorder
+                        }
+                      : {
+                          backgroundColor: tokens.card,
+                          borderColor: tokens.cardBorder
+                        },
+                    cardShadow,
+                    pressed && styles.pressed
+                  ]}
+                >
+                  <BookmarkSimple
+                    size={17}
+                    color={savedOnly ? tokens.accentText : tokens.text}
+                    weight={savedOnly || savedIds.length > 0 ? 'fill' : 'bold'}
+                  />
+                  {savedIds.length > 0 ? (
+                    <View
+                      style={[
+                        styles.savedCountBadge,
+                        { backgroundColor: tokens.accent }
+                      ]}
+                    >
+                      <Text style={[styles.savedCountText, { color: tokens.onAccent }]}>
+                        {savedIds.length}
+                      </Text>
+                    </View>
+                  ) : null}
+                </Pressable>
+
+                {onOpenPoseReferenceCamera ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Match poses to your scene with AI camera"
+                    onPress={onOpenPoseReferenceCamera}
+                    style={({ pressed }) => [
+                      styles.aiMatchPill,
+                      {
+                        backgroundColor: tokens.accentSoft,
+                        borderColor: tokens.accentBorder
+                      },
+                      cardShadow,
+                      pressed && styles.pressed
+                    ]}
+                  >
+                    <Camera size={15} color={tokens.accentText} weight="bold" />
+                    <Text style={[styles.aiMatchText, { color: tokens.accentText }]}>
+                      AI Match
+                    </Text>
+                  </Pressable>
+                ) : null}
+              </View>
+            }
+          />
+
+          {/* Search + Filter + Layout Toolbar (All >= 44pt) */}
+          <View style={styles.toolbar}>
+            <View
+              style={[
+                styles.searchWrap,
+                {
+                  backgroundColor: tokens.card,
+                  borderColor: tokens.cardBorder
+                },
+                cardShadow
+              ]}
+            >
+              <MagnifyingGlass size={16} color={tokens.muted} weight="bold" />
+              <TextInput
+                ref={searchInputRef}
+                value={searchText}
+                onChangeText={setSearchText}
+                placeholder="Search café, night, Paris..."
+                placeholderTextColor={tokens.tertiary}
+                accessibilityLabel="Search pose collections"
+                style={[styles.searchInput, { color: tokens.text }]}
+                autoCorrect={false}
+                autoCapitalize="none"
+                returnKeyType="search"
+              />
+              {searchText.length > 0 ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Clear search text"
+                  onPress={handleClearSearch}
+                  style={({ pressed }) => [styles.clearSearchBtn, pressed && styles.pressed]}
+                >
+                  <X size={15} color={tokens.muted} weight="bold" />
+                </Pressable>
+              ) : null}
+            </View>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Open framing and scene filters"
+              onPress={() => setFiltersVisible(true)}
+              style={({ pressed }) => [
+                styles.filterButton,
+                sheetFilterCount > 0
+                  ? {
+                      backgroundColor: tokens.accentSoft,
+                      borderColor: tokens.accentBorder
+                    }
+                  : {
+                      backgroundColor: tokens.card,
+                      borderColor: tokens.cardBorder
+                    },
+                cardShadow,
+                pressed && styles.pressed
+              ]}
+            >
+              <Funnel
+                size={15}
+                color={sheetFilterCount > 0 ? tokens.accentText : tokens.muted}
+                weight="bold"
+              />
+              <Text
+                style={[
+                  styles.filterButtonText,
+                  { color: sheetFilterCount > 0 ? tokens.accentText : tokens.text }
+                ]}
+              >
+                {sheetFilterCount > 0 ? `Filters (${sheetFilterCount})` : 'Filters'}
+              </Text>
+            </Pressable>
+
+            {!isGlobalSearch ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  layoutMode === 'grid'
+                    ? 'Switch to dual-preview list'
+                    : 'Switch to 2-column grid'
+                }
+                onPress={handleToggleLayout}
+                style={({ pressed }) => [
+                  styles.iconSquare44,
+                  {
+                    backgroundColor: tokens.card,
+                    borderColor: tokens.cardBorder
+                  },
+                  cardShadow,
+                  pressed && styles.pressed
+                ]}
+              >
+                {layoutMode === 'grid' ? (
+                  <Rows size={17} color={tokens.text} weight="bold" />
+                ) : (
+                  <SquaresFour size={17} color={tokens.text} weight="bold" />
+                )}
+              </Pressable>
+            ) : null}
+          </View>
+
+          {/* 1-Tap Category Chips (44px hit height) */}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.chipsScroll}
+          >
+            {kindFilters.map(filter => {
+              const selected = filter.id === selectedKind;
+              return (
+                <Pressable
+                  key={filter.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Filter by ${filter.label}`}
+                  accessibilityState={{ selected }}
+                  onPress={() => {
+                    setSelectedKind(filter.id);
+                    void TrackingManager.studio.poseFilter('kind', filter.id);
+                  }}
+                  style={styles.chipHit}
+                >
+                  <View
+                    style={[
+                      styles.chipPill,
+                      selected
+                        ? {
+                            backgroundColor: tokens.accent,
+                            borderColor: tokens.accent
+                          }
+                        : {
+                            backgroundColor: tokens.card,
+                            borderColor: tokens.cardBorder
+                          }
+                    ]}
+                  >
+                    {selected ? (
+                      <Check size={13} color={tokens.onAccent} weight="bold" />
+                    ) : null}
+                    <Text
+                      style={[
+                        styles.chipText,
+                        { color: selected ? tokens.onAccent : tokens.muted }
+                      ]}
+                    >
+                      {filter.label}
+                    </Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+
+          {/* Live Status + Outline Guides Toggle Strip */}
+          <View style={styles.statusStrip}>
+            <Text
+              accessibilityLiveRegion="polite"
+              style={[styles.liveCountText, { color: tokens.muted }]}
+            >
+              {isGlobalSearch
+                ? `${globalPoseResults.length} matching poses`
+                : `${filteredCollections.length} collections · ${totalPoses} poses`}
+            </Text>
+
+            <View style={styles.statusActions}>
+              {hasAnyFilter ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Reset active filters"
+                  hitSlop={6}
+                  onPress={clearAllFilters}
+                  style={({ pressed }) => [
+                    styles.miniPillBtn,
+                    {
+                      backgroundColor: tokens.card,
+                      borderColor: tokens.cardBorder
+                    },
+                    pressed && styles.pressed
+                  ]}
+                >
+                  <Text style={[styles.miniPillText, { color: tokens.text }]}>Reset</Text>
+                </Pressable>
+              ) : null}
+
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  showGuides ? 'Hide silhouette guides' : 'Preview silhouette guides'
+                }
+                accessibilityState={{ selected: showGuides }}
+                hitSlop={6}
+                onPress={handleToggleGuides}
+                style={({ pressed }) => [
+                  styles.miniPillBtn,
+                  showGuides
+                    ? {
+                        backgroundColor: tokens.accentSoft,
+                        borderColor: tokens.accentBorder
+                      }
+                    : {
+                        backgroundColor: tokens.card,
+                        borderColor: tokens.cardBorder
+                      },
+                  pressed && styles.pressed
+                ]}
+              >
+                <UserFocus
+                  size={13}
+                  color={showGuides ? tokens.accentText : tokens.text}
+                  weight="bold"
+                />
+                <Text
+                  style={[
+                    styles.miniPillText,
+                    { color: showGuides ? tokens.accentText : tokens.text }
+                  ]}
+                >
+                  {showGuides ? 'Guides: On' : 'Guides: Off'}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
         </View>
 
         {isGlobalSearch ? (
@@ -274,53 +714,22 @@ export function PoseCollectionScreen({
             keyExtractor={item => item.id}
             numColumns={2}
             columnWrapperStyle={styles.gridRow}
-            contentContainerStyle={[styles.listContent, { paddingBottom: bottomPad }]}
+            contentContainerStyle={[styles.gridContent, { paddingBottom: bottomPad }]}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
-            ListHeaderComponent={
-              onOpenPoseReferenceCamera ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Match poses to your scene with AI camera"
-                  onPress={onOpenPoseReferenceCamera}
-                  style={({ pressed }) => [
-                    styles.referenceBanner,
-                    { backgroundColor: tokens.accent },
-                    cardShadow,
-                    pressed && styles.pressed
-                  ]}
-                >
-                  <View style={styles.referenceBannerBody}>
-                    <View style={styles.referenceBadge}>
-                      <Sparkle size={12} color={tokens.onAccent} weight="fill" />
-                      <Text style={[styles.referenceBadgeText, { color: tokens.onAccent }]}>
-                        AI SCENE MATCH
-                      </Text>
-                    </View>
-                    <Text style={[styles.referenceTitle, { color: tokens.onAccent }]}>
-                      Match Poses to Your Scene
-                    </Text>
-                    <Text style={[styles.referenceSubtitle, { color: tokens.onAccent }]}>
-                      Snap your spot to get the best silhouette guides
-                    </Text>
-                  </View>
-
-                  <View style={[styles.referenceCtaCircle, { backgroundColor: tokens.onAccent }]}>
-                    <Camera size={20} color={tokens.accent} weight="bold" />
-                  </View>
-                </Pressable>
-              ) : null
-            }
-            ListEmptyComponent={
-              <Text style={[styles.empty, { color: tokens.muted }]}>
-                No poses match your search.
-              </Text>
-            }
+            windowSize={7}
+            maxToRenderPerBatch={8}
+            initialNumToRender={8}
+            ListEmptyComponent={renderEmptyState(
+              'No matching poses',
+              'Try clearing your search or active framing filters.'
+            )}
             renderItem={({ item, index }) => (
               <PoseSearchResultCard
                 pose={item}
                 collectionTitle={getCollectionTitle(item.collectionId ?? '')}
                 onPress={() => onOpenPose(item)}
+                showOutline={showGuides}
                 style={[styles.gridItem, index % 2 === 1 && styles.staggerOffset]}
               />
             )}
@@ -328,11 +737,19 @@ export function PoseCollectionScreen({
         ) : (
           <FlatList
             ref={collectionListRef}
-            key="collection-bezel-list"
+            key={layoutMode === 'grid' ? 'collection-bento-grid' : 'collection-dual-list'}
             data={filteredCollections}
             keyExtractor={item => item.id}
-            contentContainerStyle={[styles.collectionListContent, { paddingBottom: bottomPad }]}
+            numColumns={layoutMode === 'grid' ? 2 : 1}
+            columnWrapperStyle={layoutMode === 'grid' ? styles.gridRow : undefined}
+            contentContainerStyle={[
+              layoutMode === 'grid' ? styles.gridContent : styles.dualListContent,
+              { paddingBottom: bottomPad }
+            ]}
             showsVerticalScrollIndicator={false}
+            windowSize={7}
+            maxToRenderPerBatch={8}
+            initialNumToRender={8}
             refreshControl={
               <RefreshControl
                 refreshing={isRefreshing}
@@ -342,59 +759,13 @@ export function PoseCollectionScreen({
                 tintColor={tokens.accent}
               />
             }
-            ListHeaderComponent={
-              onOpenPoseReferenceCamera ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Match poses to your scene with AI camera"
-                  onPress={onOpenPoseReferenceCamera}
-                  style={({ pressed }) => [
-                    styles.referenceBanner,
-                    { backgroundColor: tokens.accent },
-                    cardShadow,
-                    pressed && styles.pressed
-                  ]}
-                >
-                  <View style={styles.referenceBannerBody}>
-                    <View style={styles.referenceBadge}>
-                      <Sparkle size={12} color={tokens.onAccent} weight="fill" />
-                      <Text style={[styles.referenceBadgeText, { color: tokens.onAccent }]}>
-                        AI SCENE MATCH
-                      </Text>
-                    </View>
-                    <Text style={[styles.referenceTitle, { color: tokens.onAccent }]}>
-                      Match Poses to Your Scene
-                    </Text>
-                    <Text style={[styles.referenceSubtitle, { color: tokens.onAccent }]}>
-                      Snap your spot to get the best silhouette guides
-                    </Text>
-                  </View>
-
-                  <View style={[styles.referenceCtaCircle, { backgroundColor: tokens.onAccent }]}>
-                    <Camera size={20} color={tokens.accent} weight="bold" />
-                  </View>
-                </Pressable>
-              ) : null
-            }
-            ListEmptyComponent={
-              <Text style={[styles.empty, { color: tokens.muted }]}>
-                No collections match these filters.
-              </Text>
-            }
-            renderItem={({ item }) => {
-              const firstOutline = item.poses.find(p => p.overlayImage)?.overlayImage;
-              return (
-                <CollectionCard
-                  title={item.title}
-                  subtitle={item.subtitle}
-                  poseCount={item.poseCount}
-                  coverImage={item.coverImage}
-                  outlineImage={firstOutline}
-                  kindLabel={formatPoseKindLabel(item.kind, kindLabels)}
-                  onPress={() => onOpenCollection(item.id)}
-                />
-              );
-            }}
+            ListEmptyComponent={renderEmptyState(
+              'No matching pose collections',
+              savedOnly
+                ? 'You have no saved collections matching these filters.'
+                : 'Try clearing your active category, framing, or scene filters.'
+            )}
+            renderItem={renderCollectionItem}
           />
         )}
       </View>
@@ -405,6 +776,7 @@ export function PoseCollectionScreen({
         selectedKind={selectedKind}
         sceneFilters={sceneFilters}
         selectedScene={selectedScene}
+        selectedFraming={selectedFraming}
         onClose={() => setFiltersVisible(false)}
         onSelectKind={kind => {
           setSelectedKind(kind);
@@ -414,7 +786,11 @@ export function PoseCollectionScreen({
           setSelectedScene(sceneId);
           void TrackingManager.studio.poseFilter('location', sceneId);
         }}
-        onClearAll={clearAllFilters}
+        onSelectFraming={framing => {
+          setSelectedFraming(framing);
+          void TrackingManager.studio.poseFilter('quick_filter', framing);
+        }}
+        onClearAll={clearSheetFilters}
       />
     </Screen>
   );
@@ -424,49 +800,161 @@ const styles = StyleSheet.create({
   root: {
     flex: 1
   },
+  stickyChrome: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingBottom: 8,
+    zIndex: 10
+  },
+  headerActions: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 6
+  },
+  iconSquare44: {
+    alignItems: 'center',
+    borderCurve: 'continuous',
+    borderRadius: 13,
+    borderWidth: 1,
+    height: 44,
+    justifyContent: 'center',
+    position: 'relative',
+    width: 44
+  },
+  savedCountBadge: {
+    alignItems: 'center',
+    borderRadius: 9,
+    height: 16,
+    justifyContent: 'center',
+    minWidth: 16,
+    paddingHorizontal: 4,
+    position: 'absolute',
+    right: -4,
+    top: -4
+  },
+  savedCountText: {
+    fontFamily: monoFont,
+    fontSize: 10,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '800'
+  },
+  aiMatchPill: {
+    alignItems: 'center',
+    borderCurve: 'continuous',
+    borderRadius: 13,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 5,
+    minHeight: 44,
+    paddingHorizontal: 11
+  },
+  aiMatchText: {
+    fontSize: 12.5,
+    fontWeight: '700'
+  },
   toolbar: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: 8,
-    marginHorizontal: 16,
-    marginTop: 4
+    paddingHorizontal: 16
   },
   searchWrap: {
     alignItems: 'center',
     borderCurve: 'continuous',
-    borderRadius: 16,
+    borderRadius: 13,
     borderWidth: 1,
     flex: 1,
     flexDirection: 'row',
-    gap: 8,
-    minHeight: 42,
-    paddingHorizontal: 12
+    gap: 7,
+    minHeight: 44,
+    paddingLeft: 12,
+    paddingRight: 4
   },
   searchInput: {
     flex: 1,
-    fontSize: 13.5,
-    fontWeight: '600'
+    fontSize: 14,
+    fontWeight: '600',
+    minHeight: 42
+  },
+  clearSearchBtn: {
+    alignItems: 'center',
+    borderRadius: 18,
+    height: 36,
+    justifyContent: 'center',
+    width: 36
   },
   filterButton: {
     alignItems: 'center',
     borderCurve: 'continuous',
-    borderRadius: 16,
+    borderRadius: 13,
     borderWidth: 1,
     flexDirection: 'row',
     gap: 6,
-    minHeight: 42,
+    minHeight: 44,
     paddingHorizontal: 12
   },
   filterButtonText: {
     fontSize: 12.5,
     fontWeight: '700'
   },
-  collectionListContent: {
-    gap: 12,
+  chipsScroll: {
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingTop: 2
+  },
+  chipHit: {
+    justifyContent: 'center',
+    minHeight: 44
+  },
+  chipPill: {
+    alignItems: 'center',
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 5,
+    height: 34,
+    paddingHorizontal: 13
+  },
+  chipText: {
+    fontSize: 12.5,
+    fontWeight: '700'
+  },
+  statusStrip: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingTop: 2
+  },
+  liveCountText: {
+    fontSize: 12,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '700'
+  },
+  statusActions: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 6
+  },
+  miniPillBtn: {
+    alignItems: 'center',
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 5,
+    minHeight: 32,
+    paddingHorizontal: 10
+  },
+  miniPillText: {
+    fontSize: 12,
+    fontWeight: '700'
+  },
+  gridContent: {
     paddingHorizontal: 16,
     paddingTop: 12
   },
-  listContent: {
+  dualListContent: {
+    gap: 12,
     paddingHorizontal: 16,
     paddingTop: 12
   },
@@ -482,62 +970,40 @@ const styles = StyleSheet.create({
   staggerOffset: {
     marginTop: 10
   },
-  referenceBanner: {
+  emptyCard: {
     alignItems: 'center',
     borderCurve: 'continuous',
-    borderRadius: 20,
-    flexDirection: 'row',
-    gap: 12,
-    justifyContent: 'space-between',
-    padding: 15
+    borderRadius: 18,
+    borderWidth: 1,
+    gap: 8,
+    marginTop: 16,
+    paddingHorizontal: 20,
+    paddingVertical: 28
   },
-  referenceBannerBody: {
-    flex: 1,
-    gap: 3,
-    minWidth: 0
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: '800'
   },
-  referenceBadge: {
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255,255,255,0.20)',
-    borderRadius: 999,
-    flexDirection: 'row',
-    gap: 4,
-    marginBottom: 2,
-    paddingHorizontal: 8,
-    paddingVertical: 3
-  },
-  referenceBadgeText: {
-    fontFamily: monoFont,
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.4
-  },
-  referenceTitle: {
-    fontSize: 15.5,
-    fontWeight: '800',
-    letterSpacing: -0.2
-  },
-  referenceSubtitle: {
-    fontSize: 12.5,
-    fontWeight: '600',
-    opacity: 0.9
-  },
-  referenceCtaCircle: {
-    alignItems: 'center',
-    borderRadius: 22,
-    height: 44,
-    justifyContent: 'center',
-    width: 44
-  },
-  empty: {
-    fontSize: 14,
-    fontWeight: '600',
-    paddingTop: 40,
+  emptyBody: {
+    fontSize: 13.5,
+    lineHeight: 19,
     textAlign: 'center'
   },
+  emptyResetButton: {
+    alignItems: 'center',
+    borderCurve: 'continuous',
+    borderRadius: 12,
+    justifyContent: 'center',
+    marginTop: 6,
+    minHeight: 44,
+    paddingHorizontal: 18
+  },
+  emptyResetText: {
+    fontSize: 13.5,
+    fontWeight: '800'
+  },
   pressed: {
-    opacity: 0.75,
+    opacity: 0.78,
     transform: [{ scale: 0.97 }]
   }
 });

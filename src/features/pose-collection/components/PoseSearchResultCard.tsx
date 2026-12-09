@@ -9,6 +9,7 @@ interface Props {
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
   isHighlighted?: boolean;
+  showOutline?: boolean;
 }
 
 export function PoseSearchResultCard({
@@ -16,7 +17,8 @@ export function PoseSearchResultCard({
   collectionTitle,
   onPress,
   style,
-  isHighlighted = false
+  isHighlighted = false,
+  showOutline = true
 }: Props) {
   return (
     <PoseCard
@@ -24,7 +26,7 @@ export function PoseSearchResultCard({
       collectionLabel={collectionTitle}
       isHighlighted={isHighlighted}
       onPress={onPress}
-      showOutline
+      showOutline={showOutline}
       style={style}
     />
   );

@@ -10,13 +10,16 @@ import {
   View
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Check, X } from 'phosphor-react-native';
 
 import { IslandButton } from '../../../components/v3/IslandButton';
 import { radius, spacing } from '../../../constants/theme';
 import { useV3Theme } from '../../../core/store/studioThemeStore';
+import { PoseFraming } from '../../../models/pose';
 import { PoseCollectionKind } from '../poseCollectionTypes';
 
 export type CollectionKindFilter = 'all' | PoseCollectionKind;
+export type FramingFilter = 'all' | PoseFraming;
 
 export interface KindFilterOption {
   id: CollectionKindFilter;
@@ -25,6 +28,11 @@ export interface KindFilterOption {
 
 export interface SceneFilterOption {
   id: string;
+  label: string;
+}
+
+export interface FramingFilterOption {
+  id: FramingFilter;
   label: string;
 }
 
@@ -39,11 +47,24 @@ export const KIND_FILTERS: KindFilterOption[] = [
   { id: 'couple', label: 'Couple' }
 ];
 
+export const FRAMING_FILTERS: FramingFilterOption[] = [
+  { id: 'all', label: 'All Framings' },
+  { id: 'close_up', label: 'Close Up' },
+  { id: 'half_body', label: 'Half Body' },
+  { id: 'three_quarter', label: '3/4 Frame' },
+  { id: 'full_body', label: 'Full Body' }
+];
+
 export function countActiveCollectionFilters(
   selectedKind: CollectionKindFilter,
-  selectedScene: string
+  selectedScene: string,
+  selectedFraming: FramingFilter = 'all'
 ): number {
-  return (selectedKind !== 'all' ? 1 : 0) + (selectedScene !== 'all' ? 1 : 0);
+  return (
+    (selectedKind !== 'all' ? 1 : 0) +
+    (selectedScene !== 'all' ? 1 : 0) +
+    (selectedFraming !== 'all' ? 1 : 0)
+  );
 }
 
 interface Props {
@@ -52,9 +73,11 @@ interface Props {
   selectedKind: CollectionKindFilter;
   sceneFilters: SceneFilterOption[];
   selectedScene: string;
+  selectedFraming?: FramingFilter;
   onClose: () => void;
   onSelectKind: (kind: CollectionKindFilter) => void;
   onSelectScene: (sceneId: string) => void;
+  onSelectFraming?: (framing: FramingFilter) => void;
   onClearAll: () => void;
 }
 
@@ -64,9 +87,11 @@ export function PoseCatalogFiltersSheet({
   selectedKind,
   sceneFilters,
   selectedScene,
+  selectedFraming = 'all',
   onClose,
   onSelectKind,
   onSelectScene,
+  onSelectFraming,
   onClearAll
 }: Props) {
   const { tokens } = useV3Theme();
@@ -76,8 +101,8 @@ export function PoseCatalogFiltersSheet({
   onCloseRef.current = onClose;
 
   const activeFilterCount = useMemo(
-    () => countActiveCollectionFilters(selectedKind, selectedScene),
-    [selectedKind, selectedScene]
+    () => countActiveCollectionFilters(selectedKind, selectedScene, selectedFraming),
+    [selectedFraming, selectedKind, selectedScene]
   );
 
   const closeWithAnimation = useCallback(() => {
@@ -159,15 +184,32 @@ export function PoseCatalogFiltersSheet({
                 {activeFilterCount === 0 ? 'No filters applied' : `${activeFilterCount} active`}
               </Text>
             </View>
-            <Pressable
-              accessibilityRole="button"
-              onPress={onClearAll}
-              style={styles.clearButton}
-            >
-              <Text style={[styles.clearButtonText, { color: tokens.accentText }]}>
-                Clear all
-              </Text>
-            </Pressable>
+            <View style={styles.headerActions}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Clear all filters"
+                onPress={onClearAll}
+                style={styles.clearButton}
+              >
+                <Text style={[styles.clearButtonText, { color: tokens.accentText }]}>
+                  Clear all
+                </Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close filters"
+                onPress={closeWithAnimation}
+                style={[
+                  styles.closeButton,
+                  {
+                    backgroundColor: tokens.card,
+                    borderColor: tokens.cardBorder
+                  }
+                ]}
+              >
+                <X size={16} color={tokens.text} weight="bold" />
+              </Pressable>
+            </View>
           </View>
           <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
             <Text style={[styles.sectionTitle, { color: tokens.text }]}>Category</Text>
@@ -193,6 +235,9 @@ export function PoseCatalogFiltersSheet({
                           }
                     ]}
                   >
+                    {selected ? (
+                      <Check size={13} color={tokens.accentText} weight="bold" />
+                    ) : null}
                     <Text
                       style={[
                         styles.chipLabel,
@@ -205,6 +250,49 @@ export function PoseCatalogFiltersSheet({
                 );
               })}
             </View>
+
+            {onSelectFraming ? (
+              <>
+                <Text style={[styles.sectionTitle, { color: tokens.text }]}>Shot Framing</Text>
+                <View style={styles.chipRow}>
+                  {FRAMING_FILTERS.map(framing => {
+                    const selected = framing.id === selectedFraming;
+                    return (
+                      <Pressable
+                        key={framing.id}
+                        accessibilityRole="button"
+                        accessibilityState={{ selected }}
+                        onPress={() => onSelectFraming(framing.id)}
+                        style={[
+                          styles.chip,
+                          selected
+                            ? {
+                                backgroundColor: tokens.accentSoft,
+                                borderColor: tokens.accentBorder
+                              }
+                            : {
+                                backgroundColor: tokens.chipBg,
+                                borderColor: tokens.chipBorder
+                              }
+                        ]}
+                      >
+                        {selected ? (
+                          <Check size={13} color={tokens.accentText} weight="bold" />
+                        ) : null}
+                        <Text
+                          style={[
+                            styles.chipLabel,
+                            { color: selected ? tokens.accentText : tokens.muted }
+                          ]}
+                        >
+                          {framing.label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </>
+            ) : null}
 
             <Text style={[styles.sectionTitle, { color: tokens.text }]}>Scene</Text>
             <View style={styles.chipRow}>
@@ -229,6 +317,9 @@ export function PoseCatalogFiltersSheet({
                           }
                     ]}
                   >
+                    {selected ? (
+                      <Check size={13} color={tokens.accentText} weight="bold" />
+                    ) : null}
                     <Text
                       style={[
                         styles.chipLabel,
@@ -265,7 +356,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
     borderTopWidth: 1,
-    maxHeight: '72%'
+    maxHeight: '76%'
   },
   dragArea: {
     alignItems: 'center',
@@ -283,6 +374,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingTop: 8
   },
+  headerActions: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8
+  },
   title: {
     fontSize: 18,
     fontWeight: '800'
@@ -293,12 +389,21 @@ const styles = StyleSheet.create({
     marginTop: 2
   },
   clearButton: {
-    paddingHorizontal: 8,
-    paddingVertical: 6
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingHorizontal: 10
   },
   clearButtonText: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '800'
+  },
+  closeButton: {
+    alignItems: 'center',
+    borderRadius: 12,
+    borderWidth: 1,
+    height: 44,
+    justifyContent: 'center',
+    width: 44
   },
   content: {
     paddingBottom: 12,
@@ -309,7 +414,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '800',
     marginBottom: 8,
-    marginTop: 8
+    marginTop: 10
   },
   chipRow: {
     flexDirection: 'row',
@@ -317,13 +422,16 @@ const styles = StyleSheet.create({
     gap: 8
   },
   chip: {
+    alignItems: 'center',
     borderRadius: radius.pill,
     borderWidth: 1,
-    paddingHorizontal: 13,
-    paddingVertical: 8
+    flexDirection: 'row',
+    gap: 5,
+    minHeight: 44,
+    paddingHorizontal: 14
   },
   chipLabel: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: '700'
   },
   footerWrap: {

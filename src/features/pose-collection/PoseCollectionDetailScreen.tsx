@@ -1,21 +1,25 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  FlatList,
+  ListRenderItem,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Funnel, MagnifyingGlass } from 'phosphor-react-native';
+import { BookmarkSimple, Check, UserFocus } from 'phosphor-react-native';
 
 import { Screen } from '../../components/common/Screen';
 import { SubHeader } from '../../components/v3/SubHeader';
 import { useV3Theme } from '../../core/store/studioThemeStore';
-import { Pose, PoseLocationTab } from '../../models/pose';
+import { Pose } from '../../models/pose';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
-import {
-  countActivePoseFilters,
-  PoseCollectionFiltersSheet,
-  PoseQuickFilterId
-} from './components/PoseCollectionFiltersSheet';
 import { PoseCard } from './components/PoseCard';
 import { formatCollectionSubtitle, usePoseCatalog } from './poseCollectionCatalog';
 import { prefetchCollectionPoses } from './poseImageCache';
+import { usePoseSavedStore } from './poseSavedStore';
 
 interface Props {
   collectionId: string;
@@ -25,23 +29,32 @@ interface Props {
   onOpenPose: (pose: Pose) => void;
 }
 
-function matchesSearch(pose: Pose, searchText: string): boolean {
-  const normalizedSearch = searchText.trim().toLowerCase();
-  if (!normalizedSearch) return true;
-  const haystack = [
-    pose.title,
-    pose.subtitle,
-    pose.howToPose,
-    pose.primaryLocation,
-    pose.sceneCategory,
-    pose.difficulty,
-    ...(pose.mood ?? []),
-    ...pose.searchTerms
-  ]
-    .join(' ')
-    .toLowerCase();
-  return haystack.includes(normalizedSearch);
+type QuickChipId =
+  | 'all'
+  | 'standing'
+  | 'sitting'
+  | 'walking'
+  | 'leaning'
+  | 'full_body'
+  | 'easy';
+
+interface QuickChipDef {
+  id: QuickChipId;
+  label: string;
+  match: (pose: Pose) => boolean;
 }
+
+const PROGRESSIVE_CHIP_MIN_POSES = 12;
+
+const QUICK_CHIP_DEFS: QuickChipDef[] = [
+  { id: 'all', label: 'All', match: () => true },
+  { id: 'standing', label: 'Standing', match: pose => pose.bodyPosition === 'standing' },
+  { id: 'sitting', label: 'Sitting', match: pose => pose.bodyPosition === 'sitting' },
+  { id: 'walking', label: 'Walking', match: pose => pose.bodyPosition === 'walking' },
+  { id: 'leaning', label: 'Leaning', match: pose => pose.bodyPosition === 'leaning' },
+  { id: 'full_body', label: 'Full Body', match: pose => pose.framing === 'full_body' },
+  { id: 'easy', label: 'Easy', match: pose => pose.difficulty === 'easy' }
+];
 
 export function PoseCollectionDetailScreen({
   collectionId,
@@ -59,61 +72,52 @@ export function PoseCollectionDetailScreen({
   );
   const listRef = useRef<FlatList<Pose>>(null);
 
-  const [searchText, setSearchText] = useState('');
-  const [selectedLocation, setSelectedLocation] = useState<PoseLocationTab>('all');
-  const [activeQuickFilters, setActiveQuickFilters] = useState<PoseQuickFilterId[]>([]);
-  const [filtersVisible, setFiltersVisible] = useState(false);
-  const [showOutlines, setShowOutlines] = useState(true);
+  const savedIds = usePoseSavedStore(state => state.savedIds);
+  const showGuides = usePoseSavedStore(state => state.showGuides);
+  const hydrateSaved = usePoseSavedStore(state => state.hydrate);
+  const toggleSaved = usePoseSavedStore(state => state.toggleSaved);
+  const toggleShowGuides = usePoseSavedStore(state => state.toggleShowGuides);
+
+  const [selectedChip, setSelectedChip] = useState<QuickChipId>('all');
   const [highlightedPoseId, setHighlightedPoseId] = useState<string | null>(
     initialPoseId ?? null
   );
 
-  const locationTabs = useMemo<PoseLocationTab[]>(() => {
-    if (!collection) return ['all'];
-    const tabs: PoseLocationTab[] = ['all'];
-    const locations: PoseLocationTab[] = ['cafe', 'beach', 'street', 'nature', 'stores'];
-    locations.forEach(location => {
-      if (collection.poses.some(pose => pose.primaryLocation === location)) {
-        tabs.push(location);
-      }
-    });
-    return tabs;
-  }, [collection]);
+  useEffect(() => {
+    void hydrateSaved();
+  }, [hydrateSaved]);
 
-  const poses = useMemo(() => {
-    if (!collection) return [];
-    return collection.poses.filter(pose => {
-      if (selectedLocation !== 'all' && pose.primaryLocation !== selectedLocation) return false;
-      if (!matchesSearch(pose, searchText)) return false;
-      if (activeQuickFilters.includes('full_body') && pose.framing !== 'full_body') return false;
-      if (activeQuickFilters.includes('sitting') && pose.bodyPosition !== 'sitting') return false;
-      if (activeQuickFilters.includes('standing') && pose.bodyPosition !== 'standing') return false;
-      if (activeQuickFilters.includes('easy') && pose.difficulty !== 'easy') return false;
-      return true;
-    });
-  }, [activeQuickFilters, collection, searchText, selectedLocation]);
-
-  const activeFilterCount = countActivePoseFilters(selectedLocation, activeQuickFilters);
+  useEffect(() => {
+    setSelectedChip('all');
+  }, [collectionId]);
 
   useEffect(() => {
     if (!collection) return;
     void prefetchCollectionPoses(collection.poses);
   }, [collection]);
 
-  const toggleQuickFilter = (filterId: PoseQuickFilterId) => {
-    setActiveQuickFilters(current => {
-      const next = current.includes(filterId)
-        ? current.filter(id => id !== filterId)
-        : [...current, filterId];
-      void TrackingManager.studio.poseFilter('quick_filter', filterId);
-      return next;
-    });
-  };
+  const availableChips = useMemo(() => {
+    if (!collection || collection.poses.length < PROGRESSIVE_CHIP_MIN_POSES) {
+      return [];
+    }
+    return QUICK_CHIP_DEFS.filter(
+      chip => chip.id === 'all' || collection.poses.some(chip.match)
+    );
+  }, [collection]);
 
-  const clearAllFilters = () => {
-    setSelectedLocation('all');
-    setActiveQuickFilters([]);
-  };
+  const showQuickChips = availableChips.length > 2;
+
+  const poses = useMemo(() => {
+    if (!collection) return [];
+    if (!showQuickChips || selectedChip === 'all') {
+      return collection.poses;
+    }
+    const activeDef = QUICK_CHIP_DEFS.find(chip => chip.id === selectedChip);
+    return activeDef ? collection.poses.filter(activeDef.match) : collection.poses;
+  }, [collection, selectedChip, showQuickChips]);
+
+  const isSaved = collection ? savedIds.includes(collection.id) : false;
+  const hasActiveChip = showQuickChips && selectedChip !== 'all';
 
   useEffect(() => {
     if (!initialPoseId || poses.length === 0) return;
@@ -136,12 +140,53 @@ export function PoseCollectionDetailScreen({
     return () => clearTimeout(scrollTimer);
   }, [initialPoseId, onInitialPoseHandled, poses]);
 
+  const handleToggleSaved = useCallback(() => {
+    if (!collection) return;
+    toggleSaved(collection.id);
+  }, [collection, toggleSaved]);
+
+  const handleToggleGuides = useCallback(() => {
+    const next = !showGuides;
+    toggleShowGuides();
+    void TrackingManager.studio.poseFilter('outlines', next ? 'on' : 'off');
+  }, [showGuides, toggleShowGuides]);
+
+  const handleSelectChip = useCallback((chipId: QuickChipId) => {
+    setSelectedChip(chipId);
+    void TrackingManager.studio.poseFilter('quick_filter', chipId);
+  }, []);
+
+  const handleResetFilter = useCallback(() => {
+    setSelectedChip('all');
+  }, []);
+
+  const handleOpenPose = useCallback(
+    (pose: Pose) => {
+      setHighlightedPoseId(null);
+      onOpenPose(pose);
+    },
+    [onOpenPose]
+  );
+
+  const renderPoseItem = useCallback<ListRenderItem<Pose>>(
+    ({ item }) => (
+      <PoseCard
+        pose={item}
+        showOutline={showGuides}
+        isHighlighted={item.id === highlightedPoseId}
+        onPress={() => handleOpenPose(item)}
+        style={styles.gridItem}
+      />
+    ),
+    [handleOpenPose, highlightedPoseId, showGuides]
+  );
+
   if (!collection) {
     return (
       <Screen scroll={false}>
         <View style={[styles.root, { backgroundColor: tokens.bg }]}>
           <SubHeader title="Collection" onBack={onBack} />
-          <Text style={[styles.empty, { color: tokens.muted }]}>Collection not found.</Text>
+          <Text style={[styles.emptyText, { color: tokens.muted }]}>Collection not found.</Text>
         </View>
       </Screen>
     );
@@ -150,112 +195,173 @@ export function PoseCollectionDetailScreen({
   return (
     <Screen scroll={false}>
       <View style={[styles.root, { backgroundColor: tokens.bg }]}>
-        <SubHeader
-          title={collection.title}
-          subtitle={formatCollectionSubtitle(poses.length, collection.subtitle).toUpperCase()}
-          onBack={onBack}
-          rightSlot={
-            <Pressable
-              accessibilityRole="button"
-              onPress={() =>
-                setShowOutlines(prev => {
-                  const next = !prev;
-                  void TrackingManager.studio.poseFilter('outlines', next ? 'on' : 'off');
-                  return next;
-                })
-              }
-              style={({ pressed }) => [
-                styles.outlineTogglePill,
-                showOutlines
-                  ? {
-                      backgroundColor: tokens.accentSoft,
-                      borderColor: tokens.accentBorder
-                    }
-                  : {
-                      backgroundColor: tokens.chipBg,
-                      borderColor: tokens.chipBorder
-                    },
-                pressed && styles.pressed
-              ]}
-            >
-              <Text
-                style={[
-                  styles.outlineToggleText,
-                  {
-                    color: showOutlines ? tokens.accentText : tokens.muted,
-                    fontWeight: showOutlines ? '800' : '600'
-                  }
+        {/* Unified Sticky Chrome */}
+        <View
+          style={[
+            styles.stickyChrome,
+            {
+              backgroundColor: tokens.bg,
+              borderBottomColor: tokens.cardBorder
+            }
+          ]}
+        >
+          <SubHeader
+            title={collection.title}
+            subtitle={formatCollectionSubtitle(poses.length, collection.subtitle).toUpperCase()}
+            onBack={onBack}
+            rightSlot={
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  isSaved ? `Remove ${collection.title} from saved` : `Save ${collection.title}`
+                }
+                accessibilityState={{ selected: isSaved }}
+                onPress={handleToggleSaved}
+                style={({ pressed }) => [
+                  styles.bookmarkBtn,
+                  isSaved
+                    ? {
+                        backgroundColor: tokens.accentSoft,
+                        borderColor: tokens.accentBorder
+                      }
+                    : {
+                        backgroundColor: tokens.card,
+                        borderColor: tokens.cardBorder
+                      },
+                  cardShadow,
+                  pressed && styles.pressed
                 ]}
               >
-                Outlines {showOutlines ? 'ON' : 'OFF'}
-              </Text>
-            </Pressable>
-          }
-        />
+                <BookmarkSimple
+                  size={18}
+                  color={isSaved ? tokens.accentText : tokens.text}
+                  weight={isSaved ? 'fill' : 'bold'}
+                />
+              </Pressable>
+            }
+          />
 
-        {/* Search + Filter Toolbar */}
-        <View style={styles.toolbar}>
-          <View
-            style={[
-              styles.searchWrap,
-              {
-                backgroundColor: tokens.card,
-                borderColor: tokens.cardBorder
-              },
-              cardShadow
-            ]}
-          >
-            <MagnifyingGlass size={16} color={tokens.muted} weight="bold" />
-            <TextInput
-              value={searchText}
-              onChangeText={setSearchText}
-              placeholder="Search poses in collection..."
-              placeholderTextColor={tokens.tertiary}
-              style={[styles.searchInput, { color: tokens.text }]}
-              autoCorrect={false}
-              autoCapitalize="none"
-              clearButtonMode="while-editing"
-            />
-          </View>
-
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Open filters"
-            onPress={() => setFiltersVisible(true)}
-            style={({ pressed }) => [
-              styles.filterButton,
-              activeFilterCount > 0
-                ? {
-                    backgroundColor: tokens.accentSoft,
-                    borderColor: tokens.accentBorder
-                  }
-                : {
-                    backgroundColor: tokens.card,
-                    borderColor: tokens.cardBorder
-                  },
-              cardShadow,
-              pressed && styles.pressed
-            ]}
-          >
-            <Funnel
-              size={15}
-              color={activeFilterCount > 0 ? tokens.accentText : tokens.muted}
-              weight="bold"
-            />
-            <Text
-              style={[
-                styles.filterButtonText,
-                { color: activeFilterCount > 0 ? tokens.accentText : tokens.text }
-              ]}
+          {/* Progressive Disclosure Quick Chips (only for collections >= 12 poses) */}
+          {showQuickChips ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chipsScroll}
             >
-              {activeFilterCount > 0 ? `Filters (${activeFilterCount})` : 'Filters'}
-            </Text>
-          </Pressable>
-        </View>
+              {availableChips.map(chip => {
+                const selected = chip.id === selectedChip;
+                return (
+                  <Pressable
+                    key={chip.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Filter by ${chip.label}`}
+                    accessibilityState={{ selected }}
+                    onPress={() => handleSelectChip(chip.id)}
+                    style={styles.chipHit}
+                  >
+                    <View
+                      style={[
+                        styles.chipPill,
+                        selected
+                          ? {
+                              backgroundColor: tokens.accent,
+                              borderColor: tokens.accent
+                            }
+                          : {
+                              backgroundColor: tokens.card,
+                              borderColor: tokens.cardBorder
+                            }
+                      ]}
+                    >
+                      {selected ? (
+                        <Check size={13} color={tokens.onAccent} weight="bold" />
+                      ) : null}
+                      <Text
+                        style={[
+                          styles.chipText,
+                          { color: selected ? tokens.onAccent : tokens.muted }
+                        ]}
+                      >
+                        {chip.label}
+                      </Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          ) : null}
 
-        <Text style={[styles.helperCaption, { color: tokens.muted }]}>
-          Tap any pose to open Live Camera with its silhouette pre-aligned.
-        </Text>
+          {/* Compact Status + Guides Toggle Strip */}
+          <View style={styles.statusStrip}>
+            <Text
+              accessibilityLiveRegion="polite"
+              numberOfLines={1}
+              style={[styles.statusText, { color: tokens.muted }]}
+            >
+              {hasActiveChip
+                ? `${poses.length}/${collection.poses.length} filtered`
+                : 'Tap any pose to shoot'}
+            </Text>
+
+            <View style={styles.statusActions}>
+              {hasActiveChip ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Reset active filter"
+                  hitSlop={6}
+                  onPress={handleResetFilter}
+                  style={({ pressed }) => [
+                    styles.miniPillBtn,
+                    {
+                      backgroundColor: tokens.card,
+                      borderColor: tokens.cardBorder
+                    },
+                    pressed && styles.pressed
+                  ]}
+                >
+                  <Text style={[styles.miniPillText, { color: tokens.text }]}>Reset</Text>
+                </Pressable>
+              ) : null}
+
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={
+                  showGuides ? 'Hide silhouette guides' : 'Preview silhouette guides'
+                }
+                accessibilityState={{ selected: showGuides }}
+                hitSlop={6}
+                onPress={handleToggleGuides}
+                style={({ pressed }) => [
+                  styles.miniPillBtn,
+                  showGuides
+                    ? {
+                        backgroundColor: tokens.accentSoft,
+                        borderColor: tokens.accentBorder
+                      }
+                    : {
+                        backgroundColor: tokens.card,
+                        borderColor: tokens.cardBorder
+                      },
+                  pressed && styles.pressed
+                ]}
+              >
+                <UserFocus
+                  size={13}
+                  color={showGuides ? tokens.accentText : tokens.text}
+                  weight="bold"
+                />
+                <Text
+                  style={[
+                    styles.miniPillText,
+                    { color: showGuides ? tokens.accentText : tokens.text }
+                  ]}
+                >
+                  {showGuides ? 'Guides: On' : 'Guides: Off'}
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
 
         <FlatList
           ref={listRef}
@@ -268,7 +374,9 @@ export function PoseCollectionDetailScreen({
             { paddingBottom: Math.max(insets.bottom, 24) + 12 }
           ]}
           showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
+          windowSize={7}
+          maxToRenderPerBatch={8}
+          initialNumToRender={8}
           onScrollToIndexFailed={({ index, averageItemLength }) => {
             listRef.current?.scrollToOffset({
               animated: true,
@@ -276,38 +384,31 @@ export function PoseCollectionDetailScreen({
             });
           }}
           ListEmptyComponent={
-            <Text style={[styles.empty, { color: tokens.muted }]}>
-              No poses match these filters.
-            </Text>
+            <View style={styles.emptyWrap}>
+              <Text style={[styles.emptyText, { color: tokens.muted }]}>
+                No poses match this filter.
+              </Text>
+              {hasActiveChip ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Show all poses"
+                  onPress={handleResetFilter}
+                  style={({ pressed }) => [
+                    styles.emptyCta,
+                    { backgroundColor: tokens.accent },
+                    pressed && styles.pressed
+                  ]}
+                >
+                  <Text style={[styles.emptyCtaText, { color: tokens.onAccent }]}>
+                    Show All Poses
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
           }
-          renderItem={({ item }) => (
-            <PoseCard
-              pose={item}
-              showOutline={showOutlines}
-              isHighlighted={item.id === highlightedPoseId}
-              onPress={() => {
-                setHighlightedPoseId(null);
-                onOpenPose(item);
-              }}
-              style={styles.gridItem}
-            />
-          )}
+          renderItem={renderPoseItem}
         />
       </View>
-
-      <PoseCollectionFiltersSheet
-        visible={filtersVisible}
-        locationTabs={locationTabs}
-        selectedLocation={selectedLocation}
-        activeQuickFilters={activeQuickFilters}
-        onClose={() => setFiltersVisible(false)}
-        onSelectLocation={location => {
-          setSelectedLocation(location);
-          void TrackingManager.studio.poseFilter('location', location);
-        }}
-        onToggleQuickFilter={toggleQuickFilter}
-        onClearAll={clearAllFilters}
-      />
     </Screen>
   );
 }
@@ -316,60 +417,77 @@ const styles = StyleSheet.create({
   root: {
     flex: 1
   },
-  outlineTogglePill: {
+  stickyChrome: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingBottom: 10,
+    zIndex: 10
+  },
+  bookmarkBtn: {
+    alignItems: 'center',
+    borderRadius: 22,
+    borderWidth: 1,
+    height: 44,
+    justifyContent: 'center',
+    width: 44
+  },
+  chipsScroll: {
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingTop: 2
+  },
+  chipHit: {
+    justifyContent: 'center',
+    minHeight: 44
+  },
+  chipPill: {
+    alignItems: 'center',
     borderRadius: 999,
     borderWidth: 1,
-    paddingHorizontal: 11,
-    paddingVertical: 6
-  },
-  outlineToggleText: {
-    fontSize: 12
-  },
-  toolbar: {
-    alignItems: 'center',
     flexDirection: 'row',
-    gap: 8,
-    marginHorizontal: 16,
-    marginTop: 4
+    gap: 5,
+    height: 34,
+    paddingHorizontal: 13
   },
-  searchWrap: {
-    alignItems: 'center',
-    borderCurve: 'continuous',
-    borderRadius: 16,
-    borderWidth: 1,
-    flex: 1,
-    flexDirection: 'row',
-    gap: 8,
-    minHeight: 42,
-    paddingHorizontal: 12
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 13.5,
-    fontWeight: '600'
-  },
-  filterButton: {
-    alignItems: 'center',
-    borderCurve: 'continuous',
-    borderRadius: 16,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: 6,
-    minHeight: 42,
-    paddingHorizontal: 12
-  },
-  filterButtonText: {
+  chipText: {
     fontSize: 12.5,
     fontWeight: '700'
   },
-  helperCaption: {
-    fontSize: 12,
+  statusStrip: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingTop: 10
+    paddingTop: 2
+  },
+  statusText: {
+    flex: 1,
+    fontSize: 12,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '700'
+  },
+  statusActions: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    flexShrink: 0,
+    gap: 6
+  },
+  miniPillBtn: {
+    alignItems: 'center',
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 5,
+    minHeight: 32,
+    paddingHorizontal: 10
+  },
+  miniPillText: {
+    fontSize: 12,
+    fontWeight: '700'
   },
   grid: {
     paddingHorizontal: 16,
-    paddingTop: 10
+    paddingTop: 12
   },
   gridRow: {
     gap: 10,
@@ -380,13 +498,29 @@ const styles = StyleSheet.create({
     flex: 1,
     maxWidth: '48.6%'
   },
-  empty: {
+  emptyWrap: {
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 24,
+    paddingTop: 48
+  },
+  emptyText: {
     fontSize: 14,
     fontWeight: '600',
-    paddingTop: 40,
     textAlign: 'center'
   },
+  emptyCta: {
+    alignItems: 'center',
+    borderRadius: 999,
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingHorizontal: 20
+  },
+  emptyCtaText: {
+    fontSize: 13,
+    fontWeight: '700'
+  },
   pressed: {
-    opacity: 0.75
+    opacity: 0.78
   }
 });

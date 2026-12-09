@@ -58,3 +58,38 @@ index 4ce5107..1f946cb 100644
    });
  
    return thirdPartyComponents;
+diff --git a/node_modules/react-native/ReactCommon/jsinspector-modern/HostTarget.cpp b/node_modules/react-native/ReactCommon/jsinspector-modern/HostTarget.cpp
+index 0000000..1111111 100644
+--- a/node_modules/react-native/ReactCommon/jsinspector-modern/HostTarget.cpp
++++ b/node_modules/react-native/ReactCommon/jsinspector-modern/HostTarget.cpp
+@@ -183,21 +183,25 @@
+ HostTargetDelegate::~HostTargetDelegate() {}
+ 
+ InstanceTarget& HostTarget::registerInstance(InstanceTargetDelegate& delegate) {
+-  assert(!currentInstance_ && "Only one instance allowed");
++  if (currentInstance_) {
++    sessions_.forEach(
++        [](HostTargetSession& session) { session.setCurrentInstance(nullptr); });
++    currentInstance_.reset();
++  }
+   currentInstance_ = InstanceTarget::create(
+       executionContextManager_, delegate, makeVoidExecutor(executorFromThis()));
+   sessions_.forEach(
+       [currentInstance = &*currentInstance_](HostTargetSession& session) {
+         session.setCurrentInstance(currentInstance);
+       });
+   return *currentInstance_;
+ }
+ 
+ void HostTarget::unregisterInstance(InstanceTarget& instance) {
+-  assert(
+-      currentInstance_ && currentInstance_.get() == &instance &&
+-      "Invalid unregistration");
++  if (!currentInstance_ || currentInstance_.get() != &instance) {
++    return;
++  }
+   sessions_.forEach(
+       [](HostTargetSession& session) { session.setCurrentInstance(nullptr); });
+   currentInstance_.reset();
+ }
+

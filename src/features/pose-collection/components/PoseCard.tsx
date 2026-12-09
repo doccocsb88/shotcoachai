@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import {
   Pressable,
   StyleProp,
@@ -7,7 +8,6 @@ import {
   ViewStyle
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowUpRight } from 'phosphor-react-native';
 
 import { monoFont } from '../../../constants/theme';
 import { useV3Theme } from '../../../core/store/studioThemeStore';
@@ -29,7 +29,7 @@ function formatFramingLine(pose: Pose): string {
   return `${framing} · ${angle}`;
 }
 
-export function PoseCard({
+function PoseCardInner({
   pose,
   onPress,
   style,
@@ -37,11 +37,14 @@ export function PoseCard({
   collectionLabel,
   showOutline = true
 }: Props) {
-  const { tokens } = useV3Theme();
+  const { tokens, cardShadow } = useV3Theme();
+  const framingLine = formatFramingLine(pose);
 
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={`${pose.title}, ${framingLine}${collectionLabel ? `, ${collectionLabel}` : ''}`}
+      accessibilityHint="Opens Live Camera with this pose silhouette"
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
@@ -49,19 +52,20 @@ export function PoseCard({
           borderColor: isHighlighted ? tokens.accent : tokens.cardBorder,
           borderWidth: isHighlighted ? 2 : 1
         },
+        cardShadow,
         style,
         pressed && styles.pressed
       ]}
     >
-      <View style={styles.image}>
-        <PoseAssetImage
-          asset={pose.browsingImage}
-          style={StyleSheet.absoluteFill}
-          contentFit="cover"
-          recyclingKey={pose.id}
-        />
+      <PoseAssetImage
+        asset={pose.browsingImage}
+        style={styles.fillImage}
+        contentFit="cover"
+        recyclingKey={pose.id}
+      />
 
-        {showOutline && pose.overlayImage ? (
+      {showOutline && pose.overlayImage ? (
+        <>
           <PoseAssetImage
             asset={pose.overlayImage}
             contentFit="cover"
@@ -69,36 +73,58 @@ export function PoseCard({
             recyclingKey={`${pose.id}__outline`}
             style={styles.outlineOverlay}
           />
-        ) : null}
+          <View pointerEvents="none" style={styles.reticleFrame}>
+            <View
+              style={[
+                styles.reticleCorner,
+                styles.reticleTopLeft,
+                { borderColor: tokens.reticle }
+              ]}
+            />
+            <View
+              style={[
+                styles.reticleCorner,
+                styles.reticleBottomRight,
+                { borderColor: tokens.reticle }
+              ]}
+            />
+          </View>
+        </>
+      ) : null}
 
-        <LinearGradient
-          colors={['rgba(0,0,0,0.24)', 'transparent', 'rgba(0,0,0,0.90)']}
-          locations={[0, 0.44, 1]}
-          style={StyleSheet.absoluteFill}
-        />
+      <LinearGradient
+        colors={
+          collectionLabel
+            ? ['rgba(6, 8, 12, 0.34)', 'transparent', 'rgba(6, 8, 12, 0.90)']
+            : ['rgba(6, 8, 12, 0.04)', 'transparent', 'rgba(6, 8, 12, 0.90)']
+        }
+        locations={collectionLabel ? [0, 0.4, 1] : [0, 0.44, 1]}
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+      />
 
-        <View style={styles.topRow}>
-          {collectionLabel ? (
+      <View
+        style={[
+          styles.overlayContent,
+          !collectionLabel && styles.overlayContentCleanTop
+        ]}
+      >
+        {collectionLabel ? (
+          <View style={styles.topRow}>
             <View style={styles.collectionChip}>
               <Text style={styles.collectionChipText} numberOfLines={1}>
                 {collectionLabel}
               </Text>
             </View>
-          ) : (
-            <View />
-          )}
-
-          <View style={[styles.openBadge, { backgroundColor: tokens.accent }]}>
-            <ArrowUpRight size={14} color={tokens.onAccent} weight="bold" />
           </View>
-        </View>
+        ) : null}
 
         <View style={styles.bottomBlock}>
-          <Text style={styles.title} numberOfLines={1}>
+          <Text style={styles.title} numberOfLines={2}>
             {pose.title}
           </Text>
           <Text style={styles.framingMeta} numberOfLines={1}>
-            {formatFramingLine(pose)}
+            {framingLine}
           </Text>
         </View>
       </View>
@@ -106,68 +132,101 @@ export function PoseCard({
   );
 }
 
+export const PoseCard = memo(PoseCardInner);
+
 const styles = StyleSheet.create({
   card: {
-    aspectRatio: 0.74,
+    aspectRatio: 0.75,
     backgroundColor: '#0F172A',
     borderCurve: 'continuous',
-    borderRadius: 22,
-    overflow: 'hidden'
+    borderRadius: 18,
+    overflow: 'hidden',
+    position: 'relative'
   },
-  image: {
-    flex: 1,
-    justifyContent: 'space-between',
-    padding: 10
+  fillImage: {
+    ...StyleSheet.absoluteFillObject,
+    height: '100%',
+    width: '100%'
   },
   outlineOverlay: {
     ...StyleSheet.absoluteFillObject,
     height: '100%',
-    opacity: 0.9,
+    opacity: 0.92,
     width: '100%'
+  },
+  reticleFrame: {
+    ...StyleSheet.absoluteFillObject,
+    bottom: 52,
+    left: 10,
+    opacity: 0.85,
+    right: 10,
+    top: 12
+  },
+  reticleCorner: {
+    height: 12,
+    position: 'absolute',
+    width: 12
+  },
+  reticleTopLeft: {
+    borderLeftWidth: 1.5,
+    borderTopLeftRadius: 3,
+    borderTopWidth: 1.5,
+    left: 0,
+    top: 0
+  },
+  reticleBottomRight: {
+    borderBottomRightRadius: 3,
+    borderBottomWidth: 1.5,
+    borderRightWidth: 1.5,
+    bottom: 0,
+    right: 0
+  },
+  overlayContent: {
+    flex: 1,
+    justifyContent: 'space-between',
+    padding: 12
+  },
+  overlayContentCleanTop: {
+    justifyContent: 'flex-end'
   },
   topRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    justifyContent: 'space-between'
+    justifyContent: 'flex-start'
   },
   collectionChip: {
-    backgroundColor: 'rgba(0, 0, 0, 0.62)',
+    backgroundColor: 'rgba(6, 8, 12, 0.62)',
     borderColor: 'rgba(255, 255, 255, 0.18)',
     borderRadius: 999,
     borderWidth: 1,
-    maxWidth: '75%',
+    maxWidth: '85%',
     paddingHorizontal: 9,
-    paddingVertical: 3
+    paddingVertical: 4
   },
   collectionChipText: {
     color: '#FFFFFF',
-    fontSize: 10.5,
+    fontSize: 12,
     fontWeight: '700'
   },
-  openBadge: {
-    alignItems: 'center',
-    borderRadius: 14,
-    height: 28,
-    justifyContent: 'center',
-    width: 28
-  },
   bottomBlock: {
-    gap: 2
+    gap: 4
   },
   title: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '800',
-    letterSpacing: -0.2
+    letterSpacing: -0.25,
+    lineHeight: 18
   },
   framingMeta: {
-    color: 'rgba(255, 255, 255, 0.76)',
+    color: 'rgba(255, 255, 255, 0.92)',
     fontFamily: monoFont,
-    fontSize: 10.5,
-    fontWeight: '600'
+    fontSize: 12,
+    fontWeight: '600',
+    lineHeight: 16
   },
   pressed: {
-    opacity: 0.88,
+    opacity: 0.9,
     transform: [{ scale: 0.98 }]
   }
 });
