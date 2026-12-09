@@ -1,8 +1,8 @@
-import * as Haptics from 'expo-haptics';
 import { DeviceMotion } from 'expo-sensors';
 import { useEffect, useRef, useState } from 'react';
 
 import { PoseCameraAngle } from '../../models/pose';
+import { triggerHorizonLockHaptic } from './cameraHaptics';
 import {
   CameraOrientationEvaluation,
   evaluateCameraOrientation,
@@ -91,7 +91,7 @@ export function useCameraOrientationCoach({
             ) {
               hapticFiredForLockRef.current = true;
               lastHapticAtRef.current = now;
-              void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+              triggerHorizonLockHaptic(hapticsEnabled, Boolean(targetAngle));
             }
           } else {
             lockedSinceRef.current = null;

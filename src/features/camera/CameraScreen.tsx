@@ -53,6 +53,7 @@ import { useAnalyzePhoto } from '../analysis/useAnalyzePhoto';
 import { getPosesForCollection } from '../pose-collection/poseCollectionCatalog';
 import { logCameraLifecycle, logCameraLifecycleError } from './cameraLifecycleLog';
 import { CameraAngleCoachHud } from './CameraAngleCoachHud';
+import { triggerControlHaptic, triggerShutterHaptic } from './cameraHaptics';
 import { OpticalApertureLoadingHud } from './OpticalApertureLoadingHud';
 import { PoseGuideBottomDeck, PoseSilhouetteOverlay } from './PoseGuideControls';
 import { useCameraAppLifecycle } from './useCameraAppLifecycle';
@@ -103,7 +104,7 @@ export function CameraScreen({
   const { width, height } = useWindowDimensions();
   const topInset = useNavBarTopInset();
   const insets = useSafeAreaInsets();
-  const { tokens, prefGrid } = useV3Theme();
+  const { tokens, prefGrid, prefHaptic } = useV3Theme();
 
   const setCurrentPhoto = useAnalysisStore(state => state.setCurrentPhoto);
   const cameraMode = useAnalysisStore(state => state.cameraMode);
@@ -170,6 +171,9 @@ export function CameraScreen({
   }, []);
 
   const handleZoomSelect = (level: '0.5' | '1' | '2') => {
+    if (level !== activeZoomLevel) {
+      triggerControlHaptic(prefHaptic);
+    }
     setActiveZoomLevel(level);
 
     if (!supportsNativeLensSelection) {
@@ -264,10 +268,10 @@ export function CameraScreen({
   const isPoseMode = isCoachIntent && viewMode === 'pose' && Boolean(pose);
 
   const orientationCoach = useCameraOrientationCoach({
-    enabled: isAngleCoachEnabled && cameraPreviewEnabled,
+    enabled: isAngleCoachEnabled && cameraPreviewEnabled && !isAnalyzing && !isGeneratingImage,
     targetAngle: isPoseMode && pose ? pose.cameraAngle : null,
     cameraFacing: cameraFacing === 'front' ? 'front' : 'back',
-    hapticsEnabled: isPoseMode
+    hapticsEnabled: prefHaptic
   });
 
   const collectionPoses = useMemo(() => {
@@ -440,6 +444,7 @@ export function CameraScreen({
 
     try {
       setIsCapturing(true);
+      triggerShutterHaptic(prefHaptic);
       const photo = await cameraRef.current?.takePictureAsync({ quality: 1 });
       if (!photo) return;
       await handleCapturedPhoto(photo);
@@ -453,6 +458,7 @@ export function CameraScreen({
 
   const swapCamera = () => {
     if (isCapturing) return;
+    triggerControlHaptic(prefHaptic);
     setCameraFacing(current => {
       const next = current === 'back' ? 'front' : 'back';
       void TrackingManager.studio.cameraAction('camera_flip', next);
@@ -465,12 +471,14 @@ export function CameraScreen({
     if (nextMode === activeMode || isCapturing || isGeneratingImage || isAnalyzing) {
       return;
     }
+    triggerControlHaptic(prefHaptic);
     void TrackingManager.studio.cameraAction('mode_switch', nextMode);
     onSelectViewMode?.(nextMode);
   };
 
   const handleSelectPose = (nextPose: Pose) => {
     if (!pose || nextPose.id === pose.id) return;
+    triggerControlHaptic(prefHaptic);
     void TrackingManager.studio.cameraAction('pose_switch', nextPose.id);
     onPoseChange?.(nextPose);
   };
@@ -492,6 +500,7 @@ export function CameraScreen({
 
     try {
       setIsCapturing(true);
+      triggerShutterHaptic(prefHaptic);
       const photo = await cameraRef.current?.takePictureAsync({ quality: 1 });
       if (!photo?.uri) return;
       onPoseCaptured?.(photo.uri);
@@ -850,9 +859,10 @@ export function CameraScreen({
       const recipe = getPhotoRecipe(intent.recipeId);
       return `${recipe?.filmSimulation ?? recipe?.title ?? 'Film Profile'} · Identity locked`;
     }
-    const horizonPart = orientationCoach.evaluation
-      ? `Horizon ${orientationCoach.evaluation.horizonLabel}`
-      : 'Horizon 0.0°';
+    const horizonPart =
+      isAngleCoachEnabled && orientationCoach.evaluation
+        ? `Horizon ${orientationCoach.evaluation.horizonLabel}`
+        : 'Horizon 0.0°';
     if (!accessState.isPremium) {
       const left = UserManager.remainingFreeCaptures();
       return `${horizonPart} · ${left} free capture${left === 1 ? '' : 's'} remaining`;
@@ -948,7 +958,11 @@ export function CameraScreen({
 
           {/* Camera Angle & Horizon Coach HUD */}
           <CameraAngleCoachHud
-            evaluation={isAngleCoachEnabled ? orientationCoach.evaluation : null}
+            evaluation={
+              isAngleCoachEnabled && !isAnalyzing && !isGeneratingImage
+                ? orientationCoach.evaluation
+                : null
+            }
             top={topInset + 98}
             bottom={gridBottomInset}
             showAnglePill={isPoseMode && Boolean(pose)}
@@ -1079,6 +1093,7 @@ export function CameraScreen({
                 onPress={() =>
                   setIsAngleCoachEnabled(current => {
                     const next = !current;
+                    triggerControlHaptic(prefHaptic);
                     void TrackingManager.studio.cameraAction(
                       'angle_coach_toggle',
                       next ? 'on' : 'off'
@@ -1108,6 +1123,7 @@ export function CameraScreen({
                 onPress={() =>
                   setFlashMode(f => {
                     const next = f === 'off' ? 'on' : 'off';
+                    triggerControlHaptic(prefHaptic);
                     void TrackingManager.studio.cameraAction('flash_toggle', next);
                     return next;
                   })
@@ -1135,6 +1151,7 @@ export function CameraScreen({
                   onPress={() =>
                     setIsOverlayMirrored(current => {
                       const next = !current;
+                      triggerControlHaptic(prefHaptic);
                       void TrackingManager.studio.cameraAction('mirror_toggle', next ? 'on' : 'off');
                       return next;
                     })
@@ -1194,6 +1211,7 @@ export function CameraScreen({
             onToggleHidden={() =>
               setIsOverlayHidden(current => {
                 const next = !current;
+                triggerControlHaptic(prefHaptic);
                 void TrackingManager.studio.cameraAction('outline_toggle', next ? 'hidden' : 'visible');
                 return next;
               })

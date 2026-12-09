@@ -3,6 +3,7 @@ import { PoseCameraAngle } from '../../models/pose';
 export type OrientationAlignmentState = 'adjust' | 'close' | 'locked';
 
 export interface DeviceMotionSample {
+  acceleration?: { x: number; y: number; z: number } | null;
   accelerationIncludingGravity?: { x: number; y: number; z: number } | null;
   rotation?: { alpha: number; beta: number; gamma: number } | null;
 }
@@ -43,12 +44,21 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
+function isFiniteVec3(
+  vec?: { x: number; y: number; z: number } | null
+): vec is { x: number; y: number; z: number } {
+  return Boolean(
+    vec && Number.isFinite(vec.x) && Number.isFinite(vec.y) && Number.isFinite(vec.z)
+  );
+}
+
 /**
  * Extracts portrait roll & pitch from an expo-sensors DeviceMotion sample.
  *
  * Verified native sign convention across both expo-sensors iOS (`DeviceMotionModule.swift`)
  * and Android (`DeviceMotionModule.kt` via `accel - 2*gravity`):
  * - Stationary upright portrait yields `accelerationIncludingGravity ≈ (0, -9.81, 0)`.
+ * - Subtracting `sample.acceleration` when available isolates pure gravity from hand jitter.
  * - Tilting clockwise (top right) yields positive `gx` -> `atan2(gx, -gy) > 0`.
  * - Tilting top edge forward so rear camera (`-Z`) aims UP yields positive `gz` -> `atan2(gz, hypot(gx, gy)) > 0`.
  * - When `cameraFacing === 'front'`, pitch sign is inverted so positive still means the active camera aims UP.
@@ -58,12 +68,18 @@ export function extractPortraitAngles(
   cameraFacing: 'front' | 'back'
 ): OrientationAngles | null {
   const g = sample.accelerationIncludingGravity;
-  if (g && Number.isFinite(g.x) && Number.isFinite(g.y) && Number.isFinite(g.z)) {
-    const magnitude = Math.hypot(g.x, g.y, g.z);
+  if (isFiniteVec3(g)) {
+    const a = sample.acceleration;
+    const hasLinearAccel = isFiniteVec3(a);
+    const gx = hasLinearAccel ? g.x - a.x : g.x;
+    const gy = hasLinearAccel ? g.y - a.y : g.y;
+    const gz = hasLinearAccel ? g.z - a.z : g.z;
+    const magnitude = Math.hypot(gx, gy, gz);
+
     if (magnitude > 1.0) {
-      const rollDeg = clamp(Math.atan2(g.x, -g.y) * RAD_TO_DEG, -45, 45);
-      const xyNorm = Math.hypot(g.x, g.y);
-      const rearPitchDeg = Math.atan2(g.z, xyNorm) * RAD_TO_DEG;
+      const rollDeg = clamp(Math.atan2(gx, -gy) * RAD_TO_DEG, -45, 45);
+      const xyNorm = Math.hypot(gx, gy);
+      const rearPitchDeg = Math.atan2(gz, xyNorm) * RAD_TO_DEG;
       const pitchDeg = clamp(
         cameraFacing === 'front' ? -rearPitchDeg : rearPitchDeg,
         -60,
@@ -76,7 +92,7 @@ export function extractPortraitAngles(
   const rot = sample.rotation;
   if (rot && Number.isFinite(rot.beta) && Number.isFinite(rot.gamma)) {
     const rollDeg = clamp(rot.gamma * RAD_TO_DEG, -45, 45);
-    // Attitude pitch is +pi/2 when upright portrait; tilting top forward increases/decreases around pi/2.
+    // Attitude pitch is +pi/2 when upright portrait; tilting top forward varies around pi/2.
     const rearPitchDeg = 90 - rot.beta * RAD_TO_DEG;
     const pitchDeg = clamp(
       cameraFacing === 'front' ? -rearPitchDeg : rearPitchDeg,
@@ -182,7 +198,8 @@ export function evaluateCameraOrientation(
   const hasPitchTarget = profile.pitchMinDeg !== null && profile.pitchMaxDeg !== null;
   const pitchMin = profile.pitchMinDeg ?? -90;
   const pitchMax = profile.pitchMaxDeg ?? 90;
-  const isPitchInRange = !hasPitchTarget || (angles.pitchDeg >= pitchMin && angles.pitchDeg <= pitchMax);
+  const isPitchInRange =
+    !hasPitchTarget || (angles.pitchDeg >= pitchMin && angles.pitchDeg <= pitchMax);
 
   const pitchDistanceDeg = !hasPitchTarget
     ? 0
