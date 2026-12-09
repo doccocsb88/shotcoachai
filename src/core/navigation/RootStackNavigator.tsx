@@ -67,7 +67,6 @@ function CameraRouteScreen() {
       onCoachReferenceCreated={navigation.handleCoachReferenceCreated}
       onCoachGalleryResultReady={navigation.openCoachDirectResult}
       onOpenPaywall={() => navigation.openPaywall('DirectStore', 'capture_limit_camera')}
-      onOpenLockedPosePaywall={poseId => navigation.openPaywall('Store', 'locked_pose', poseId)}
       viewMode={navigation.cameraViewMode}
       pose={navigation.selectedPose}
       onSelectViewMode={mode => {
@@ -151,10 +150,6 @@ function AnalysisResultRouteScreen() {
       }
       onBack={openedFromHistory ? goBack : navigation.goHome}
       onSelectSuggestion={index => navigation.openGeneratedResult(index, undefined, openedFromHistory)}
-      onTryRecommendedPose={pose => void navigation.openRecommendedPoseCamera(pose, 'analysis_result')}
-      onReposeRecommendedPose={pose =>
-        void navigation.reposeFromAnalysisResult(pose, result, 'analysis_result')
-      }
     />
   );
 }
@@ -162,8 +157,7 @@ function AnalysisResultRouteScreen() {
 function GeneratedResultRouteScreen() {
   const navigation = useAppNavigation();
   const route = useRoute<RouteProp<RootStackParamList, 'GeneratedResult'>>();
-  const useReposeResult = Boolean(route.params?.useReposeResult);
-  const result = useReposeResult ? navigation.reposeResult : navigation.currentResult;
+  const result = navigation.currentResult;
 
   if (!result) {
     return null;
@@ -180,13 +174,6 @@ function GeneratedResultRouteScreen() {
       onBack={navigation.handleGeneratedResultBack}
       onBackToAnalysis={() => navigate('AnalysisResult', { openedFromHistory })}
       onRetake={navigation.openRetakeCapture}
-      onTryRecommendedPose={pose => void navigation.openRecommendedPoseCamera(pose, 'generated_result')}
-      onReposeRecommendedPose={
-        !useReposeResult
-          ? pose => void navigation.reposeFromAnalysisResult(pose, result, 'generated_result')
-          : undefined
-      }
-      isExternalResult={useReposeResult}
       onOpenRecipeDetail={getRecipeFromResult(result) ? navigation.openCurrentRecipeDetail : undefined}
       openedFromHistory={openedFromHistory}
       canReturnToAnalysis={canReturnToAnalysis}
@@ -243,9 +230,7 @@ function PoseCollectionRouteScreen() {
       onBack={goBack}
       onOpenCollection={navigation.openPoseCollectionDetail}
       onOpenPose={pose => navigation.openPoseFromBrowse(pose, 'collection')}
-      onReposePose={pose => void navigation.importAndReposePose(pose, 'pose_collection')}
       onOpenCoachCamera={() => navigation.openCamera({ type: 'coach' }, 'home')}
-      onOpenPaywall={() => navigation.openPaywall('Store', 'locked_pose')}
       onSelectDockTab={navigation.selectDockTab}
     />
   );
@@ -262,7 +247,6 @@ function PoseCollectionDetailRouteScreen() {
       onInitialPoseHandled={() => navigation.setInitialCollectionPoseId(null)}
       onBack={goBack}
       onOpenPose={pose => navigation.openPoseFromBrowse(pose, 'collection')}
-      onReposePose={pose => void navigation.importAndReposePose(pose, 'pose_collection_detail')}
     />
   );
 }

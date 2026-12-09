@@ -70,7 +70,6 @@ interface Props {
   onCoachReferenceCreated?: (uri: string) => void;
   onCoachGalleryResultReady?: (result: AnalysisResult) => void;
   onOpenPaywall: () => void;
-  onOpenLockedPosePaywall?: (poseId: string) => void;
   viewMode?: CameraViewMode;
   pose?: Pose | null;
   onSelectViewMode?: (mode: CameraViewMode) => void;
@@ -91,7 +90,6 @@ export function CameraScreen({
   onCoachReferenceCreated,
   onCoachGalleryResultReady,
   onOpenPaywall,
-  onOpenLockedPosePaywall,
   viewMode = 'coach',
   pose,
   onSelectViewMode,
@@ -473,21 +471,6 @@ export function CameraScreen({
 
   const handleSelectPose = (nextPose: Pose) => {
     if (!pose || nextPose.id === pose.id) return;
-    if (!UserManager.canUsePose(nextPose.id)) {
-      void TrackingManager.gate.hit(
-        'locked_pose',
-        'camera_pose',
-        nextPose.id,
-        UserManager.getState().usedPoses.length
-      );
-      if (onOpenLockedPosePaywall) {
-        onOpenLockedPosePaywall(nextPose.id);
-      } else {
-        onOpenPaywall();
-      }
-      return;
-    }
-    void UserManager.trackPoseUsed(nextPose.id);
     void TrackingManager.studio.cameraAction('pose_switch', nextPose.id);
     onPoseChange?.(nextPose);
   };

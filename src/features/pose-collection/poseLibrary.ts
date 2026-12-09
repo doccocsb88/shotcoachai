@@ -78,45 +78,15 @@ export function getPoseCountLabel(count: number): string {
   return count === 1 ? '1 pose' : `${count} poses`;
 }
 
-export type PoseBrowseFilterKind =
-  | 'all'
-  | 'favorites'
-  | 'girl'
-  | 'male'
-  | 'couple'
-  | 'group'
-  | 'selfie';
-
-export function searchGlobalPoses(
-  searchText: string,
-  kind: PoseBrowseFilterKind = 'all',
-  favoriteIds?: Set<string>
-): Pose[] {
+export function searchGlobalPoses(searchText: string, kind: 'all' | 'girl' | 'couple' = 'all'): Pose[] {
   const normalizedSearch = searchText.trim();
   if (!normalizedSearch) return [];
 
   let results = queryPoses({ searchText: normalizedSearch });
-  if (kind === 'favorites') {
-    results = results.filter(pose => favoriteIds?.has(pose.id));
-  } else if (kind === 'girl') {
-    results = results.filter(
-      pose =>
-        pose.subjectCount === 1 &&
-        !pose.collectionId?.startsWith('male_') &&
-        !pose.collectionId?.startsWith('selfie_')
-    );
-  } else if (kind === 'male') {
-    results = results.filter(
-      pose => pose.collectionId?.startsWith('male_') || pose.subjectTypes.includes('masculine')
-    );
+  if (kind === 'girl') {
+    results = results.filter(pose => pose.subjectCount === 1);
   } else if (kind === 'couple') {
     results = results.filter(pose => pose.subjectCount === 2);
-  } else if (kind === 'group') {
-    results = results.filter(
-      pose => pose.collectionId?.startsWith('group_') || pose.subjectCount === 3 || pose.subjectCount === 'group'
-    );
-  } else if (kind === 'selfie') {
-    results = results.filter(pose => pose.collectionId?.startsWith('selfie_'));
   }
   return results;
 }

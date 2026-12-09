@@ -10,7 +10,7 @@ import {
   Text,
   View
 } from 'react-native';
-import { ArrowRight, X } from 'phosphor-react-native';
+import { X } from 'phosphor-react-native';
 
 import { BeforeAfterSlider } from '../../components/beforeAfter/BeforeAfterSlider';
 import { PhotoResultActionDock } from '../../components/common/PhotoResultActionDock';
@@ -19,7 +19,6 @@ import { DoubleBezel } from '../../components/v3/DoubleBezel';
 import { getRecipeStockLabel } from '../../components/v3/recipeUiHelpers';
 import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont } from '../../constants/theme';
-import { getPoseIdFromReposeResult } from '../../core/navigation/createFlowResult';
 import { useAnalysisStore } from '../../core/store/analysisStore';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import {
@@ -27,16 +26,13 @@ import {
   createGeneratedHistoryResult,
   getFlowType,
   getStoredGenerationUri,
-  ImageQualityEvaluation,
   mergeSuggestionGeneration
 } from '../../models/analysis';
 import { PHOTO_AI_TOOLS, PhotoAiToolId } from '../../models/photoAiTool';
-import { Pose } from '../../models/pose';
 import {
   applyRecipeWithBackend,
   generateToolEditedImageWithBackend,
-  isBackendApiError,
-  reposeWithPoseReference
+  isBackendApiError
 } from '../../services/api/shotCoachBackendService';
 import { toGuideImageMessage, toSafeActionMessage } from '../../services/errors/appError';
 import { AdsManager } from '../../services/ads/AdsManager';
@@ -45,12 +41,9 @@ import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { RatingManager } from '../../services/rating/RatingManager';
 import { saveImageToLibrary, shareImage } from '../../services/share/shareGuide';
 import { TrackingFlowType, TrackingManager } from '../../services/tracking/TrackingManager';
-import { UserAccessState, UserManager } from '../../services/user/UserManager';
+import { UserManager } from '../../services/user/UserManager';
 import { withTimeout } from '../../utils/async';
 import { RecipeDetailScreen } from '../photo-recipes/RecipeDetailScreen';
-import { getPoseById } from '../pose-collection/poseCollectionCatalog';
-import { RecommendedPosesStrip } from './RecommendedPosesStrip';
-import { usePoseRecommendations } from './usePoseRecommendations';
 
 const IMAGE_GENERATION_TIMEOUT_MS = 300_000;
 const GENERATE_EDIT_ERROR_MESSAGE =
@@ -83,12 +76,9 @@ interface Props {
   onBack: () => void;
   onBackToAnalysis: () => void;
   onRetake: (referenceUri: string) => void;
-  onTryRecommendedPose?: (pose: Pose) => void;
-  onReposeRecommendedPose?: (pose: Pose) => void;
   onOpenRecipeDetail?: () => void;
   openedFromHistory?: boolean;
   canReturnToAnalysis?: boolean;
-  isExternalResult?: boolean;
 }
 
 export function GeneratedResultScreen({
@@ -97,21 +87,11 @@ export function GeneratedResultScreen({
   onBack,
   onBackToAnalysis,
   onRetake,
-  onTryRecommendedPose,
-  onReposeRecommendedPose,
   onOpenRecipeDetail,
   openedFromHistory = false,
-  canReturnToAnalysis = true,
-  isExternalResult = false
+  canReturnToAnalysis = true
 }: Props) {
   const { tokens, cardShadow, showToast } = useV3Theme();
-  const [_accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
-
-  useEffect(() => {
-    const unsubscribe = UserManager.subscribe(setAccessState);
-    void UserManager.refresh();
-    return unsubscribe;
-  }, []);
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedImageUri, setGeneratedImageUri] = useState<string | null>(null);
@@ -120,7 +100,6 @@ export function GeneratedResultScreen({
   const [busy, setBusy] = useState(false);
   const [recipeSheetVisible, setRecipeSheetVisible] = useState(false);
   const [tipSheetVisible, setTipSheetVisible] = useState(false);
-  const [poseSheetVisible, setPoseSheetVisible] = useState(false);
   const activeGenerationKeyRef = useRef<string | null>(null);
   const generationAbortRef = useRef<AbortController | null>(null);
 
@@ -129,35 +108,17 @@ export function GeneratedResultScreen({
   const coachPreferences = useAnalysisStore(state => state.coachPreferences);
 
   const flowType = getFlowType(result);
-  const reposePoseId = getPoseIdFromReposeResult(result);
-  const reposePose = reposePoseId ? getPoseById(reposePoseId) : undefined;
-  const isPoseReposeResult = Boolean(reposePoseId);
   const isDirectCoachResult = flowType === 'aiCoach' && result.analysisId.startsWith('direct_coach:');
   const trackingFlowType: TrackingFlowType =
-    isPoseReposeResult
-      ? 'ai_repose'
-      : flowType === 'aiCoach'
-        ? isDirectCoachResult
-          ? 'ai_coach_live'
-          : 'ai_coach_critique'
-        : flowType === 'editingTool'
-          ? 'darkroom_tool'
-          : 'photo_recipe';
-  const isDirectToolResult = flowType === 'editingTool' && !isPoseReposeResult;
+    flowType === 'aiCoach'
+      ? isDirectCoachResult
+        ? 'ai_coach_live'
+        : 'ai_coach_critique'
+      : flowType === 'editingTool'
+        ? 'darkroom_tool'
+        : 'photo_recipe';
+  const isDirectToolResult = flowType === 'editingTool';
   const isPhotoRecipeResult = flowType === 'photoRecipe';
-  const {
-    recommendations: recommendedPoses,
-    isRefreshing: isRefreshingPoses,
-    source: poseRecommendationSource
-  } = usePoseRecommendations(result, {
-    enabled: Boolean(onTryRecommendedPose) && flowType === 'aiCoach'
-  });
-  const showPoseTriggerBar =
-    flowType === 'aiCoach' &&
-    Boolean(onTryRecommendedPose) &&
-    recommendedPoses.length > 0 &&
-    !isGenerating &&
-    !generationError;
   const directToolId = getDirectToolId(result.analysisId);
   const generationToolId = getGenerationToolId(result);
 
@@ -173,10 +134,7 @@ export function GeneratedResultScreen({
       : undefined;
   const recipe = recipeId ? PHOTO_RECIPES.find(r => r.id === recipeId) : undefined;
   const trackingItemId =
-    reposePoseId ??
-    recipeId ??
-    directToolId ??
-    (isDirectCoachResult ? 'direct_coach' : `suggestion_${suggestionIndex}`);
+    recipeId ?? directToolId ?? (isDirectCoachResult ? 'direct_coach' : `suggestion_${suggestionIndex}`);
   const trackedResultViewKeyRef = useRef<string | null>(null);
   const retryCountRef = useRef(0);
 
@@ -252,22 +210,7 @@ export function GeneratedResultScreen({
       void TrackingManager.studio.genStart(trackingFlowType, trackingItemId, isRetry);
 
       let uri: string;
-      let qualityEvaluation: ImageQualityEvaluation | undefined;
-      if (isPoseReposeResult && reposePose) {
-        const reposeOutput = await withTimeout(
-          reposeWithPoseReference({
-            pose: reposePose,
-            originalImageUri: result.originalImageUri,
-            originalImageMimeType: result.originalImageMimeType,
-            evaluateQuality: true,
-            signal
-          }),
-          IMAGE_GENERATION_TIMEOUT_MS,
-          'The AI edit is taking too long. Please check your connection and try again.'
-        );
-        uri = reposeOutput.generatedImageUri;
-        qualityEvaluation = reposeOutput.qualityEvaluation;
-      } else if (flowType === 'aiCoach' && result.analysisId.startsWith('direct_coach:')) {
+      if (flowType === 'aiCoach' && result.analysisId.startsWith('direct_coach:')) {
         const coachMode = result.analysisId.split(':')[1] as never;
         const { DirectCoachService } = require('../../services/coach/DirectCoachService');
         uri = await withTimeout(
@@ -333,12 +276,7 @@ export function GeneratedResultScreen({
         totalMs: Date.now() - flowStart
       });
 
-      if (isPoseReposeResult) {
-        await Promise.all([UserManager.trackCaptureCompleted(), UserManager.trackAiReposeUsed()]);
-        if (qualityEvaluation?.retry_required) {
-          showToast('Large pose shift detected — tap Retry or compare closely.');
-        }
-      } else if (isDirectToolResult && directToolId) {
+      if (isDirectToolResult && directToolId) {
         await Promise.all([
           UserManager.trackCaptureCompleted(),
           UserManager.trackAiToolUsed(directToolId)
@@ -352,16 +290,9 @@ export function GeneratedResultScreen({
         await UserManager.trackCaptureCompleted();
       }
 
-      const updatedResult = mergeSuggestionGeneration(result, targetIdx, uri, qualityEvaluation);
-      const historyResult = createGeneratedHistoryResult(
-        updatedResult,
-        targetIdx,
-        uri,
-        qualityEvaluation
-      );
-      if (!isExternalResult) {
-        setCurrentResult(updatedResult);
-      }
+      const updatedResult = mergeSuggestionGeneration(result, targetIdx, uri);
+      const historyResult = createGeneratedHistoryResult(updatedResult, targetIdx, uri);
+      setCurrentResult(updatedResult);
       await addRecentResult(historyResult);
       void TrackingManager.studio.genSuccess(
         trackingFlowType,
@@ -562,11 +493,9 @@ export function GeneratedResultScreen({
 
   const headerPillLabel = recipe
     ? getRecipeStockLabel(recipe)
-    : isPoseReposeResult
-      ? 'REPOSE'
-      : flowType === 'aiCoach'
-        ? 'COACH'
-        : 'STUDIO';
+    : flowType === 'aiCoach'
+      ? 'COACH'
+      : 'STUDIO';
 
   return (
     <Screen scroll={false}>
@@ -632,14 +561,12 @@ export function GeneratedResultScreen({
                     >
                       <ActivityIndicator size="large" color={tokens.accent} />
                       <Text style={[styles.loadingTitle, { color: tokens.text }]}>
-                        {isPoseReposeResult ? 'Reposing to reference…' : 'Synthesizing studio frame…'}
+                        Synthesizing studio frame…
                       </Text>
                       <Text
                         style={[styles.loadingSubtitle, { color: tokens.accentText }]}
                       >
-                        {isPoseReposeResult
-                          ? 'IDENTITY & SCENE LOCKED'
-                          : 'IDENTITY LOCKED · NON-DESTRUCTIVE'}
+                        IDENTITY LOCKED · NON-DESTRUCTIVE
                       </Text>
                     </View>
                   </View>
@@ -723,61 +650,6 @@ export function GeneratedResultScreen({
             </Pressable>
           </DoubleBezel>
         </View>
-
-        {showPoseTriggerBar ? (
-          <View style={styles.poseTriggerWrap}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Try matched poses live"
-              onPress={() => {
-                setPoseSheetVisible(true);
-                void TrackingManager.studio.poseRecommendationView(
-                  'generated_result',
-                  recommendedPoses.length,
-                  poseRecommendationSource
-                );
-              }}
-              style={({ pressed }) => [
-                styles.poseTriggerBtn,
-                {
-                  backgroundColor: tokens.card,
-                  borderColor: tokens.cardBorder
-                },
-                cardShadow,
-                pressed && styles.pressed
-              ]}
-            >
-              <View style={styles.poseMiniStack}>
-                {recommendedPoses.slice(0, 3).map((item, idx) => (
-                  <Image
-                    key={item.pose.id}
-                    source={item.pose.browsingImage.source}
-                    style={[
-                      styles.poseMiniThumb,
-                      {
-                        borderColor: tokens.card,
-                        marginLeft: idx === 0 ? 0 : -10,
-                        zIndex: 3 - idx
-                      }
-                    ]}
-                    resizeMode="cover"
-                  />
-                ))}
-              </View>
-              <View style={styles.poseTriggerTextCol}>
-                <Text numberOfLines={1} style={[styles.poseTriggerTitle, { color: tokens.text }]}>
-                  Try {recommendedPoses.length} Matched Poses Live
-                </Text>
-                <Text numberOfLines={1} style={[styles.poseTriggerSubtitle, { color: tokens.muted }]}>
-                  {isRefreshingPoses
-                    ? 'Refining pose matches with AI…'
-                    : 'Open camera with silhouette guide'}
-                </Text>
-              </View>
-              <ArrowRight size={16} color={tokens.accentText} weight="bold" />
-            </Pressable>
-          </View>
-        ) : null}
 
         {/* 4-Button Machined Result Action Dock */}
         <PhotoResultActionDock
@@ -872,84 +744,6 @@ export function GeneratedResultScreen({
                 <Text style={[styles.tipSheetBody, { color: tokens.muted }]} selectable>
                   {tipDetailBody}
                 </Text>
-              </ScrollView>
-            </View>
-          </View>
-        </Modal>
-
-        {/* Matched Pose Recommendations Sheet Modal */}
-        <Modal
-          animationType="slide"
-          transparent
-          visible={poseSheetVisible}
-          onRequestClose={() => setPoseSheetVisible(false)}
-        >
-          <View style={styles.sheetOverlay}>
-            <Pressable
-              style={styles.sheetBackdrop}
-              onPress={() => setPoseSheetVisible(false)}
-            />
-            <View
-              style={[
-                styles.poseSheetWrap,
-                {
-                  backgroundColor: tokens.bg,
-                  borderColor: tokens.cardBorder
-                }
-              ]}
-            >
-              <View
-                style={[
-                  styles.tipSheetHeader,
-                  { borderBottomColor: tokens.cardBorder }
-                ]}
-              >
-                <Text numberOfLines={1} style={[styles.tipSheetTitle, { color: tokens.text }]}>
-                  Matched Poses
-                </Text>
-                <Pressable
-                  onPress={() => setPoseSheetVisible(false)}
-                  style={({ pressed }) => [
-                    styles.tipCloseBtn,
-                    {
-                      backgroundColor: tokens.card,
-                      borderColor: tokens.cardBorder
-                    },
-                    pressed && styles.pressed
-                  ]}
-                >
-                  <X size={16} color={tokens.text} weight="bold" />
-                </Pressable>
-              </View>
-              <ScrollView
-                contentContainerStyle={styles.tipSheetContent}
-                showsVerticalScrollIndicator={false}
-              >
-                <RecommendedPosesStrip
-                  recommendations={recommendedPoses}
-                  isRefreshing={isRefreshingPoses}
-                  source={poseRecommendationSource}
-                  layout="vertical"
-                  reposeLocked={!UserManager.canUseAiRepose()}
-                  onSelectPose={(item, rank) => {
-                    setPoseSheetVisible(false);
-                    void TrackingManager.studio.poseRecommendationSelect(
-                      item.pose.id,
-                      rank,
-                      'generated_result',
-                      item.source
-                    );
-                    onTryRecommendedPose?.(item.pose);
-                  }}
-                  onReposePose={
-                    onReposeRecommendedPose
-                      ? item => {
-                          setPoseSheetVisible(false);
-                          onReposeRecommendedPose(item.pose);
-                        }
-                      : undefined
-                  }
-                />
               </ScrollView>
             </View>
           </View>
@@ -1153,50 +947,6 @@ const styles = StyleSheet.create({
   tipSheetBody: {
     fontSize: 14,
     lineHeight: 21
-  },
-  poseTriggerWrap: {
-    paddingBottom: 8,
-    paddingHorizontal: 16
-  },
-  poseTriggerBtn: {
-    alignItems: 'center',
-    borderCurve: 'continuous',
-    borderRadius: 18,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 9
-  },
-  poseMiniStack: {
-    alignItems: 'center',
-    flexDirection: 'row'
-  },
-  poseMiniThumb: {
-    borderRadius: 10,
-    borderWidth: 1.5,
-    height: 34,
-    width: 28
-  },
-  poseTriggerTextCol: {
-    flex: 1,
-    gap: 1,
-    minWidth: 0
-  },
-  poseTriggerTitle: {
-    fontSize: 13,
-    fontWeight: '800'
-  },
-  poseTriggerSubtitle: {
-    fontSize: 11.5
-  },
-  poseSheetWrap: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    borderTopWidth: 1,
-    maxHeight: '78%',
-    overflow: 'hidden',
-    paddingBottom: 24
   },
   disabled: {
     opacity: 0.45

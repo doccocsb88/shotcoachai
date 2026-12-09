@@ -465,66 +465,15 @@ export const TrackingManager = {
       return firebaseTrackEvent('pose_collection_view', { source });
     },
 
-    poseFilter(
-      filterType: 'kind' | 'location' | 'quick_filter' | 'outlines' | 'favorites',
-      value: string
-    ) {
+    poseFilter(filterType: 'kind' | 'location' | 'quick_filter' | 'outlines', value: string) {
       return firebaseTrackEvent('pose_filter_apply', {
         filter_type: filterType,
         value
       });
     },
 
-    poseFavoriteToggle(poseId: string, isFavorite: boolean, sourceScreen: string) {
-      return firebaseTrackEvent('pose_favorite_toggle', {
-        pose_id: poseId,
-        is_favorite: isFavorite,
-        source_screen: sourceScreen
-      });
-    },
-
     poseSearch(resultCount: number) {
       return firebaseTrackEvent('pose_search', { result_count: resultCount });
-    },
-
-    poseRecommendationView(
-      sourceScreen: 'analysis_result' | 'generated_result',
-      count: number,
-      engineSource: 'api' | 'local'
-    ) {
-      return firebaseTrackEvent('pose_recommendation_view', {
-        source_screen: sourceScreen,
-        recommendation_count: count,
-        engine_source: engineSource
-      });
-    },
-
-    poseRecommendationSelect(
-      poseId: string,
-      rank: number,
-      sourceScreen: 'analysis_result' | 'generated_result',
-      engineSource: 'api' | 'local'
-    ) {
-      return firebaseTrackEvent('pose_recommendation_select', {
-        pose_id: poseId,
-        rank,
-        source_screen: sourceScreen,
-        engine_source: engineSource
-      });
-    },
-
-    poseCompatibilityWarn(
-      poseId: string,
-      level: 'caution' | 'incompatible',
-      action: 'continue' | 'cancel' | 'switch_live',
-      sourceScreen: string
-    ) {
-      return firebaseTrackEvent('pose_compatibility_warn', {
-        pose_id: poseId,
-        level,
-        action,
-        source_screen: sourceScreen
-      });
     }
   },
 

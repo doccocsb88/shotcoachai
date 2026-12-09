@@ -1,7 +1,6 @@
 import { ImageSourcePropType } from 'react-native';
 
 import { Pose, PoseAsset } from '../../models/pose';
-import { CURATED_POSE_ASSET_MAP, CURATED_POSE_COLLECTIONS } from './curatedPoseAdditions';
 import { poseAssetMap } from './generated/poseAssetMap';
 import { POSE_COLLECTIONS } from './generated/poseCollectionsData';
 import { PoseCollection, PoseCollectionEntry } from './poseCollectionTypes';
@@ -12,7 +11,7 @@ export interface HydratedPoseCollection extends Omit<PoseCollection, 'coverImage
 }
 
 function resolveAsset(assetKey: string): ImageSourcePropType {
-  return poseAssetMap[assetKey] ?? CURATED_POSE_ASSET_MAP[assetKey] ?? { uri: assetKey };
+  return poseAssetMap[assetKey] ?? { uri: assetKey };
 }
 
 function toPoseAsset(assetKey: string): PoseAsset {
@@ -65,9 +64,7 @@ function hydrateCollection(collection: PoseCollection): HydratedPoseCollection {
   };
 }
 
-const hydratedCollections = [...POSE_COLLECTIONS, ...CURATED_POSE_COLLECTIONS].map(
-  hydrateCollection
-);
+const hydratedCollections = POSE_COLLECTIONS.map(hydrateCollection);
 
 export function getAllCollections(): HydratedPoseCollection[] {
   return hydratedCollections;

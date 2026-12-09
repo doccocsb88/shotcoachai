@@ -20,7 +20,6 @@ import { getPhotoAiTool, PhotoAiToolId } from '../../models/photoAiTool';
 import { PhotoRecipe } from '../../models/photoRecipe';
 import { Pose } from '../../models/pose';
 import { AdsManager } from '../../services/ads/AdsManager';
-import { evaluatePoseCompatibility } from '../../services/coach/poseCompatibility';
 import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary';
 import { getAiProcessingConsent, setAiProcessingConsent } from '../../services/storage/aiProcessingConsentStorage';
 import {
@@ -29,7 +28,6 @@ import {
   PaywallSource,
   TrackingManager
 } from '../../services/tracking/TrackingManager';
-import { TrackingScreenName } from '../../services/tracking/trackingTypes';
 import { startTrackedCameraFlow, toTrackingFlowType } from '../../services/tracking/trackingFlow';
 import { getFreeCaptureLimit } from '../../services/user/usageLimits';
 import { UserManager } from '../../services/user/UserManager';
@@ -37,7 +35,6 @@ import { DEFAULT_COACH_MODE, useAnalysisStore } from '../store/analysisStore';
 import {
   createDirectToolResult,
   createPhotoRecipeResult,
-  createPoseReposeResult,
   getRecipeFromResult
 } from './createFlowResult';
 import {
@@ -45,7 +42,6 @@ import {
   navigate,
   navigationRef,
   popToScreen,
-  push,
   resetToHome
 } from './navigationRef';
 import {
@@ -72,7 +68,6 @@ interface AppNavigationContextValue {
   cameraViewMode: CameraViewMode;
   poseBrowseSource: PoseBrowseSource;
   currentResult: AnalysisResult | null;
-  reposeResult: AnalysisResult | null;
   goHome: () => void;
   openHome: () => void;
   selectDockTab: (tab: V3DockTab) => void;
@@ -105,19 +100,6 @@ interface AppNavigationContextValue {
   openPoseCollection: (source?: 'home' | 'collection') => void;
   openPoseCollectionDetail: (collectionId: string, initialPoseId?: string) => void;
   openPoseFromBrowse: (pose: Pose, source?: PoseBrowseSource) => Promise<void>;
-  openRecommendedPoseCamera: (
-    pose: Pose,
-    sourceScreen: 'analysis_result' | 'generated_result'
-  ) => Promise<void>;
-  reposeFromAnalysisResult: (
-    pose: Pose,
-    sourceResult: AnalysisResult,
-    sourceScreen: 'analysis_result' | 'generated_result'
-  ) => Promise<void>;
-  importAndReposePose: (
-    pose: Pose,
-    sourceScreen?: 'pose_collection' | 'pose_collection_detail'
-  ) => Promise<void>;
   openFeaturedPose: (pose: Pose) => void;
   openPoseCapturePreview: (photoUri: string) => void;
   finishPoseCapture: () => void;
@@ -166,7 +148,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
   const [cameraSource, setCameraSource] = useState<CameraSource>('home');
   const [cameraViewMode, setCameraViewMode] = useState<CameraViewMode>('coach');
   const [coachReferenceUri, setCoachReferenceUri] = useState<string | null>(null);
-  const [reposeResult, setReposeResult] = useState<AnalysisResult | null>(null);
 
   const hydrateHistory = useAnalysisStore(state => state.hydrateHistory);
   const clearCurrent = useAnalysisStore(state => state.clearCurrent);
@@ -726,35 +707,9 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     });
   }, [openHome, poseBrowseSource, selectedPose]);
 
-  const ensurePoseCameraAccess = useCallback(
-    async (pose: Pose, gateScreen: 'home' | 'pose_collection' | 'analysis_result' | 'generated_result') => {
-      await UserManager.ensureReady();
-      if (!UserManager.canUsePose(pose.id)) {
-        void TrackingManager.gate.hit(
-          'locked_pose',
-          gateScreen,
-          pose.id,
-          UserManager.getState().usedPoses.length
-        );
-        openPaywall('Store', 'locked_pose', pose.id);
-        return false;
-      }
-      await UserManager.trackPoseUsed(pose.id);
-      return true;
-    },
-    [openPaywall]
-  );
-
   const openPoseFromBrowse = useCallback(async (pose: Pose, source: PoseBrowseSource = 'collection') => {
     if (!pose.overlayImage) {
       Alert.alert('Guide coming soon', 'This pose overlay is not available yet.');
-      return;
-    }
-    const allowed = await ensurePoseCameraAccess(
-      pose,
-      source === 'home' ? 'home' : 'pose_collection'
-    );
-    if (!allowed) {
       return;
     }
     await AdsManager.showInterstitialIfAppropriate('pose_entry', {
@@ -779,238 +734,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       initialMode: 'pose',
       referenceImageUri: null
     });
-  }, [ensurePoseCameraAccess, navigateToCamera]);
-
-  const openRecommendedPoseCamera = useCallback(
-    async (pose: Pose, sourceScreen: 'analysis_result' | 'generated_result') => {
-      if (!pose.overlayImage) {
-        Alert.alert('Guide coming soon', 'This pose overlay is not available yet.');
-        return;
-      }
-      const allowed = await ensurePoseCameraAccess(pose, sourceScreen);
-      if (!allowed) {
-        return;
-      }
-      await AdsManager.showInterstitialIfAppropriate('pose_entry', {
-        pose_id: pose.id,
-        source: `ai_recommendation:${sourceScreen}`
-      });
-      setSelectedPose(pose);
-      setPoseBrowseSource('home');
-      setCoachReferenceUri(null);
-      setCameraIntent({ type: 'coach' });
-      setCameraSource('home');
-      setCameraViewMode('pose');
-      void TrackingManager.studio.startFlow('pose_guide', 'ai_recommendation', pose.id);
-      void TrackingManager.screen.view('camera_pose');
-      navigateToCamera({
-        intent: { type: 'coach' },
-        source: 'home',
-        initialMode: 'pose',
-        referenceImageUri: null
-      });
-    },
-    [ensurePoseCameraAccess, navigateToCamera]
-  );
-
-  const ensureAiReposeAccess = useCallback(
-    async (pose: Pose, gateScreen: TrackingScreenName): Promise<boolean> => {
-      await UserManager.ensureReady();
-      if (!UserManager.canUseAiRepose()) {
-        void TrackingManager.gate.hit(
-          'locked_repose',
-          gateScreen,
-          pose.id,
-          UserManager.getState().freeReposeCount
-        );
-        openPaywall('Store', 'locked_repose', pose.id);
-        return false;
-      }
-      return true;
-    },
-    [openPaywall]
-  );
-
-  const confirmAiReposeConsent = useCallback(async (onAccepted: () => void) => {
-    const consentValue = await getAiProcessingConsent();
-    if (consentValue) {
-      onAccepted();
-      return;
-    }
-
-    Alert.alert(
-      'AI Processing Notice',
-      'To apply AI Repose, your selected photo and the pose reference will be securely sent to OpenAI for processing.',
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-          onPress: () => {
-            void TrackingManager.studio.consentDecision('ai_repose', 'declined');
-          }
-        },
-        {
-          text: 'Continue',
-          onPress: () => {
-            void TrackingManager.studio.consentDecision('ai_repose', 'accepted');
-            void setAiProcessingConsent().then(onAccepted);
-          }
-        }
-      ]
-    );
-    void TrackingManager.studio.consentPrompt('ai_repose');
-  }, []);
-
-  const launchPoseRepose = useCallback(
-    (
-      pose: Pose,
-      photo: PickedPhoto,
-      entrySource: FlowEntrySource,
-      sourceScreen: 'analysis_result' | 'generated_result' | 'pose_collection' | 'pose_collection_detail',
-      sourceAnalysis?: AnalysisResult | null
-    ) => {
-      const compatibility = evaluatePoseCompatibility(pose, sourceAnalysis);
-      const proceed = () => {
-        void confirmAiReposeConsent(() => {
-          void TrackingManager.studio.startFlow('ai_repose', entrySource, pose.id);
-          setReposeResult(createPoseReposeResult(photo, pose));
-          push('GeneratedResult', {
-            suggestionIndex: 0,
-            openedFromHistory: false,
-            canReturnToAnalysis: false,
-            useReposeResult: true
-          });
-        });
-      };
-
-      if (compatibility.level === 'incompatible') {
-        Alert.alert(
-          'Pose Mismatch',
-          `${compatibility.primaryMessage}\n\nFor best results, match the number of people in your photo or try Live Pose Camera.`,
-          [
-            {
-              text: 'Cancel',
-              style: 'cancel',
-              onPress: () => {
-                void TrackingManager.studio.poseCompatibilityWarn(
-                  pose.id,
-                  'incompatible',
-                  'cancel',
-                  sourceScreen
-                );
-              }
-            },
-            {
-              text: 'Try Live Camera',
-              onPress: () => {
-                void TrackingManager.studio.poseCompatibilityWarn(
-                  pose.id,
-                  'incompatible',
-                  'switch_live',
-                  sourceScreen
-                );
-                if (sourceScreen === 'analysis_result' || sourceScreen === 'generated_result') {
-                  void openRecommendedPoseCamera(pose, sourceScreen);
-                } else {
-                  void openPoseFromBrowse(pose, 'collection');
-                }
-              }
-            },
-            {
-              text: 'Repose Anyway',
-              onPress: () => {
-                void TrackingManager.studio.poseCompatibilityWarn(
-                  pose.id,
-                  'incompatible',
-                  'continue',
-                  sourceScreen
-                );
-                proceed();
-              }
-            }
-          ]
-        );
-        return;
-      }
-
-      if (compatibility.level === 'caution') {
-        Alert.alert(
-          'Large Pose Shift',
-          `${compatibility.primaryMessage}\n\nFace identity and background will be preserved as closely as possible.`,
-          [
-            {
-              text: 'Cancel',
-              style: 'cancel',
-              onPress: () => {
-                void TrackingManager.studio.poseCompatibilityWarn(
-                  pose.id,
-                  'caution',
-                  'cancel',
-                  sourceScreen
-                );
-              }
-            },
-            {
-              text: 'Continue',
-              onPress: () => {
-                void TrackingManager.studio.poseCompatibilityWarn(
-                  pose.id,
-                  'caution',
-                  'continue',
-                  sourceScreen
-                );
-                proceed();
-              }
-            }
-          ]
-        );
-        return;
-      }
-
-      proceed();
-    },
-    [confirmAiReposeConsent, openPoseFromBrowse, openRecommendedPoseCamera]
-  );
-
-  const reposeFromAnalysisResult = useCallback(
-    async (
-      pose: Pose,
-      sourceResult: AnalysisResult,
-      sourceScreen: 'analysis_result' | 'generated_result'
-    ) => {
-      if (!(await ensureAiReposeAccess(pose, sourceScreen))) {
-        return;
-      }
-
-      const photo: PickedPhoto = {
-        uri: sourceResult.originalImageUri,
-        width: 1024,
-        height: 1024,
-        mimeType: sourceResult.originalImageMimeType ?? 'image/jpeg'
-      };
-      launchPoseRepose(pose, photo, 'ai_recommendation', sourceScreen, sourceResult);
-    },
-    [ensureAiReposeAccess, launchPoseRepose]
-  );
-
-  const importAndReposePose = useCallback(
-    async (
-      pose: Pose,
-      sourceScreen: 'pose_collection' | 'pose_collection_detail' = 'pose_collection'
-    ) => {
-      if (!(await ensureAiReposeAccess(pose, sourceScreen))) {
-        return;
-      }
-
-      const picked = await pickGalleryPhoto();
-      if (!picked) {
-        return;
-      }
-
-      launchPoseRepose(pose, picked, 'pose_collection', sourceScreen, null);
-    },
-    [ensureAiReposeAccess, launchPoseRepose, pickGalleryPhoto]
-  );
+  }, [navigateToCamera]);
 
   const switchCameraToPose = useCallback(() => {
     const fallbackPose =
@@ -1122,7 +846,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       cameraViewMode,
       poseBrowseSource,
       currentResult: currentResult ?? null,
-      reposeResult,
       goHome,
       openHome,
       selectDockTab,
@@ -1151,9 +874,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       openPoseCollection,
       openPoseCollectionDetail,
       openPoseFromBrowse,
-      openRecommendedPoseCamera,
-      reposeFromAnalysisResult,
-      importAndReposePose,
       openFeaturedPose,
       openPoseCapturePreview,
       finishPoseCapture,
@@ -1185,7 +905,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       cameraViewMode,
       poseBrowseSource,
       currentResult,
-      reposeResult,
       goHome,
       openHome,
       selectDockTab,
@@ -1214,9 +933,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       openPoseCollection,
       openPoseCollectionDetail,
       openPoseFromBrowse,
-      openRecommendedPoseCamera,
-      reposeFromAnalysisResult,
-      importAndReposePose,
       openFeaturedPose,
       openPoseCapturePreview,
       finishPoseCapture,

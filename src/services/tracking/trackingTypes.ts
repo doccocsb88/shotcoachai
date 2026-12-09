@@ -25,8 +25,7 @@ export type TrackingFlowType =
   | 'ai_coach_critique'
   | 'darkroom_tool'
   | 'photo_recipe'
-  | 'pose_guide'
-  | 'ai_repose';
+  | 'pose_guide';
 
 export type FlowEntrySource =
   | 'home_hero'
@@ -38,8 +37,6 @@ export type FlowEntrySource =
   | 'recipe_list'
   | 'recipe_detail'
   | 'pose_collection'
-  | 'pose_detail'
-  | 'ai_recommendation'
   | 'camera_switch'
   | 'retake'
   | 'history';
@@ -53,8 +50,6 @@ export type PaywallSource =
   | 'locked_tool'
   | 'locked_recipe'
   | 'locked_direction'
-  | 'locked_pose'
-  | 'locked_repose'
   | 'settings_banner'
   | 'settings_row'
   | 'deferred'
@@ -70,9 +65,7 @@ export type GateType =
   | 'capture_limit'
   | 'locked_tool'
   | 'locked_recipe'
-  | 'locked_direction'
-  | 'locked_pose'
-  | 'locked_repose';
+  | 'locked_direction';
 
 export type RatingTrigger =
   | 'result_save'

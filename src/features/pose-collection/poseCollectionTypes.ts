@@ -1,6 +1,6 @@
 import { Pose } from '../../models/pose';
 
-export type PoseCollectionKind = 'girl' | 'male' | 'couple' | 'group' | 'selfie' | 'other';
+export type PoseCollectionKind = 'girl' | 'couple' | 'other';
 
 export interface PoseCollectionEntry extends Omit<Pose, 'browsingImage' | 'overlayImage'> {
   collectionId: string;

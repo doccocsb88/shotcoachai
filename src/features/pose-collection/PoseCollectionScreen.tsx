@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -11,53 +10,39 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MagnifyingGlass } from 'phosphor-react-native';
 
-import { CrownLockIcon } from '../../components/icons/CrownLockIcon';
 import { Screen } from '../../components/common/Screen';
 import { FloatingBottomDock, type V3DockTab } from '../../components/v3/FloatingBottomDock';
 import { SubHeader } from '../../components/v3/SubHeader';
-import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { Pose } from '../../models/pose';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
-import { getFreePoseLimit } from '../../services/user/usageLimits';
-import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { CollectionCard } from './components/CollectionCard';
 import { PoseSearchResultCard } from './components/PoseSearchResultCard';
-import { getAllPoses } from './poseCollectionCatalog';
 import {
   getAllCollections,
   getCollectionTitle,
-  PoseBrowseFilterKind,
   searchGlobalPoses
 } from './poseLibrary';
-import { usePoseFavorites } from './usePoseFavorites';
 
 interface Props {
   onBack: () => void;
   onOpenCollection: (collectionId: string) => void;
   onOpenPose: (pose: Pose) => void;
-  onReposePose?: (pose: Pose) => void;
   onOpenCoachCamera?: () => void;
-  onOpenPaywall?: () => void;
   onSelectDockTab?: (tab: V3DockTab) => void;
 }
 
-const BASE_KIND_FILTERS: Array<{ id: PoseBrowseFilterKind; label: string }> = [
-  { id: 'all', label: 'All' },
-  { id: 'favorites', label: 'Saved' },
+type CollectionKindFilter = 'all' | 'girl' | 'couple';
+
+const KIND_FILTERS: Array<{ id: CollectionKindFilter; label: string }> = [
+  { id: 'all', label: 'All Collections' },
   { id: 'girl', label: 'Solo' },
-  { id: 'male', label: 'Male' },
-  { id: 'couple', label: 'Couple' },
-  { id: 'group', label: 'Group' },
-  { id: 'selfie', label: 'Selfie' }
+  { id: 'couple', label: 'Couple' }
 ];
 
 function kindLabel(kind: string): string {
   if (kind === 'couple') return 'Couple';
   if (kind === 'girl') return 'Solo';
-  if (kind === 'male') return 'Male';
-  if (kind === 'group') return 'Group';
-  if (kind === 'selfie') return 'Selfie';
   return 'Mixed';
 }
 
@@ -65,46 +50,21 @@ export function PoseCollectionScreen({
   onBack,
   onOpenCollection,
   onOpenPose,
-  onReposePose,
   onOpenCoachCamera,
-  onOpenPaywall,
   onSelectDockTab
 }: Props) {
   const insets = useSafeAreaInsets();
   const { tokens, cardShadow } = useV3Theme();
-  const { favoriteSet, isFavorite, toggleFavorite, count: favoriteCount } = usePoseFavorites();
-  const [accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
-
-  useEffect(() => {
-    const unsubscribe = UserManager.subscribe(setAccessState);
-    void UserManager.refresh();
-    return unsubscribe;
-  }, []);
 
   const [searchText, setSearchText] = useState('');
-  const [selectedKind, setSelectedKind] = useState<PoseBrowseFilterKind>('all');
+  const [selectedKind, setSelectedKind] = useState<CollectionKindFilter>('all');
   const collections = getAllCollections();
   const isGlobalSearch = searchText.trim().length > 0;
-  const isFavoritesView = selectedKind === 'favorites' && !isGlobalSearch;
-
-  const visibleFilters = useMemo(() => {
-    return BASE_KIND_FILTERS.filter(filter => {
-      if (filter.id === 'all' || filter.id === 'favorites') return true;
-      return collections.some(collection => collection.kind === filter.id);
-    });
-  }, [collections]);
 
   const globalPoseResults = useMemo(
-    () => searchGlobalPoses(searchText, selectedKind, favoriteSet),
-    [favoriteSet, searchText, selectedKind]
+    () => searchGlobalPoses(searchText, selectedKind),
+    [searchText, selectedKind]
   );
-
-  const favoritePoses = useMemo(() => {
-    if (!isFavoritesView) return [];
-    return getAllPoses().filter(
-      pose => pose.status === 'published' && favoriteSet.has(pose.id)
-    );
-  }, [favoriteSet, isFavoritesView]);
 
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
@@ -122,13 +82,7 @@ export function PoseCollectionScreen({
   const filteredCollections = useMemo(() => {
     const normalizedSearch = searchText.trim().toLowerCase();
     return collections.filter(collection => {
-      if (
-        selectedKind !== 'all' &&
-        selectedKind !== 'favorites' &&
-        collection.kind !== selectedKind
-      ) {
-        return false;
-      }
+      if (selectedKind !== 'all' && collection.kind !== selectedKind) return false;
       if (!normalizedSearch) return true;
       const haystack = [collection.title, collection.subtitle, collection.kind, collection.id]
         .join(' ')
@@ -139,26 +93,17 @@ export function PoseCollectionScreen({
 
   const totalPoses = filteredCollections.reduce((sum, collection) => sum + collection.poseCount, 0);
   const bottomPad = Math.max(insets.bottom, 12) + 96;
-  const freePoseLimit = getFreePoseLimit();
-  const remainingFreePoses = Math.max(0, freePoseLimit - accessState.usedPoses.length);
-  const subtitleText = isGlobalSearch
-    ? `${globalPoseResults.length} MATCHING SILHOUETTES`
-    : isFavoritesView
-      ? `${favoritePoses.length} SAVED SILHOUETTES`
-      : `${totalPoses} SILHOUETTE GUIDES`;
-
-  const handleTogglePoseFavorite = (poseId: string) => {
-    void toggleFavorite(poseId).then(nextFav => {
-      void TrackingManager.studio.poseFavoriteToggle(poseId, nextFav, 'pose_collection');
-    });
-  };
 
   return (
     <Screen scroll={false}>
       <View style={[styles.root, { backgroundColor: tokens.bg }]}>
         <SubHeader
           title="Pose Collections"
-          subtitle={subtitleText}
+          subtitle={
+            isGlobalSearch
+              ? `${globalPoseResults.length} MATCHING SILHOUETTES`
+              : `${totalPoses} SILHOUETTE GUIDES`
+          }
           onBack={onBack}
         />
 
@@ -177,7 +122,7 @@ export function PoseCollectionScreen({
           <TextInput
             value={searchText}
             onChangeText={setSearchText}
-            placeholder="Search cafe, male, group, beach, couple..."
+            placeholder="Search beach, street, couple, solo..."
             placeholderTextColor={tokens.tertiary}
             style={[styles.searchInput, { color: tokens.text }]}
             autoCorrect={false}
@@ -186,19 +131,10 @@ export function PoseCollectionScreen({
           />
         </View>
 
-        {/* Horizontal Filter Pills */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.filterScroll}
-          contentContainerStyle={styles.filterRow}
-        >
-          {visibleFilters.map(filter => {
+        {/* Solo / Couple Filter Pills */}
+        <View style={styles.filterRow}>
+          {KIND_FILTERS.map(filter => {
             const selected = filter.id === selectedKind;
-            const pillLabel =
-              filter.id === 'favorites' && favoriteCount > 0
-                ? `Saved (${favoriteCount})`
-                : filter.label;
             return (
               <Pressable
                 key={filter.id}
@@ -206,10 +142,7 @@ export function PoseCollectionScreen({
                 accessibilityState={{ selected }}
                 onPress={() => {
                   setSelectedKind(filter.id);
-                  void TrackingManager.studio.poseFilter(
-                    filter.id === 'favorites' ? 'favorites' : 'kind',
-                    filter.id
-                  );
+                  void TrackingManager.studio.poseFilter('kind', filter.id);
                 }}
                 style={({ pressed }) => [
                   styles.filterPill,
@@ -234,40 +167,17 @@ export function PoseCollectionScreen({
                     }
                   ]}
                 >
-                  {pillLabel}
+                  {filter.label}
                 </Text>
               </Pressable>
             );
           })}
-        </ScrollView>
+        </View>
 
-        {!accessState.isPremium ? (
-          <Pressable
-            accessibilityRole="button"
-            disabled={!onOpenPaywall}
-            onPress={() => onOpenPaywall?.()}
-            style={({ pressed }) => [
-              styles.allowanceBar,
-              {
-                backgroundColor: tokens.accentSoft,
-                borderColor: tokens.accentBorder
-              },
-              pressed && styles.pressed
-            ]}
-          >
-            <CrownLockIcon size={13} color={tokens.accentText} />
-            <Text numberOfLines={1} style={[styles.allowanceText, { color: tokens.accentText }]}>
-              {remainingFreePoses > 0
-                ? `${remainingFreePoses} of ${freePoseLimit} free camera poses left · Browse all freely`
-                : `Free camera pose limit reached · Unlock all ${totalPoses} poses`}
-            </Text>
-          </Pressable>
-        ) : null}
-
-        {isGlobalSearch || isFavoritesView ? (
+        {isGlobalSearch ? (
           <FlatList
-            key={isGlobalSearch ? 'global-pose-grid' : 'favorite-pose-grid'}
-            data={isGlobalSearch ? globalPoseResults : favoritePoses}
+            key="global-pose-grid"
+            data={globalPoseResults}
             keyExtractor={item => item.id}
             numColumns={2}
             columnWrapperStyle={styles.gridRow}
@@ -276,20 +186,13 @@ export function PoseCollectionScreen({
             keyboardShouldPersistTaps="handled"
             ListEmptyComponent={
               <Text style={[styles.empty, { color: tokens.muted }]}>
-                {isFavoritesView
-                  ? 'Tap the heart on any pose to save your go-to poses here.'
-                  : 'No poses match your search.'}
+                No poses match your search.
               </Text>
             }
             renderItem={({ item, index }) => (
               <PoseSearchResultCard
                 pose={item}
                 collectionTitle={getCollectionTitle(item.collectionId ?? '')}
-                isFavorite={isFavorite(item.id)}
-                onToggleFavorite={() => handleTogglePoseFavorite(item.id)}
-                isLocked={!UserManager.canUsePose(item.id)}
-                onRepose={onReposePose ? () => onReposePose(item) : undefined}
-                isReposeLocked={!UserManager.canUseAiRepose()}
                 onPress={() => onOpenPose(item)}
                 style={[styles.gridItem, index % 2 === 1 && styles.staggerOffset]}
               />
@@ -357,33 +260,12 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     fontWeight: '600'
   },
-  filterScroll: {
-    flexGrow: 0
-  },
   filterRow: {
-    alignItems: 'center',
     flexDirection: 'row',
     gap: 7,
     paddingBottom: 8,
     paddingHorizontal: 16,
     paddingTop: 12
-  },
-  allowanceBar: {
-    alignItems: 'center',
-    borderRadius: 12,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: 6,
-    marginBottom: 6,
-    marginHorizontal: 16,
-    paddingHorizontal: 11,
-    paddingVertical: 7
-  },
-  allowanceText: {
-    flex: 1,
-    fontFamily: monoFont,
-    fontSize: 10.5,
-    fontWeight: '700'
   },
   filterPill: {
     alignItems: 'center',

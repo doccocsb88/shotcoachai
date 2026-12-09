@@ -52,13 +52,6 @@ import {
   getAppIconOption
 } from '../../services/app-icon/appIconCatalog';
 import { AppIconService } from '../../services/app-icon/AppIconService';
-import {
-  API_ENVIRONMENT_LABELS,
-  API_ENVIRONMENTS,
-  getApiEnvironmentState,
-  setRuntimeApiEnvironment,
-  subscribeApiEnvironment
-} from '../../services/api/apiEnvironment';
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { PurchaseService } from '../../services/purchase/PurchaseService';
 import { RatingManager } from '../../services/rating/RatingManager';
@@ -139,10 +132,8 @@ export function SettingView({
   const [appIconSupported, setAppIconSupported] = useState(
     Platform.OS === 'ios' || Platform.OS === 'android'
   );
-  const [apiEnvState, setApiEnvState] = useState(getApiEnvironmentState());
 
   useEffect(() => {
-    const unsubscribeApiEnv = subscribeApiEnvironment(setApiEnvState);
     const unsubscribe = UserManager.subscribe(setAccessState);
     if (visible) {
       void UserManager.refresh();
@@ -156,10 +147,7 @@ export function SettingView({
     } else {
       setAppIconPickerOpen(false);
     }
-    return () => {
-      unsubscribe();
-      unsubscribeApiEnv();
-    };
+    return unsubscribe;
   }, [visible]);
 
   const activeAppIcon = getAppIconOption(activeIconId);
@@ -728,72 +716,6 @@ export function SettingView({
                 </View>
               </View>
 
-              <View
-                style={[
-                  styles.envBlock,
-                  {
-                    borderBottomColor: tokens.cardBorder,
-                    borderBottomWidth: StyleSheet.hairlineWidth
-                  }
-                ]}
-              >
-                <View style={styles.envHeaderRow}>
-                  <Text style={[styles.rowTitle, { color: tokens.text }]}>
-                    Backend Environment
-                  </Text>
-                  <Text
-                    numberOfLines={1}
-                    style={[styles.envUrlText, { color: tokens.accentText }]}
-                  >
-                    {apiEnvState.baseUrl}
-                  </Text>
-                </View>
-
-                <View style={styles.envSegmentRow}>
-                  {API_ENVIRONMENTS.map(env => {
-                    const selected = apiEnvState.environment === env;
-                    return (
-                      <Pressable
-                        key={env}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected }}
-                        onPress={() => {
-                          void setRuntimeApiEnvironment(env).then(() => {
-                            const next = getApiEnvironmentState();
-                            showToast(
-                              `Backend → ${API_ENVIRONMENT_LABELS[next.environment]} (${next.baseUrl})`
-                            );
-                          });
-                        }}
-                        style={({ pressed }) => [
-                          styles.envPill,
-                          selected
-                            ? {
-                                backgroundColor: tokens.accent,
-                                borderColor: tokens.accent
-                              }
-                            : {
-                                backgroundColor: tokens.chipBg,
-                                borderColor: tokens.chipBorder
-                              },
-                          pressed && styles.pressed
-                        ]}
-                      >
-                        <Text
-                          numberOfLines={1}
-                          style={[
-                            styles.envPillText,
-                            { color: selected ? tokens.onAccent : tokens.text }
-                          ]}
-                        >
-                          {API_ENVIRONMENT_LABELS[env]}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              </View>
-
               <Pressable
                 accessibilityRole="button"
                 onPress={() => {
@@ -1247,36 +1169,6 @@ const styles = StyleSheet.create({
   debugActionText: {
     fontFamily: monoFont,
     fontSize: 11,
-    fontWeight: '800'
-  },
-  envBlock: {
-    gap: 9,
-    paddingHorizontal: 14,
-    paddingVertical: 12
-  },
-  envHeaderRow: {
-    gap: 2
-  },
-  envUrlText: {
-    fontFamily: monoFont,
-    fontSize: 11,
-    fontWeight: '700'
-  },
-  envSegmentRow: {
-    flexDirection: 'row',
-    gap: 6
-  },
-  envPill: {
-    alignItems: 'center',
-    borderRadius: 999,
-    borderWidth: 1,
-    flex: 1,
-    justifyContent: 'center',
-    minHeight: 34,
-    paddingHorizontal: 8
-  },
-  envPillText: {
-    fontSize: 11.5,
     fontWeight: '800'
   },
   pressed: {
