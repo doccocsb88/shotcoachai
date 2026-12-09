@@ -83,7 +83,7 @@ export function HomeScreen({
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const navBarTopInset = useNavBarTopInset();
-  const { tokens, cardShadow } = useV3Theme();
+  const { tokens, cardShadow, controlShadow } = useV3Theme();
 
   const [accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
   const [homePoseFilter, setHomePoseFilter] = useState<HomePoseFilterId>('all');
@@ -153,7 +153,7 @@ export function HomeScreen({
                   backgroundColor: tokens.card,
                   borderColor: tokens.cardBorder
                 },
-                cardShadow,
+                controlShadow,
                 pressed && styles.pressed
               ]}
             >

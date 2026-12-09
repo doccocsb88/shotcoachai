@@ -28,7 +28,7 @@ export function SubHeader({
   withTopInset = true
 }: Props) {
   const topInset = useNavBarTopInset();
-  const { tokens, cardShadow } = useV3Theme();
+  const { tokens, controlShadow } = useV3Theme();
 
   return (
     <View
@@ -51,7 +51,7 @@ export function SubHeader({
                 backgroundColor: tokens.card,
                 borderColor: tokens.cardBorder
               },
-              cardShadow,
+              controlShadow,
               backDisabled && styles.disabled,
               pressed && !backDisabled && styles.pressed
             ]}

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useStudioThemeStore } from '../../core/store/studioThemeStore';
@@ -93,11 +93,18 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
     paddingHorizontal: 14,
     paddingVertical: 9,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 16,
-    elevation: 10
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.3,
+        shadowRadius: 16
+      },
+      default: {
+        elevation: 5,
+        shadowColor: 'rgba(0, 0, 0, 0.4)'
+      }
+    })
   },
   dot: {
     backgroundColor: '#34D399',

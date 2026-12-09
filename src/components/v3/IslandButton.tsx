@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { ArrowRight } from 'phosphor-react-native';
 
+import { getAccentButtonShadow } from '../../constants/theme';
 import { OpticalApertureSpinner } from '../common/OpticalApertureSpinner';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 
@@ -49,9 +50,14 @@ export function IslandButton({
         styles.button,
         compact ? styles.buttonCompact : styles.buttonRegular,
         {
-          backgroundColor: tokens.accent,
-          shadowColor: tokens.accent
+          backgroundColor: tokens.accent
         },
+        getAccentButtonShadow(tokens.accent, {
+          height: 8,
+          opacity: 0.22,
+          radius: 14,
+          androidElevation: 2
+        }),
         isDisabled && styles.disabled,
         pressed && !isDisabled && styles.pressed,
         style
@@ -103,11 +109,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 999,
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.22,
-    shadowRadius: 14,
-    elevation: 4
+    justifyContent: 'space-between'
   },
   buttonRegular: {
     minHeight: 48,

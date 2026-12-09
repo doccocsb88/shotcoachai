@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 
 import {
+  getControlShadow,
   getMachinedShadow,
   V3_PALETTE_META,
   V3_THEMES,
@@ -132,6 +133,7 @@ export function useV3Theme(): {
   meta: (typeof V3_PALETTE_META)[V3PaletteId];
   isDark: boolean;
   cardShadow: ReturnType<typeof getMachinedShadow>;
+  controlShadow: ReturnType<typeof getControlShadow>;
   prefGrid: boolean;
   prefHaptic: boolean;
   setPalette: (palette: V3PaletteId) => Promise<void>;
@@ -154,6 +156,7 @@ export function useV3Theme(): {
     meta,
     isDark: tokens.isDark,
     cardShadow: getMachinedShadow(tokens.isDark),
+    controlShadow: getControlShadow(tokens.isDark),
     prefGrid,
     prefHaptic,
     setPalette,

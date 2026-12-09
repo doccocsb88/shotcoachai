@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
 
-import { radius, spacing } from '../../constants/theme';
+import { getAccentButtonShadow, radius, spacing } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 
 interface Props {
@@ -21,18 +21,19 @@ export function PrimaryButton({
   style,
   icon
 }: Props) {
-  const { tokens, cardShadow } = useV3Theme();
+  const { tokens, controlShadow } = useV3Theme();
 
   const variantStyle: ViewStyle =
     variant === 'primary'
       ? {
           backgroundColor: tokens.accent,
           borderRadius: radius.pill,
-          shadowColor: tokens.accent,
-          shadowOffset: { width: 0, height: 8 },
-          shadowOpacity: 0.22,
-          shadowRadius: 14,
-          elevation: 4
+          ...getAccentButtonShadow(tokens.accent, {
+            height: 8,
+            opacity: 0.22,
+            radius: 14,
+            androidElevation: 2
+          })
         }
       : variant === 'secondary'
         ? {
@@ -40,7 +41,7 @@ export function PrimaryButton({
             borderColor: tokens.chipBorder,
             borderRadius: radius.pill,
             borderWidth: 1,
-            ...cardShadow
+            ...controlShadow
           }
         : {
             backgroundColor: 'transparent',

@@ -282,44 +282,125 @@ export const typography = {
   button: 15
 };
 
+function withHexAlpha(hexColor: string, alpha: number): string {
+  const clamped = Math.max(0, Math.min(1, alpha));
+  const match = /^#([0-9a-fA-F]{6})$/.exec(hexColor.trim());
+  if (!match) {
+    return hexColor;
+  }
+  const intVal = parseInt(match[1], 16);
+  const r = (intVal >> 16) & 255;
+  const g = (intVal >> 8) & 255;
+  const b = intVal & 255;
+  return `rgba(${r}, ${g}, ${b}, ${clamped})`;
+}
+
 export function getMachinedShadow(isDark: boolean): ViewStyle {
-  return isDark
-    ? {
-        shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.42,
-        shadowRadius: 16,
-        elevation: 5
-      }
-    : {
-        shadowColor: '#0F172A',
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.07,
-        shadowRadius: 14,
-        elevation: 3
-      };
+  return Platform.select<ViewStyle>({
+    ios: isDark
+      ? {
+          shadowColor: '#000000',
+          shadowOffset: { width: 0, height: 8 },
+          shadowOpacity: 0.42,
+          shadowRadius: 16
+        }
+      : {
+          shadowColor: '#0F172A',
+          shadowOffset: { width: 0, height: 6 },
+          shadowOpacity: 0.07,
+          shadowRadius: 14
+        },
+    default: isDark
+      ? {
+          elevation: 4,
+          shadowColor: 'rgba(0, 0, 0, 0.55)'
+        }
+      : {
+          elevation: 2,
+          shadowColor: 'rgba(15, 23, 42, 0.22)'
+        }
+  });
+}
+
+export function getControlShadow(isDark: boolean): ViewStyle {
+  return Platform.select<ViewStyle>({
+    ios: getMachinedShadow(isDark),
+    default: isDark
+      ? {
+          elevation: 2,
+          shadowColor: 'rgba(0, 0, 0, 0.45)'
+        }
+      : {
+          elevation: 0
+        }
+  });
+}
+
+export function getAccentButtonShadow(
+  accentColor: string,
+  options?: {
+    height?: number;
+    opacity?: number;
+    radius?: number;
+    androidElevation?: number;
+    androidAlpha?: number;
+  }
+): ViewStyle {
+  const height = options?.height ?? 8;
+  const opacity = options?.opacity ?? 0.22;
+  const shadowRadius = options?.radius ?? 14;
+  const androidElevation = options?.androidElevation ?? 2;
+  const androidAlpha = options?.androidAlpha ?? 0.42;
+
+  return Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: accentColor,
+      shadowOffset: { width: 0, height },
+      shadowOpacity: opacity,
+      shadowRadius
+    },
+    default: {
+      elevation: androidElevation,
+      shadowColor: withHexAlpha(accentColor, androidAlpha)
+    }
+  });
 }
 
 export const shadows = {
-  card: {
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.07,
-    shadowRadius: 18,
-    elevation: 4
-  },
-  button: {
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.16,
-    shadowRadius: 14,
-    elevation: 5
-  },
-  soft: {
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    elevation: 2
-  }
+  card: Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: '#0F172A',
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.07,
+      shadowRadius: 18
+    },
+    default: {
+      elevation: 2,
+      shadowColor: 'rgba(15, 23, 42, 0.22)'
+    }
+  }),
+  button: Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: '#0F172A',
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.16,
+      shadowRadius: 14
+    },
+    default: {
+      elevation: 2.5,
+      shadowColor: 'rgba(15, 23, 42, 0.28)'
+    }
+  }),
+  soft: Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: '#0F172A',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.05,
+      shadowRadius: 10
+    },
+    default: {
+      elevation: 1,
+      shadowColor: 'rgba(15, 23, 42, 0.16)'
+    }
+  })
 };

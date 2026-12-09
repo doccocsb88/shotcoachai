@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +10,7 @@ import {
   UserFocus
 } from 'phosphor-react-native';
 
+import { getAccentButtonShadow } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 
 export type V3DockTab = 'home' | 'poses' | 'films' | 'saved';
@@ -82,33 +83,46 @@ export function FloatingBottomDock({
         <View
           style={[
             styles.dockShadowWrap,
-            {
+            Platform.OS === 'ios' && {
               shadowColor: isDark ? '#000000' : '#0F172A',
-              shadowOpacity: isDark ? 0.62 : 0.15
+              shadowOffset: { width: 0, height: 14 },
+              shadowOpacity: isDark ? 0.62 : 0.15,
+              shadowRadius: 24
             }
           ]}
         >
-          <BlurView
-            intensity={48}
-            tint={isDark ? 'dark' : 'light'}
+          <View
             style={[
-              styles.dockGlass,
-              {
+              styles.dockPillWrap,
+              Platform.OS === 'android' && {
                 backgroundColor: tokens.dockBg,
-                borderColor: tokens.dockBorder
+                elevation: isDark ? 5 : 3,
+                shadowColor: isDark ? 'rgba(0, 0, 0, 0.55)' : 'rgba(15, 23, 42, 0.26)'
               }
             ]}
           >
-            {renderTab('home', 'Studio', House)}
-            {renderTab('poses', 'Poses', UserFocus)}
+            <BlurView
+              intensity={48}
+              tint={isDark ? 'dark' : 'light'}
+              style={[
+                styles.dockGlass,
+                {
+                  backgroundColor: tokens.dockBg,
+                  borderColor: tokens.dockBorder
+                }
+              ]}
+            >
+              {renderTab('home', 'Studio', House)}
+              {renderTab('poses', 'Poses', UserFocus)}
 
-            <View style={styles.shutterSlot} pointerEvents="box-none">
-              <View style={styles.shutterPlaceholder} />
-            </View>
+              <View style={styles.shutterSlot} pointerEvents="box-none">
+                <View style={styles.shutterPlaceholder} />
+              </View>
 
-            {renderTab('films', 'Films', FilmStrip)}
-            {renderTab('saved', 'Saved', ClockCounterClockwise)}
-          </BlurView>
+              {renderTab('films', 'Films', FilmStrip)}
+              {renderTab('saved', 'Saved', ClockCounterClockwise)}
+            </BlurView>
+          </View>
 
           <Pressable
             accessibilityLabel="Launch Live Camera"
@@ -118,9 +132,15 @@ export function FloatingBottomDock({
               styles.shutterButton,
               {
                 backgroundColor: tokens.accent,
-                borderColor: tokens.bg,
-                shadowColor: tokens.accent
+                borderColor: tokens.bg
               },
+              getAccentButtonShadow(tokens.accent, {
+                height: 8,
+                opacity: 0.32,
+                radius: 14,
+                androidElevation: isDark ? 6 : 4,
+                androidAlpha: 0.42
+              }),
               pressed && styles.shutterPressed
             ]}
           >
@@ -150,10 +170,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingTop: 14,
-    position: 'relative',
-    shadowOffset: { width: 0, height: 14 },
-    shadowRadius: 24,
-    elevation: 10
+    position: 'relative'
+  },
+  dockPillWrap: {
+    borderRadius: 999,
+    width: '100%'
   },
   dockGlass: {
     alignItems: 'center',
@@ -194,11 +215,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     position: 'absolute',
     top: 0,
-    width: 56,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.32,
-    shadowRadius: 14,
-    elevation: 8
+    width: 56
   },
   pressed: {
     opacity: 0.72,

@@ -64,7 +64,7 @@ export function PoseCollectionDetailScreen({
   onOpenPose
 }: Props) {
   const insets = useSafeAreaInsets();
-  const { tokens, cardShadow } = useV3Theme();
+  const { tokens, controlShadow } = useV3Theme();
   const { collections } = usePoseCatalog();
   const collection = useMemo(
     () => collections.find(entry => entry.id === collectionId),
@@ -228,7 +228,7 @@ export function PoseCollectionDetailScreen({
                         backgroundColor: tokens.card,
                         borderColor: tokens.cardBorder
                       },
-                  !isSaved && cardShadow,
+                  !isSaved && controlShadow,
                   pressed && styles.pressed
                 ]}
               >

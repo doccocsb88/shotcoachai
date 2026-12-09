@@ -8,6 +8,7 @@ import {
   Sliders
 } from 'phosphor-react-native';
 
+import { getAccentButtonShadow } from '../../constants/theme';
 import { OpticalApertureSpinner } from './OpticalApertureSpinner';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 
@@ -43,7 +44,7 @@ export function PhotoResultActionDock({
   onShare
 }: Props) {
   const insets = useSafeAreaInsets();
-  const { tokens, cardShadow } = useV3Theme();
+  const { tokens, controlShadow } = useV3Theme();
   const isImmersive = variant === 'immersive';
 
   const retakeBlocked = retakeDisabled || busy;
@@ -91,7 +92,7 @@ export function PhotoResultActionDock({
             backgroundColor: tokens.card,
             borderColor: tokens.cardBorder
           },
-          cardShadow,
+          controlShadow,
           disabled && styles.disabled,
           pressed && !disabled && styles.pressed
         ]}
@@ -128,9 +129,14 @@ export function PhotoResultActionDock({
           style={({ pressed }) => [
             styles.saveBtn,
             {
-              backgroundColor: tokens.accent,
-              shadowColor: tokens.accent
+              backgroundColor: tokens.accent
             },
+            getAccentButtonShadow(tokens.accent, {
+              height: 6,
+              opacity: 0.25,
+              radius: 12,
+              androidElevation: 2
+            }),
             saveBlocked && styles.disabled,
             pressed && !saveBlocked && styles.pressed
           ]}
@@ -208,11 +214,7 @@ const styles = StyleSheet.create({
     gap: 4,
     justifyContent: 'center',
     minHeight: 54,
-    paddingVertical: 8,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
-    shadowRadius: 12,
-    elevation: 5
+    paddingVertical: 8
   },
   saveLabel: {
     fontSize: 11.5,

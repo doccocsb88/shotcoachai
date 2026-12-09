@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import { Platform, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 
 import { useV3Theme } from '../../core/store/studioThemeStore';
 
@@ -14,7 +14,8 @@ interface Props {
  * Recessed outer tray + elevated optical inner core.
  */
 export function DoubleBezel({ children, style, coreStyle }: Props) {
-  const { tokens, cardShadow } = useV3Theme();
+  const { tokens, isDark, cardShadow } = useV3Theme();
+  const useCoreShadow = Platform.OS !== 'android' || isDark;
 
   return (
     <View
@@ -34,7 +35,12 @@ export function DoubleBezel({ children, style, coreStyle }: Props) {
             backgroundColor: tokens.core,
             borderColor: tokens.coreInset
           },
-          cardShadow,
+          useCoreShadow
+            ? cardShadow
+            : {
+                borderColor: tokens.cardBorder,
+                borderWidth: StyleSheet.hairlineWidth
+              },
           coreStyle
         ]}
       >

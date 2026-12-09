@@ -100,7 +100,7 @@ export function PoseCollectionScreen({
   useScrollToTop(poseGridRef);
   useScrollToTop(collectionListRef);
   const insets = useSafeAreaInsets();
-  const { tokens, cardShadow } = useV3Theme();
+  const { tokens, cardShadow, controlShadow } = useV3Theme();
 
   const [searchText, setSearchText] = useState('');
   const [selectedKind, setSelectedKind] = useState<CollectionKindFilter>('all');
@@ -437,7 +437,7 @@ export function PoseCollectionScreen({
                           backgroundColor: tokens.card,
                           borderColor: tokens.cardBorder
                         },
-                    !savedOnly && cardShadow,
+                    !savedOnly && controlShadow,
                     pressed && styles.pressed
                   ]}
                 >
@@ -493,7 +493,7 @@ export function PoseCollectionScreen({
                   backgroundColor: tokens.card,
                   borderColor: tokens.cardBorder
                 },
-                cardShadow
+                controlShadow
               ]}
             >
               <MagnifyingGlass size={16} color={tokens.muted} weight="bold" />
@@ -536,7 +536,7 @@ export function PoseCollectionScreen({
                       backgroundColor: tokens.card,
                       borderColor: tokens.cardBorder
                     },
-                sheetFilterCount === 0 && cardShadow,
+                sheetFilterCount === 0 && controlShadow,
                 pressed && styles.pressed
               ]}
             >
@@ -570,7 +570,7 @@ export function PoseCollectionScreen({
                     backgroundColor: tokens.card,
                     borderColor: tokens.cardBorder
                   },
-                  cardShadow,
+                  controlShadow,
                   pressed && styles.pressed
                 ]}
               >
