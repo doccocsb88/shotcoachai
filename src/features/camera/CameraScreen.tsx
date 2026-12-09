@@ -20,6 +20,7 @@ import {
   CameraRotate,
   CameraSlash,
   CaretLeft,
+  Compass,
   FlipHorizontal,
   Images,
   Lightning,
@@ -51,9 +52,12 @@ import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { useAnalyzePhoto } from '../analysis/useAnalyzePhoto';
 import { getPosesForCollection } from '../pose-collection/poseCollectionCatalog';
 import { logCameraLifecycle, logCameraLifecycleError } from './cameraLifecycleLog';
+import { CameraAngleCoachHud } from './CameraAngleCoachHud';
+import { triggerControlHaptic, triggerShutterHaptic } from './cameraHaptics';
 import { OpticalApertureLoadingHud } from './OpticalApertureLoadingHud';
 import { PoseGuideBottomDeck, PoseSilhouetteOverlay } from './PoseGuideControls';
 import { useCameraAppLifecycle } from './useCameraAppLifecycle';
+import { useCameraOrientationCoach } from './useCameraOrientationCoach';
 import { useCameraReadyWatchdog } from './useCameraReadyWatchdog';
 
 const USE_DIRECT_COACH_FLOW = true;
@@ -100,7 +104,7 @@ export function CameraScreen({
   const { width, height } = useWindowDimensions();
   const topInset = useNavBarTopInset();
   const insets = useSafeAreaInsets();
-  const { tokens, prefGrid } = useV3Theme();
+  const { tokens, prefGrid, prefHaptic } = useV3Theme();
 
   const setCurrentPhoto = useAnalysisStore(state => state.setCurrentPhoto);
   const cameraMode = useAnalysisStore(state => state.cameraMode);
@@ -136,6 +140,7 @@ export function CameraScreen({
   const [overlayOpacity, setOverlayOpacity] = useState(DEFAULT_OVERLAY_OPACITY);
   const [isOverlayHidden, setIsOverlayHidden] = useState(false);
   const [isOverlayMirrored, setIsOverlayMirrored] = useState(false);
+  const [isAngleCoachEnabled, setIsAngleCoachEnabled] = useState(true);
 
   const referenceWidth = Math.min(220, Math.round((Math.min(width, height) * 2) / 5));
   const mountErrorRetryCountRef = useRef(0);
@@ -166,6 +171,9 @@ export function CameraScreen({
   }, []);
 
   const handleZoomSelect = (level: '0.5' | '1' | '2') => {
+    if (level !== activeZoomLevel) {
+      triggerControlHaptic(prefHaptic);
+    }
     setActiveZoomLevel(level);
 
     if (!supportsNativeLensSelection) {
@@ -258,6 +266,13 @@ export function CameraScreen({
   const isCoachIntent = !intent || intent.type === 'coach';
   const hasCoachReference = Boolean(coachReferencePreviewUri);
   const isPoseMode = isCoachIntent && viewMode === 'pose' && Boolean(pose);
+
+  const orientationCoach = useCameraOrientationCoach({
+    enabled: isAngleCoachEnabled && cameraPreviewEnabled && !isAnalyzing && !isGeneratingImage,
+    targetAngle: isPoseMode && pose ? pose.cameraAngle : null,
+    cameraFacing: cameraFacing === 'front' ? 'front' : 'back',
+    hapticsEnabled: prefHaptic
+  });
 
   const collectionPoses = useMemo(() => {
     if (!pose) return [];
@@ -429,6 +444,7 @@ export function CameraScreen({
 
     try {
       setIsCapturing(true);
+      triggerShutterHaptic(prefHaptic);
       const photo = await cameraRef.current?.takePictureAsync({ quality: 1 });
       if (!photo) return;
       await handleCapturedPhoto(photo);
@@ -442,6 +458,7 @@ export function CameraScreen({
 
   const swapCamera = () => {
     if (isCapturing) return;
+    triggerControlHaptic(prefHaptic);
     setCameraFacing(current => {
       const next = current === 'back' ? 'front' : 'back';
       void TrackingManager.studio.cameraAction('camera_flip', next);
@@ -454,12 +471,14 @@ export function CameraScreen({
     if (nextMode === activeMode || isCapturing || isGeneratingImage || isAnalyzing) {
       return;
     }
+    triggerControlHaptic(prefHaptic);
     void TrackingManager.studio.cameraAction('mode_switch', nextMode);
     onSelectViewMode?.(nextMode);
   };
 
   const handleSelectPose = (nextPose: Pose) => {
     if (!pose || nextPose.id === pose.id) return;
+    triggerControlHaptic(prefHaptic);
     void TrackingManager.studio.cameraAction('pose_switch', nextPose.id);
     onPoseChange?.(nextPose);
   };
@@ -481,6 +500,7 @@ export function CameraScreen({
 
     try {
       setIsCapturing(true);
+      triggerShutterHaptic(prefHaptic);
       const photo = await cameraRef.current?.takePictureAsync({ quality: 1 });
       if (!photo?.uri) return;
       onPoseCaptured?.(photo.uri);
@@ -839,11 +859,15 @@ export function CameraScreen({
       const recipe = getPhotoRecipe(intent.recipeId);
       return `${recipe?.filmSimulation ?? recipe?.title ?? 'Film Profile'} · Identity locked`;
     }
+    const horizonPart =
+      isAngleCoachEnabled && orientationCoach.evaluation
+        ? `Horizon ${orientationCoach.evaluation.horizonLabel}`
+        : 'Horizon 0.0°';
     if (!accessState.isPremium) {
       const left = UserManager.remainingFreeCaptures();
-      return `Horizon 0.0° · ${left} free capture${left === 1 ? '' : 's'} remaining`;
+      return `${horizonPart} · ${left} free capture${left === 1 ? '' : 's'} remaining`;
     }
-    return 'Horizon 0.0° · Subject aligned on upper-right third';
+    return `${horizonPart} · Subject aligned on upper-right third`;
   })();
 
   const activeCueText =
@@ -931,6 +955,18 @@ export function CameraScreen({
               mirrored={isOverlayMirrored}
             />
           ) : null}
+
+          {/* Camera Angle & Horizon Coach HUD */}
+          <CameraAngleCoachHud
+            evaluation={
+              isAngleCoachEnabled && !isAnalyzing && !isGeneratingImage
+                ? orientationCoach.evaluation
+                : null
+            }
+            top={topInset + 98}
+            bottom={gridBottomInset}
+            showAnglePill={isPoseMode && Boolean(pose)}
+          />
 
           {/* Coach Reference Floating Card */}
           {!isPoseMode && isCoachIntent && coachReferencePreviewUri ? (
@@ -1050,11 +1086,44 @@ export function CameraScreen({
 
             <View style={styles.topRightActions}>
               <Pressable
+                accessibilityLabel={
+                  isAngleCoachEnabled ? 'Hide angle & horizon guide' : 'Show angle & horizon guide'
+                }
+                accessibilityRole="button"
+                onPress={() =>
+                  setIsAngleCoachEnabled(current => {
+                    const next = !current;
+                    triggerControlHaptic(prefHaptic);
+                    void TrackingManager.studio.cameraAction(
+                      'angle_coach_toggle',
+                      next ? 'on' : 'off'
+                    );
+                    return next;
+                  })
+                }
+                style={({ pressed }) => [
+                  styles.smallGlassCircleBtn,
+                  isAngleCoachEnabled && {
+                    backgroundColor: tokens.accentSoft,
+                    borderColor: tokens.accent
+                  },
+                  pressed && styles.pressed
+                ]}
+              >
+                <Compass
+                  size={16}
+                  color={isAngleCoachEnabled ? tokens.accent : '#FFFFFF'}
+                  weight="bold"
+                />
+              </Pressable>
+
+              <Pressable
                 accessibilityLabel={flashMode === 'on' ? 'Turn flash off' : 'Turn flash on'}
                 accessibilityRole="button"
                 onPress={() =>
                   setFlashMode(f => {
                     const next = f === 'off' ? 'on' : 'off';
+                    triggerControlHaptic(prefHaptic);
                     void TrackingManager.studio.cameraAction('flash_toggle', next);
                     return next;
                   })
@@ -1082,6 +1151,7 @@ export function CameraScreen({
                   onPress={() =>
                     setIsOverlayMirrored(current => {
                       const next = !current;
+                      triggerControlHaptic(prefHaptic);
                       void TrackingManager.studio.cameraAction('mirror_toggle', next ? 'on' : 'off');
                       return next;
                     })
@@ -1141,6 +1211,7 @@ export function CameraScreen({
             onToggleHidden={() =>
               setIsOverlayHidden(current => {
                 const next = !current;
+                triggerControlHaptic(prefHaptic);
                 void TrackingManager.studio.cameraAction('outline_toggle', next ? 'hidden' : 'visible');
                 return next;
               })
@@ -1443,11 +1514,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.56)',
     borderColor: 'rgba(255, 255, 255, 0.16)',
-    borderRadius: 20,
+    borderRadius: 18,
     borderWidth: 1,
-    height: 40,
+    height: 36,
     justifyContent: 'center',
-    width: 40
+    width: 36
   },
   modeSwitcherPill: {
     alignItems: 'center',

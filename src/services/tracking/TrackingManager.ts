@@ -432,6 +432,7 @@ export const TrackingManager = {
         | 'mode_switch'
         | 'mirror_toggle'
         | 'outline_toggle'
+        | 'angle_coach_toggle'
         | 'pose_switch'
         | 'cancel_coach',
       value?: string
