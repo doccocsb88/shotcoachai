@@ -16,9 +16,7 @@ public class AppDelegate: ExpoAppDelegate {
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
     RNFBAppCheckModule.sharedInstance()
-    if FirebaseApp.app() == nil {
-      FirebaseApp.configure()
-    }
+    FirebaseApp.configure()
 
     let delegate = ReactNativeDelegate()
     let factory = ExpoReactNativeFactory(delegate: delegate)

@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
+  BackHandler,
   Easing,
   Image,
-  Platform,
+  LayoutChangeEvent,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -15,7 +16,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { CaretLeft } from 'phosphor-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { DoubleBezel } from '../../components/v3/DoubleBezel';
 import { IslandButton } from '../../components/v3/IslandButton';
 import { useNavBarTopInset } from '../../constants/layout';
 import { monoFont } from '../../constants/theme';
@@ -45,12 +45,14 @@ const STEP_NAMES: Array<'ai_coach' | 'pose_guide' | 'film_stocks'> = [
   'film_stocks'
 ];
 
+const PAGE_GAP = 16;
+
 function clampStep(step: number): number {
   return Math.max(0, Math.min(ONBOARDING_STEP_COUNT - 1, step));
 }
 
 export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const { width: windowWidth } = useWindowDimensions();
   const topInset = useNavBarTopInset();
   const insets = useSafeAreaInsets();
   const { tokens } = useV3Theme();
@@ -61,85 +63,128 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
   const [outlinesOn, setOutlinesOn] = useState<boolean>(true);
   const [outlineOpacity, setOutlineOpacity] = useState<number>(0.92);
   const [filmIndex, setFilmIndex] = useState<number>(0);
+  const [measuredStageWidth, setMeasuredStageWidth] = useState<number>(0);
+  const [progressTrackWidth, setProgressTrackWidth] = useState<number>(0);
 
-  const stageAnim = useRef(new Animated.Value(1)).current;
-  const progressAnim = useRef(new Animated.Value((clampStep(initialStep) + 1) / ONBOARDING_STEP_COUNT)).current;
+  const pageAnim = useRef(new Animated.Value(clampStep(initialStep))).current;
+  const pageAnimRef = useRef<Animated.CompositeAnimation | null>(null);
+  const stepIndexRef = useRef<number>(clampStep(initialStep));
+  const doneCalledRef = useRef(false);
   const didMountAnimRef = useRef(false);
   const startedAtMsRef = useRef<number>(Date.now());
   const viewedStepsRef = useRef<Set<number>>(new Set([clampStep(initialStep)]));
 
   useEffect(() => {
-    setStepIndex(clampStep(initialStep));
+    const clamped = clampStep(initialStep);
+    if (clamped !== stepIndexRef.current) {
+      stepIndexRef.current = clamped;
+      setStepIndex(clamped);
+    }
   }, [initialStep]);
 
   useEffect(() => {
     startedAtMsRef.current = Date.now();
     void TrackingManager.onboarding.start(ONBOARDING_STEP_COUNT);
+    return () => {
+      pageAnimRef.current?.stop();
+    };
   }, []);
 
   useEffect(() => {
+    stepIndexRef.current = stepIndex;
     viewedStepsRef.current.add(stepIndex);
     const stepName = STEP_NAMES[stepIndex] ?? 'ai_coach';
     void TrackingManager.onboarding.stepView(stepIndex + 1, stepName);
-
-    Animated.timing(progressAnim, {
-      toValue: (stepIndex + 1) / ONBOARDING_STEP_COUNT,
-      duration: 240,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: false
-    }).start();
 
     if (!didMountAnimRef.current) {
       didMountAnimRef.current = true;
       return;
     }
 
-    stageAnim.setValue(0);
-    Animated.timing(stageAnim, {
-      toValue: 1,
-      duration: 220,
+    pageAnimRef.current?.stop();
+    const anim = Animated.timing(pageAnim, {
+      toValue: stepIndex,
+      duration: 280,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true
-    }).start();
-  }, [progressAnim, stageAnim, stepIndex]);
+    });
+    pageAnimRef.current = anim;
+    anim.start();
+  }, [pageAnim, stepIndex]);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (stepIndexRef.current > 0) {
+        const next = clampStep(stepIndexRef.current - 1);
+        stepIndexRef.current = next;
+        setStepIndex(next);
+        return true;
+      }
+      return false;
+    });
+    return () => subscription.remove();
+  }, []);
 
   const horizontalPadding = windowWidth >= 768 ? 140 : windowWidth >= 600 ? 64 : 16;
-  const baseStageHeight = Math.round(Math.min(Math.max(windowHeight * 0.43, 276), 440));
-  const stageHeight = stepIndex === 1 ? Math.max(246, baseStageHeight - 34) : baseStageHeight;
+  const fallbackStageWidth = Math.max(1, windowWidth - horizontalPadding * 2);
+  const stageWidth = measuredStageWidth > 0 ? measuredStageWidth : fallbackStageWidth;
+  const pageStride = stageWidth + PAGE_GAP;
 
   const activeCopy = ONBOARDING_STEP_COPY[stepIndex] ?? ONBOARDING_STEP_COPY[0];
   const activeCoach = COACH_MODES.find(mode => mode.id === coachMode) ?? COACH_MODES[2];
   const activePose = ONBOARDING_POSES[poseIndex] ?? ONBOARDING_POSES[0];
   const activeFilm = ONBOARDING_FILM_STOCKS[filmIndex] ?? ONBOARDING_FILM_STOCKS[0];
 
+  const handleStageLayout = useCallback((event: LayoutChangeEvent) => {
+    const { width } = event.nativeEvent.layout;
+    if (width <= 0) return;
+    setMeasuredStageWidth(prev => (Math.abs(width - prev) > 0.5 ? width : prev));
+  }, []);
+
+  const handleProgressTrackLayout = useCallback((event: LayoutChangeEvent) => {
+    const { width } = event.nativeEvent.layout;
+    if (width <= 0) return;
+    setProgressTrackWidth(prev => (Math.abs(width - prev) > 0.5 ? width : prev));
+  }, []);
+
   const goToStep = useCallback((nextStep: number) => {
-    setStepIndex(clampStep(nextStep));
+    const clamped = clampStep(nextStep);
+    stepIndexRef.current = clamped;
+    setStepIndex(clamped);
   }, []);
 
   const handleBack = useCallback(() => {
-    setStepIndex(prev => clampStep(prev - 1));
+    const next = clampStep(stepIndexRef.current - 1);
+    stepIndexRef.current = next;
+    setStepIndex(next);
   }, []);
 
   const handleSkip = useCallback(() => {
+    if (doneCalledRef.current) return;
+    doneCalledRef.current = true;
     const durationSec = Math.round((Date.now() - startedAtMsRef.current) / 1000);
-    void TrackingManager.onboarding.skip(stepIndex + 1, durationSec);
+    void TrackingManager.onboarding.skip(stepIndexRef.current + 1, durationSec);
     onDone('skipped', {
       stepsViewedCount: viewedStepsRef.current.size,
       durationSec
     });
-  }, [onDone, stepIndex]);
+  }, [onDone]);
 
   const handleContinue = useCallback(() => {
-    if (stepIndex < ONBOARDING_STEP_COUNT - 1) {
-      setStepIndex(stepIndex + 1);
+    if (stepIndexRef.current < ONBOARDING_STEP_COUNT - 1) {
+      const next = clampStep(stepIndexRef.current + 1);
+      stepIndexRef.current = next;
+      setStepIndex(next);
       return;
     }
+    if (doneCalledRef.current) return;
+    doneCalledRef.current = true;
     const durationSec = Math.round((Date.now() - startedAtMsRef.current) / 1000);
     onDone('completed', {
       stepsViewedCount: viewedStepsRef.current.size,
       durationSec
     });
-  }, [onDone, stepIndex]);
+  }, [onDone]);
 
   const handleSelectCoachMode = useCallback((id: CoachModeId) => {
     setCoachMode(id);
@@ -180,22 +225,26 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
     }
   }, []);
 
-  const animatedStageStyle = {
-    opacity: stageAnim,
-    transform: [
-      {
-        translateY: stageAnim.interpolate({
-          inputRange: [0, 1],
-          outputRange: [8, 0]
-        })
-      }
-    ]
-  };
+  const trackTranslateX = useMemo(
+    () =>
+      pageAnim.interpolate({
+        inputRange: [0, 1, 2],
+        outputRange: [0, -pageStride, -pageStride * 2]
+      }),
+    [pageAnim, pageStride]
+  );
 
-  const progressWidth = progressAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0%', '100%']
-  });
+  const progressTranslateX = useMemo(
+    () =>
+      pageAnim.interpolate({
+        inputRange: [0, 1, 2],
+        outputRange: [-(progressTrackWidth * 2) / 3, -progressTrackWidth / 3, 0]
+      }),
+    [pageAnim, progressTrackWidth]
+  );
+
+  const totalTrackWidth =
+    stageWidth * ONBOARDING_STEP_COUNT + PAGE_GAP * (ONBOARDING_STEP_COUNT - 1);
 
   return (
     <View
@@ -216,17 +265,14 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
             <Pressable
               accessibilityLabel="Back"
               accessibilityRole="button"
+              hitSlop={6}
               onPress={handleBack}
               style={({ pressed }) => [
-                styles.backPill,
-                {
-                  backgroundColor: tokens.chipBg,
-                  borderColor: tokens.chipBorder
-                },
+                styles.backBtn,
                 pressed && styles.pressed
               ]}
             >
-              <CaretLeft size={14} color={tokens.text} weight="bold" />
+              <CaretLeft size={18} color={tokens.text} weight="bold" />
             </Pressable>
           ) : null}
 
@@ -245,27 +291,32 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
           </View>
         </View>
 
-        <View style={[styles.progressTrack, { backgroundColor: tokens.tray }]}>
+        <View
+          onLayout={handleProgressTrackLayout}
+          style={[styles.progressTrack, { backgroundColor: tokens.tray }]}
+        >
           <Animated.View
             style={[
               styles.progressFill,
-              {
-                backgroundColor: tokens.accent,
-                width: progressWidth
-              }
+              { backgroundColor: tokens.accent },
+              progressTrackWidth > 0
+                ? {
+                    width: progressTrackWidth,
+                    transform: [{ translateX: progressTranslateX }]
+                  }
+                : {
+                    width: `${((stepIndex + 1) / ONBOARDING_STEP_COUNT) * 100}%`
+                  }
             ]}
           />
         </View>
 
         <Pressable
           accessibilityRole="button"
+          hitSlop={6}
           onPress={handleSkip}
           style={({ pressed }) => [
-            styles.skipPill,
-            {
-              backgroundColor: tokens.chipBg,
-              borderColor: tokens.chipBorder
-            },
+            styles.skipBtn,
             pressed && styles.pressed
           ]}
         >
@@ -273,310 +324,345 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
         </Pressable>
       </View>
 
-      {/* Center Interactive Double-Bezel Stage */}
-      <Animated.View style={animatedStageStyle}>
-        <DoubleBezel coreStyle={styles.bezelCore}>
-          {stepIndex === 0 ? (
-            <>
-              <View style={[styles.stageViewport, { height: stageHeight }]}>
-                {COACH_MODES.map(mode => (
-                  <Image
+      {/* Center Interactive Borderless Stage (all 3 steps pre-mounted for glitch-free transitions) */}
+      <View onLayout={handleStageLayout} style={styles.stageWrap}>
+        <Animated.View
+          style={[
+            styles.stageTrack,
+            {
+              width: totalTrackWidth,
+              transform: [{ translateX: trackTranslateX }]
+            }
+          ]}
+        >
+          {/* Step 0: AI Photo Coach */}
+          <View
+            accessibilityElementsHidden={stepIndex !== 0}
+            importantForAccessibility={stepIndex === 0 ? 'yes' : 'no-hide-descendants'}
+            pointerEvents={stepIndex === 0 ? 'auto' : 'none'}
+            style={[styles.stagePage, { width: stageWidth, marginRight: PAGE_GAP }]}
+          >
+            <View style={styles.stageViewport}>
+              {COACH_MODES.map(mode => (
+                <Image
+                  key={mode.id}
+                  fadeDuration={0}
+                  resizeMode="cover"
+                  source={mode.image}
+                  style={[
+                    StyleSheet.absoluteFillObject,
+                    styles.fullImage,
+                    { opacity: mode.id === coachMode ? 1 : 0 }
+                  ]}
+                />
+              ))}
+
+              <LinearGradient
+                colors={['transparent', 'rgba(0,0,0,0.80)']}
+                locations={[0.45, 1]}
+                pointerEvents="none"
+                style={styles.bottomScrim}
+              />
+
+              <View pointerEvents="none" style={styles.stageCaptionWrap}>
+                <Text style={styles.stageCueText}>{activeCoach.cue}</Text>
+              </View>
+            </View>
+
+            <View style={styles.stagePillsRow}>
+              {COACH_MODES.map(mode => {
+                const selected = mode.id === coachMode;
+                return (
+                  <Pressable
                     key={mode.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    onPress={() => handleSelectCoachMode(mode.id)}
+                    style={({ pressed }) => [
+                      styles.stagePillBtn,
+                      selected
+                        ? { backgroundColor: tokens.accent, borderColor: tokens.accent }
+                        : { backgroundColor: tokens.chipBg, borderColor: tokens.chipBorder },
+                      pressed && styles.pressed
+                    ]}
+                  >
+                    <Text
+                      numberOfLines={1}
+                      style={[
+                        styles.stagePillText,
+                        { color: selected ? tokens.onAccent : tokens.text }
+                      ]}
+                    >
+                      {mode.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* Step 1: Pose Guides */}
+          <View
+            accessibilityElementsHidden={stepIndex !== 1}
+            importantForAccessibility={stepIndex === 1 ? 'yes' : 'no-hide-descendants'}
+            pointerEvents={stepIndex === 1 ? 'auto' : 'none'}
+            style={[styles.stagePage, { width: stageWidth, marginRight: PAGE_GAP }]}
+          >
+            <View style={styles.stageViewport}>
+              {ONBOARDING_POSES.map((pose, idx) => {
+                const visible = idx === poseIndex;
+                return (
+                  <Image
+                    key={pose.id}
                     fadeDuration={0}
                     resizeMode="cover"
-                    source={mode.image}
+                    source={pose.image}
                     style={[
                       StyleSheet.absoluteFillObject,
                       styles.fullImage,
-                      { opacity: mode.id === coachMode ? 1 : 0 }
+                      { opacity: visible ? 1 : 0 }
                     ]}
                   />
-                ))}
+                );
+              })}
 
-                <View
-                  style={[
-                    styles.hudTag,
-                    styles.hudTopLeft,
-                    {
-                      backgroundColor: activeCoach.hudBg,
-                      borderColor: activeCoach.hudBorder
-                    }
-                  ]}
-                >
-                  <Text style={[styles.hudTagText, { color: activeCoach.hudColor }]}>
-                    {activeCoach.hudTag}
-                  </Text>
-                </View>
-
-                <LinearGradient
-                  colors={['transparent', 'rgba(0,0,0,0.82)']}
-                  locations={[0.45, 1]}
-                  pointerEvents="none"
-                  style={styles.bottomScrim}
-                />
-
-                <View pointerEvents="none" style={styles.stageCaptionWrap}>
-                  <Text style={styles.stageCueText}>{activeCoach.cue}</Text>
-                </View>
-              </View>
-
-              <View style={styles.stagePillsRow}>
-                {COACH_MODES.map(mode => {
-                  const selected = mode.id === coachMode;
-                  return (
-                    <Pressable
-                      key={mode.id}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected }}
-                      onPress={() => handleSelectCoachMode(mode.id)}
-                      style={({ pressed }) => [
-                        styles.stagePillBtn,
-                        selected
-                          ? { backgroundColor: tokens.accent, borderColor: tokens.accent }
-                          : { backgroundColor: tokens.chipBg, borderColor: tokens.chipBorder },
-                        pressed && styles.pressed
-                      ]}
-                    >
-                      <Text
-                        numberOfLines={1}
-                        style={[
-                          styles.stagePillText,
-                          { color: selected ? tokens.onAccent : tokens.text }
-                        ]}
-                      >
-                        {mode.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </>
-          ) : stepIndex === 1 ? (
-            <>
-              <View style={[styles.stageViewport, { height: stageHeight }]}>
+              <View pointerEvents="none" style={StyleSheet.absoluteFillObject}>
                 {ONBOARDING_POSES.map((pose, idx) => {
-                  const visible = idx === poseIndex;
+                  const visible = idx === poseIndex && outlinesOn;
                   return (
                     <Image
-                      key={pose.id}
+                      key={`${pose.id}-outline`}
                       fadeDuration={0}
                       resizeMode="cover"
-                      source={pose.image}
+                      source={pose.outline}
                       style={[
                         StyleSheet.absoluteFillObject,
                         styles.fullImage,
-                        { opacity: visible ? 1 : 0 }
+                        { opacity: visible ? outlineOpacity : 0 }
                       ]}
                     />
                   );
                 })}
+              </View>
 
-                <View pointerEvents="none" style={StyleSheet.absoluteFillObject}>
-                  {ONBOARDING_POSES.map((pose, idx) => {
-                    const visible = idx === poseIndex && outlinesOn;
-                    return (
-                      <Image
-                        key={`${pose.id}-outline`}
-                        fadeDuration={0}
-                        resizeMode="cover"
-                        source={pose.outline}
-                        style={[
-                          StyleSheet.absoluteFillObject,
-                          styles.fullImage,
-                          { opacity: visible ? outlineOpacity : 0 }
-                        ]}
-                      />
-                    );
-                  })}
-                </View>
-
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: outlinesOn }}
-                  onPress={handleToggleOutlines}
-                  style={({ pressed }) => [
-                    styles.hudTag,
-                    styles.hudTopRight,
-                    outlinesOn
-                      ? {
-                          backgroundColor: tokens.accent,
-                          borderColor: tokens.accent
-                        }
-                      : {
-                          backgroundColor: 'rgba(15,23,42,0.82)',
-                          borderColor: 'rgba(255,255,255,0.22)'
-                        },
-                    pressed && styles.pressed
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: outlinesOn }}
+                onPress={handleToggleOutlines}
+                style={({ pressed }) => [
+                  styles.hudTag,
+                  styles.hudTopRight,
+                  outlinesOn
+                    ? {
+                        backgroundColor: tokens.accent,
+                        borderColor: tokens.accent
+                      }
+                    : {
+                        backgroundColor: 'rgba(15,23,42,0.82)',
+                        borderColor: 'rgba(255,255,255,0.22)'
+                      },
+                  pressed && styles.pressed
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.hudTagText,
+                    { color: outlinesOn ? tokens.onAccent : '#FFFFFF' }
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.hudTagText,
-                      { color: outlinesOn ? tokens.onAccent : '#FFFFFF' }
+                  {outlinesOn ? 'OUTLINES ON' : 'OUTLINES OFF'}
+                </Text>
+              </Pressable>
+
+              <LinearGradient
+                colors={['transparent', 'rgba(0,0,0,0.80)']}
+                locations={[0.45, 1]}
+                pointerEvents="none"
+                style={styles.bottomScrim}
+              />
+
+              <View pointerEvents="none" style={styles.stageCaptionWrap}>
+                <Text style={styles.stagePoseMeta}>{activePose.meta}</Text>
+              </View>
+            </View>
+
+            <View style={styles.stagePillsRow}>
+              {ONBOARDING_POSES.map((pose, idx) => {
+                const selected = idx === poseIndex;
+                return (
+                  <Pressable
+                    key={pose.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    onPress={() => handleSelectPose(idx)}
+                    style={({ pressed }) => [
+                      styles.stagePillBtn,
+                      selected
+                        ? { backgroundColor: tokens.accent, borderColor: tokens.accent }
+                        : { backgroundColor: tokens.chipBg, borderColor: tokens.chipBorder },
+                      pressed && styles.pressed
                     ]}
                   >
-                    {outlinesOn ? 'OUTLINES ON' : 'OUTLINES OFF'}
-                  </Text>
-                </Pressable>
-
-                <LinearGradient
-                  colors={['transparent', 'rgba(0,0,0,0.82)']}
-                  locations={[0.45, 1]}
-                  pointerEvents="none"
-                  style={styles.bottomScrim}
-                />
-
-                <View pointerEvents="none" style={styles.stageCaptionWrap}>
-                  <Text style={styles.stagePoseMeta}>{activePose.meta}</Text>
-                </View>
-              </View>
-
-              <View style={styles.stagePillsRow}>
-                {ONBOARDING_POSES.map((pose, idx) => {
-                  const selected = idx === poseIndex;
-                  return (
-                    <Pressable
-                      key={pose.id}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected }}
-                      onPress={() => handleSelectPose(idx)}
-                      style={({ pressed }) => [
-                        styles.stagePillBtn,
-                        selected
-                          ? { backgroundColor: tokens.accent, borderColor: tokens.accent }
-                          : { backgroundColor: tokens.chipBg, borderColor: tokens.chipBorder },
-                        pressed && styles.pressed
+                    <Text
+                      numberOfLines={1}
+                      style={[
+                        styles.stagePillText,
+                        { color: selected ? tokens.onAccent : tokens.text }
                       ]}
                     >
-                      <Text
-                        numberOfLines={1}
-                        style={[
-                          styles.stagePillText,
-                          { color: selected ? tokens.onAccent : tokens.text }
-                        ]}
-                      >
-                        {pose.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+                      {pose.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            <SilhouetteOpacitySlider
+              outlinesOn={outlinesOn}
+              value={outlineOpacity}
+              onChange={handleOpacityChange}
+            />
+          </View>
+
+          {/* Step 2: Optical Film Stocks */}
+          <View
+            accessibilityElementsHidden={stepIndex !== 2}
+            importantForAccessibility={stepIndex === 2 ? 'yes' : 'no-hide-descendants'}
+            pointerEvents={stepIndex === 2 ? 'auto' : 'none'}
+            style={[styles.stagePage, { width: stageWidth }]}
+          >
+            <View style={styles.stageViewport}>
+              {ONBOARDING_FILM_STOCKS.map((film, idx) => (
+                <Image
+                  key={film.id}
+                  fadeDuration={0}
+                  resizeMode="cover"
+                  source={film.image}
+                  style={[
+                    StyleSheet.absoluteFillObject,
+                    styles.fullImage,
+                    { opacity: idx === filmIndex ? 1 : 0 }
+                  ]}
+                />
+              ))}
+
+              <View
+                style={[
+                  styles.hudTag,
+                  styles.hudTopLeft,
+                  {
+                    backgroundColor: 'rgba(15,23,42,0.80)',
+                    borderColor: 'rgba(255,255,255,0.18)'
+                  }
+                ]}
+              >
+                <Text style={[styles.hudTagText, { color: '#FFFFFF' }]}>
+                  IDENTITY LOCKED
+                </Text>
               </View>
 
-              <SilhouetteOpacitySlider
-                outlinesOn={outlinesOn}
-                value={outlineOpacity}
-                onChange={handleOpacityChange}
-              />
-            </>
-          ) : (
-            <>
-              <View style={[styles.stageViewport, { height: stageHeight }]}>
-                {ONBOARDING_FILM_STOCKS.map((film, idx) => (
-                  <Image
-                    key={film.id}
-                    fadeDuration={0}
-                    resizeMode="cover"
-                    source={film.image}
-                    style={[
-                      StyleSheet.absoluteFillObject,
-                      styles.fullImage,
-                      { opacity: idx === filmIndex ? 1 : 0 }
-                    ]}
+              <View pointerEvents="none" style={styles.swatchRowTopRight}>
+                {activeFilm.swatches.map((hex, i) => (
+                  <View
+                    key={`${activeFilm.id}-${i}`}
+                    style={[styles.swatchCircle, { backgroundColor: hex }]}
                   />
                 ))}
-
-                <View
-                  style={[
-                    styles.hudTag,
-                    styles.hudTopLeft,
-                    {
-                      backgroundColor: 'rgba(15,23,42,0.80)',
-                      borderColor: 'rgba(255,255,255,0.18)'
-                    }
-                  ]}
-                >
-                  <Text style={[styles.hudTagText, { color: '#FFFFFF' }]}>
-                    IDENTITY LOCKED
-                  </Text>
-                </View>
-
-                <View pointerEvents="none" style={styles.swatchRowTopRight}>
-                  {activeFilm.swatches.map((hex, i) => (
-                    <View
-                      key={`${activeFilm.id}-${i}`}
-                      style={[styles.swatchCircle, { backgroundColor: hex }]}
-                    />
-                  ))}
-                </View>
-
-                <LinearGradient
-                  colors={['transparent', 'rgba(0,0,0,0.84)']}
-                  locations={[0.42, 1]}
-                  pointerEvents="none"
-                  style={styles.bottomScrim}
-                />
-
-                <View pointerEvents="none" style={styles.stageCaptionWrap}>
-                  <Text style={styles.filmTitle}>{activeFilm.label}</Text>
-                  <Text style={styles.filmSpec}>{activeFilm.stock}</Text>
-                </View>
               </View>
 
-              <ScrollView
-                horizontal
-                contentContainerStyle={styles.filmPillsRow}
-                showsHorizontalScrollIndicator={false}
-              >
-                {ONBOARDING_FILM_STOCKS.map((film, idx) => {
-                  const selected = idx === filmIndex;
-                  return (
-                    <Pressable
-                      key={film.id}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected }}
-                      onPress={() => handleSelectFilm(idx)}
-                      style={({ pressed }) => [
-                        styles.filmPillBtn,
-                        selected
-                          ? { backgroundColor: tokens.accent, borderColor: tokens.accent }
-                          : { backgroundColor: tokens.chipBg, borderColor: tokens.chipBorder },
-                        pressed && styles.pressed
+              <LinearGradient
+                colors={['transparent', 'rgba(0,0,0,0.84)']}
+                locations={[0.42, 1]}
+                pointerEvents="none"
+                style={styles.bottomScrim}
+              />
+
+              <View pointerEvents="none" style={styles.stageCaptionWrap}>
+                <Text style={styles.filmTitle}>{activeFilm.label}</Text>
+                <Text style={styles.filmSpec}>{activeFilm.stock}</Text>
+              </View>
+            </View>
+
+            <ScrollView
+              horizontal
+              contentContainerStyle={styles.filmPillsRow}
+              showsHorizontalScrollIndicator={false}
+              style={styles.filmPillsScroll}
+            >
+              {ONBOARDING_FILM_STOCKS.map((film, idx) => {
+                const selected = idx === filmIndex;
+                return (
+                  <Pressable
+                    key={film.id}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    onPress={() => handleSelectFilm(idx)}
+                    style={({ pressed }) => [
+                      styles.filmPillBtn,
+                      selected
+                        ? { backgroundColor: tokens.accent, borderColor: tokens.accent }
+                        : { backgroundColor: tokens.chipBg, borderColor: tokens.chipBorder },
+                      pressed && styles.pressed
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.filmPillDot,
+                        { backgroundColor: film.swatches[0] }
+                      ]}
+                    />
+                    <Text
+                      numberOfLines={1}
+                      style={[
+                        styles.filmPillText,
+                        { color: selected ? tokens.onAccent : tokens.text }
                       ]}
                     >
-                      <View
-                        style={[
-                          styles.filmPillDot,
-                          { backgroundColor: film.swatches[0] }
-                        ]}
-                      />
-                      <Text
-                        numberOfLines={1}
-                        style={[
-                          styles.filmPillText,
-                          { color: selected ? tokens.onAccent : tokens.text }
-                        ]}
-                      >
-                        {film.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-            </>
-          )}
-        </DoubleBezel>
-      </Animated.View>
+                      {film.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+        </Animated.View>
+      </View>
 
       {/* Bottom Copy & Thumb-Zone Footer */}
       <View style={styles.bottomBlock}>
-        <Animated.View style={[styles.copyBlock, animatedStageStyle]}>
-          <Text style={[styles.title, { color: tokens.text }]}>
-            {activeCopy.title}
-          </Text>
-          <Text style={[styles.subtitle, { color: tokens.muted }]}>
-            {activeCopy.subtitle}
-          </Text>
-        </Animated.View>
+        <View style={styles.copyViewport}>
+          <Animated.View
+            style={[
+              styles.copyTrack,
+              {
+                width: totalTrackWidth,
+                transform: [{ translateX: trackTranslateX }]
+              }
+            ]}
+          >
+            {ONBOARDING_STEP_COPY.map((item, idx) => (
+              <View
+                key={item.stepLabel}
+                accessibilityElementsHidden={stepIndex !== idx}
+                importantForAccessibility={stepIndex === idx ? 'yes' : 'no-hide-descendants'}
+                style={[
+                  styles.copyBlock,
+                  {
+                    width: stageWidth,
+                    marginRight: idx < ONBOARDING_STEP_COUNT - 1 ? PAGE_GAP : 0
+                  }
+                ]}
+              >
+                <Text style={[styles.title, { color: tokens.text }]}>
+                  {item.title}
+                </Text>
+                <Text style={[styles.subtitle, { color: tokens.muted }]}>
+                  {item.subtitle}
+                </Text>
+              </View>
+            ))}
+          </Animated.View>
+        </View>
 
         <View style={styles.footerRow}>
           <View style={styles.dotsRow}>
@@ -614,26 +700,25 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    justifyContent: 'space-between'
+    gap: 14
   },
   topRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 8,
-    justifyContent: 'space-between'
+    gap: 10,
+    justifyContent: 'space-between',
+    minHeight: 36
   },
   topLeftGroup: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: 6
   },
-  backPill: {
+  backBtn: {
     alignItems: 'center',
-    borderRadius: 999,
-    borderWidth: 1,
-    height: 28,
     justifyContent: 'center',
-    width: 30
+    minHeight: 36,
+    minWidth: 32
   },
   stepPill: {
     borderRadius: 999,
@@ -658,25 +743,35 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     height: '100%'
   },
-  skipPill: {
+  skipBtn: {
     alignItems: 'center',
-    borderRadius: 999,
-    borderWidth: 1,
-    height: 28,
     justifyContent: 'center',
-    paddingHorizontal: 12
+    minHeight: 36,
+    minWidth: 44,
+    paddingHorizontal: 4
   },
   skipText: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700'
   },
-  bezelCore: {
-    padding: 7
+  stageWrap: {
+    flex: 1,
+    minHeight: 180,
+    overflow: 'hidden'
+  },
+  stageTrack: {
+    flex: 1,
+    flexDirection: 'row'
+  },
+  stagePage: {
+    height: '100%'
   },
   stageViewport: {
-    backgroundColor: '#06080C',
+    backgroundColor: '#15171B',
     borderCurve: 'continuous',
-    borderRadius: 17,
+    borderRadius: 20,
+    flex: 1,
+    minHeight: 0,
     overflow: 'hidden',
     position: 'relative'
   },
@@ -723,7 +818,7 @@ const styles = StyleSheet.create({
   },
   bottomScrim: {
     bottom: 0,
-    height: '55%',
+    height: '48%',
     left: 0,
     position: 'absolute',
     right: 0
@@ -731,17 +826,17 @@ const styles = StyleSheet.create({
   stageCaptionWrap: {
     bottom: 0,
     left: 0,
-    paddingBottom: 11,
-    paddingHorizontal: 12,
+    paddingBottom: 16,
+    paddingHorizontal: 16,
     position: 'absolute',
     right: 0,
     zIndex: 4
   },
   stageCueText: {
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '600',
-    lineHeight: 16.5
+    lineHeight: 20
   },
   stagePoseMeta: {
     color: '#FFFFFF',
@@ -761,28 +856,30 @@ const styles = StyleSheet.create({
   },
   stagePillsRow: {
     flexDirection: 'row',
-    gap: 6,
-    paddingHorizontal: 2,
-    paddingTop: 8
+    gap: 8,
+    paddingTop: 10
   },
   stagePillBtn: {
     alignItems: 'center',
     borderRadius: 999,
     borderWidth: 1,
     flex: 1,
-    height: 32,
+    height: 36,
     justifyContent: 'center',
-    paddingHorizontal: 6
+    paddingHorizontal: 8
   },
   stagePillText: {
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: '700'
+  },
+  filmPillsScroll: {
+    flexGrow: 0,
+    flexShrink: 0
   },
   filmPillsRow: {
     flexDirection: 'row',
-    gap: 6,
-    paddingHorizontal: 2,
-    paddingTop: 8
+    gap: 8,
+    paddingTop: 10
   },
   filmPillBtn: {
     alignItems: 'center',
@@ -790,8 +887,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     flexDirection: 'row',
     gap: 6,
-    height: 32,
-    paddingHorizontal: 11
+    height: 36,
+    paddingHorizontal: 12
   },
   filmPillDot: {
     borderRadius: 999,
@@ -799,11 +896,17 @@ const styles = StyleSheet.create({
     width: 9
   },
   filmPillText: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700'
   },
   bottomBlock: {
     gap: 14
+  },
+  copyViewport: {
+    overflow: 'hidden'
+  },
+  copyTrack: {
+    flexDirection: 'row'
   },
   copyBlock: {
     gap: 5

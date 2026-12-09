@@ -75,7 +75,7 @@ export const COACH_MODES: OnboardingCoachMode[] = [
     hudBg: 'rgba(15,23,42,0.82)',
     hudColor: '#E2E8F0',
     hudBorder: 'rgba(255,255,255,0.22)',
-    cue: 'Everyday snapshot: stiff straight posture & centered eye-level frame.'
+    cue: 'Start with your original photo.'
   },
   {
     id: 'pose',
@@ -85,7 +85,7 @@ export const COACH_MODES: OnboardingCoachMode[] = [
     hudBg: 'rgba(15,23,42,0.82)',
     hudColor: '#93C5FD',
     hudBorder: 'rgba(147,197,253,0.40)',
-    cue: 'Direct Coach refines hand placement & turns you into golden light.'
+    cue: 'Relax your shoulders and rest a hand on the railing.'
   },
   {
     id: 'full',
@@ -95,7 +95,7 @@ export const COACH_MODES: OnboardingCoachMode[] = [
     hudBg: 'rgba(16,185,129,0.92)',
     hudColor: '#052E16',
     hudBorder: 'rgba(52,211,153,0.55)',
-    cue: 'Upgrades pose, 3/4 camera angle & framing — same you, same scene.'
+    cue: 'Turn slightly toward the light and leave room for the view.'
   }
 ];
 

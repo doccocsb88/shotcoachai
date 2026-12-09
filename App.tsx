@@ -8,9 +8,11 @@ import { RatingPromptSheet } from './src/components/v3/RatingPromptSheet';
 import { StudioToast } from './src/components/v3/StudioToast';
 import { AppNavigator } from './src/core/navigation/AppNavigator';
 import { type LaunchPaywallSource } from './src/core/navigation/navigationTypes';
+import { V3_THEMES } from './src/constants/theme';
 import { useStudioThemeStore, useV3Theme } from './src/core/store/studioThemeStore';
 import { LoadingScreen } from './src/features/onboarding/LoadingScreen';
 import { OnboardingScreen } from './src/features/onboarding/OnboardingScreen';
+import { ViewfinderOnboardingScreen } from './src/features/onboarding/ViewfinderOnboardingScreen';
 import { PaywallScreen } from './src/features/paywall/PaywallScreen';
 import {
   hydratePoseCatalogFromCache,
@@ -19,12 +21,16 @@ import {
 import { AdsManager } from './src/services/ads/AdsManager';
 import { prepareAdsTrackingForOnboarding } from './src/services/ads/mobileAds';
 import { FirebaseSession } from './src/services/firebase/firebaseSession';
+import { RemoteConfigService } from './src/services/firebase/remoteConfigService';
 import { PurchaseService } from './src/services/purchase/PurchaseService';
 import { RatingManager } from './src/services/rating/RatingManager';
 import { clearAiProcessingConsent } from './src/services/storage/aiProcessingConsentStorage';
 import {
   clearOnboardingComplete,
+  DEFAULT_ONBOARDING_VARIANT,
   getOnboardingComplete,
+  type OnboardingVariant,
+  resolveOnboardingVariant,
   setOnboardingComplete
 } from './src/services/storage/onboardingStorage';
 import { PaywallDismissMethod, TrackingManager } from './src/services/tracking/TrackingManager';
@@ -42,6 +48,9 @@ type AppGate = 'loading' | 'onboarding' | 'onboarding_paywall' | 'main';
 function AppRootShell() {
   const { tokens, isDark } = useV3Theme();
   const [gate, setGate] = useState<AppGate>('loading');
+  const [onboardingVariant, setOnboardingVariant] = useState<OnboardingVariant>(
+    DEFAULT_ONBOARDING_VARIANT
+  );
   const [showSplashOverlay, setShowSplashOverlay] = useState(true);
   const [launchPaywallSource, setLaunchPaywallSource] = useState<LaunchPaywallSource | null>(null);
   const onboardingCompletedRef = useRef(false);
@@ -114,6 +123,9 @@ function AppRootShell() {
       try {
         const [onboardingComplete] = await Promise.all([
           getOnboardingComplete(),
+          RemoteConfigService.ensureReady().catch(error => {
+            console.warn('[RemoteConfig] bootstrap failed', error);
+          }),
           useStudioThemeStore.getState().hydrateStudioPrefs(),
           hydratePoseCatalogFromCache().catch(() => {}),
           FirebaseSession.ensureReady().catch(error => {
@@ -128,6 +140,11 @@ function AppRootShell() {
         ]);
         void refreshRemotePoseCatalog(false);
         if (!cancelled) {
+          const resolvedVariant = await resolveOnboardingVariant(
+            RemoteConfigService.getOnboardingVariant()
+          );
+          if (cancelled) return;
+          setOnboardingVariant(resolvedVariant);
           const accessState = UserManager.getState();
           void TrackingManager.identity.setUserProperties({
             onboarding_status: onboardingComplete ? 'completed' : 'not_started'
@@ -204,19 +221,39 @@ function AppRootShell() {
   }, []);
 
   const handleResetFlow = useCallback(async () => {
-    await Promise.all([clearOnboardingComplete(), clearAiProcessingConsent()]);
+    await Promise.all([
+      clearOnboardingComplete(),
+      clearAiProcessingConsent(),
+      RemoteConfigService.ensureReady({ forceFetch: __DEV__ }).catch(error => {
+        console.warn('[RemoteConfig] refresh failed', error);
+      })
+    ]);
+    const nextVariant = await resolveOnboardingVariant(RemoteConfigService.getOnboardingVariant());
     onboardingCompletedRef.current = false;
+    setOnboardingVariant(nextVariant);
     AdsManager.markOnboardingSession();
     void TrackingManager.identity.setUserProperties({ onboarding_status: 'not_started' });
     setLaunchPaywallSource(null);
     setGate('onboarding');
   }, []);
 
+  const isViewfinderOnboarding =
+    gate === 'onboarding' && onboardingVariant === 'viewfinder_b03';
+  const shellBg = isViewfinderOnboarding
+    ? isDark
+      ? tokens.bg
+      : V3_THEMES.gunmetal_cyan.bg
+    : tokens.bg;
+
   return (
-    <View style={[styles.shell, { backgroundColor: tokens.bg }]}>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
+    <View style={[styles.shell, { backgroundColor: shellBg }]}>
+      <StatusBar style={isViewfinderOnboarding || isDark ? 'light' : 'dark'} />
       {gate === 'onboarding' ? (
-        <OnboardingScreen onDone={handleOnboardingDone} />
+        onboardingVariant === 'classic' ? (
+          <OnboardingScreen onDone={handleOnboardingDone} />
+        ) : (
+          <ViewfinderOnboardingScreen onDone={handleOnboardingDone} />
+        )
       ) : gate === 'onboarding_paywall' ? (
         <PaywallScreen
           paywallType="DirectStore"

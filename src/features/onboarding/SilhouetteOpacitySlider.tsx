@@ -38,11 +38,12 @@ export function SilhouetteOpacitySlider({ value, outlinesOn, onChange }: Props) 
 
   onChangeRef.current = onChange;
 
-  const syncTrackMetrics = useCallback(() => {
+  const syncTrackMetrics = useCallback((onMeasured?: () => void) => {
     trackWrapRef.current?.measureInWindow((pageX, _pageY, width) => {
       if (width <= 0) return;
       trackMetricsRef.current = { pageX, width };
-      setTrackWidth(width);
+      setTrackWidth(prev => (prev === width ? prev : width));
+      onMeasured?.();
     });
   }, []);
 
@@ -62,8 +63,10 @@ export function SilhouetteOpacitySlider({ value, outlinesOn, onChange }: Props) 
       onPanResponderTerminationRequest: () => false,
       onShouldBlockNativeResponder: () => true,
       onPanResponderGrant: event => {
-        syncTrackMetrics();
-        updateFromPageX(event.nativeEvent.pageX);
+        const grantPageX = event.nativeEvent.pageX;
+        syncTrackMetrics(() => {
+          updateFromPageX(grantPageX);
+        });
       },
       onPanResponderMove: event => {
         updateFromPageX(event.nativeEvent.pageX);

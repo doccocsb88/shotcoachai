@@ -52,11 +52,17 @@ import {
   getAppIconOption
 } from '../../services/app-icon/appIconCatalog';
 import { AppIconService } from '../../services/app-icon/AppIconService';
+import { RemoteConfigService } from '../../services/firebase/remoteConfigService';
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { PurchaseService } from '../../services/purchase/PurchaseService';
 import { RatingManager } from '../../services/rating/RatingManager';
 import { clearAiProcessingConsent } from '../../services/storage/aiProcessingConsentStorage';
-import { clearOnboardingComplete } from '../../services/storage/onboardingStorage';
+import {
+  clearOnboardingComplete,
+  getOnboardingVariantOverride,
+  type OnboardingVariant,
+  setOnboardingVariantOverride
+} from '../../services/storage/onboardingStorage';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { isDebugUsageEnvironment } from '../../services/user/usageLimits';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
@@ -132,17 +138,24 @@ export function SettingView({
   const [appIconSupported, setAppIconSupported] = useState(
     Platform.OS === 'ios' || Platform.OS === 'android'
   );
+  const [onboardingOverride, setOnboardingOverride] = useState<OnboardingVariant | null>(null);
+  const [remoteOnboardingVersion, setRemoteOnboardingVersion] = useState<1 | 2>(() =>
+    RemoteConfigService.getOnboardingVersion()
+  );
 
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
     if (visible) {
       void UserManager.refresh();
+      setRemoteOnboardingVersion(RemoteConfigService.getOnboardingVersion());
       void Promise.all([
         AppIconService.isSupported(),
-        AppIconService.getCurrentAppIcon()
-      ]).then(([supported, currentIcon]) => {
+        AppIconService.getCurrentAppIcon(),
+        getOnboardingVariantOverride()
+      ]).then(([supported, currentIcon, savedOverride]) => {
         setAppIconSupported(supported);
         setActiveIconId(currentIcon);
+        setOnboardingOverride(savedOverride);
       });
     } else {
       setAppIconPickerOpen(false);
@@ -875,6 +888,71 @@ export function SettingView({
                 </View>
               </Pressable>
 
+              <View
+                style={[
+                  styles.toggleRow,
+                  {
+                    borderBottomColor: tokens.cardBorder,
+                    borderBottomWidth: StyleSheet.hairlineWidth
+                  }
+                ]}
+              >
+                <View style={styles.toggleTextCol}>
+                  <Text style={[styles.rowTitle, { color: tokens.text }]}>
+                    Onboarding Flow
+                  </Text>
+                  <Text style={[styles.rowSubtitle, { color: tokens.muted }]}>
+                    {`Remote onboarding_version = ${remoteOnboardingVersion} (${remoteOnboardingVersion === 1 ? 'Classic' : 'B-03'})`}
+                  </Text>
+                </View>
+
+                <View style={styles.debugSegmentRow}>
+                  {(
+                    [
+                      { id: null, label: 'Remote', toast: 'Onboarding: Remote Config' },
+                      { id: 'viewfinder_b03', label: 'B-03', toast: 'Onboarding: B-03 Viewfinder' },
+                      { id: 'classic', label: 'Classic', toast: 'Onboarding: Classic' }
+                    ] as const
+                  ).map(option => {
+                    const active = onboardingOverride === option.id;
+                    return (
+                      <Pressable
+                        key={option.label}
+                        accessibilityRole="radio"
+                        accessibilityState={{ checked: active }}
+                        onPress={() => {
+                          setOnboardingOverride(option.id);
+                          void setOnboardingVariantOverride(option.id);
+                          showToast(option.toast);
+                        }}
+                        style={({ pressed }) => [
+                          styles.debugActionPill,
+                          active
+                            ? {
+                                backgroundColor: tokens.accentSoft,
+                                borderColor: tokens.accentBorder
+                              }
+                            : {
+                                backgroundColor: tokens.chipBg,
+                                borderColor: tokens.chipBorder
+                              },
+                          pressed && styles.pressed
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.debugActionText,
+                            { color: active ? tokens.accentText : tokens.muted }
+                          ]}
+                        >
+                          {option.label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+
               <Pressable
                 accessibilityRole="button"
                 onPress={() => {
@@ -1170,6 +1248,10 @@ const styles = StyleSheet.create({
     fontFamily: monoFont,
     fontSize: 11,
     fontWeight: '800'
+  },
+  debugSegmentRow: {
+    flexDirection: 'row',
+    gap: 6
   },
   pressed: {
     opacity: 0.72
