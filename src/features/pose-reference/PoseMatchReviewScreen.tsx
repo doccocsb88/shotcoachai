@@ -19,7 +19,7 @@ import { useV3Theme } from '../../core/store/studioThemeStore';
 import { Pose } from '../../models/pose';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { triggerControlHaptic } from '../camera/cameraHaptics';
-import { getAllPoses } from '../pose-collection/poseCollectionCatalog';
+import { usePoseCatalog } from '../pose-collection/poseCollectionCatalog';
 import { matchPosesForScene } from './poseReferenceMatcher';
 import { PoseReferenceSession, PoseSubjectOverride } from './poseSceneTypes';
 
@@ -51,7 +51,7 @@ export function PoseMatchReviewScreen({
   const [disabledTags, setDisabledTags] = useState<string[]>([]);
   const [selectedPoseId, setSelectedPoseId] = useState<string | null>(null);
 
-  const allPoses = useMemo(() => getAllPoses(), []);
+  const { poses: allPoses } = usePoseCatalog();
 
   const evaluation = useMemo(
     () =>

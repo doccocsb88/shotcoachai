@@ -3,6 +3,2367 @@ import { PoseCollection } from '../poseCollectionTypes';
 
 export const POSE_COLLECTIONS: PoseCollection[] = [
   {
+    "id": "coffee_minimal",
+    "title": "Minimalist Café",
+    "kind": "cafe",
+    "subtitle": "6 poses · Café",
+    "poseCount": 6,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_minimal/cleaned_photos/beauty__coffee_minimal_01.webp",
+    "sortOrder": -160,
+    "poses": [
+      {
+        "id": "coffee_minimal__coffee_minimal_01",
+        "collectionId": "coffee_minimal",
+        "poseId": "coffee_minimal_01",
+        "title": "Sitting · Resting Chin",
+        "subtitle": "Sit angled beside the sunlit café window with one elbow resting lightly near your latte cup and chin propped gently on your fingers.",
+        "primaryLocation": "cafe",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "minimal",
+          "candid"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit angled beside the sunlit café window with one elbow resting lightly near your latte cup and chin propped gently on your fingers.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_minimal/cleaned_photos/beauty__coffee_minimal_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_minimal/outlines/outline__coffee_minimal_01.webp",
+        "searchTerms": [
+          "coffee",
+          "cafe",
+          "coffee_shop",
+          "indoor",
+          "table",
+          "latte",
+          "cup",
+          "drink",
+          "window",
+          "chair",
+          "minimal",
+          "sitting"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "cafe",
+        "mood": [
+          "minimal",
+          "candid"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1600,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "cafe",
+            "landmark": "Minimalist Specialty Coffee Bar",
+            "environment": "indoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "resting_chin",
+              "table_lean"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "minimal",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "coffee",
+            "cafe",
+            "coffee_shop",
+            "indoor",
+            "table",
+            "latte",
+            "cup",
+            "drink",
+            "window",
+            "chair",
+            "minimal",
+            "sitting"
+          ],
+          "semanticText": "Sit angled beside the sunlit café window with one elbow resting lightly near your latte cup and chin propped gently on your fingers."
+        }
+      },
+      {
+        "id": "coffee_minimal__coffee_minimal_02",
+        "collectionId": "coffee_minimal",
+        "poseId": "coffee_minimal_02",
+        "title": "Sitting · Over Shoulder",
+        "subtitle": "Sit sideways on a window counter barstool holding your iced latte and glance back over your shoulder toward the camera.",
+        "primaryLocation": "cafe",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "editorial"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit sideways on a window counter barstool holding your iced latte and glance back over your shoulder toward the camera.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_minimal/cleaned_photos/beauty__coffee_minimal_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_minimal/outlines/outline__coffee_minimal_02.webp",
+        "searchTerms": [
+          "coffee",
+          "cafe",
+          "coffee_shop",
+          "indoor",
+          "iced_latte",
+          "drink",
+          "window",
+          "barstool",
+          "minimal",
+          "sitting",
+          "over_shoulder"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "cafe",
+        "mood": [
+          "casual",
+          "editorial"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1599,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "cafe",
+            "landmark": "Window Bar Counter",
+            "environment": "indoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "over_shoulder",
+              "holding_drink"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "over_shoulder",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "editorial"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "coffee",
+            "cafe",
+            "coffee_shop",
+            "indoor",
+            "iced_latte",
+            "drink",
+            "window",
+            "barstool",
+            "minimal",
+            "sitting",
+            "over_shoulder"
+          ],
+          "semanticText": "Sit sideways on a window counter barstool holding your iced latte and glance back over your shoulder toward the camera."
+        }
+      },
+      {
+        "id": "coffee_minimal__coffee_minimal_03",
+        "collectionId": "coffee_minimal",
+        "poseId": "coffee_minimal_03",
+        "title": "Sitting · Candid Look Down",
+        "subtitle": "Lean slightly forward at a sunlit corner table, gently stirring your coffee cup while looking down with a relaxed candid smile.",
+        "primaryLocation": "cafe",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "romantic"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean slightly forward at a sunlit corner table, gently stirring your coffee cup while looking down with a relaxed candid smile.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_minimal/cleaned_photos/beauty__coffee_minimal_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_minimal/outlines/outline__coffee_minimal_03.webp",
+        "searchTerms": [
+          "coffee",
+          "cafe",
+          "coffee_shop",
+          "indoor",
+          "table",
+          "latte",
+          "cup",
+          "drink",
+          "window",
+          "minimal",
+          "sitting",
+          "candid"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "cafe",
+        "mood": [
+          "candid",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1598,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "cafe",
+            "landmark": "Corner Oak Coffee Table",
+            "environment": "indoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "candid_look_down",
+              "stirring_coffee"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "down",
+            "gazeDirection": "down"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "coffee",
+            "cafe",
+            "coffee_shop",
+            "indoor",
+            "table",
+            "latte",
+            "cup",
+            "drink",
+            "window",
+            "minimal",
+            "sitting",
+            "candid"
+          ],
+          "semanticText": "Lean slightly forward at a sunlit corner table, gently stirring your coffee cup while looking down with a relaxed candid smile."
+        }
+      },
+      {
+        "id": "coffee_minimal__coffee_minimal_04",
+        "collectionId": "coffee_minimal",
+        "poseId": "coffee_minimal_04",
+        "title": "Leaning · Coffee Cup",
+        "subtitle": "Lean one shoulder casually against the plaster café wall holding a takeaway cup in one hand and resting your other hand in your pocket.",
+        "primaryLocation": "cafe",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "minimal",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean one shoulder casually against the plaster café wall holding a takeaway cup in one hand and resting your other hand in your pocket.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_minimal/cleaned_photos/beauty__coffee_minimal_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_minimal/outlines/outline__coffee_minimal_04.webp",
+        "searchTerms": [
+          "coffee",
+          "cafe",
+          "coffee_shop",
+          "indoor",
+          "takeaway",
+          "cup",
+          "drink",
+          "minimal",
+          "leaning",
+          "ootd"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "cafe",
+        "mood": [
+          "minimal",
+          "editorial"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1597,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "cafe",
+            "landmark": "Plaster Wall & Espresso Bar",
+            "environment": "indoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "coffee_cup",
+              "hand_in_pocket"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "minimal",
+            "editorial"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "coffee",
+            "cafe",
+            "coffee_shop",
+            "indoor",
+            "takeaway",
+            "cup",
+            "drink",
+            "minimal",
+            "leaning",
+            "ootd"
+          ],
+          "semanticText": "Lean one shoulder casually against the plaster café wall holding a takeaway cup in one hand and resting your other hand in your pocket."
+        }
+      },
+      {
+        "id": "coffee_minimal__coffee_minimal_05",
+        "collectionId": "coffee_minimal",
+        "poseId": "coffee_minimal_05",
+        "title": "Sitting · Crossed Legs",
+        "subtitle": "Sit relaxed on the wooden café bench with legs crossed at the ankle and one arm extended along the seat beside your coffee.",
+        "primaryLocation": "cafe",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "minimal"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit relaxed on the wooden café bench with legs crossed at the ankle and one arm extended along the seat beside your coffee.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_minimal/cleaned_photos/beauty__coffee_minimal_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_minimal/outlines/outline__coffee_minimal_05.webp",
+        "searchTerms": [
+          "coffee",
+          "cafe",
+          "coffee_shop",
+          "indoor",
+          "bench",
+          "table",
+          "cup",
+          "drink",
+          "window",
+          "minimal",
+          "sitting"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "cafe",
+        "mood": [
+          "casual",
+          "minimal"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1596,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "cafe",
+            "landmark": "Sunlit Oak Café Bench",
+            "environment": "indoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "crossed_legs",
+              "bench_relax"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "minimal"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "coffee",
+            "cafe",
+            "coffee_shop",
+            "indoor",
+            "bench",
+            "table",
+            "cup",
+            "drink",
+            "window",
+            "minimal",
+            "sitting"
+          ],
+          "semanticText": "Sit relaxed on the wooden café bench with legs crossed at the ankle and one arm extended along the seat beside your coffee."
+        }
+      },
+      {
+        "id": "coffee_minimal__coffee_minimal_06",
+        "collectionId": "coffee_minimal",
+        "poseId": "coffee_minimal_06",
+        "title": "Sitting · Coffee Toast",
+        "subtitle": "Sit across the sunlit café table leaning slightly forward as you raise your coffee cups in a warm toast with relaxed smiles.",
+        "primaryLocation": "cafe",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic",
+          "casual"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit across the sunlit café table leaning slightly forward as you raise your coffee cups in a warm toast with relaxed smiles.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_minimal/cleaned_photos/beauty__coffee_minimal_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/coffee_minimal/outlines/outline__coffee_minimal_06.webp",
+        "searchTerms": [
+          "coffee",
+          "cafe",
+          "coffee_shop",
+          "indoor",
+          "couple",
+          "table",
+          "cup",
+          "drink",
+          "window",
+          "chair",
+          "minimal",
+          "sitting"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "cafe",
+        "mood": [
+          "romantic",
+          "warm",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1595,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "cafe",
+            "landmark": "Window Café Table",
+            "environment": "indoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "coffee_toast",
+              "leaning_in"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "warm",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "coffee",
+            "cafe",
+            "coffee_shop",
+            "indoor",
+            "couple",
+            "table",
+            "cup",
+            "drink",
+            "window",
+            "chair",
+            "minimal",
+            "sitting"
+          ],
+          "semanticText": "Sit across the sunlit café table leaning slightly forward as you raise your coffee cups in a warm toast with relaxed smiles."
+        }
+      }
+    ]
+  },
+  {
+    "id": "dinner_date",
+    "title": "Dinner & Wine Date",
+    "kind": "night",
+    "subtitle": "6 poses · Date Night",
+    "poseCount": 6,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/dinner_date/cleaned_photos/beauty__dinner_date_01.webp",
+    "sortOrder": -150,
+    "poses": [
+      {
+        "id": "dinner_date__dinner_date_01",
+        "collectionId": "dinner_date",
+        "poseId": "dinner_date_01",
+        "title": "Sitting · Resting Chin",
+        "subtitle": "Sit at the candlelit bistro table resting your cheek lightly on your palm beside your wine glass with a warm poised gaze at the camera.",
+        "primaryLocation": "cafe",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "elegant"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit at the candlelit bistro table resting your cheek lightly on your palm beside your wine glass with a warm poised gaze at the camera.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/dinner_date/cleaned_photos/beauty__dinner_date_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/dinner_date/outlines/outline__dinner_date_01.webp",
+        "searchTerms": [
+          "dinner",
+          "date_night",
+          "restaurant",
+          "night",
+          "evening",
+          "wine",
+          "candlelight",
+          "table",
+          "drink",
+          "indoor",
+          "sitting",
+          "bokeh"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "restaurant",
+        "mood": [
+          "romantic",
+          "elegant"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1500,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "restaurant",
+            "landmark": "Candlelit European Bistro",
+            "environment": "indoor",
+            "timeOfDay": "night"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "resting_chin",
+              "wine_glass"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "elegant"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "dinner",
+            "date_night",
+            "restaurant",
+            "night",
+            "evening",
+            "wine",
+            "candlelight",
+            "table",
+            "drink",
+            "indoor",
+            "sitting",
+            "bokeh"
+          ],
+          "semanticText": "Sit at the candlelit bistro table resting your cheek lightly on your palm beside your wine glass with a warm poised gaze at the camera."
+        }
+      },
+      {
+        "id": "dinner_date__dinner_date_02",
+        "collectionId": "dinner_date",
+        "poseId": "dinner_date_02",
+        "title": "Sitting · Over Shoulder",
+        "subtitle": "Sit sideways on a barstool holding your cocktail glass lightly by the stem and turn your head over your shoulder toward the lens.",
+        "primaryLocation": "cafe",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "editorial",
+          "elegant"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit sideways on a barstool holding your cocktail glass lightly by the stem and turn your head over your shoulder toward the lens.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/dinner_date/cleaned_photos/beauty__dinner_date_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/dinner_date/outlines/outline__dinner_date_02.webp",
+        "searchTerms": [
+          "dinner",
+          "date_night",
+          "bar",
+          "cocktail",
+          "night",
+          "evening",
+          "drink",
+          "indoor",
+          "sitting",
+          "over_shoulder"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "bar",
+        "mood": [
+          "editorial",
+          "elegant"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1499,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "bar",
+            "landmark": "Velvet Cocktail Barstool",
+            "environment": "indoor",
+            "timeOfDay": "night"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "over_shoulder",
+              "cocktail_glass"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "over_shoulder",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "elegant"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "dinner",
+            "date_night",
+            "bar",
+            "cocktail",
+            "night",
+            "evening",
+            "drink",
+            "indoor",
+            "sitting",
+            "over_shoulder"
+          ],
+          "semanticText": "Sit sideways on a barstool holding your cocktail glass lightly by the stem and turn your head over your shoulder toward the lens."
+        }
+      },
+      {
+        "id": "dinner_date__dinner_date_03",
+        "collectionId": "dinner_date",
+        "poseId": "dinner_date_03",
+        "title": "Leaning · Railing Lean",
+        "subtitle": "Lean lightly back against the rooftop terrace railing holding your glass of wine and share a candid warm laugh looking slightly off-camera.",
+        "primaryLocation": "cafe",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "romantic"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean lightly back against the rooftop terrace railing holding your glass of wine and share a candid warm laugh looking slightly off-camera.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/dinner_date/cleaned_photos/beauty__dinner_date_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/dinner_date/outlines/outline__dinner_date_03.webp",
+        "searchTerms": [
+          "dinner",
+          "date_night",
+          "restaurant",
+          "rooftop",
+          "night",
+          "evening",
+          "wine",
+          "drink",
+          "outdoor",
+          "leaning",
+          "bokeh"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "restaurant",
+        "mood": [
+          "candid",
+          "romantic"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1498,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "restaurant",
+            "landmark": "Rooftop Terrace Skyline",
+            "environment": "outdoor",
+            "timeOfDay": "night"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "railing_lean",
+              "candid_laugh"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "romantic"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "dinner",
+            "date_night",
+            "restaurant",
+            "rooftop",
+            "night",
+            "evening",
+            "wine",
+            "drink",
+            "outdoor",
+            "leaning",
+            "bokeh"
+          ],
+          "semanticText": "Lean lightly back against the rooftop terrace railing holding your glass of wine and share a candid warm laugh looking slightly off-camera."
+        }
+      },
+      {
+        "id": "dinner_date__dinner_date_04",
+        "collectionId": "dinner_date",
+        "poseId": "dinner_date_04",
+        "title": "Sitting · Table Lean",
+        "subtitle": "Sit relaxed in a bistro booth leaning one forearm lightly on the dark table beside a wine glass with an easygoing gaze toward the camera.",
+        "primaryLocation": "cafe",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "editorial",
+          "casual"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit relaxed in a bistro booth leaning one forearm lightly on the dark table beside a wine glass with an easygoing gaze toward the camera.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/dinner_date/cleaned_photos/beauty__dinner_date_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/dinner_date/outlines/outline__dinner_date_04.webp",
+        "searchTerms": [
+          "dinner",
+          "date_night",
+          "restaurant",
+          "night",
+          "evening",
+          "wine",
+          "table",
+          "drink",
+          "indoor",
+          "sitting",
+          "men",
+          "male"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "restaurant",
+        "mood": [
+          "editorial",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1497,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "restaurant",
+            "landmark": "Moody Bistro Booth",
+            "environment": "indoor",
+            "timeOfDay": "night"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "table_lean",
+              "relaxed_gaze"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "dinner",
+            "date_night",
+            "restaurant",
+            "night",
+            "evening",
+            "wine",
+            "table",
+            "drink",
+            "indoor",
+            "sitting",
+            "men",
+            "male"
+          ],
+          "semanticText": "Sit relaxed in a bistro booth leaning one forearm lightly on the dark table beside a wine glass with an easygoing gaze toward the camera."
+        }
+      },
+      {
+        "id": "dinner_date__dinner_date_05",
+        "collectionId": "dinner_date",
+        "poseId": "dinner_date_05",
+        "title": "Sitting · Wine Toast",
+        "subtitle": "Sit close side-by-side at a candlelit table leaning gently together to clink wine glasses with warm natural smiles.",
+        "primaryLocation": "cafe",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit close side-by-side at a candlelit table leaning gently together to clink wine glasses with warm natural smiles.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/dinner_date/cleaned_photos/beauty__dinner_date_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/dinner_date/outlines/outline__dinner_date_05.webp",
+        "searchTerms": [
+          "dinner",
+          "date_night",
+          "restaurant",
+          "night",
+          "evening",
+          "wine",
+          "candlelight",
+          "table",
+          "drink",
+          "indoor",
+          "couple",
+          "sitting",
+          "bokeh"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "restaurant",
+        "mood": [
+          "romantic",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1496,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "restaurant",
+            "landmark": "Candlelit Dinner Table",
+            "environment": "indoor",
+            "timeOfDay": "night"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "wine_toast",
+              "leaning_close"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "dinner",
+            "date_night",
+            "restaurant",
+            "night",
+            "evening",
+            "wine",
+            "candlelight",
+            "table",
+            "drink",
+            "indoor",
+            "couple",
+            "sitting",
+            "bokeh"
+          ],
+          "semanticText": "Sit close side-by-side at a candlelit table leaning gently together to clink wine glasses with warm natural smiles."
+        }
+      },
+      {
+        "id": "dinner_date__dinner_date_06",
+        "collectionId": "dinner_date",
+        "poseId": "dinner_date_06",
+        "title": "Standing · Embrace",
+        "subtitle": "Stand close in a relaxed side embrace on the evening bistro patio beneath warm string lights, looking warmly into each other's eyes.",
+        "primaryLocation": "cafe",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Stand close in a relaxed side embrace on the evening bistro patio beneath warm string lights, looking warmly into each other's eyes.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/dinner_date/cleaned_photos/beauty__dinner_date_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/dinner_date/outlines/outline__dinner_date_06.webp",
+        "searchTerms": [
+          "dinner",
+          "date_night",
+          "restaurant",
+          "patio",
+          "night",
+          "evening",
+          "outdoor",
+          "couple",
+          "standing",
+          "embrace",
+          "bokeh"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "restaurant",
+        "mood": [
+          "romantic",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1495,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "restaurant",
+            "landmark": "Bistro String-Light Patio",
+            "environment": "outdoor",
+            "timeOfDay": "night"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "embrace",
+              "string_lights"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "romantic",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "dinner",
+            "date_night",
+            "restaurant",
+            "patio",
+            "night",
+            "evening",
+            "outdoor",
+            "couple",
+            "standing",
+            "embrace",
+            "bokeh"
+          ],
+          "semanticText": "Stand close in a relaxed side embrace on the evening bistro patio beneath warm string lights, looking warmly into each other's eyes."
+        }
+      }
+    ]
+  },
+  {
+    "id": "men_street",
+    "title": "Men · Urban Street",
+    "kind": "men",
+    "subtitle": "6 poses · Men Street",
+    "poseCount": 6,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_street/cleaned_photos/beauty__men_street_01.webp",
+    "sortOrder": -140,
+    "poses": [
+      {
+        "id": "men_street__men_street_01",
+        "collectionId": "men_street",
+        "poseId": "men_street_01",
+        "title": "Standing · Hand In Pocket",
+        "subtitle": "Stand casually on the concrete sidewalk with one hand tucked into your pocket and weight shifted onto your back leg, looking slightly off-camera with a relaxed expression.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "editorial",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Stand casually on the concrete sidewalk with one hand tucked into your pocket and weight shifted onto your back leg, looking slightly off-camera with a relaxed expression.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_street/cleaned_photos/beauty__men_street_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_street/outlines/outline__men_street_01.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "boyfriend",
+          "street",
+          "urban",
+          "ootd",
+          "outdoor",
+          "city",
+          "standing",
+          "hand_in_pocket",
+          "casual"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "editorial",
+          "casual"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1400,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Minimalist Concrete Sidewalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hand_in_pocket",
+              "side_gaze"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "editorial",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "boyfriend",
+            "street",
+            "urban",
+            "ootd",
+            "outdoor",
+            "city",
+            "standing",
+            "hand_in_pocket",
+            "casual"
+          ],
+          "semanticText": "Stand casually on the concrete sidewalk with one hand tucked into your pocket and weight shifted onto your back leg, looking slightly off-camera with a relaxed expression."
+        }
+      },
+      {
+        "id": "men_street__men_street_02",
+        "collectionId": "men_street",
+        "poseId": "men_street_02",
+        "title": "Walking · Adjusting Watch",
+        "subtitle": "Walk forward at a natural pace across the crosswalk while adjusting your wristwatch cuff and glancing toward the camera.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "candid",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "low_angle",
+        "howToPose": "Walk forward at a natural pace across the crosswalk while adjusting your wristwatch cuff and glancing toward the camera.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_street/cleaned_photos/beauty__men_street_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_street/outlines/outline__men_street_02.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "boyfriend",
+          "street",
+          "urban",
+          "ootd",
+          "outdoor",
+          "city",
+          "crosswalk",
+          "walking",
+          "watch"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "editorial"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1399,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Downtown City Crosswalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "adjusting_watch",
+              "mid_stride"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "candid",
+            "editorial"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "boyfriend",
+            "street",
+            "urban",
+            "ootd",
+            "outdoor",
+            "city",
+            "crosswalk",
+            "walking",
+            "watch"
+          ],
+          "semanticText": "Walk forward at a natural pace across the crosswalk while adjusting your wristwatch cuff and glancing toward the camera."
+        }
+      },
+      {
+        "id": "men_street__men_street_03",
+        "collectionId": "men_street",
+        "poseId": "men_street_03",
+        "title": "Leaning · Wall Lean",
+        "subtitle": "Lean one shoulder and back foot casually against a textured brick wall with your arms loosely crossed, keeping a calm gaze toward the lens.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "casual",
+          "minimal"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean one shoulder and back foot casually against a textured brick wall with your arms loosely crossed, keeping a calm gaze toward the lens.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_street/cleaned_photos/beauty__men_street_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_street/outlines/outline__men_street_03.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "boyfriend",
+          "street",
+          "urban",
+          "outdoor",
+          "leaning",
+          "brick_wall",
+          "crossed_arms",
+          "golden_hour"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "minimal"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1398,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Brick Alley Wall",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "wall_lean",
+              "crossed_arms"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "minimal"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "boyfriend",
+            "street",
+            "urban",
+            "outdoor",
+            "leaning",
+            "brick_wall",
+            "crossed_arms",
+            "golden_hour"
+          ],
+          "semanticText": "Lean one shoulder and back foot casually against a textured brick wall with your arms loosely crossed, keeping a calm gaze toward the lens."
+        }
+      },
+      {
+        "id": "men_street__men_street_04",
+        "collectionId": "men_street",
+        "poseId": "men_street_04",
+        "title": "Sitting · Sitting On Stairs",
+        "subtitle": "Sit relaxed on wide stone stairs with your feet staggered on separate steps and forearms resting lightly on your knees while looking straight at the camera.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "casual",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit relaxed on wide stone stairs with your feet staggered on separate steps and forearms resting lightly on your knees while looking straight at the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_street/cleaned_photos/beauty__men_street_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_street/outlines/outline__men_street_04.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "boyfriend",
+          "street",
+          "urban",
+          "outdoor",
+          "stairs",
+          "staircase",
+          "steps",
+          "sitting",
+          "ootd"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "staircase",
+        "mood": [
+          "casual",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1397,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "staircase",
+            "landmark": "Stone Plaza Steps",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "sitting_on_stairs",
+              "elbows_on_knees"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "boyfriend",
+            "street",
+            "urban",
+            "outdoor",
+            "stairs",
+            "staircase",
+            "steps",
+            "sitting",
+            "ootd"
+          ],
+          "semanticText": "Sit relaxed on wide stone stairs with your feet staggered on separate steps and forearms resting lightly on your knees while looking straight at the camera."
+        }
+      },
+      {
+        "id": "men_street__men_street_05",
+        "collectionId": "men_street",
+        "poseId": "men_street_05",
+        "title": "Leaning · Railing Lean",
+        "subtitle": "Lean one forearm casually along a street railing while holding an iced coffee in the other hand, turning three-quarters toward the camera.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "casual",
+          "romantic"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean one forearm casually along a street railing while holding an iced coffee in the other hand, turning three-quarters toward the camera.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_street/cleaned_photos/beauty__men_street_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_street/outlines/outline__men_street_05.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "boyfriend",
+          "street",
+          "urban",
+          "outdoor",
+          "leaning",
+          "railing",
+          "coffee",
+          "iced_coffee",
+          "golden_hour"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1396,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Sidewalk Café Railing",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "railing_lean",
+              "coffee_cup"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "boyfriend",
+            "street",
+            "urban",
+            "outdoor",
+            "leaning",
+            "railing",
+            "coffee",
+            "iced_coffee",
+            "golden_hour"
+          ],
+          "semanticText": "Lean one forearm casually along a street railing while holding an iced coffee in the other hand, turning three-quarters toward the camera."
+        }
+      },
+      {
+        "id": "men_street__men_street_06",
+        "collectionId": "men_street",
+        "poseId": "men_street_06",
+        "title": "Walking · Over Shoulder",
+        "subtitle": "Walk slightly away along a tree-lined avenue with your jacket slung casually over one shoulder, glancing back over your shoulder toward the lens.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "editorial",
+          "candid"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Walk slightly away along a tree-lined avenue with your jacket slung casually over one shoulder, glancing back over your shoulder toward the lens.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_street/cleaned_photos/beauty__men_street_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_street/outlines/outline__men_street_06.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "boyfriend",
+          "street",
+          "urban",
+          "outdoor",
+          "city",
+          "walking",
+          "over_shoulder",
+          "golden_hour",
+          "ootd"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "street",
+        "mood": [
+          "editorial",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1395,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Tree-Lined Avenue",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "over_shoulder",
+              "jacket_over_shoulder"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "over_shoulder",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "candid"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "men",
+            "male",
+            "boyfriend",
+            "street",
+            "urban",
+            "outdoor",
+            "city",
+            "walking",
+            "over_shoulder",
+            "golden_hour",
+            "ootd"
+          ],
+          "semanticText": "Walk slightly away along a tree-lined avenue with your jacket slung casually over one shoulder, glancing back over your shoulder toward the lens."
+        }
+      }
+    ]
+  },
+  {
+    "id": "seasonal_christmas",
+    "title": "Christmas & Winter Lights",
+    "kind": "seasonal",
+    "subtitle": "6 poses · Christmas",
+    "poseCount": 6,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_christmas/cleaned_photos/beauty__seasonal_christmas_01.webp",
+    "sortOrder": -130,
+    "poses": [
+      {
+        "id": "seasonal_christmas__seasonal_christmas_01",
+        "collectionId": "seasonal_christmas",
+        "poseId": "seasonal_christmas_01",
+        "title": "Standing · Holding Mug",
+        "subtitle": "Stand centered beneath the glowing holiday street lights holding a warm ceramic mug with both hands, framing your smile against the golden bokeh behind you.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "playful"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand centered beneath the glowing holiday street lights holding a warm ceramic mug with both hands, framing your smile against the golden bokeh behind you.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_christmas/cleaned_photos/beauty__seasonal_christmas_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_christmas/outlines/outline__seasonal_christmas_01.webp",
+        "searchTerms": [
+          "christmas",
+          "holiday",
+          "winter",
+          "lights",
+          "fairy_lights",
+          "night",
+          "cozy",
+          "coat",
+          "scarf",
+          "mug",
+          "outdoor",
+          "street"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "warm",
+          "cheerful"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1300,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Holiday Fairy-Light Street",
+            "environment": "outdoor",
+            "timeOfDay": "night"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "holding_mug",
+              "winter_scarf"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "warm",
+            "cheerful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "christmas",
+            "holiday",
+            "winter",
+            "lights",
+            "fairy_lights",
+            "night",
+            "cozy",
+            "coat",
+            "scarf",
+            "mug",
+            "outdoor",
+            "street"
+          ],
+          "semanticText": "Stand centered beneath the glowing holiday street lights holding a warm ceramic mug with both hands, framing your smile against the golden bokeh behind you."
+        }
+      },
+      {
+        "id": "seasonal_christmas__seasonal_christmas_02",
+        "collectionId": "seasonal_christmas",
+        "poseId": "seasonal_christmas_02",
+        "title": "Sitting · Holding Gift",
+        "subtitle": "Sit angled three-quarters on the rug beside the glowing Christmas tree, cradling a wrapped gift in your lap with a soft smile toward the camera.",
+        "primaryLocation": "stores",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit angled three-quarters on the rug beside the glowing Christmas tree, cradling a wrapped gift in your lap with a soft smile toward the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_christmas/cleaned_photos/beauty__seasonal_christmas_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_christmas/outlines/outline__seasonal_christmas_02.webp",
+        "searchTerms": [
+          "christmas",
+          "holiday",
+          "winter",
+          "christmas_tree",
+          "lights",
+          "night",
+          "indoor",
+          "cozy",
+          "sitting",
+          "gift"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "indoor",
+        "mood": [
+          "warm",
+          "candid"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1299,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "indoor",
+            "landmark": "Cozy Christmas Tree Living Room",
+            "environment": "indoor",
+            "timeOfDay": "night"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "holding_gift",
+              "christmas_tree"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "warm",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "christmas",
+            "holiday",
+            "winter",
+            "christmas_tree",
+            "lights",
+            "night",
+            "indoor",
+            "cozy",
+            "sitting",
+            "gift"
+          ],
+          "semanticText": "Sit angled three-quarters on the rug beside the glowing Christmas tree, cradling a wrapped gift in your lap with a soft smile toward the camera."
+        }
+      },
+      {
+        "id": "seasonal_christmas__seasonal_christmas_03",
+        "collectionId": "seasonal_christmas",
+        "poseId": "seasonal_christmas_03",
+        "title": "Standing · Over Shoulder",
+        "subtitle": "Stand slightly turned toward the illuminated Christmas tree in the plaza and glance back over your shoulder while lightly touching your knit scarf.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Stand slightly turned toward the illuminated Christmas tree in the plaza and glance back over your shoulder while lightly touching your knit scarf.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_christmas/cleaned_photos/beauty__seasonal_christmas_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_christmas/outlines/outline__seasonal_christmas_03.webp",
+        "searchTerms": [
+          "christmas",
+          "holiday",
+          "winter",
+          "christmas_tree",
+          "lights",
+          "night",
+          "outdoor",
+          "street",
+          "coat",
+          "scarf",
+          "over_shoulder"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "romantic",
+          "editorial"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1298,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Christmas Market Plaza Tree",
+            "environment": "outdoor",
+            "timeOfDay": "night"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "over_shoulder",
+              "holiday_lights"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "over_shoulder",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "romantic",
+            "editorial"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "christmas",
+            "holiday",
+            "winter",
+            "christmas_tree",
+            "lights",
+            "night",
+            "outdoor",
+            "street",
+            "coat",
+            "scarf",
+            "over_shoulder"
+          ],
+          "semanticText": "Stand slightly turned toward the illuminated Christmas tree in the plaza and glance back over your shoulder while lightly touching your knit scarf."
+        }
+      },
+      {
+        "id": "seasonal_christmas__seasonal_christmas_04",
+        "collectionId": "seasonal_christmas",
+        "poseId": "seasonal_christmas_04",
+        "title": "Leaning · Hands In Pockets",
+        "subtitle": "Lean lightly near a warmly lit holiday storefront window with both hands tucked into your overcoat pockets and a relaxed smile toward the lens.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "casual",
+          "romantic"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean lightly near a warmly lit holiday storefront window with both hands tucked into your overcoat pockets and a relaxed smile toward the lens.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_christmas/cleaned_photos/beauty__seasonal_christmas_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_christmas/outlines/outline__seasonal_christmas_04.webp",
+        "searchTerms": [
+          "christmas",
+          "holiday",
+          "winter",
+          "lights",
+          "fairy_lights",
+          "night",
+          "outdoor",
+          "street",
+          "coat",
+          "men",
+          "male"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1297,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Holiday Garland Storefront",
+            "environment": "outdoor",
+            "timeOfDay": "night"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "hands_in_pockets",
+              "holiday_street"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "christmas",
+            "holiday",
+            "winter",
+            "lights",
+            "fairy_lights",
+            "night",
+            "outdoor",
+            "street",
+            "coat",
+            "men",
+            "male"
+          ],
+          "semanticText": "Lean lightly near a warmly lit holiday storefront window with both hands tucked into your overcoat pockets and a relaxed smile toward the lens."
+        }
+      },
+      {
+        "id": "seasonal_christmas__seasonal_christmas_05",
+        "collectionId": "seasonal_christmas",
+        "poseId": "seasonal_christmas_05",
+        "title": "Standing · Embrace",
+        "subtitle": "Stand close together in a gentle side embrace in front of the glowing town square Christmas tree, touching foreheads with warm smiles.",
+        "primaryLocation": "street",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand close together in a gentle side embrace in front of the glowing town square Christmas tree, touching foreheads with warm smiles.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_christmas/cleaned_photos/beauty__seasonal_christmas_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_christmas/outlines/outline__seasonal_christmas_05.webp",
+        "searchTerms": [
+          "christmas",
+          "holiday",
+          "winter",
+          "christmas_tree",
+          "lights",
+          "night",
+          "outdoor",
+          "couple",
+          "coat",
+          "scarf",
+          "embrace"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "romantic",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1296,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Town Square Christmas Tree",
+            "environment": "outdoor",
+            "timeOfDay": "night"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "embrace",
+              "forehead_touch"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "christmas",
+            "holiday",
+            "winter",
+            "christmas_tree",
+            "lights",
+            "night",
+            "outdoor",
+            "couple",
+            "coat",
+            "scarf",
+            "embrace"
+          ],
+          "semanticText": "Stand close together in a gentle side embrace in front of the glowing town square Christmas tree, touching foreheads with warm smiles."
+        }
+      },
+      {
+        "id": "seasonal_christmas__seasonal_christmas_06",
+        "collectionId": "seasonal_christmas",
+        "poseId": "seasonal_christmas_06",
+        "title": "Sitting · Cozy Mugs",
+        "subtitle": "Sit close together on the sofa in front of the Christmas tree holding warm mugs and sharing candid eye contact and laughter.",
+        "primaryLocation": "stores",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic",
+          "candid"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit close together on the sofa in front of the Christmas tree holding warm mugs and sharing candid eye contact and laughter.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_christmas/cleaned_photos/beauty__seasonal_christmas_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_christmas/outlines/outline__seasonal_christmas_06.webp",
+        "searchTerms": [
+          "christmas",
+          "holiday",
+          "winter",
+          "christmas_tree",
+          "lights",
+          "night",
+          "indoor",
+          "cozy",
+          "couple",
+          "sitting"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "indoor",
+        "mood": [
+          "romantic",
+          "warm",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1295,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "indoor",
+            "landmark": "Cozy Fireside Christmas Lounge",
+            "environment": "indoor",
+            "timeOfDay": "night"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "cozy_mugs",
+              "partner_gaze"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "warm",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "christmas",
+            "holiday",
+            "winter",
+            "christmas_tree",
+            "lights",
+            "night",
+            "indoor",
+            "cozy",
+            "couple",
+            "sitting"
+          ],
+          "semanticText": "Sit close together on the sofa in front of the Christmas tree holding warm mugs and sharing candid eye contact and laughter."
+        }
+      }
+    ]
+  },
+  {
     "id": "travel_paris",
     "title": "Paris · Eiffel",
     "kind": "travel",

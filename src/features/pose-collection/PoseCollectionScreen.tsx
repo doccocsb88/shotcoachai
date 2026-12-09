@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Pressable,
+  RefreshControl,
   StyleSheet,
   Text,
   TextInput,
@@ -21,16 +22,20 @@ import { CollectionCard } from './components/CollectionCard';
 import {
   CollectionKindFilter,
   countActiveCollectionFilters,
+  KindFilterOption,
   PoseCatalogFiltersSheet
 } from './components/PoseCatalogFiltersSheet';
 import { PoseSearchResultCard } from './components/PoseSearchResultCard';
 import {
-  getAllCollections,
   getCollectionSceneLabel,
   getCollectionTitle,
   searchGlobalPoses
 } from './poseLibrary';
-import { type HydratedPoseCollection } from './poseCollectionCatalog';
+import {
+  formatPoseKindLabel,
+  type HydratedPoseCollection,
+  usePoseCatalog
+} from './poseCollectionCatalog';
 
 interface Props {
   onBack?: () => void;
@@ -40,12 +45,7 @@ interface Props {
   onOpenPoseReferenceCamera?: () => void;
 }
 
-function kindLabel(kind: string): string {
-  if (kind === 'travel') return 'Travel';
-  if (kind === 'couple') return 'Couple';
-  if (kind === 'girl') return 'Solo';
-  return 'Mixed';
-}
+const PREFERRED_KIND_ORDER = ['travel', 'cafe', 'night', 'men', 'seasonal', 'girl', 'couple'];
 
 export function PoseCollectionScreen({
   onBack,
@@ -65,9 +65,48 @@ export function PoseCollectionScreen({
   const [selectedKind, setSelectedKind] = useState<CollectionKindFilter>('all');
   const [selectedScene, setSelectedScene] = useState<string>('all');
   const [filtersVisible, setFiltersVisible] = useState(false);
-  const collections = getAllCollections();
+  const { collections, kindLabels, isRefreshing, refresh } = usePoseCatalog();
   const isGlobalSearch = searchText.trim().length > 0;
   const activeFilterCount = countActiveCollectionFilters(selectedKind, selectedScene);
+
+  useEffect(() => {
+    void refresh(false);
+  }, [refresh]);
+
+  const kindFilters = useMemo<KindFilterOption[]>(() => {
+    const presentKinds = new Set<string>();
+    for (const collection of collections) {
+      if (collection.kind) {
+        presentKinds.add(collection.kind);
+      }
+    }
+
+    const ordered: KindFilterOption[] = [{ id: 'all', label: 'All Collections' }];
+    for (const kind of PREFERRED_KIND_ORDER) {
+      if (presentKinds.has(kind)) {
+        ordered.push({ id: kind, label: formatPoseKindLabel(kind, kindLabels) });
+        presentKinds.delete(kind);
+      }
+    }
+
+    const hasOther = presentKinds.delete('other');
+    const customKinds = Array.from(presentKinds).sort((a, b) => a.localeCompare(b));
+    for (const kind of customKinds) {
+      ordered.push({ id: kind, label: formatPoseKindLabel(kind, kindLabels) });
+    }
+    if (hasOther) {
+      ordered.push({ id: 'other', label: formatPoseKindLabel('other', kindLabels) });
+    }
+    return ordered;
+  }, [collections, kindLabels]);
+
+  useEffect(() => {
+    if (selectedKind === 'all') return;
+    const stillExists = kindFilters.some(filter => filter.id === selectedKind);
+    if (!stillExists) {
+      setSelectedKind('all');
+    }
+  }, [kindFilters, selectedKind]);
 
   const clearAllFilters = () => {
     setSelectedKind('all');
@@ -115,7 +154,7 @@ export function PoseCollectionScreen({
 
   const globalPoseResults = useMemo(
     () => searchGlobalPoses(searchText, selectedKind, selectedScene),
-    [searchText, selectedKind, selectedScene]
+    [collections, searchText, selectedKind, selectedScene]
   );
 
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -183,7 +222,7 @@ export function PoseCollectionScreen({
             <TextInput
               value={searchText}
               onChangeText={setSearchText}
-              placeholder="Search park, beach, studio, couple..."
+              placeholder="Search café, night, men, christmas, park..."
               placeholderTextColor={tokens.tertiary}
               style={[styles.searchInput, { color: tokens.text }]}
               autoCorrect={false}
@@ -294,6 +333,15 @@ export function PoseCollectionScreen({
             keyExtractor={item => item.id}
             contentContainerStyle={[styles.collectionListContent, { paddingBottom: bottomPad }]}
             showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={isRefreshing}
+                onRefresh={() => {
+                  void refresh(true);
+                }}
+                tintColor={tokens.accent}
+              />
+            }
             ListHeaderComponent={
               onOpenPoseReferenceCamera ? (
                 <Pressable
@@ -342,7 +390,7 @@ export function PoseCollectionScreen({
                   poseCount={item.poseCount}
                   coverImage={item.coverImage}
                   outlineImage={firstOutline}
-                  kindLabel={kindLabel(item.kind)}
+                  kindLabel={formatPoseKindLabel(item.kind, kindLabels)}
                   onPress={() => onOpenCollection(item.id)}
                 />
               );
@@ -353,6 +401,7 @@ export function PoseCollectionScreen({
 
       <PoseCatalogFiltersSheet
         visible={filtersVisible}
+        kindFilters={kindFilters}
         selectedKind={selectedKind}
         sceneFilters={sceneFilters}
         selectedScene={selectedScene}

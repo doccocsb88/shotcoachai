@@ -12,6 +12,10 @@ import { useStudioThemeStore, useV3Theme } from './src/core/store/studioThemeSto
 import { LoadingScreen } from './src/features/onboarding/LoadingScreen';
 import { OnboardingScreen } from './src/features/onboarding/OnboardingScreen';
 import { PaywallScreen } from './src/features/paywall/PaywallScreen';
+import {
+  hydratePoseCatalogFromCache,
+  refreshRemotePoseCatalog
+} from './src/features/pose-collection/poseCollectionCatalog';
 import { AdsManager } from './src/services/ads/AdsManager';
 import { prepareAdsTrackingForOnboarding } from './src/services/ads/mobileAds';
 import { FirebaseSession } from './src/services/firebase/firebaseSession';
@@ -111,6 +115,7 @@ function AppRootShell() {
         const [onboardingComplete] = await Promise.all([
           getOnboardingComplete(),
           useStudioThemeStore.getState().hydrateStudioPrefs(),
+          hydratePoseCatalogFromCache().catch(() => {}),
           FirebaseSession.ensureReady().catch(error => {
             console.warn('[FirebaseSession] bootstrap failed', error);
           }),
@@ -121,6 +126,7 @@ function AppRootShell() {
             console.warn('[RatingManager] bootstrap failed', error);
           })
         ]);
+        void refreshRemotePoseCatalog(false);
         if (!cancelled) {
           const accessState = UserManager.getState();
           void TrackingManager.identity.setUserProperties({

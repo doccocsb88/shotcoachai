@@ -1,0 +1,235 @@
+{
+  "men_street_01": {
+    "people": {
+      "count": 1,
+      "presentation": ["masculine"]
+    },
+    "scene": {
+      "category": "street",
+      "landmark": "Minimalist Concrete Sidewalk",
+      "environment": "outdoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "standing",
+      "secondary": ["hand_in_pocket", "side_gaze"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "side",
+      "gazeDirection": "off_camera"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "slightly_low_angle"
+    },
+    "mood": ["editorial", "casual"],
+    "difficulty": "easy",
+    "searchTags": [
+      "men",
+      "male",
+      "boyfriend",
+      "street",
+      "urban",
+      "ootd",
+      "outdoor",
+      "city",
+      "standing",
+      "hand_in_pocket",
+      "casual"
+    ],
+    "semanticText": "Stand casually on the concrete sidewalk with one hand tucked into your pocket and weight shifted onto your back leg, looking slightly off-camera with a relaxed expression."
+  },
+  "men_street_02": {
+    "people": {
+      "count": 1,
+      "presentation": ["masculine"]
+    },
+    "scene": {
+      "category": "street",
+      "landmark": "Downtown City Crosswalk",
+      "environment": "outdoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "walking",
+      "secondary": ["adjusting_watch", "mid_stride"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "slightly_low_angle"
+    },
+    "mood": ["candid", "editorial"],
+    "difficulty": "easy",
+    "searchTags": [
+      "men",
+      "male",
+      "boyfriend",
+      "street",
+      "urban",
+      "ootd",
+      "outdoor",
+      "city",
+      "crosswalk",
+      "walking",
+      "watch"
+    ],
+    "semanticText": "Walk forward at a natural pace across the crosswalk while adjusting your wristwatch cuff and glancing toward the camera."
+  },
+  "men_street_03": {
+    "people": {
+      "count": 1,
+      "presentation": ["masculine"]
+    },
+    "scene": {
+      "category": "street",
+      "landmark": "Brick Alley Wall",
+      "environment": "outdoor",
+      "timeOfDay": "golden_hour"
+    },
+    "pose": {
+      "primary": "leaning",
+      "secondary": ["wall_lean", "crossed_arms"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "three_quarter",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["casual", "minimal"],
+    "difficulty": "easy",
+    "searchTags": [
+      "men",
+      "male",
+      "boyfriend",
+      "street",
+      "urban",
+      "outdoor",
+      "leaning",
+      "brick_wall",
+      "crossed_arms",
+      "golden_hour"
+    ],
+    "semanticText": "Lean one shoulder and back foot casually against a textured brick wall with your arms loosely crossed, keeping a calm gaze toward the lens."
+  },
+  "men_street_04": {
+    "people": {
+      "count": 1,
+      "presentation": ["masculine"]
+    },
+    "scene": {
+      "category": "staircase",
+      "landmark": "Stone Plaza Steps",
+      "environment": "outdoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["sitting_on_stairs", "elbows_on_knees"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["casual", "candid"],
+    "difficulty": "easy",
+    "searchTags": [
+      "men",
+      "male",
+      "boyfriend",
+      "street",
+      "urban",
+      "outdoor",
+      "stairs",
+      "staircase",
+      "steps",
+      "sitting",
+      "ootd"
+    ],
+    "semanticText": "Sit relaxed on wide stone stairs with your feet staggered on separate steps and forearms resting lightly on your knees while looking straight at the camera."
+  },
+  "men_street_05": {
+    "people": {
+      "count": 1,
+      "presentation": ["masculine"]
+    },
+    "scene": {
+      "category": "street",
+      "landmark": "Sidewalk Café Railing",
+      "environment": "outdoor",
+      "timeOfDay": "golden_hour"
+    },
+    "pose": {
+      "primary": "leaning",
+      "secondary": ["railing_lean", "coffee_cup"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "half_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["casual", "warm"],
+    "difficulty": "easy",
+    "searchTags": [
+      "men",
+      "male",
+      "boyfriend",
+      "street",
+      "urban",
+      "outdoor",
+      "leaning",
+      "railing",
+      "coffee",
+      "iced_coffee",
+      "golden_hour"
+    ],
+    "semanticText": "Lean one forearm casually along a street railing while holding an iced coffee in the other hand, turning three-quarters toward the camera."
+  },
+  "men_street_06": {
+    "people": {
+      "count": 1,
+      "presentation": ["masculine"]
+    },
+    "scene": {
+      "category": "street",
+      "landmark": "Tree-Lined Avenue",
+      "environment": "outdoor",
+      "timeOfDay": "golden_hour"
+    },
+    "pose": {
+      "primary": "walking",
+      "secondary": ["over_shoulder", "jacket_over_shoulder"],
+      "bodyDirection": "back",
+      "headDirection": "over_shoulder",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "three_quarter",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["editorial", "candid"],
+    "difficulty": "medium",
+    "searchTags": [
+      "men",
+      "male",
+      "boyfriend",
+      "street",
+      "urban",
+      "outdoor",
+      "city",
+      "walking",
+      "over_shoulder",
+      "golden_hour",
+      "ootd"
+    ],
+    "semanticText": "Walk slightly away along a tree-lined avenue with your jacket slung casually over one shoulder, glancing back over your shoulder toward the lens."
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "seasonal_christmas_01": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "street",
+      "landmark": "Holiday Fairy-Light Street",
+      "environment": "outdoor",
+      "timeOfDay": "night"
+    },
+    "pose": {
+      "primary": "standing",
+      "secondary": ["holding_mug", "winter_scarf"],
+      "bodyDirection": "front",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "three_quarter",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["warm", "cheerful"],
+    "difficulty": "easy",
+    "searchTags": [
+      "christmas",
+      "holiday",
+      "winter",
+      "lights",
+      "fairy_lights",
+      "night",
+      "cozy",
+      "coat",
+      "scarf",
+      "mug",
+      "outdoor",
+      "street"
+    ],
+    "semanticText": "Stand centered beneath the glowing holiday street lights holding a warm ceramic mug with both hands, framing your smile against the golden bokeh behind you."
+  },
+  "seasonal_christmas_02": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "indoor",
+      "landmark": "Cozy Christmas Tree Living Room",
+      "environment": "indoor",
+      "timeOfDay": "night"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["holding_gift", "christmas_tree"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["warm", "candid"],
+    "difficulty": "easy",
+    "searchTags": [
+      "christmas",
+      "holiday",
+      "winter",
+      "christmas_tree",
+      "lights",
+      "night",
+      "indoor",
+      "cozy",
+      "sitting",
+      "gift"
+    ],
+    "semanticText": "Sit angled three-quarters on the rug beside the glowing Christmas tree, cradling a wrapped gift in your lap with a soft smile toward the camera."
+  },
+  "seasonal_christmas_03": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "street",
+      "landmark": "Christmas Market Plaza Tree",
+      "environment": "outdoor",
+      "timeOfDay": "night"
+    },
+    "pose": {
+      "primary": "standing",
+      "secondary": ["over_shoulder", "holiday_lights"],
+      "bodyDirection": "back",
+      "headDirection": "over_shoulder",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "slightly_low_angle"
+    },
+    "mood": ["romantic", "editorial"],
+    "difficulty": "easy",
+    "searchTags": [
+      "christmas",
+      "holiday",
+      "winter",
+      "christmas_tree",
+      "lights",
+      "night",
+      "outdoor",
+      "street",
+      "coat",
+      "scarf",
+      "over_shoulder"
+    ],
+    "semanticText": "Stand slightly turned toward the illuminated Christmas tree in the plaza and glance back over your shoulder while lightly touching your knit scarf."
+  },
+  "seasonal_christmas_04": {
+    "people": {
+      "count": 1,
+      "presentation": ["masculine"]
+    },
+    "scene": {
+      "category": "street",
+      "landmark": "Holiday Garland Storefront",
+      "environment": "outdoor",
+      "timeOfDay": "night"
+    },
+    "pose": {
+      "primary": "leaning",
+      "secondary": ["hands_in_pockets", "holiday_street"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "three_quarter",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["casual", "warm"],
+    "difficulty": "easy",
+    "searchTags": [
+      "christmas",
+      "holiday",
+      "winter",
+      "lights",
+      "fairy_lights",
+      "night",
+      "outdoor",
+      "street",
+      "coat",
+      "men",
+      "male"
+    ],
+    "semanticText": "Lean lightly near a warmly lit holiday storefront window with both hands tucked into your overcoat pockets and a relaxed smile toward the lens."
+  },
+  "seasonal_christmas_05": {
+    "people": {
+      "count": 2,
+      "presentation": ["masculine", "feminine"]
+    },
+    "scene": {
+      "category": "street",
+      "landmark": "Town Square Christmas Tree",
+      "environment": "outdoor",
+      "timeOfDay": "night"
+    },
+    "pose": {
+      "primary": "standing",
+      "secondary": ["embrace", "forehead_touch"],
+      "bodyDirection": "side",
+      "headDirection": "partner",
+      "gazeDirection": "partner"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["romantic", "warm"],
+    "difficulty": "easy",
+    "searchTags": [
+      "christmas",
+      "holiday",
+      "winter",
+      "christmas_tree",
+      "lights",
+      "night",
+      "outdoor",
+      "couple",
+      "coat",
+      "scarf",
+      "embrace"
+    ],
+    "semanticText": "Stand close together in a gentle side embrace in front of the glowing town square Christmas tree, touching foreheads with warm smiles."
+  },
+  "seasonal_christmas_06": {
+    "people": {
+      "count": 2,
+      "presentation": ["masculine", "feminine"]
+    },
+    "scene": {
+      "category": "indoor",
+      "landmark": "Cozy Fireside Christmas Lounge",
+      "environment": "indoor",
+      "timeOfDay": "night"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["cozy_mugs", "partner_gaze"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "partner",
+      "gazeDirection": "partner"
+    },
+    "framing": {
+      "shotType": "three_quarter",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["romantic", "warm", "candid"],
+    "difficulty": "easy",
+    "searchTags": [
+      "christmas",
+      "holiday",
+      "winter",
+      "christmas_tree",
+      "lights",
+      "night",
+      "indoor",
+      "cozy",
+      "couple",
+      "sitting"
+    ],
+    "semanticText": "Sit close together on the sofa in front of the Christmas tree holding warm mugs and sharing candid eye contact and laughter."
+  }
+}

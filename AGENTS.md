@@ -10,6 +10,7 @@ Expo 54 / React Native 0.81 mobile app (`co.q7labs.shotcoachai`) for AI photo co
 | Pre-edit blast radius | [Change-Impact Index](map/effects/CONTEXT.md) | Which cards to open before changing a model or service |
 | GA4 analytics & ad/rating specs | [GA4 Tracking Reference](src/services/tracking/README.md) | Event parameters, funnels, and interstitial grace rules |
 | Cloudflare R2 asset hosting & upload | [Cloudflare R2 Guide](docs/CLOUDFLARE_R2.md) | Bucket config, public URL, and upload CLI |
+| Creating & integrating new pose collections | [Pose Collection Pipeline](docs/POSE_COLLECTION_PIPELINE.md) | Asset generation, outline conversion, R2 upload, metadata & UI integration |
 
 ## Commands
 
@@ -17,6 +18,7 @@ Expo 54 / React Native 0.81 mobile app (`co.q7labs.shotcoachai`) for AI photo co
 |---|---|
 | TypeScript check | `npm run typecheck` |
 | Regenerate pose TS catalog | `npm run generate:poses` |
+| Publish OTA pose catalog to R2 | `npm run publish:poses` |
 | Convert pose images to WebP | `npm run convert:poses:webp` |
 | Upload assets to Cloudflare R2 | `npm run upload:r2 -- <path> --prefix <prefix>` |
 | Smoke-test R2 upload/public read | `npm run upload:r2 -- --test` |

@@ -1,0 +1,239 @@
+{
+  "dinner_date_01": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "restaurant",
+      "landmark": "Candlelit European Bistro",
+      "environment": "indoor",
+      "timeOfDay": "night"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["resting_chin", "wine_glass"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "half_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["romantic", "elegant"],
+    "difficulty": "easy",
+    "searchTags": [
+      "dinner",
+      "date_night",
+      "restaurant",
+      "night",
+      "evening",
+      "wine",
+      "candlelight",
+      "table",
+      "drink",
+      "indoor",
+      "sitting",
+      "bokeh"
+    ],
+    "semanticText": "Sit at the candlelit bistro table resting your cheek lightly on your palm beside your wine glass with a warm poised gaze at the camera."
+  },
+  "dinner_date_02": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "bar",
+      "landmark": "Velvet Cocktail Barstool",
+      "environment": "indoor",
+      "timeOfDay": "night"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["over_shoulder", "cocktail_glass"],
+      "bodyDirection": "side",
+      "headDirection": "over_shoulder",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "three_quarter",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["editorial", "elegant"],
+    "difficulty": "easy",
+    "searchTags": [
+      "dinner",
+      "date_night",
+      "bar",
+      "cocktail",
+      "night",
+      "evening",
+      "drink",
+      "indoor",
+      "sitting",
+      "over_shoulder"
+    ],
+    "semanticText": "Sit sideways on a barstool holding your cocktail glass lightly by the stem and turn your head over your shoulder toward the lens."
+  },
+  "dinner_date_03": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "restaurant",
+      "landmark": "Rooftop Terrace Skyline",
+      "environment": "outdoor",
+      "timeOfDay": "night"
+    },
+    "pose": {
+      "primary": "leaning",
+      "secondary": ["railing_lean", "candid_laugh"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "side",
+      "gazeDirection": "off_camera"
+    },
+    "framing": {
+      "shotType": "three_quarter",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["candid", "romantic"],
+    "difficulty": "easy",
+    "searchTags": [
+      "dinner",
+      "date_night",
+      "restaurant",
+      "rooftop",
+      "night",
+      "evening",
+      "wine",
+      "drink",
+      "outdoor",
+      "leaning",
+      "bokeh"
+    ],
+    "semanticText": "Lean lightly back against the rooftop terrace railing holding your glass of wine and share a candid warm laugh looking slightly off-camera."
+  },
+  "dinner_date_04": {
+    "people": {
+      "count": 1,
+      "presentation": ["masculine"]
+    },
+    "scene": {
+      "category": "restaurant",
+      "landmark": "Moody Bistro Booth",
+      "environment": "indoor",
+      "timeOfDay": "night"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["table_lean", "relaxed_gaze"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "half_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["editorial", "casual"],
+    "difficulty": "easy",
+    "searchTags": [
+      "dinner",
+      "date_night",
+      "restaurant",
+      "night",
+      "evening",
+      "wine",
+      "table",
+      "drink",
+      "indoor",
+      "sitting",
+      "men",
+      "male"
+    ],
+    "semanticText": "Sit relaxed in a bistro booth leaning one forearm lightly on the dark table beside a wine glass with an easygoing gaze toward the camera."
+  },
+  "dinner_date_05": {
+    "people": {
+      "count": 2,
+      "presentation": ["masculine", "feminine"]
+    },
+    "scene": {
+      "category": "restaurant",
+      "landmark": "Candlelit Dinner Table",
+      "environment": "indoor",
+      "timeOfDay": "night"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["wine_toast", "leaning_close"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "partner",
+      "gazeDirection": "partner"
+    },
+    "framing": {
+      "shotType": "half_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["romantic", "warm"],
+    "difficulty": "easy",
+    "searchTags": [
+      "dinner",
+      "date_night",
+      "restaurant",
+      "night",
+      "evening",
+      "wine",
+      "candlelight",
+      "table",
+      "drink",
+      "indoor",
+      "couple",
+      "sitting",
+      "bokeh"
+    ],
+    "semanticText": "Sit close side-by-side at a candlelit table leaning gently together to clink wine glasses with warm natural smiles."
+  },
+  "dinner_date_06": {
+    "people": {
+      "count": 2,
+      "presentation": ["masculine", "feminine"]
+    },
+    "scene": {
+      "category": "restaurant",
+      "landmark": "Bistro String-Light Patio",
+      "environment": "outdoor",
+      "timeOfDay": "night"
+    },
+    "pose": {
+      "primary": "standing",
+      "secondary": ["embrace", "string_lights"],
+      "bodyDirection": "side",
+      "headDirection": "partner",
+      "gazeDirection": "partner"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "slightly_low_angle"
+    },
+    "mood": ["romantic", "candid"],
+    "difficulty": "easy",
+    "searchTags": [
+      "dinner",
+      "date_night",
+      "restaurant",
+      "patio",
+      "night",
+      "evening",
+      "outdoor",
+      "couple",
+      "standing",
+      "embrace",
+      "bokeh"
+    ],
+    "semanticText": "Stand close in a relaxed side embrace on the evening bistro patio beneath warm string lights, looking warmly into each other's eyes."
+  }
+}

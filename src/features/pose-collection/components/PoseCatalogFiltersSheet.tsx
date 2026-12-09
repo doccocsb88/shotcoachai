@@ -14,17 +14,27 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IslandButton } from '../../../components/v3/IslandButton';
 import { radius, spacing } from '../../../constants/theme';
 import { useV3Theme } from '../../../core/store/studioThemeStore';
+import { PoseCollectionKind } from '../poseCollectionTypes';
 
-export type CollectionKindFilter = 'all' | 'travel' | 'girl' | 'couple';
+export type CollectionKindFilter = 'all' | PoseCollectionKind;
+
+export interface KindFilterOption {
+  id: CollectionKindFilter;
+  label: string;
+}
 
 export interface SceneFilterOption {
   id: string;
   label: string;
 }
 
-export const KIND_FILTERS: Array<{ id: CollectionKindFilter; label: string }> = [
+export const KIND_FILTERS: KindFilterOption[] = [
   { id: 'all', label: 'All Collections' },
   { id: 'travel', label: 'Travel' },
+  { id: 'cafe', label: 'Café' },
+  { id: 'night', label: 'Night' },
+  { id: 'men', label: 'Men' },
+  { id: 'seasonal', label: 'Seasonal' },
   { id: 'girl', label: 'Solo' },
   { id: 'couple', label: 'Couple' }
 ];
@@ -38,6 +48,7 @@ export function countActiveCollectionFilters(
 
 interface Props {
   visible: boolean;
+  kindFilters?: KindFilterOption[];
   selectedKind: CollectionKindFilter;
   sceneFilters: SceneFilterOption[];
   selectedScene: string;
@@ -49,6 +60,7 @@ interface Props {
 
 export function PoseCatalogFiltersSheet({
   visible,
+  kindFilters = KIND_FILTERS,
   selectedKind,
   sceneFilters,
   selectedScene,
@@ -160,7 +172,7 @@ export function PoseCatalogFiltersSheet({
           <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
             <Text style={[styles.sectionTitle, { color: tokens.text }]}>Category</Text>
             <View style={styles.chipRow}>
-              {KIND_FILTERS.map(filter => {
+              {kindFilters.map(filter => {
                 const selected = filter.id === selectedKind;
                 return (
                   <Pressable

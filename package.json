@@ -13,6 +13,7 @@
     "generate:poses": "node scripts/generate-pose-catalog.mjs",
     "convert:poses:webp": "node scripts/convert-pose-assets-to-webp.mjs",
     "upload:r2": "node scripts/upload-r2-assets.mjs",
+    "publish:poses": "node scripts/publish-pose-catalog.mjs",
     "postinstall": "patch-package"
   },
   "dependencies": {

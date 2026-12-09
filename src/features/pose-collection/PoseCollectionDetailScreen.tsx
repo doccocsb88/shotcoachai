@@ -14,7 +14,7 @@ import {
   PoseQuickFilterId
 } from './components/PoseCollectionFiltersSheet';
 import { PoseCard } from './components/PoseCard';
-import { formatCollectionSubtitle, getCollectionById } from './poseCollectionCatalog';
+import { formatCollectionSubtitle, usePoseCatalog } from './poseCollectionCatalog';
 
 interface Props {
   collectionId: string;
@@ -51,7 +51,11 @@ export function PoseCollectionDetailScreen({
 }: Props) {
   const insets = useSafeAreaInsets();
   const { tokens, cardShadow } = useV3Theme();
-  const collection = getCollectionById(collectionId);
+  const { collections } = usePoseCatalog();
+  const collection = useMemo(
+    () => collections.find(entry => entry.id === collectionId),
+    [collectionId, collections]
+  );
   const listRef = useRef<FlatList<Pose>>(null);
 
   const [searchText, setSearchText] = useState('');

@@ -37,14 +37,27 @@ const SCENE_TO_LOCATION = {
   nature: 'nature',
   cafe: 'cafe',
   coffee: 'cafe',
+  coffee_shop: 'cafe',
+  restaurant: 'cafe',
+  bar: 'cafe',
+  bakery: 'cafe',
+  dinner: 'cafe',
   store: 'stores',
   shop: 'stores',
   bookstore: 'stores',
+  indoor: 'stores',
+  home: 'stores',
+  room: 'stores',
   street: 'street',
   urban: 'street',
   urban_outdoor: 'street',
   bridge: 'street',
-  city: 'street'
+  city: 'street',
+  christmas: 'street',
+  holiday: 'street',
+  night: 'street',
+  staircase: 'street',
+  stairs: 'street'
 };
 
 const MOOD_TO_STYLE = {
@@ -102,6 +115,34 @@ function humanizeCollectionId(collectionId) {
     return {
       title: travelMatch[1].replace(/_/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase()),
       kind: 'travel'
+    };
+  }
+  const coffeeMatch = collectionId.match(/^coffee_(.+)$/i);
+  if (coffeeMatch) {
+    return {
+      title: coffeeMatch[1].replace(/_/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase()),
+      kind: 'cafe'
+    };
+  }
+  const nightMatch = collectionId.match(/^(?:dinner|night)_(.+)$/i);
+  if (nightMatch) {
+    return {
+      title: nightMatch[1].replace(/_/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase()),
+      kind: 'night'
+    };
+  }
+  const menMatch = collectionId.match(/^men_(.+)$/i);
+  if (menMatch) {
+    return {
+      title: menMatch[1].replace(/_/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase()),
+      kind: 'men'
+    };
+  }
+  const seasonalMatch = collectionId.match(/^seasonal_(.+)$/i);
+  if (seasonalMatch) {
+    return {
+      title: seasonalMatch[1].replace(/_/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase()),
+      kind: 'seasonal'
     };
   }
   const match = collectionId.match(/^(girl|couple)_(\d+)$/i);

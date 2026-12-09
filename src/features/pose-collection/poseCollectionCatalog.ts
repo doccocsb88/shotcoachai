@@ -1,14 +1,43 @@
+import { useSyncExternalStore } from 'react';
 import { ImageSourcePropType } from 'react-native';
 
 import { Pose, PoseAsset } from '../../models/pose';
 import { poseAssetMap } from './generated/poseAssetMap';
 import { POSE_COLLECTIONS } from './generated/poseCollectionsData';
 import { PoseCollection, PoseCollectionEntry } from './poseCollectionTypes';
+import {
+  CachedRemotePoseCatalog,
+  fetchRemotePoseCatalog,
+  loadCachedRemotePoseCatalog,
+  saveCachedRemotePoseCatalog
+} from './remotePoseCatalog';
 
 export interface HydratedPoseCollection extends Omit<PoseCollection, 'coverImageKey' | 'poses'> {
   coverImage: PoseAsset;
   poses: Pose[];
 }
+
+export interface PoseCatalogSnapshot {
+  collections: HydratedPoseCollection[];
+  poses: Pose[];
+  kindLabels: Record<string, string>;
+  isRefreshing: boolean;
+  lastUpdatedAt: string | null;
+  source: 'bundled' | 'cache' | 'remote';
+}
+
+export const DEFAULT_KIND_LABELS: Record<string, string> = {
+  travel: 'Travel',
+  cafe: 'Café',
+  night: 'Night',
+  men: 'Men',
+  seasonal: 'Seasonal',
+  girl: 'Solo',
+  couple: 'Couple',
+  other: 'Mixed'
+};
+
+const REFRESH_TTL_MS = 5 * 60 * 1000;
 
 function resolveAsset(assetKey: string): ImageSourcePropType {
   return poseAssetMap[assetKey] ?? { uri: assetKey };
@@ -64,22 +93,195 @@ function hydrateCollection(collection: PoseCollection): HydratedPoseCollection {
   };
 }
 
-const hydratedCollections = POSE_COLLECTIONS.map(hydrateCollection);
+const LOCAL_BUNDLED_COLLECTIONS = POSE_COLLECTIONS.filter(
+  collection => !/^https?:\/\//i.test(collection.coverImageKey)
+);
+
+const INITIAL_HYDRATED_COLLECTIONS = POSE_COLLECTIONS.map(hydrateCollection).sort(
+  (a, b) => a.sortOrder - b.sortOrder
+);
+
+let snapshot: PoseCatalogSnapshot = {
+  collections: INITIAL_HYDRATED_COLLECTIONS,
+  poses: INITIAL_HYDRATED_COLLECTIONS.flatMap(collection => collection.poses),
+  kindLabels: { ...DEFAULT_KIND_LABELS },
+  isRefreshing: false,
+  lastUpdatedAt: null,
+  source: 'bundled'
+};
+
+const listeners = new Set<() => void>();
+let cacheHydrationPromise: Promise<void> | null = null;
+let cachedCatalogState: CachedRemotePoseCatalog | null = null;
+let cachedEtag: string | undefined;
+let lastFetchedAt = 0;
+let inFlightRefresh: Promise<boolean> | null = null;
+
+function notifyListeners(): void {
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function getSnapshot(): PoseCatalogSnapshot {
+  return snapshot;
+}
+
+export function mergeWithLocalBundledCollections(
+  remoteCollections: PoseCollection[]
+): HydratedPoseCollection[] {
+  const byId = new Map<string, PoseCollection>();
+  for (const localCol of LOCAL_BUNDLED_COLLECTIONS) {
+    byId.set(localCol.id, localCol);
+  }
+  for (const remoteCol of remoteCollections) {
+    byId.set(remoteCol.id, remoteCol);
+  }
+  return Array.from(byId.values())
+    .map(hydrateCollection)
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+}
+
+function applyRemoteCatalog(
+  remoteCollections: PoseCollection[],
+  remoteKindLabels: Record<string, string>,
+  updatedAt: string | undefined,
+  source: 'cache' | 'remote'
+): void {
+  const mergedCollections = mergeWithLocalBundledCollections(remoteCollections);
+  snapshot = {
+    ...snapshot,
+    collections: mergedCollections,
+    poses: mergedCollections.flatMap(collection => collection.poses),
+    kindLabels: { ...DEFAULT_KIND_LABELS, ...remoteKindLabels },
+    lastUpdatedAt: updatedAt ?? snapshot.lastUpdatedAt,
+    source
+  };
+  notifyListeners();
+}
+
+export function formatPoseKindLabel(
+  kind: string,
+  kindLabels: Record<string, string> = snapshot.kindLabels
+): string {
+  const mapped = kindLabels[kind] ?? DEFAULT_KIND_LABELS[kind];
+  if (mapped) return mapped;
+  return String(kind)
+    .replace(/[_-]+/g, ' ')
+    .replace(/\b\w/g, letter => letter.toUpperCase());
+}
+
+export function getPoseKindLabel(kind: string): string {
+  return formatPoseKindLabel(kind, snapshot.kindLabels);
+}
+
+export async function hydratePoseCatalogFromCache(): Promise<void> {
+  if (cacheHydrationPromise) {
+    return cacheHydrationPromise;
+  }
+
+  cacheHydrationPromise = (async () => {
+    const cached = await loadCachedRemotePoseCatalog();
+    if (!cached) return;
+
+    cachedCatalogState = cached;
+    cachedEtag = cached.etag;
+    lastFetchedAt = cached.fetchedAt;
+
+    if (snapshot.source === 'bundled') {
+      applyRemoteCatalog(cached.collections, cached.kindLabels, cached.updatedAt, 'cache');
+    }
+  })();
+
+  return cacheHydrationPromise;
+}
+
+export async function refreshRemotePoseCatalog(force = false): Promise<boolean> {
+  await hydratePoseCatalogFromCache();
+
+  if (!force && Date.now() - lastFetchedAt < REFRESH_TTL_MS) {
+    return false;
+  }
+
+  if (inFlightRefresh) {
+    return inFlightRefresh;
+  }
+
+  inFlightRefresh = (async () => {
+    snapshot = { ...snapshot, isRefreshing: true };
+    notifyListeners();
+
+    try {
+      const result = await fetchRemotePoseCatalog({
+        etag: force ? undefined : cachedEtag,
+        force
+      });
+
+      if (result.status === 'updated') {
+        cachedCatalogState = result.data;
+        cachedEtag = result.data.etag;
+        lastFetchedAt = result.data.fetchedAt;
+        applyRemoteCatalog(
+          result.data.collections,
+          result.data.kindLabels,
+          result.data.updatedAt,
+          'remote'
+        );
+        await saveCachedRemotePoseCatalog(result.data);
+        return true;
+      }
+
+      if (result.status === 'not_modified') {
+        lastFetchedAt = result.fetchedAt;
+        if (cachedCatalogState) {
+          cachedCatalogState = { ...cachedCatalogState, fetchedAt: result.fetchedAt };
+          await saveCachedRemotePoseCatalog(cachedCatalogState);
+        }
+        return false;
+      }
+
+      return false;
+    } finally {
+      snapshot = { ...snapshot, isRefreshing: false };
+      notifyListeners();
+      inFlightRefresh = null;
+    }
+  })();
+
+  return inFlightRefresh;
+}
+
+export function usePoseCatalog(): PoseCatalogSnapshot & {
+  refresh: (force?: boolean) => Promise<boolean>;
+} {
+  const current = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return {
+    ...current,
+    refresh: refreshRemotePoseCatalog
+  };
+}
 
 export function getAllCollections(): HydratedPoseCollection[] {
-  return hydratedCollections;
+  return snapshot.collections;
 }
 
 export function getCollectionById(collectionId: string): HydratedPoseCollection | undefined {
-  return hydratedCollections.find(collection => collection.id === collectionId);
+  return snapshot.collections.find(collection => collection.id === collectionId);
 }
 
 export function getAllPoses(): Pose[] {
-  return hydratedCollections.flatMap(collection => collection.poses);
+  return snapshot.poses;
 }
 
 export function getPoseById(poseId: string): Pose | undefined {
-  return getAllPoses().find(pose => pose.id === poseId);
+  return snapshot.poses.find(pose => pose.id === poseId);
 }
 
 export function getPosesForCollection(collectionId: string): Pose[] {

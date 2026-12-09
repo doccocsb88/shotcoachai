@@ -1,0 +1,238 @@
+{
+  "coffee_minimal_01": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "cafe",
+      "landmark": "Minimalist Specialty Coffee Bar",
+      "environment": "indoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["resting_chin", "table_lean"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "half_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["minimal", "candid"],
+    "difficulty": "easy",
+    "searchTags": [
+      "coffee",
+      "cafe",
+      "coffee_shop",
+      "indoor",
+      "table",
+      "latte",
+      "cup",
+      "drink",
+      "window",
+      "chair",
+      "minimal",
+      "sitting"
+    ],
+    "semanticText": "Sit angled beside the sunlit café window with one elbow resting lightly near your latte cup and chin propped gently on your fingers."
+  },
+  "coffee_minimal_02": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "cafe",
+      "landmark": "Window Bar Counter",
+      "environment": "indoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["over_shoulder", "holding_drink"],
+      "bodyDirection": "side",
+      "headDirection": "over_shoulder",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "three_quarter",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["casual", "editorial"],
+    "difficulty": "easy",
+    "searchTags": [
+      "coffee",
+      "cafe",
+      "coffee_shop",
+      "indoor",
+      "iced_latte",
+      "drink",
+      "window",
+      "barstool",
+      "minimal",
+      "sitting",
+      "over_shoulder"
+    ],
+    "semanticText": "Sit sideways on a window counter barstool holding your iced latte and glance back over your shoulder toward the camera."
+  },
+  "coffee_minimal_03": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "cafe",
+      "landmark": "Corner Oak Coffee Table",
+      "environment": "indoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["candid_look_down", "stirring_coffee"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "down",
+      "gazeDirection": "down"
+    },
+    "framing": {
+      "shotType": "half_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["candid", "warm"],
+    "difficulty": "easy",
+    "searchTags": [
+      "coffee",
+      "cafe",
+      "coffee_shop",
+      "indoor",
+      "table",
+      "latte",
+      "cup",
+      "drink",
+      "window",
+      "minimal",
+      "sitting",
+      "candid"
+    ],
+    "semanticText": "Lean slightly forward at a sunlit corner table, gently stirring your coffee cup while looking down with a relaxed candid smile."
+  },
+  "coffee_minimal_04": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "cafe",
+      "landmark": "Plaster Wall & Espresso Bar",
+      "environment": "indoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "leaning",
+      "secondary": ["coffee_cup", "hand_in_pocket"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["minimal", "editorial"],
+    "difficulty": "easy",
+    "searchTags": [
+      "coffee",
+      "cafe",
+      "coffee_shop",
+      "indoor",
+      "takeaway",
+      "cup",
+      "drink",
+      "minimal",
+      "leaning",
+      "ootd"
+    ],
+    "semanticText": "Lean one shoulder casually against the plaster café wall holding a takeaway cup in one hand and resting your other hand in your pocket."
+  },
+  "coffee_minimal_05": {
+    "people": {
+      "count": 1,
+      "presentation": ["feminine"]
+    },
+    "scene": {
+      "category": "cafe",
+      "landmark": "Sunlit Oak Café Bench",
+      "environment": "indoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["crossed_legs", "bench_relax"],
+      "bodyDirection": "three_quarter",
+      "headDirection": "camera",
+      "gazeDirection": "camera"
+    },
+    "framing": {
+      "shotType": "full_body",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["casual", "minimal"],
+    "difficulty": "easy",
+    "searchTags": [
+      "coffee",
+      "cafe",
+      "coffee_shop",
+      "indoor",
+      "bench",
+      "table",
+      "cup",
+      "drink",
+      "window",
+      "minimal",
+      "sitting"
+    ],
+    "semanticText": "Sit relaxed on the wooden café bench with legs crossed at the ankle and one arm extended along the seat beside your coffee."
+  },
+  "coffee_minimal_06": {
+    "people": {
+      "count": 2,
+      "presentation": ["masculine", "feminine"]
+    },
+    "scene": {
+      "category": "cafe",
+      "landmark": "Window Café Table",
+      "environment": "indoor",
+      "timeOfDay": "daylight"
+    },
+    "pose": {
+      "primary": "sitting",
+      "secondary": ["coffee_toast", "leaning_in"],
+      "bodyDirection": "side",
+      "headDirection": "partner",
+      "gazeDirection": "partner"
+    },
+    "framing": {
+      "shotType": "three_quarter",
+      "cameraAngle": "eye_level"
+    },
+    "mood": ["romantic", "warm", "casual"],
+    "difficulty": "easy",
+    "searchTags": [
+      "coffee",
+      "cafe",
+      "coffee_shop",
+      "indoor",
+      "couple",
+      "table",
+      "cup",
+      "drink",
+      "window",
+      "chair",
+      "minimal",
+      "sitting"
+    ],
+    "semanticText": "Sit across the sunlit café table leaning slightly forward as you raise your coffee cups in a warm toast with relaxed smiles."
+  }
+}

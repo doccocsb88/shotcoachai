@@ -33,36 +33,50 @@ interface LocationFallbackRule {
 
 const LOCATION_FALLBACKS: Record<string, LocationFallbackRule> = {
   cafe: {
-    fallbackLocations: ['street'],
-    sceneCategories: ['studio', 'lifestyle', 'urban'],
+    fallbackLocations: ['cafe', 'street'],
+    sceneCategories: ['cafe', 'restaurant', 'bar', 'studio', 'lifestyle', 'urban'],
     preferredEnv: 'indoor',
     preferredPositions: ['sitting'],
     preferredFraming: 'half_body'
   },
   coffee_shop: {
-    fallbackLocations: ['street'],
-    sceneCategories: ['studio', 'lifestyle', 'urban'],
+    fallbackLocations: ['cafe', 'street'],
+    sceneCategories: ['cafe', 'restaurant', 'bar', 'studio', 'lifestyle', 'urban'],
     preferredEnv: 'indoor',
     preferredPositions: ['sitting'],
     preferredFraming: 'half_body'
   },
   restaurant: {
-    fallbackLocations: ['street'],
-    sceneCategories: ['studio', 'lifestyle', 'urban'],
+    fallbackLocations: ['cafe', 'street'],
+    sceneCategories: ['restaurant', 'bar', 'cafe', 'studio', 'lifestyle', 'urban'],
+    preferredEnv: 'indoor',
+    preferredPositions: ['sitting'],
+    preferredFraming: 'half_body'
+  },
+  dinner: {
+    fallbackLocations: ['cafe', 'street'],
+    sceneCategories: ['restaurant', 'bar', 'cafe', 'studio', 'lifestyle', 'urban'],
+    preferredEnv: 'indoor',
+    preferredPositions: ['sitting'],
+    preferredFraming: 'half_body'
+  },
+  date_night: {
+    fallbackLocations: ['cafe', 'street'],
+    sceneCategories: ['restaurant', 'bar', 'cafe', 'studio', 'lifestyle', 'urban'],
     preferredEnv: 'indoor',
     preferredPositions: ['sitting'],
     preferredFraming: 'half_body'
   },
   bar: {
-    fallbackLocations: ['street'],
-    sceneCategories: ['studio', 'lifestyle', 'urban'],
+    fallbackLocations: ['cafe', 'street'],
+    sceneCategories: ['bar', 'restaurant', 'cafe', 'studio', 'lifestyle', 'urban'],
     preferredEnv: 'indoor',
     preferredPositions: ['sitting'],
     preferredFraming: 'half_body'
   },
   bakery: {
-    fallbackLocations: ['street'],
-    sceneCategories: ['studio', 'lifestyle', 'urban'],
+    fallbackLocations: ['cafe', 'street'],
+    sceneCategories: ['cafe', 'restaurant', 'bar', 'studio', 'lifestyle', 'urban'],
     preferredEnv: 'indoor',
     preferredPositions: ['sitting'],
     preferredFraming: 'half_body'
@@ -254,6 +268,33 @@ const LOCATION_FALLBACKS: Record<string, LocationFallbackRule> = {
     fallbackLocations: ['street', 'nature'],
     sceneCategories: ['urban', 'urban_outdoor', 'street', 'bridge', 'lifestyle', 'outdoor'],
     preferredEnv: 'outdoor'
+  },
+  christmas: {
+    fallbackLocations: ['street', 'cafe'],
+    sceneCategories: ['christmas', 'street', 'indoor', 'cafe', 'urban', 'lifestyle'],
+    preferredEnv: 'outdoor'
+  },
+  holiday: {
+    fallbackLocations: ['street', 'cafe'],
+    sceneCategories: ['christmas', 'street', 'indoor', 'cafe', 'urban', 'lifestyle'],
+    preferredEnv: 'outdoor'
+  },
+  winter_lights: {
+    fallbackLocations: ['street', 'cafe'],
+    sceneCategories: ['christmas', 'street', 'indoor', 'cafe', 'urban', 'lifestyle'],
+    preferredEnv: 'outdoor'
+  },
+  night: {
+    fallbackLocations: ['street', 'cafe'],
+    sceneCategories: ['restaurant', 'bar', 'street', 'urban']
+  },
+  nightlife: {
+    fallbackLocations: ['street', 'cafe'],
+    sceneCategories: ['restaurant', 'bar', 'street', 'urban']
+  },
+  neon: {
+    fallbackLocations: ['street', 'cafe'],
+    sceneCategories: ['restaurant', 'bar', 'street', 'urban']
   }
 };
 
