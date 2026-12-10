@@ -36,6 +36,7 @@ interface AnalysisStore {
   setSelectedPhotoAiEdit: (toolId: PhotoAiToolId, instruction?: string) => void;
   setSelectedPhotoAiInstruction: (instruction?: string) => void;
   clearCurrent: () => void;
+  clearCurrentResult: () => void;
 }
 
 export const useAnalysisStore = create<AnalysisStore>((set, get) => ({
@@ -89,5 +90,10 @@ export const useAnalysisStore = create<AnalysisStore>((set, get) => ({
       error: undefined,
       selectedPhotoAiTool: DEFAULT_PHOTO_AI_TOOL_ID,
       selectedPhotoAiInstruction: undefined
+    }),
+  clearCurrentResult: () =>
+    set({
+      currentResult: undefined,
+      error: undefined
     })
 }));

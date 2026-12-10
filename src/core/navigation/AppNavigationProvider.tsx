@@ -17,7 +17,7 @@ import { getFeaturedPoses } from '../../features/pose-collection/poseLibrary';
 import { PoseReferenceSession } from '../../features/pose-reference/poseSceneTypes';
 import { LegalDocument } from '../../features/settings/SettingView';
 import { AnalysisResult, getFlowType, getStoredGenerationUri, PickedPhoto } from '../../models/analysis';
-import { getPhotoAiTool, PhotoAiToolId } from '../../models/photoAiTool';
+import { getPhotoAiTool, PHOTO_AI_TOOLS, PhotoAiToolId } from '../../models/photoAiTool';
 import { PhotoRecipe } from '../../models/photoRecipe';
 import { Pose } from '../../models/pose';
 import { AdsManager } from '../../services/ads/AdsManager';
@@ -40,6 +40,7 @@ import {
   getRecipeFromResult
 } from './createFlowResult';
 import {
+  findNearestScreenBefore,
   getCurrentRouteName,
   goBack,
   hasScreenInStack,
@@ -47,6 +48,7 @@ import {
   navigateToTab,
   navigationRef,
   popToScreen,
+  replace,
   resetToHome
 } from './navigationRef';
 import {
@@ -129,6 +131,53 @@ interface AppNavigationContextValue {
 
 const AppNavigationContext = createContext<AppNavigationContextValue | null>(null);
 
+const VALID_PHOTO_AI_TOOL_IDS = new Set<string>(PHOTO_AI_TOOLS.map(tool => tool.id));
+
+function resolveRetakeIntent(
+  result: AnalysisResult | undefined,
+  fallbackIntent: CameraIntent,
+  fallbackSource: CameraSource
+): { intent: CameraIntent; source: CameraSource } {
+  if (!result) {
+    return { intent: fallbackIntent, source: fallbackSource };
+  }
+
+  const flowType = getFlowType(result);
+  if (flowType === 'photoRecipe') {
+    const recipe = getRecipeFromResult(result);
+    if (recipe) {
+      return { intent: { type: 'recipe', recipeId: recipe.id }, source: 'recipeList' };
+    }
+    const rawId = result.sourceAnalysisId ?? result.analysisId;
+    if (rawId.startsWith('recipe:')) {
+      const recipeId = rawId.split(':')[1];
+      if (recipeId) {
+        return { intent: { type: 'recipe', recipeId }, source: 'recipeList' };
+      }
+    }
+  }
+
+  if (flowType === 'editingTool') {
+    const rawId = result.sourceAnalysisId ?? result.analysisId;
+    if (rawId.startsWith('direct:')) {
+      const candidateToolId = rawId.split(':')[1];
+      if (candidateToolId && candidateToolId !== 'ai_coach' && VALID_PHOTO_AI_TOOL_IDS.has(candidateToolId)) {
+        return { intent: { type: 'tool', toolId: candidateToolId as PhotoAiToolId }, source: 'home' };
+      }
+    }
+    const storeToolId = useAnalysisStore.getState().selectedPhotoAiTool;
+    if (storeToolId !== 'ai_coach') {
+      return { intent: { type: 'tool', toolId: storeToolId }, source: 'home' };
+    }
+  }
+
+  if (flowType === 'aiCoach') {
+    return { intent: { type: 'coach' }, source: 'home' };
+  }
+
+  return { intent: fallbackIntent, source: fallbackSource };
+}
+
 export function useAppNavigation() {
   const context = useContext(AppNavigationContext);
   if (!context) {
@@ -163,6 +212,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
 
   const hydrateHistory = useAnalysisStore(state => state.hydrateHistory);
   const clearCurrent = useAnalysisStore(state => state.clearCurrent);
+  const clearCurrentResult = useAnalysisStore(state => state.clearCurrentResult);
   const currentResult = useAnalysisStore(state => state.currentResult);
   const setCurrentResult = useAnalysisStore(state => state.setCurrentResult);
 
@@ -392,28 +442,105 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
 
   const openRetakeCapture = useCallback(
     (_referenceUri: string) => {
-      clearCurrent();
-      setCoachReferenceUri(null);
-      setCameraViewMode('coach');
+      const latestResult = useAnalysisStore.getState().currentResult;
+      const { intent: resolvedIntent, source: resolvedSource } = resolveRetakeIntent(
+        latestResult,
+        cameraIntent,
+        cameraSource
+      );
+      const origin = findNearestScreenBefore('GeneratedResult', [
+        'Camera',
+        'RecipeDetail',
+        'Preview'
+      ] as const);
 
-      const cameraParams = {
-        intent: cameraIntent,
-        source: cameraSource,
-        initialMode: 'coach' as const,
-        referenceImageUri: null
-      };
-
-      if (popToScreen('Camera', cameraParams, { merge: true })) {
-        startTrackedCameraFlow(cameraIntent, 'retake');
+      if (origin === 'Camera') {
+        setCoachReferenceUri(null);
+        setCameraIntent(resolvedIntent);
+        setCameraSource(resolvedSource);
+        setCameraViewMode('coach');
+        popToScreen(
+          'Camera',
+          {
+            intent: resolvedIntent,
+            source: resolvedSource,
+            initialMode: 'coach',
+            referenceImageUri: null
+          },
+          { merge: true }
+        );
+        clearCurrent();
+        startTrackedCameraFlow(resolvedIntent, 'retake');
         return;
       }
 
-      setCameraIntent(cameraIntent);
-      setCameraSource(cameraSource);
-      startTrackedCameraFlow(cameraIntent, 'retake');
-      navigate('Camera', cameraParams);
+      if (origin === 'RecipeDetail') {
+        const recipe =
+          getRecipeFromResult(latestResult) ??
+          (resolvedIntent.type === 'recipe' ? getPhotoRecipe(resolvedIntent.recipeId) : undefined) ??
+          selectedRecipe ??
+          undefined;
+        if (recipe) {
+          setSelectedRecipe(recipe);
+        }
+        setCoachReferenceUri(null);
+        const preservePreviewPhoto = hasScreenInStack('Preview');
+        popToScreen(
+          'RecipeDetail',
+          recipe ? { recipeId: recipe.id, returnToGeneratedResult: false } : undefined,
+          { merge: true }
+        );
+        if (preservePreviewPhoto) {
+          clearCurrentResult();
+        } else {
+          clearCurrent();
+        }
+        TrackingManager.studio.clearFlow();
+        return;
+      }
+
+      if (origin === 'Preview') {
+        setCoachReferenceUri(null);
+        popToScreen('Preview');
+        clearCurrentResult();
+        const previewFlowType =
+          latestResult && getFlowType(latestResult) === 'aiCoach'
+            ? 'ai_coach_critique'
+            : 'darkroom_tool';
+        const previewItemId =
+          resolvedIntent.type === 'tool' ? resolvedIntent.toolId : undefined;
+        void TrackingManager.studio.startFlow(previewFlowType, 'retake', previewItemId);
+        return;
+      }
+
+      setCoachReferenceUri(null);
+      if (resolvedIntent.type === 'recipe' && resolvedIntent.recipeId !== 'all') {
+        const recipe = getPhotoRecipe(resolvedIntent.recipeId);
+        if (recipe) {
+          setSelectedRecipe(recipe);
+        }
+        replace('RecipeDetail', {
+          recipeId: resolvedIntent.recipeId,
+          returnToGeneratedResult: false
+        });
+        clearCurrent();
+        TrackingManager.studio.clearFlow();
+        return;
+      }
+
+      setCameraIntent(resolvedIntent);
+      setCameraSource(resolvedSource);
+      setCameraViewMode('coach');
+      replace('Camera', {
+        intent: resolvedIntent,
+        source: resolvedSource,
+        initialMode: 'coach',
+        referenceImageUri: null
+      });
+      clearCurrent();
+      startTrackedCameraFlow(resolvedIntent, 'retake');
     },
-    [cameraIntent, cameraSource, clearCurrent]
+    [cameraIntent, cameraSource, clearCurrent, clearCurrentResult, selectedRecipe]
   );
 
   const openSelectedPreviewFlow = useCallback(() => {

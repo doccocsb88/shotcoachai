@@ -58,6 +58,17 @@ export function push<RouteName extends keyof RootStackParamList>(
   navigationRef.dispatch(StackActions.push(args[0], args[1]));
 }
 
+export function replace<RouteName extends keyof RootStackParamList>(
+  ...args: undefined extends RootStackParamList[RouteName]
+    ? [screen: RouteName] | [screen: RouteName, params: RootStackParamList[RouteName]]
+    : [screen: RouteName, params: RootStackParamList[RouteName]]
+) {
+  if (!navigationRef.isReady()) {
+    return;
+  }
+  navigationRef.dispatch(StackActions.replace(args[0], args[1]));
+}
+
 export function popToTop() {
   if (!navigationRef.isReady()) {
     return;
@@ -72,6 +83,31 @@ export function hasScreenInStack(screen: keyof RootStackParamList): boolean {
     return false;
   }
   return navigationRef.getState()?.routes?.some(route => route.name === screen) ?? false;
+}
+
+export function findNearestScreenBefore<T extends keyof RootStackParamList>(
+  currentScreen: keyof RootStackParamList,
+  candidates: readonly T[]
+): T | null {
+  if (!navigationRef.isReady()) {
+    return null;
+  }
+  const routes = navigationRef.getState()?.routes ?? [];
+  let currentIndex = -1;
+  for (let i = routes.length - 1; i >= 0; i -= 1) {
+    if (routes[i]?.name === currentScreen) {
+      currentIndex = i;
+      break;
+    }
+  }
+  const searchStart = currentIndex >= 0 ? currentIndex - 1 : routes.length - 1;
+  for (let i = searchStart; i >= 0; i -= 1) {
+    const name = routes[i]?.name as keyof RootStackParamList | undefined;
+    if (name && (candidates as readonly (keyof RootStackParamList)[]).includes(name)) {
+      return name as T;
+    }
+  }
+  return null;
 }
 
 export function popToScreen<RouteName extends keyof RootStackParamList>(
