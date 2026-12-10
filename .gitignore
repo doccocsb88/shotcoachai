@@ -30,3 +30,7 @@ signing.env
 demos/
 screenshots/
 scripts/export-store-screenshots.py
+!landing/
+landing/.firebase/
+*.tsbuildinfo
+

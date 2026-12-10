@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-finish="silver_cobalt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ShotCoach AI - Live AI Pose Camera, Photo Coach & Film Recipes</title>
+    <meta
+      name="description"
+      content="Direct every shot before you press the shutter. ShotCoach AI gives you 90+ live pose camera outlines, instant AI photo coaching, 21 analog film recipes, and 10 AI darkroom tools."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="ShotCoach AI - Direct every shot before you press the shutter" />
+    <meta
+      property="og:description"
+      content="Live AI pose overlays, instant framing and lighting critique, 21 analog film recipes, and 10 AI darkroom tools for iOS and Android."
+    />
+    <meta property="og:image" content="/og-cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ShotCoach AI - Live AI Pose Camera & Photo Coach" />
+    <meta
+      name="twitter:description"
+      content="Step into live AI pose outlines, score any test shot, and shoot with 21 analog film recipes on iOS and Android."
+    />
+    <meta name="twitter:image" content="/og-cover.jpg" />
+    <meta name="theme-color" content="#EEF1F6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0B1018" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <link rel="preload" as="image" href="/images/hero-pov.webp" fetchpriority="high" />
+    <script>
+      (function () {
+        try {
+          var valid = ['silver_cobalt', 'pewter_crimson', 'gunmetal_cyan', 'carbon_emerald'];
+          var storedFinish = localStorage.getItem('shotcoach_finish');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var finish = valid.indexOf(storedFinish) !== -1
+            ? storedFinish
+            : (prefersDark ? 'gunmetal_cyan' : 'silver_cobalt');
+          var isDark = finish === 'gunmetal_cyan' || finish === 'carbon_emerald';
+          document.documentElement.setAttribute('data-finish', finish);
+          document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+          var params = new URLSearchParams(window.location.search);
+          var qLang = params.get('lang');
+          var storedLang = localStorage.getItem('shotcoach_lang');
+          var lang = qLang === 'vi' || qLang === 'en' ? qLang : storedLang === 'vi' || storedLang === 'en' ? storedLang : 'en';
+          document.documentElement.lang = lang;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

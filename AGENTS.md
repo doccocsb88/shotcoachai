@@ -11,6 +11,7 @@ Expo 54 / React Native 0.81 mobile app (`co.q7labs.shotcoachai`) for AI photo co
 | GA4 analytics & ad/rating specs | [GA4 Tracking Reference](src/services/tracking/README.md) | Event parameters, funnels, and interstitial grace rules |
 | Cloudflare R2 asset hosting & upload | [Cloudflare R2 Guide](docs/CLOUDFLARE_R2.md) | Bucket config, public URL, and upload CLI |
 | Creating & integrating new pose collections | [Pose Collection Pipeline](docs/POSE_COLLECTION_PIPELINE.md) | Asset generation, outline conversion, R2 upload, metadata & UI integration |
+| Landing page & Firebase Hosting | [Landing Hosting Config](landing/firebase.json) | Live at `https://shotcoachai.web.app` (landing, legal HTML, `app-ads.txt`) |
 
 ## Commands
 
@@ -24,11 +25,15 @@ Expo 54 / React Native 0.81 mobile app (`co.q7labs.shotcoachai`) for AI photo co
 | Smoke-test R2 upload/public read | `npm run upload:r2 -- --test` |
 | Verify all ICM links | `python3 -I map/_tools/links.py . --skip node_modules --skip graphify-out --skip ios --skip android --skip demos --skip screenshots` |
 | Rebuild a map `_index.md` | `python3 -I map/_tools/index.py <folder-under-map>` |
+| Deploy landing page to Firebase Hosting | `cd landing && npm run build && npx -y firebase-tools@latest deploy --only hosting` |
 
-## iOS Release Reminders (Next App Store Version)
+## Release Reminders (Next App Store & Google Play Version)
 
-Whenever preparing, building, or submitting an iOS release for `co.q7labs.shotcoachai` (App Store ID `6773058480`), proactively remind the user of these pending App Store Connect items (previously locked while v1.5 was in review / distribution):
+Whenever preparing, building, or submitting an iOS or Android release for `co.q7labs.shotcoachai` (App Store ID `6773058480`), proactively remind the user of these pending store & migration items (previously locked on `doccocsb88.github.io` while v1.5 was in review / distribution):
 
-1. **Marketing URL for AdMob `app-ads.txt`:** Set **Marketing URL** to `https://doccocsb88.github.io` in App Store Connect (`co.q7labs.shotcoachai`) so Google AdMob can crawl `https://doccocsb88.github.io/app-ads.txt` and verify/approve iOS ad serving (`ca-app-pub-9552312736312538~6795108639`).
+1. **Migrate Store, Legal & AdMob `app-ads.txt` URLs to `https://shotcoachai.web.app`:**
+   - **App Store Connect:** Set **Marketing URL** and **Support URL** to `https://shotcoachai.web.app`, **Privacy Policy URL** to `https://shotcoachai.web.app/privacy-policy.html`, and **Terms of Use** to `https://shotcoachai.web.app/terms-of-use.html` so Google AdMob crawls `https://shotcoachai.web.app/app-ads.txt` and verifies iOS ad serving (`ca-app-pub-9552312736312538~6795108639`).
+   - **Google Play Console:** Update **Store Listing Website** to `https://shotcoachai.web.app` and **Privacy Policy** to `https://shotcoachai.web.app/privacy-policy-android.html` (AdMob `ca-app-pub-9552312736312538~6015617694`).
+   - **In-app remote legal fallbacks:** Update `LEGAL_URLS` in [src/constants/legal.ts](src/constants/legal.ts) from `doccocsb88.github.io` to `https://shotcoachai.web.app`, and re-sync `assets/legal/*.html` to `landing/public/` whenever legal docs change.
 2. **App Privacy disclosures:** Review App Store Connect **App Privacy** so it matches [ios/AIPhotoCoach/PrivacyInfo.xcprivacy](ios/AIPhotoCoach/PrivacyInfo.xcprivacy) (AdMob + ATT `IDFA`, Firebase Analytics & Crashlytics, StoreKit) and [assets/legal/privacy-policy.html](assets/legal/privacy-policy.html).
 3. **Version & build sync:** Keep `app.json` (`expo.version`, `expo.ios.buildNumber`) in sync with `ios/AIPhotoCoach/Info.plist` (`CFBundleShortVersionString`, `CFBundleVersion`).
