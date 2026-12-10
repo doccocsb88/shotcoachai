@@ -1,4 +1,4 @@
-export type CameraLogScope = 'coach' | 'pose';
+export type CameraLogScope = 'coach' | 'pose' | 'live_film';
 
 export function logCameraLifecycle(
   scope: CameraLogScope,

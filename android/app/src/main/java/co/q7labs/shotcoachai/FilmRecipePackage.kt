@@ -7,10 +7,13 @@ import com.facebook.react.uimanager.ViewManager
 
 class FilmRecipePackage : ReactPackage {
   override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> {
-    return listOf(FilmRecipeModule(reactContext))
+    return listOf(
+      FilmRecipeModule(reactContext),
+      LiveFilmCameraModule(reactContext)
+    )
   }
 
   override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> {
-    return emptyList()
+    return listOf(LiveFilmCameraViewManager())
   }
 }

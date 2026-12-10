@@ -12,6 +12,7 @@ interface Props {
   value: number; // 0..1
   onChange: (value: number) => void;
   onSlidingComplete?: (value: number) => void;
+  darkSurface?: boolean;
 }
 
 function clampIntensity(value: number): number {
@@ -22,8 +23,19 @@ function clampIntensity(value: number): number {
 /**
  * Horizontal PanResponder strength slider (0-100%) styled for both light and dark V3 themes.
  */
-export function FilmIntensitySlider({ value, onChange, onSlidingComplete }: Props) {
+export function FilmIntensitySlider({
+  value,
+  onChange,
+  onSlidingComplete,
+  darkSurface = false
+}: Props) {
   const { tokens } = useV3Theme();
+  const cardBg = darkSurface ? 'rgba(18, 22, 32, 0.88)' : tokens.card;
+  const cardBorder = darkSurface ? 'rgba(255, 255, 255, 0.16)' : tokens.cardBorder;
+  const mutedColor = darkSurface ? 'rgba(255, 255, 255, 0.68)' : tokens.muted;
+  const trackBg = darkSurface ? 'rgba(255, 255, 255, 0.22)' : tokens.chipBorder;
+  const textColor = darkSurface ? '#FFFFFF' : tokens.text;
+  const accentTextColor = darkSurface ? '#93C5FD' : tokens.accentText;
   const trackWrapRef = useRef<View>(null);
   const trackMetricsRef = useRef({ pageX: 0, width: 0 });
   const onChangeRef = useRef(onChange);
@@ -106,12 +118,12 @@ export function FilmIntensitySlider({ value, onChange, onSlidingComplete }: Prop
       style={[
         styles.container,
         {
-          backgroundColor: tokens.card,
-          borderColor: tokens.cardBorder
+          backgroundColor: cardBg,
+          borderColor: cardBorder
         }
       ]}
     >
-      <Text style={[styles.label, { color: tokens.muted }]}>STRENGTH</Text>
+      <Text style={[styles.label, { color: mutedColor }]}>STRENGTH</Text>
 
       <View
         ref={trackWrapRef}
@@ -120,7 +132,7 @@ export function FilmIntensitySlider({ value, onChange, onSlidingComplete }: Prop
         onLayout={handleLayout}
         {...panResponder.panHandlers}
       >
-        <View style={[styles.track, { backgroundColor: tokens.chipBorder }]}>
+        <View style={[styles.track, { backgroundColor: trackBg }]}>
           <View
             style={[
               styles.fill,
@@ -152,7 +164,7 @@ export function FilmIntensitySlider({ value, onChange, onSlidingComplete }: Prop
         <Text
           style={[
             styles.valueText,
-            { color: clampedValue < 0.995 ? tokens.accentText : tokens.text }
+            { color: clampedValue < 0.995 ? accentTextColor : textColor }
           ]}
         >
           {Math.round(clampedValue * 100)}%

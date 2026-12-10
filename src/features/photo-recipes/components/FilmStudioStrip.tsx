@@ -34,6 +34,7 @@ interface Props {
   showIntensitySlider: boolean;
   onSelectRecipe: (recipe: PhotoRecipe) => void;
   onToggleIntensity: () => void;
+  darkSurface?: boolean;
 }
 
 /**
@@ -47,9 +48,17 @@ export function FilmStudioStrip({
   isPremium,
   showIntensitySlider,
   onSelectRecipe,
-  onToggleIntensity
+  onToggleIntensity,
+  darkSurface = false
 }: Props) {
   const { tokens } = useV3Theme();
+  const textColor = darkSurface ? '#FFFFFF' : tokens.text;
+  const mutedColor = darkSurface ? 'rgba(255, 255, 255, 0.7)' : tokens.muted;
+  const chipBg = darkSurface ? 'rgba(255, 255, 255, 0.1)' : tokens.chipBg;
+  const chipBorder = darkSurface ? 'rgba(255, 255, 255, 0.18)' : tokens.chipBorder;
+  const cardBg = darkSurface ? 'rgba(255, 255, 255, 0.08)' : tokens.card;
+  const cardBorder = darkSurface ? 'rgba(255, 255, 255, 0.18)' : tokens.cardBorder;
+  const activeTextColor = darkSurface ? '#93C5FD' : tokens.accentText;
   const listRef = useRef<FlatList<PhotoRecipe>>(null);
   const didInitialScrollRef = useRef(false);
 
@@ -109,8 +118,8 @@ export function FilmStudioStrip({
                       borderColor: tokens.accent
                     }
                   : {
-                      backgroundColor: tokens.chipBg,
-                      borderColor: tokens.chipBorder
+                      backgroundColor: chipBg,
+                      borderColor: chipBorder
                     },
                 pressed && styles.pressed
               ]}
@@ -119,7 +128,7 @@ export function FilmStudioStrip({
                 style={[
                   styles.filterText,
                   {
-                    color: active ? tokens.onAccent : tokens.muted,
+                    color: active ? tokens.onAccent : mutedColor,
                     fontWeight: active ? '800' : '600'
                   }
                 ]}
@@ -176,8 +185,8 @@ export function FilmStudioStrip({
                 style={[
                   styles.thumbBox,
                   {
-                    backgroundColor: tokens.card,
-                    borderColor: isActive ? tokens.accent : tokens.cardBorder,
+                    backgroundColor: cardBg,
+                    borderColor: isActive ? tokens.accent : cardBorder,
                     borderWidth: isActive ? 2 : 1
                   }
                 ]}
@@ -227,7 +236,7 @@ export function FilmStudioStrip({
                 style={[
                   styles.cardTitle,
                   {
-                    color: isActive ? tokens.accentText : tokens.text,
+                    color: isActive ? activeTextColor : textColor,
                     fontWeight: isActive ? '800' : '600'
                   }
                 ]}

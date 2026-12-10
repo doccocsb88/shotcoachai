@@ -23,6 +23,7 @@ import { Pose } from '../../models/pose';
 import { AdsManager } from '../../services/ads/AdsManager';
 import { getPhotoRecipe, PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { shouldUseLocalFilmEngine } from '../../services/photo-recipes/localFilmRecipeService';
+import { isLiveFilmCameraAvailable } from '../../features/photo-recipes/components/LiveFilmCameraView';
 import { getAiProcessingConsent, setAiProcessingConsent } from '../../services/storage/aiProcessingConsentStorage';
 import {
   FlowEntrySource,
@@ -107,6 +108,11 @@ interface AppNavigationContextValue {
   closeFilmSourceSheet: () => void;
   openFilmStudioWithGallery: (recipe?: PhotoRecipe, entrySource?: FlowEntrySource) => Promise<void>;
   openFilmStudioWithCamera: (recipe: PhotoRecipe, entrySource?: FlowEntrySource) => void;
+  openFilmStudioFromLiveCamera: (
+    recipeId: string,
+    intensity: number,
+    source: 'camera' | 'gallery'
+  ) => void;
   openFilmStudioWithCurrentPhoto: (recipeId?: string) => void;
   pickGalleryPhotoForFilmStudio: () => Promise<PickedPhoto | null>;
   retakeCameraFromFilmStudio: (activeRecipeId: string) => void;
@@ -667,9 +673,27 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       clearCurrent();
       setSelectedRecipe(recipe);
       const resolvedEntry: FlowEntrySource = entrySource ?? filmSourceSheetOrigin ?? 'recipe_list';
+      if (shouldUseLocalFilmEngine() && isLiveFilmCameraAvailable()) {
+        void TrackingManager.studio.startFlow('photo_recipe', resolvedEntry, recipe.id);
+        navigate('LiveFilmCamera', { initialRecipeId: recipe.id });
+        return;
+      }
       openCamera({ type: 'recipe', recipeId: recipe.id }, 'recipeList', resolvedEntry);
     },
     [clearCurrent, filmSourceSheetOrigin, openCamera]
+  );
+
+  const openFilmStudioFromLiveCamera = useCallback(
+    (recipeId: string, intensity: number, source: 'camera' | 'gallery') => {
+      const targetRecipe = getPhotoRecipe(recipeId) ?? PHOTO_RECIPES[0];
+      setSelectedRecipe(targetRecipe);
+      navigate('FilmStudio', {
+        initialRecipeId: targetRecipe.id,
+        initialIntensity: intensity,
+        source
+      });
+    },
+    []
   );
 
   const pickGalleryPhotoForFilmStudio = useCallback(async (): Promise<PickedPhoto | null> => {
@@ -678,6 +702,20 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
 
   const retakeCameraFromFilmStudio = useCallback(
     (activeRecipeId: string) => {
+      const targetRecipe = getPhotoRecipe(activeRecipeId) ?? PHOTO_RECIPES[0];
+      setSelectedRecipe(targetRecipe);
+      if (
+        hasScreenInStack('LiveFilmCamera') ||
+        (shouldUseLocalFilmEngine() && isLiveFilmCameraAvailable())
+      ) {
+        if (!popToScreen('LiveFilmCamera', { initialRecipeId: targetRecipe.id }, { merge: true })) {
+          replace('LiveFilmCamera', { initialRecipeId: targetRecipe.id });
+        }
+        clearCurrent();
+        void TrackingManager.studio.startFlow('photo_recipe', 'retake', targetRecipe.id);
+        return;
+      }
+
       const nextIntent: CameraIntent = { type: 'recipe', recipeId: activeRecipeId };
       setCoachReferenceUri(null);
       setCameraIntent(nextIntent);
@@ -1193,6 +1231,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       closeFilmSourceSheet,
       openFilmStudioWithGallery,
       openFilmStudioWithCamera,
+      openFilmStudioFromLiveCamera,
       openFilmStudioWithCurrentPhoto,
       pickGalleryPhotoForFilmStudio,
       retakeCameraFromFilmStudio,
@@ -1265,6 +1304,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       closeFilmSourceSheet,
       openFilmStudioWithGallery,
       openFilmStudioWithCamera,
+      openFilmStudioFromLiveCamera,
       openFilmStudioWithCurrentPhoto,
       pickGalleryPhotoForFilmStudio,
       retakeCameraFromFilmStudio,

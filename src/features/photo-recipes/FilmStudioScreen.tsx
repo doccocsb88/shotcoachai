@@ -72,6 +72,7 @@ const SAFE_MEDIA_ERROR_MESSAGES = [
 
 interface Props {
   initialRecipeId: string;
+  initialIntensity?: number;
   source?: 'gallery' | 'camera' | 'preview';
   onBack: () => void;
   onRetakeCamera: (activeRecipeId: string) => void;
@@ -91,6 +92,7 @@ function deleteFileQuietly(uri: string | null | undefined): void {
  */
 export function FilmStudioScreen({
   initialRecipeId,
+  initialIntensity,
   source = 'gallery',
   onBack,
   onRetakeCamera,
@@ -102,6 +104,11 @@ export function FilmStudioScreen({
   const { tokens, controlShadow, showToast } = useV3Theme();
   const addRecentResult = useAnalysisStore(state => state.addRecentResult);
 
+  const clampedInitialIntensity =
+    initialIntensity !== undefined && Number.isFinite(initialIntensity)
+      ? Math.max(0, Math.min(1, initialIntensity))
+      : undefined;
+
   const [sourcePhoto, setSourcePhoto] = useState<PickedPhoto | undefined>(
     () => useAnalysisStore.getState().currentPhoto
   );
@@ -109,7 +116,12 @@ export function FilmStudioScreen({
     () => getPhotoRecipe(initialRecipeId)?.id ?? PHOTO_RECIPES[0].id
   );
   const [activeCategory, setActiveCategory] = useState<RecipeFilterTab>('all');
-  const [intensityMap, setIntensityMap] = useState<Record<string, number>>({});
+  const [intensityMap, setIntensityMap] = useState<Record<string, number>>(() => {
+    const startId = getPhotoRecipe(initialRecipeId)?.id ?? PHOTO_RECIPES[0].id;
+    return clampedInitialIntensity !== undefined
+      ? { [startId]: clampedInitialIntensity }
+      : {};
+  });
   const [showIntensitySlider, setShowIntensitySlider] = useState(false);
   const [compareMode, setCompareMode] = useState<'hold' | 'split'>('hold');
   const [holdingOriginal, setHoldingOriginal] = useState(false);
@@ -125,7 +137,11 @@ export function FilmStudioScreen({
   const renderSeqRef = useRef(0);
   const slowSpinnerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const intensityDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const intensityMapRef = useRef<Record<string, number>>({});
+  const intensityMapRef = useRef<Record<string, number>>(
+    clampedInitialIntensity !== undefined
+      ? { [getPhotoRecipe(initialRecipeId)?.id ?? PHOTO_RECIPES[0].id]: clampedInitialIntensity }
+      : {}
+  );
   const previewCacheRef = useRef<Map<string, string>>(new Map());
   const tempPreviewUrisRef = useRef<Set<string>>(new Set());
   const displayUriRef = useRef<string | null>(null);

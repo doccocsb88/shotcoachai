@@ -45,7 +45,11 @@ export type RootStackParamList = {
   };
   FilmStudio: {
     initialRecipeId: string;
+    initialIntensity?: number;
     source?: 'gallery' | 'camera' | 'preview';
+  };
+  LiveFilmCamera: {
+    initialRecipeId: string;
   };
   RecipeList: {
     source?: 'home';
@@ -104,6 +108,7 @@ export function routeNameToTrackingScreen(
     AnalysisResult: 'analysis_result',
     GeneratedResult: 'generated_result',
     FilmStudio: 'film_studio',
+    LiveFilmCamera: 'live_film_camera',
     RecipeList: 'recipe_list',
     RecipeDetail: 'recipe_detail',
     PoseCollection: 'pose_collection',

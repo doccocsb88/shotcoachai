@@ -5,6 +5,7 @@ import { AnalyzingScreen } from '../../features/analysis/AnalyzingScreen';
 import { CameraScreen } from '../../features/camera/CameraScreen';
 import { PhotoPreviewScreen } from '../../features/photo-preview/PhotoPreviewScreen';
 import { FilmStudioScreen } from '../../features/photo-recipes/FilmStudioScreen';
+import { LiveFilmCameraScreen } from '../../features/photo-recipes/LiveFilmCameraScreen';
 import { RecipeDetailScreen } from '../../features/photo-recipes/RecipeDetailScreen';
 import { RecipeListScreen } from '../../features/photo-recipes/RecipeListScreen';
 import { PoseAssistScreen } from '../../features/pose-assist/PoseAssistScreen';
@@ -166,6 +167,7 @@ function FilmStudioRouteScreen() {
   return (
     <FilmStudioScreen
       initialRecipeId={route.params.initialRecipeId}
+      initialIntensity={route.params.initialIntensity}
       source={route.params.source}
       onBack={() => {
         TrackingManager.studio.clearFlow();
@@ -173,6 +175,24 @@ function FilmStudioRouteScreen() {
       }}
       onRetakeCamera={navigation.retakeCameraFromFilmStudio}
       onPickNewPhoto={navigation.pickGalleryPhotoForFilmStudio}
+      onOpenPaywall={recipeId => navigation.openPaywall('Store', 'locked_recipe', recipeId)}
+    />
+  );
+}
+
+function LiveFilmCameraRouteScreen() {
+  const navigation = useAppNavigation();
+  const route = useRoute<RouteProp<RootStackParamList, 'LiveFilmCamera'>>();
+
+  return (
+    <LiveFilmCameraScreen
+      initialRecipeId={route.params.initialRecipeId}
+      onBack={() => {
+        TrackingManager.studio.clearFlow();
+        goBack();
+      }}
+      onPhotoCaptured={navigation.openFilmStudioFromLiveCamera}
+      onPickGalleryPhoto={navigation.pickGalleryPhotoForFilmStudio}
       onOpenPaywall={recipeId => navigation.openPaywall('Store', 'locked_recipe', recipeId)}
     />
   );
@@ -358,6 +378,11 @@ export function RootStackNavigator() {
           gestureEnabled: false,
           fullScreenGestureEnabled: false
         }}
+      />
+      <Stack.Screen
+        name="LiveFilmCamera"
+        component={LiveFilmCameraRouteScreen}
+        options={cameraScreenStackOptions}
       />
       <Stack.Screen name="RecipeList" component={RecipeListRouteScreen} />
       <Stack.Screen name="RecipeDetail" component={RecipeDetailRouteScreen} />

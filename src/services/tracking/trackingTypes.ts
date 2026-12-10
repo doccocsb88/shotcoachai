@@ -10,6 +10,7 @@ export type TrackingScreenName =
   | 'analysis_result'
   | 'generated_result'
   | 'film_studio'
+  | 'live_film_camera'
   | 'recipe_list'
   | 'recipe_detail'
   | 'pose_collection'

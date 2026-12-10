@@ -99,7 +99,8 @@ final class FilmRecipeModule: NSObject {
       )
     }
 
-    let maxOutputEdge = max(512, numberValue(params["maxOutputEdge"], default: 3840))
+    let parsed = FilmRecipeParsedParams.from(params)
+    let maxOutputEdge = parsed.maxOutputEdge
     let longEdge = max(inputImage.extent.width, inputImage.extent.height)
     if longEdge > CGFloat(maxOutputEdge), longEdge > 0 {
       let scale = CGFloat(maxOutputEdge) / longEdge
@@ -123,24 +124,23 @@ final class FilmRecipeModule: NSObject {
     let imageExtent = inputImage.extent
     let shortEdge = max(1.0, min(imageExtent.width, imageExtent.height))
 
-    let lutId = (params["lutId"] as? String) ?? "studio_neutral"
-    let wbMode = (params["wbMode"] as? String) ?? "auto"
-    let redShift = numberValue(params["redShift"], default: 0)
-    let blueShift = numberValue(params["blueShift"], default: 0)
-    let dynamicRange = numberValue(params["dynamicRange"], default: 0.35)
-    let highlight = numberValue(params["highlight"], default: 0)
-    let shadow = numberValue(params["shadow"], default: 0)
-    let color = numberValue(params["color"], default: 0)
-    let colorChrome = numberValue(params["colorChrome"], default: 0)
-    let colorChromeBlue = numberValue(params["colorChromeBlue"], default: 0)
-    let clarity = numberValue(params["clarity"], default: 0)
-    let sharpness = numberValue(params["sharpness"], default: 0)
-    let noiseReduction = numberValue(params["noiseReduction"], default: 0)
-    let grainEnabled = (params["grainEnabled"] as? Bool) ?? false
-    let grainSize = numberValue(params["grainSize"], default: 1.0)
-    let grainStrength = grainEnabled ? numberValue(params["grainStrength"], default: 0) : 0.0
-    let intensity = numberValue(params["intensity"], default: 1.0)
-    let seed = numberValue(params["seed"], default: 0.37)
+    let lutId = parsed.lutId
+    let wbMode = parsed.wbMode
+    let redShift = parsed.redShift
+    let blueShift = parsed.blueShift
+    let dynamicRange = parsed.dynamicRange
+    let highlight = parsed.highlight
+    let shadow = parsed.shadow
+    let color = parsed.color
+    let colorChrome = parsed.colorChrome
+    let colorChromeBlue = parsed.colorChromeBlue
+    let clarity = parsed.clarity
+    let sharpness = parsed.sharpness
+    let noiseReduction = parsed.noiseReduction
+    let grainSize = parsed.grainSize
+    let grainStrength = parsed.grainStrength
+    let intensity = parsed.intensity
+    let seed = parsed.seed
 
     let (gradeKernel, detailKernel) = try loadKernels()
     let lutImage = try loadLutImage(lutId: lutId)
@@ -152,8 +152,13 @@ final class FilmRecipeModule: NSObject {
       .applyingGaussianBlur(sigma: claritySigma)
       .cropped(to: imageExtent)
 
-    let wbGains = computeWhiteBalanceGains(wbMode: wbMode, redShift: redShift, blueShift: blueShift)
-    let wbAndDr = CIVector(x: wbGains.x, y: wbGains.y, z: wbGains.z, w: CGFloat(dynamicRange))
+    let wbGains = FilmWhiteBalance.computeGains(wbMode: wbMode, redShift: redShift, blueShift: blueShift)
+    let wbAndDr = CIVector(
+      x: CGFloat(wbGains.x),
+      y: CGFloat(wbGains.y),
+      z: CGFloat(wbGains.z),
+      w: CGFloat(dynamicRange)
+    )
     let toneAndColor = CIVector(x: CGFloat(highlight), y: CGFloat(shadow), z: CGFloat(color), w: 0)
     let chromeAndClarity = CIVector(
       x: CGFloat(colorChrome),
@@ -272,32 +277,12 @@ final class FilmRecipeModule: NSObject {
     }
     cacheLock.unlock()
 
-    let safeId = lutId.replacingOccurrences(of: "/", with: "")
-    guard let url =
-      Bundle.main.url(forResource: safeId, withExtension: "lut3d", subdirectory: "FilmAssets") ??
-      Bundle.main.url(forResource: safeId, withExtension: "lut3d")
-    else {
-      throw NSError(
-        domain: "FilmRecipeModule",
-        code: 105,
-        userInfo: [NSLocalizedDescriptionKey: "Missing 3D LUT asset: \(safeId).lut3d"]
-      )
-    }
-
-    let data = try Data(contentsOf: url)
-    let expectedBytes = Self.lutWidth * Self.lutHeight * 4
-    guard data.count == expectedBytes else {
-      throw NSError(
-        domain: "FilmRecipeModule",
-        code: 106,
-        userInfo: [NSLocalizedDescriptionKey: "Invalid LUT byte size for \(safeId): \(data.count)"]
-      )
-    }
+    let data = try FilmAssetsLoader.loadLutData(lutId: lutId)
 
     let lutImage = CIImage(
       bitmapData: data,
-      bytesPerRow: Self.lutWidth * 4,
-      size: CGSize(width: Self.lutWidth, height: Self.lutHeight),
+      bytesPerRow: FilmAssetsLoader.lutWidth * 4,
+      size: CGSize(width: FilmAssetsLoader.lutWidth, height: FilmAssetsLoader.lutHeight),
       format: .RGBA8,
       colorSpace: nil
     )
@@ -316,26 +301,8 @@ final class FilmRecipeModule: NSObject {
     }
     cacheLock.unlock()
 
-    guard let url =
-      Bundle.main.url(forResource: "film_grain_512", withExtension: "raw", subdirectory: "FilmAssets") ??
-      Bundle.main.url(forResource: "film_grain_512", withExtension: "raw")
-    else {
-      throw NSError(
-        domain: "FilmRecipeModule",
-        code: 107,
-        userInfo: [NSLocalizedDescriptionKey: "Missing film_grain_512.raw asset"]
-      )
-    }
-
-    let rawData = try Data(contentsOf: url)
-    let pixelCount = Self.grainSize * Self.grainSize
-    guard rawData.count == pixelCount else {
-      throw NSError(
-        domain: "FilmRecipeModule",
-        code: 108,
-        userInfo: [NSLocalizedDescriptionKey: "Invalid grain byte size: \(rawData.count)"]
-      )
-    }
+    let rawData = try FilmAssetsLoader.loadGrainData()
+    let pixelCount = FilmAssetsLoader.grainSize * FilmAssetsLoader.grainSize
 
     // Expand R8 to RGBA8 (colorSpace: nil) for uniform sampling across all iOS versions
     var rgba = Data(count: pixelCount * 4)
@@ -358,8 +325,8 @@ final class FilmRecipeModule: NSObject {
 
     let grainImage = CIImage(
       bitmapData: rgba,
-      bytesPerRow: Self.grainSize * 4,
-      size: CGSize(width: Self.grainSize, height: Self.grainSize),
+      bytesPerRow: FilmAssetsLoader.grainSize * 4,
+      size: CGSize(width: FilmAssetsLoader.grainSize, height: FilmAssetsLoader.grainSize),
       format: .RGBA8,
       colorSpace: nil
     )
@@ -368,50 +335,6 @@ final class FilmRecipeModule: NSObject {
     grainImageCache = grainImage
     cacheLock.unlock()
     return grainImage
-  }
-
-  private func computeWhiteBalanceGains(
-    wbMode: String,
-    redShift: Double,
-    blueShift: Double
-  ) -> (x: CGFloat, y: CGFloat, z: CGFloat) {
-    var baseR = 1.0
-    var baseG = 1.0
-    var baseB = 1.0
-
-    switch wbMode {
-    case "auto_white":
-      baseR = 0.985; baseG = 1.0; baseB = 1.020
-    case "daylight":
-      baseR = 1.025; baseG = 1.0; baseB = 0.965
-    case "6500k":
-      baseR = 1.030; baseG = 1.0; baseB = 0.955
-    case "5800k":
-      baseR = 1.018; baseG = 1.0; baseB = 0.975
-    case "5200k":
-      baseR = 1.005; baseG = 1.0; baseB = 0.992
-    case "shade":
-      baseR = 1.055; baseG = 1.0; baseB = 0.930
-    case "cloudy":
-      baseR = 1.038; baseG = 1.0; baseB = 0.950
-    case "tungsten":
-      baseR = 0.915; baseG = 0.995; baseB = 1.105
-    case "fluorescent_1":
-      baseR = 0.970; baseG = 1.025; baseB = 1.035
-    case "fluorescent_3":
-      baseR = 0.935; baseG = 1.015; baseB = 1.080
-    default:
-      break
-    }
-
-    let rMul = 1.0 + redShift * 0.024
-    let bMul = 1.0 + blueShift * 0.024
-    let rawR = max(0.5, baseR * rMul)
-    let rawG = max(0.5, baseG)
-    let rawB = max(0.5, baseB * bMul)
-    let lum = 0.2126 * rawR + 0.7152 * rawG + 0.0722 * rawB
-    let invLum = lum > 1e-4 ? (1.0 / lum) : 1.0
-    return (CGFloat(rawR * invLum), CGFloat(rawG * invLum), CGFloat(rawB * invLum))
   }
 
   private func resolveInputURL(_ imageUri: String) throws -> URL {
@@ -432,19 +355,6 @@ final class FilmRecipeModule: NSObject {
   }
 
   private func makeOutputFileURL() throws -> URL {
-    let docsDir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-    let imageDir = docsDir.appendingPathComponent("shotcoach-images", isDirectory: true)
-    if !FileManager.default.fileExists(atPath: imageDir.path) {
-      try FileManager.default.createDirectory(at: imageDir, withIntermediateDirectories: true)
-    }
-    let timestampMs = Int(Date().timeIntervalSince1970 * 1000.0)
-    return imageDir.appendingPathComponent("shotcoach-recipe-local-\(timestampMs).jpg")
-  }
-
-  private func numberValue(_ value: Any?, default fallback: Double) -> Double {
-    if let num = value as? NSNumber {
-      return num.doubleValue
-    }
-    return fallback
+    try FilmAssetsLoader.makeUniqueOutputFileURL(prefix: "shotcoach-recipe-local")
   }
 }

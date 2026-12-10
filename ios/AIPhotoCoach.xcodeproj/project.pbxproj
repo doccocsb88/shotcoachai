@@ -19,6 +19,11 @@
 		61B11A273022B00100E5A001 /* FilmRecipeModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61B11A253022B00100E5A001 /* FilmRecipeModule.swift */; };
 		61B11A283022B00100E5A001 /* FilmRecipeModuleBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 61B11A263022B00100E5A001 /* FilmRecipeModuleBridge.m */; };
 		61B11A2B3022B00100E5A001 /* FilmAssets in Resources */ = {isa = PBXBuildFile; fileRef = 61B11A2A3022B00100E5A001 /* FilmAssets */; };
+		61B11A313022B00100E5A001 /* FilmRecipeShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61B11A303022B00100E5A001 /* FilmRecipeShared.swift */; };
+		61B11A333022B00100E5A001 /* LiveFilmShader.metal in Sources */ = {isa = PBXBuildFile; fileRef = 61B11A323022B00100E5A001 /* LiveFilmShader.metal */; };
+		61B11A353022B00100E5A001 /* LiveFilmCameraView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61B11A343022B00100E5A001 /* LiveFilmCameraView.swift */; };
+		61B11A373022B00100E5A001 /* LiveFilmCameraViewManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61B11A363022B00100E5A001 /* LiveFilmCameraViewManager.swift */; };
+		61B11A393022B00100E5A001 /* LiveFilmCameraViewManagerBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = 61B11A383022B00100E5A001 /* LiveFilmCameraViewManagerBridge.m */; };
 		6F6C07E501EC7DC3195C2942 /* Pods_AIPhotoCoach.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 19DFCF5FD3FC0C99B2980595 /* Pods_AIPhotoCoach.framework */; };
 		A1954D24D54B441FB83107EA /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 359D4090C23641F5A9870C49 /* GoogleService-Info.plist */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
@@ -43,6 +48,11 @@
 		61B11A263022B00100E5A001 /* FilmRecipeModuleBridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AIPhotoCoach/FilmRecipeModuleBridge.m; sourceTree = "<group>"; };
 		61B11A293022B00100E5A001 /* FilmRecipeKernels.ci.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = AIPhotoCoach/FilmRecipeKernels.ci.metal; sourceTree = "<group>"; };
 		61B11A2A3022B00100E5A001 /* FilmAssets */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FilmAssets; path = AIPhotoCoach/FilmAssets; sourceTree = "<group>"; };
+		61B11A303022B00100E5A001 /* FilmRecipeShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIPhotoCoach/FilmRecipeShared.swift; sourceTree = "<group>"; };
+		61B11A323022B00100E5A001 /* LiveFilmShader.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = AIPhotoCoach/LiveFilmShader.metal; sourceTree = "<group>"; };
+		61B11A343022B00100E5A001 /* LiveFilmCameraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIPhotoCoach/LiveFilmCameraView.swift; sourceTree = "<group>"; };
+		61B11A363022B00100E5A001 /* LiveFilmCameraViewManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIPhotoCoach/LiveFilmCameraViewManager.swift; sourceTree = "<group>"; };
+		61B11A383022B00100E5A001 /* LiveFilmCameraViewManagerBridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = AIPhotoCoach/LiveFilmCameraViewManagerBridge.m; sourceTree = "<group>"; };
 		870A24AB6467A0A3CFA3D3C1 /* Pods-AIPhotoCoach.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AIPhotoCoach.debug.xcconfig"; path = "Target Support Files/Pods-AIPhotoCoach/Pods-AIPhotoCoach.debug.xcconfig"; sourceTree = "<group>"; };
 		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = AIPhotoCoach/SplashScreen.storyboard; sourceTree = "<group>"; };
 		B9E41257A6F6F21B3E726225 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = AIPhotoCoach/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -79,6 +89,11 @@
 				61B11A253022B00100E5A001 /* FilmRecipeModule.swift */,
 				61B11A263022B00100E5A001 /* FilmRecipeModuleBridge.m */,
 				61B11A293022B00100E5A001 /* FilmRecipeKernels.ci.metal */,
+				61B11A303022B00100E5A001 /* FilmRecipeShared.swift */,
+				61B11A323022B00100E5A001 /* LiveFilmShader.metal */,
+				61B11A343022B00100E5A001 /* LiveFilmCameraView.swift */,
+				61B11A363022B00100E5A001 /* LiveFilmCameraViewManager.swift */,
+				61B11A383022B00100E5A001 /* LiveFilmCameraViewManagerBridge.m */,
 				61B11A2A3022B00100E5A001 /* FilmAssets */,
 				BB2F792B24A3F905000567C9 /* Supporting */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
@@ -487,6 +502,11 @@
 				61B11A243022B00100E5A001 /* AppIconModuleBridge.m in Sources */,
 				61B11A273022B00100E5A001 /* FilmRecipeModule.swift in Sources */,
 				61B11A283022B00100E5A001 /* FilmRecipeModuleBridge.m in Sources */,
+				61B11A313022B00100E5A001 /* FilmRecipeShared.swift in Sources */,
+				61B11A333022B00100E5A001 /* LiveFilmShader.metal in Sources */,
+				61B11A353022B00100E5A001 /* LiveFilmCameraView.swift in Sources */,
+				61B11A373022B00100E5A001 /* LiveFilmCameraViewManager.swift in Sources */,
+				61B11A393022B00100E5A001 /* LiveFilmCameraViewManagerBridge.m in Sources */,
 				0C67CB42462685E08CA52345 /* ExpoModulesProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
