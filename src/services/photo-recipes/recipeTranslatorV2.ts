@@ -49,6 +49,62 @@ export function getFilmSimulationTranslation(simulation: string): string[] {
       'Subtle filmic color separation'
     ];
   }
+  if (lower.includes('silver monochrome') || lower.includes('silver mono')) {
+    return [
+      'Classic panchromatic black-and-white silver halide rendering',
+      'Crisp tonal separation across highlights and midtones',
+      'Deep filmic blacks with organic silver grain'
+    ];
+  }
+  if (lower.includes('high contrast mono') || lower.includes('noir mono')) {
+    return [
+      'Dramatic high-contrast street monochrome rendering',
+      'Crushed deep shadows with crisp bright highlights',
+      'Gritty documentary black-and-white texture'
+    ];
+  }
+  if (lower.includes('selenium monochrome') || lower.includes('selenium mono')) {
+    return [
+      'Fine-art darkroom selenium-toned monochrome rendering',
+      'Velvety cool plum-slate shadows paired with luminous silver highlights',
+      'Smooth midtone gradation for archival prints'
+    ];
+  }
+  if (lower.includes('tungsten cinema')) {
+    return [
+      '800-speed tungsten motion-picture film color science',
+      'Rich amber and red highlights with cool cyan-teal night shadows',
+      'Soft halation-like bloom around night light sources'
+    ];
+  }
+  if (lower.includes('bleach bypass')) {
+    return [
+      'Silver-retained high-contrast desaturated cinema stock',
+      'Muted restrained colors with punchy sculptural shadows',
+      'Gritty atmospheric editorial mood'
+    ];
+  }
+  if (lower.includes('positive street') || lower.includes('rangefinder classic')) {
+    return [
+      'Slide-like positive film punch with dense shadows',
+      'Rich crimson reds and deep cobalt blues',
+      'Crisp documentary street micro-contrast'
+    ];
+  }
+  if (lower.includes('warm portrait')) {
+    return [
+      'Warm 400-speed natural portrait color negative rendering',
+      'Luminous protected skin tones with creamy highlight roll-off',
+      'Calmed greens for flattering natural light portraits'
+    ];
+  }
+  if (lower.includes('nordic natural') || lower.includes('true negative')) {
+    return [
+      'True-to-life balanced modern negative color science',
+      'Clean natural skin tones paired with deep emerald foliage',
+      'Smooth tonal roll-off across bright and shaded regions'
+    ];
+  }
   return ['Replicate the requested film simulation color science'];
 }
 

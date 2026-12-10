@@ -27,8 +27,9 @@ const FILTER_TABS: Array<{ id: RecipeFilterTab; label: string }> = [
   { id: 'all', label: `All ${PHOTO_RECIPES.length}` },
   { id: 'daylight', label: 'Daylight' },
   { id: 'portrait', label: 'Portrait' },
+  { id: 'street', label: 'Street' },
   { id: 'night', label: 'Night' },
-  { id: 'street', label: 'Street' }
+  { id: 'mono', label: 'B&W' }
 ];
 
 export function RecipeListScreen({

@@ -990,8 +990,26 @@ void main() {
       "6500k" -> {
         baseR = 1.030f; baseG = 1.0f; baseB = 0.955f
       }
+      "5800k" -> {
+        baseR = 1.018f; baseG = 1.0f; baseB = 0.975f
+      }
+      "5200k" -> {
+        baseR = 1.005f; baseG = 1.0f; baseB = 0.992f
+      }
+      "shade" -> {
+        baseR = 1.055f; baseG = 1.0f; baseB = 0.930f
+      }
+      "cloudy" -> {
+        baseR = 1.038f; baseG = 1.0f; baseB = 0.950f
+      }
+      "tungsten" -> {
+        baseR = 0.915f; baseG = 0.995f; baseB = 1.105f
+      }
       "fluorescent_1" -> {
         baseR = 0.970f; baseG = 1.025f; baseB = 1.035f
+      }
+      "fluorescent_3" -> {
+        baseR = 0.935f; baseG = 1.015f; baseB = 1.080f
       }
     }
 

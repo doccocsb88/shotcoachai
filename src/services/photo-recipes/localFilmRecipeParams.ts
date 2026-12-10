@@ -8,9 +8,28 @@ export type FilmStockLutId =
   | 'vivid_slide'
   | 'cinema_matte'
   | 'studio_neutral'
-  | 'bright_cinema';
+  | 'bright_cinema'
+  | 'silver_mono'
+  | 'high_contrast_mono'
+  | 'selenium_mono'
+  | 'tungsten_cinema'
+  | 'bleach_bypass'
+  | 'positive_street'
+  | 'warm_portrait_400'
+  | 'nordic_natural';
 
-export type LocalWbMode = 'auto' | 'auto_white' | 'daylight' | '6500k' | 'fluorescent_1';
+export type LocalWbMode =
+  | 'auto'
+  | 'auto_white'
+  | 'daylight'
+  | '6500k'
+  | '5800k'
+  | '5200k'
+  | 'shade'
+  | 'cloudy'
+  | 'tungsten'
+  | 'fluorescent_1'
+  | 'fluorescent_3';
 
 export interface LocalFilmRecipeParams {
   lutId: FilmStockLutId;
@@ -49,7 +68,32 @@ export function resolveFilmStockLutId(filmSimulation?: string): FilmStockLutId {
   if (lower.includes('cinema matte')) return 'cinema_matte';
   if (lower.includes('bright cinema')) return 'bright_cinema';
   if (lower.includes('studio neutral')) return 'studio_neutral';
+  if (lower.includes('silver monochrome') || lower.includes('silver mono')) return 'silver_mono';
+  if (lower.includes('high contrast mono') || lower.includes('noir mono')) return 'high_contrast_mono';
+  if (lower.includes('selenium monochrome') || lower.includes('selenium mono')) return 'selenium_mono';
+  if (lower.includes('tungsten cinema')) return 'tungsten_cinema';
+  if (lower.includes('bleach bypass')) return 'bleach_bypass';
+  if (lower.includes('positive street') || lower.includes('rangefinder classic')) return 'positive_street';
+  if (lower.includes('warm portrait')) return 'warm_portrait_400';
+  if (lower.includes('nordic natural') || lower.includes('true negative')) return 'nordic_natural';
   return 'studio_neutral';
+}
+
+function parseWbModeString(raw: string): LocalWbMode {
+  const s = raw.toLowerCase();
+  if (s.includes('white priority')) return 'auto_white';
+  if (s.includes('daylight')) return 'daylight';
+  if (s.includes('6500')) return '6500k';
+  if (s.includes('5800')) return '5800k';
+  if (s.includes('5200')) return '5200k';
+  if (s.includes('shade')) return 'shade';
+  if (s.includes('cloudy')) return 'cloudy';
+  if (s.includes('tungsten')) return 'tungsten';
+  if (s.includes('fluorescent 3') || s.includes('fluorescent_3') || s.includes('fluorescent light 3')) {
+    return 'fluorescent_3';
+  }
+  if (s.includes('fluorescent')) return 'fluorescent_1';
+  return 'auto';
 }
 
 function parseWhiteBalance(recipe: PhotoRecipe): {
@@ -58,35 +102,15 @@ function parseWhiteBalance(recipe: PhotoRecipe): {
   blueShift: number;
 } {
   if (recipe.whiteBalance) {
-    const rawMode = (recipe.whiteBalance.mode || 'auto').toLowerCase();
-    let wbMode: LocalWbMode = 'auto';
-    if (rawMode.includes('white priority')) {
-      wbMode = 'auto_white';
-    } else if (rawMode.includes('daylight')) {
-      wbMode = 'daylight';
-    } else if (rawMode.includes('6500')) {
-      wbMode = '6500k';
-    } else if (rawMode.includes('fluorescent')) {
-      wbMode = 'fluorescent_1';
-    }
     return {
-      wbMode,
+      wbMode: parseWbModeString(recipe.whiteBalance.mode || 'auto'),
       redShift: clamp(recipe.whiteBalance.redShift ?? 0, -9, 9),
       blueShift: clamp(recipe.whiteBalance.blueShift ?? 0, -9, 9)
     };
   }
 
   const fallbackStr = (recipe.recipeParameters?.whiteBalance ?? 'auto').toLowerCase();
-  let wbMode: LocalWbMode = 'auto';
-  if (fallbackStr.includes('white priority')) {
-    wbMode = 'auto_white';
-  } else if (fallbackStr.includes('daylight')) {
-    wbMode = 'daylight';
-  } else if (fallbackStr.includes('6500')) {
-    wbMode = '6500k';
-  } else if (fallbackStr.includes('fluorescent')) {
-    wbMode = 'fluorescent_1';
-  }
+  const wbMode = parseWbModeString(fallbackStr);
 
   const rMatch = fallbackStr.match(/r\s*:\s*(-?\d+(?:\.\d+)?)/i);
   const bMatch = fallbackStr.match(/b\s*:\s*(-?\d+(?:\.\d+)?)/i);

@@ -83,12 +83,14 @@ export function getRecipeSwatches(recipe: PhotoRecipe): [string, string, string]
     case 'cafe':
     case 'indoor':
       return ['#B45309', '#FDE68A', '#57534E'];
+    case 'mono':
+      return ['#18181B', '#71717A', '#E4E4E7'];
     default:
       return ['#60A5FA', '#E2E8F0', '#64748B'];
   }
 }
 
-export type RecipeFilterTab = 'all' | 'daylight' | 'portrait' | 'night' | 'street';
+export type RecipeFilterTab = 'all' | 'daylight' | 'portrait' | 'street' | 'night' | 'mono';
 
 export function matchesRecipeFilterTab(recipe: PhotoRecipe, tab: RecipeFilterTab): boolean {
   if (tab === 'all') return true;
@@ -103,6 +105,9 @@ export function matchesRecipeFilterTab(recipe: PhotoRecipe, tab: RecipeFilterTab
   }
   if (tab === 'street') {
     return ['street', 'urban', 'city', 'film', 'anime'].includes(recipe.category);
+  }
+  if (tab === 'mono') {
+    return recipe.category === 'mono';
   }
   return true;
 }

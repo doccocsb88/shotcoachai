@@ -386,8 +386,20 @@ final class FilmRecipeModule: NSObject {
       baseR = 1.025; baseG = 1.0; baseB = 0.965
     case "6500k":
       baseR = 1.030; baseG = 1.0; baseB = 0.955
+    case "5800k":
+      baseR = 1.018; baseG = 1.0; baseB = 0.975
+    case "5200k":
+      baseR = 1.005; baseG = 1.0; baseB = 0.992
+    case "shade":
+      baseR = 1.055; baseG = 1.0; baseB = 0.930
+    case "cloudy":
+      baseR = 1.038; baseG = 1.0; baseB = 0.950
+    case "tungsten":
+      baseR = 0.915; baseG = 0.995; baseB = 1.105
     case "fluorescent_1":
       baseR = 0.970; baseG = 1.025; baseB = 1.035
+    case "fluorescent_3":
+      baseR = 0.935; baseG = 1.015; baseB = 1.080
     default:
       break
     }

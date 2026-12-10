@@ -15,7 +15,8 @@ export type RecipeCategory =
   | 'urban'
   | 'coastal'
   | 'film'
-  | 'summer';
+  | 'summer'
+  | 'mono';
 
 export interface RecipeParameters {
   filmSimulation: string;

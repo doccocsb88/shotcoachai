@@ -87,10 +87,10 @@ function hueWeight(hueRad, centerDeg, widthDeg) {
 }
 
 // Filmic S-curve in sRGB-like perceptual domain (0..1)
-function filmSCurve(x, contrast, toeLift, shoulderSoft) {
+function filmSCurve(x, contrast, toeLift, shoulderSoft, sAmp = 0.11) {
   const xClamp = clamp(x, 0, 1);
   // Subtle S-curve around 0.5
-  const s = xClamp - contrast * Math.sin(xClamp * Math.PI * 2) * 0.11;
+  const s = xClamp - contrast * Math.sin(xClamp * Math.PI * 2) * sAmp;
   // Soft highlight roll-off near top
   const shoulder = s > 0.65
     ? s - shoulderSoft * Math.pow((s - 0.65) / 0.35, 2) * 0.08
@@ -105,6 +105,33 @@ function filmSCurve(x, contrast, toeLift, shoulderSoft) {
  * returning Linear RGB output.
  */
 function transformStock(stockId, rIn, gIn, bIn) {
+  // Dedicated panchromatic monochrome stocks before OKLab grading
+  if (
+    stockId === 'silver_mono' ||
+    stockId === 'high_contrast_mono' ||
+    stockId === 'selenium_mono'
+  ) {
+    if (stockId === 'silver_mono') {
+      const bwLin = clamp(0.30 * rIn + 0.59 * gIn + 0.11 * bIn, 0, 1);
+      const val = srgbToLinear(filmSCurve(linearToSrgb(bwLin), 0.22, 0.008, 0.30));
+      return [val, val, val];
+    }
+    if (stockId === 'high_contrast_mono') {
+      const bwLin = clamp(0.34 * rIn + 0.56 * gIn + 0.10 * bIn, 0, 1);
+      const val = srgbToLinear(filmSCurve(linearToSrgb(bwLin), 0.34, 0.002, 0.16, 0.16));
+      return [val, val, val];
+    }
+    const bwLin = clamp(0.26 * rIn + 0.64 * gIn + 0.10 * bIn, 0, 1);
+    const val = srgbToLinear(filmSCurve(linearToSrgb(bwLin), 0.19, 0.010, 0.34));
+    const [L] = linearRgbToOklab(val, val, val);
+    const shadowMask = 1 - smoothstep(0.12, 0.55, L);
+    const hiMask = smoothstep(0.58, 0.94, L);
+    const newA = 0.004 * shadowMask + 0.001 * hiMask;
+    const newOb = -0.007 * shadowMask + 0.005 * hiMask;
+    const [outR, outG, outB] = oklabToLinearRgb(L, newA, newOb);
+    return [clamp(outR, 0, 1), clamp(outG, 0, 1), clamp(outB, 0, 1)];
+  }
+
   // 1. Filmic tone curve in perceptual domain with 65% RGB / 35% luma blend
   const sR = linearToSrgb(rIn);
   const sG = linearToSrgb(gIn);
@@ -148,6 +175,26 @@ function transformStock(stockId, rIn, gIn, bIn) {
     contrast = 0.08;
     toeLift = 0.016;
     shoulderSoft = 0.35;
+  } else if (stockId === 'tungsten_cinema') {
+    contrast = 0.18;
+    toeLift = 0.014;
+    shoulderSoft = 0.40;
+  } else if (stockId === 'bleach_bypass') {
+    contrast = 0.30;
+    toeLift = 0.004;
+    shoulderSoft = 0.22;
+  } else if (stockId === 'positive_street') {
+    contrast = 0.25;
+    toeLift = 0.003;
+    shoulderSoft = 0.24;
+  } else if (stockId === 'warm_portrait_400') {
+    contrast = 0.09;
+    toeLift = 0.015;
+    shoulderSoft = 0.44;
+  } else if (stockId === 'nordic_natural') {
+    contrast = 0.14;
+    toeLift = 0.007;
+    shoulderSoft = 0.32;
   }
 
   const cR = srgbToLinear(filmSCurve(sR, contrast, toeLift, shoulderSoft));
@@ -241,6 +288,44 @@ function transformStock(stockId, rIn, gIn, bIn) {
     lBoost = +0.022 * wCyan + 0.015 * wBlue + 0.01 * skinMask;
     const hiMask = smoothstep(0.50, 0.92, L);
     ob += 0.007 * hiMask;
+  } else if (stockId === 'tungsten_cinema') {
+    // Tungsten night cinema: rich amber/red city lights with cool cyan-teal shadows
+    chromaMult = 1.0 + 0.12 * wRed + 0.08 * wCyan - 0.10 * wGreen;
+    hueShiftRad = +0.12 * wGreen - 0.08 * wBlue;
+    const shadowMask = 1 - smoothstep(0.10, 0.50, L);
+    const hiMask = smoothstep(0.55, 0.92, L);
+    a -= 0.008 * shadowMask;
+    ob -= 0.014 * shadowMask;
+    a += 0.009 * hiMask;
+    ob += 0.013 * hiMask;
+  } else if (stockId === 'bleach_bypass') {
+    // Silver-retained bleach bypass: punchy low saturation with cool dark shadows
+    chromaMult = 1.0 - 0.42 * (1 - 0.25 * skinMask);
+    hueShiftRad = +0.06 * wGreen - 0.05 * wBlue;
+    lBoost = -0.016 * wBlue;
+    const shadowMask = 1 - smoothstep(0.14, 0.52, L);
+    a -= 0.003 * shadowMask;
+    ob -= 0.006 * shadowMask;
+  } else if (stockId === 'positive_street') {
+    // High-contrast positive slide street look: dense shadows, punchy reds and blues
+    chromaMult = 1.0 + 0.10 * wRed + 0.08 * wBlue - 0.08 * wGreen;
+    hueShiftRad = +0.08 * wGreen - 0.09 * wBlue + 0.05 * wRed;
+    lBoost = -0.018 * wBlue - 0.012 * wRed;
+    const shadowMask = 1 - smoothstep(0.12, 0.46, L);
+    ob -= 0.004 * shadowMask;
+  } else if (stockId === 'warm_portrait_400') {
+    // Creamy 400-speed portrait negative: luminous protected skin, warm mid-highs, calm greens
+    chromaMult = 1.0 + 0.06 * wYellow - 0.10 * wGreen - 0.06 * wBlue;
+    hueShiftRad = +0.06 * wGreen + 0.04 * wRed;
+    lBoost = +0.020 * skinMask;
+    const midHiMask = smoothstep(0.42, 0.90, L);
+    a += 0.004 * midHiMask;
+    ob += 0.010 * midHiMask;
+  } else if (stockId === 'nordic_natural') {
+    // Clean balanced natural color: rich emerald forest foliage and true skin
+    chromaMult = 1.0 + 0.06 * wGreen + 0.04 * wBlue - 0.03 * wRed * (1 - skinMask);
+    hueShiftRad = +0.10 * wGreen - 0.04 * wBlue;
+    lBoost = -0.012 * wGreen + 0.010 * skinMask;
   }
 
   // Blend chroma/hue adjustments safely with skin protection
@@ -354,7 +439,15 @@ const STOCK_IDS = [
   'vivid_slide',
   'cinema_matte',
   'studio_neutral',
-  'bright_cinema'
+  'bright_cinema',
+  'silver_mono',
+  'high_contrast_mono',
+  'selenium_mono',
+  'tungsten_cinema',
+  'bleach_bypass',
+  'positive_street',
+  'warm_portrait_400',
+  'nordic_natural'
 ];
 
 for (const dir of OUTPUT_DIRS) {
