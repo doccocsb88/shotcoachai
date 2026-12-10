@@ -16,7 +16,16 @@ export type FilmStockLutId =
   | 'bleach_bypass'
   | 'positive_street'
   | 'warm_portrait_400'
-  | 'nordic_natural';
+  | 'nordic_natural'
+  | 'creamy_portrait'
+  | 'golden_200'
+  | 'green_street'
+  | 'halation_800'
+  | 'saturated_100'
+  | 'pastel_airy'
+  | 'teal_orange'
+  | 'faded_matte'
+  | 'flash_snap';
 
 export type LocalWbMode =
   | 'auto'
@@ -76,6 +85,15 @@ export function resolveFilmStockLutId(filmSimulation?: string): FilmStockLutId {
   if (lower.includes('positive street') || lower.includes('rangefinder classic')) return 'positive_street';
   if (lower.includes('warm portrait')) return 'warm_portrait_400';
   if (lower.includes('nordic natural') || lower.includes('true negative')) return 'nordic_natural';
+  if (lower.includes('creamy portrait')) return 'creamy_portrait';
+  if (lower.includes('golden 200')) return 'golden_200';
+  if (lower.includes('green street')) return 'green_street';
+  if (lower.includes('halation 800')) return 'halation_800';
+  if (lower.includes('saturated 100')) return 'saturated_100';
+  if (lower.includes('pastel airy')) return 'pastel_airy';
+  if (lower.includes('teal orange')) return 'teal_orange';
+  if (lower.includes('faded matte')) return 'faded_matte';
+  if (lower.includes('flash snap')) return 'flash_snap';
   return 'studio_neutral';
 }
 

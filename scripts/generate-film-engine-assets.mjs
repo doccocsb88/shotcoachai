@@ -195,6 +195,42 @@ function transformStock(stockId, rIn, gIn, bIn) {
     contrast = 0.14;
     toeLift = 0.007;
     shoulderSoft = 0.32;
+  } else if (stockId === 'creamy_portrait') {
+    contrast = 0.07;
+    toeLift = 0.014;
+    shoulderSoft = 0.46;
+  } else if (stockId === 'golden_200') {
+    contrast = 0.15;
+    toeLift = 0.016;
+    shoulderSoft = 0.36;
+  } else if (stockId === 'green_street') {
+    contrast = 0.17;
+    toeLift = 0.010;
+    shoulderSoft = 0.30;
+  } else if (stockId === 'halation_800') {
+    contrast = 0.15;
+    toeLift = 0.014;
+    shoulderSoft = 0.42;
+  } else if (stockId === 'saturated_100') {
+    contrast = 0.24;
+    toeLift = 0.003;
+    shoulderSoft = 0.20;
+  } else if (stockId === 'pastel_airy') {
+    contrast = 0.05;
+    toeLift = 0.022;
+    shoulderSoft = 0.50;
+  } else if (stockId === 'teal_orange') {
+    contrast = 0.19;
+    toeLift = 0.010;
+    shoulderSoft = 0.34;
+  } else if (stockId === 'faded_matte') {
+    contrast = 0.06;
+    toeLift = 0.040;
+    shoulderSoft = 0.52;
+  } else if (stockId === 'flash_snap') {
+    contrast = 0.27;
+    toeLift = 0.004;
+    shoulderSoft = 0.20;
   }
 
   const cR = srgbToLinear(filmSCurve(sR, contrast, toeLift, shoulderSoft));
@@ -214,7 +250,8 @@ function transformStock(stockId, rIn, gIn, bIn) {
   if (hue < 0) hue += Math.PI * 2;
 
   // Skin-tone protection mask (OKLab hue ~ 28..58 deg, moderate chroma)
-  const skinMask = hueWeight(hue, 42, 18) * smoothstep(0.02, 0.07, chroma) * (1 - smoothstep(0.18, 0.28, chroma));
+  // Upper chroma bound kept below saturated reds/oranges (C ~0.14-0.20) so 'punchy red' stocks are not skin-protected
+  const skinMask = hueWeight(hue, 42, 18) * smoothstep(0.02, 0.07, chroma) * (1 - smoothstep(0.11, 0.17, chroma));
 
   // Region weights in OKLab hue (deg):
   // Red ~ 25, Orange/Yellow ~ 70-100, Green ~ 140, Cyan ~ 195, Blue ~ 255
@@ -269,7 +306,10 @@ function transformStock(stockId, rIn, gIn, bIn) {
     // Velvia slide: rich deep blues & greens, punchy vibrance, skin protected
     chromaMult = 1.0 + (0.20 * wBlue + 0.18 * wGreen + 0.10 * wRed) * (1 - 0.65 * skinMask);
     hueShiftRad = -0.05 * wGreen + 0.04 * wBlue;
-    lBoost = -0.018 * wBlue;
+    lBoost = -0.018 * wBlue - 0.010 * wGreen;
+    const shadowMask = 1 - smoothstep(0.10, 0.45, L);
+    a += 0.005 * shadowMask;
+    ob -= 0.004 * shadowMask;
   } else if (stockId === 'cinema_matte') {
     // Eterna cinema: gentle muted palette, soft cool shadows, subtle warm highlights
     chromaMult = 1.0 - 0.22 * (1 - 0.4 * skinMask);
@@ -294,10 +334,10 @@ function transformStock(stockId, rIn, gIn, bIn) {
     hueShiftRad = +0.12 * wGreen - 0.08 * wBlue;
     const shadowMask = 1 - smoothstep(0.10, 0.50, L);
     const hiMask = smoothstep(0.55, 0.92, L);
-    a -= 0.008 * shadowMask;
-    ob -= 0.014 * shadowMask;
-    a += 0.009 * hiMask;
-    ob += 0.013 * hiMask;
+    a -= 0.011 * shadowMask;
+    ob -= 0.008 * shadowMask;
+    a += 0.005 * hiMask;
+    ob += 0.015 * hiMask;
   } else if (stockId === 'bleach_bypass') {
     // Silver-retained bleach bypass: punchy low saturation with cool dark shadows
     chromaMult = 1.0 - 0.42 * (1 - 0.25 * skinMask);
@@ -326,6 +366,96 @@ function transformStock(stockId, rIn, gIn, bIn) {
     chromaMult = 1.0 + 0.06 * wGreen + 0.04 * wBlue - 0.03 * wRed * (1 - skinMask);
     hueShiftRad = +0.10 * wGreen - 0.04 * wBlue;
     lBoost = -0.012 * wGreen + 0.010 * skinMask;
+  } else if (stockId === 'creamy_portrait') {
+    // Creamy peach skin, pastel muted greens, soft cyan-leaning shadows
+    chromaMult = 1.0 - 0.14 * wGreen - 0.10 * wBlue + 0.04 * wYellow;
+    hueShiftRad = +0.08 * wGreen + 0.03 * wRed;
+    lBoost = +0.022 * skinMask;
+    const midHiMask = smoothstep(0.40, 0.90, L);
+    const shadowMask = 1 - smoothstep(0.10, 0.45, L);
+    a += 0.003 * midHiMask;
+    ob += 0.008 * midHiMask;
+    a -= 0.004 * shadowMask;
+    ob -= 0.002 * shadowMask;
+  } else if (stockId === 'golden_200') {
+    // Golden yellow warmth, rich reds, faded warm blacks
+    chromaMult = 1.0 + 0.14 * wYellow + 0.10 * wRed - 0.10 * wBlue;
+    hueShiftRad = +0.07 * wRed - 0.05 * wGreen - 0.06 * wBlue;
+    lBoost = +0.010 * skinMask;
+    const shadowMask = 1 - smoothstep(0.08, 0.38, L);
+    const midHiMask = smoothstep(0.30, 0.88, L);
+    a += 0.004 * shadowMask + 0.006 * midHiMask;
+    ob += 0.004 * shadowMask + 0.018 * midHiMask;
+  } else if (stockId === 'green_street') {
+    // Green-cyan shadows, magenta-tinted highlights, punchy greens
+    chromaMult = 1.0 + 0.10 * wGreen + 0.06 * wCyan + 0.04 * wRed;
+    hueShiftRad = +0.12 * wGreen - 0.04 * wBlue;
+    const shadowMask = 1 - smoothstep(0.12, 0.52, L);
+    const hiMask = smoothstep(0.55, 0.92, L);
+    a -= 0.010 * shadowMask;
+    ob -= 0.004 * shadowMask;
+    a += 0.007 * hiMask;
+    ob -= 0.002 * hiMask;
+  } else if (stockId === 'halation_800') {
+    // Tungsten night: warm red-orange lights, cyan-teal shadows
+    chromaMult = 1.0 + 0.16 * wRed + 0.12 * wCyan - 0.06 * wGreen;
+    hueShiftRad = +0.08 * wGreen - 0.07 * wBlue + 0.05 * wRed;
+    lBoost = +0.010 * wRed;
+    const shadowMask = 1 - smoothstep(0.08, 0.46, L);
+    const hiMask = smoothstep(0.50, 0.92, L);
+    a -= 0.013 * shadowMask;
+    ob -= 0.005 * shadowMask;
+    a += 0.017 * hiMask;
+    ob += 0.009 * hiMask;
+  } else if (stockId === 'saturated_100') {
+    // Ultra vivid fine-grain: punchy reds, deep blues and greens, clean skin
+    chromaMult = 1.0 + 0.30 * wRed + 0.18 * wBlue + 0.14 * wGreen + 0.10 * wCyan + 0.16 * wYellow;
+    chromaMult = mix(chromaMult, 1.0 + (chromaMult - 1.0) * 0.55, skinMask);
+    hueShiftRad = -0.04 * wGreen + 0.03 * wBlue;
+    lBoost = -0.020 * wBlue - 0.010 * wRed;
+    const hiMask = smoothstep(0.55, 0.92, L);
+    ob += 0.005 * hiMask;
+  } else if (stockId === 'pastel_airy') {
+    // Airy pastel: mint greens, soft pinks, bright creamy highlights
+    chromaMult = 1.0 - 0.16 * wGreen * 0.5 - 0.10 * wBlue - 0.06 * wRed * (1 - skinMask) + 0.04 * wCyan;
+    hueShiftRad = +0.10 * wGreen - 0.06 * wRed;
+    lBoost = +0.028 * skinMask + 0.016 * wCyan + 0.012 * wGreen;
+    const hiMask = smoothstep(0.55, 0.95, L);
+    const shadowMask = 1 - smoothstep(0.10, 0.45, L);
+    a += 0.004 * hiMask + 0.003 * shadowMask;
+    ob += 0.003 * hiMask - 0.003 * shadowMask;
+  } else if (stockId === 'teal_orange') {
+    // Complementary split-tone: warm orange skin and highlights, teal shadows and sky
+    chromaMult = 1.0 + 0.10 * wRed + 0.12 * wYellow + 0.20 * wCyan + 0.12 * wBlue - 0.16 * wGreen;
+    hueShiftRad = +0.22 * wGreen - 0.14 * wBlue;
+    const shadowMask = 1 - smoothstep(0.12, 0.65, L);
+    const hiMask = smoothstep(0.45, 0.90, L);
+    a -= 0.028 * shadowMask;
+    ob -= 0.011 * shadowMask;
+    a += 0.012 * hiMask;
+    ob += 0.022 * hiMask;
+  } else if (stockId === 'faded_matte') {
+    // Faded matte analog: low saturation, lifted blacks, warm cream highlights, teal-gray shadow
+    chromaMult = 1.0 - 0.26 * (1 - 0.35 * skinMask);
+    hueShiftRad = +0.05 * wGreen;
+    lBoost = +0.010 * skinMask;
+    const shadowMask = 1 - smoothstep(0.12, 0.50, L);
+    const hiMask = smoothstep(0.55, 0.92, L);
+    a -= 0.003 * shadowMask;
+    ob -= 0.005 * shadowMask;
+    a += 0.003 * hiMask;
+    ob += 0.010 * hiMask;
+  } else if (stockId === 'flash_snap') {
+    // Direct-flash snapshot: punchy warm saturation, dense shadows, slight green-magenta crossover
+    chromaMult = 1.0 + 0.12 * wRed + 0.10 * wYellow + 0.06 * wBlue - 0.04 * wGreen;
+    hueShiftRad = +0.05 * wRed - 0.05 * wBlue;
+    lBoost = -0.012 * wBlue;
+    const shadowMask = 1 - smoothstep(0.10, 0.42, L);
+    const hiMask = smoothstep(0.55, 0.92, L);
+    a += 0.004 * shadowMask;
+    ob -= 0.004 * shadowMask;
+    a += 0.003 * hiMask;
+    ob += 0.008 * hiMask;
   }
 
   // Blend chroma/hue adjustments safely with skin protection
@@ -340,9 +470,25 @@ function transformStock(stockId, rIn, gIn, bIn) {
   return [clamp(outR, 0, 1), clamp(outG, 0, 1), clamp(outB, 0, 1)];
 }
 
+// Final print levels in sRGB (0..1). black lifts true black (matte/faded stocks);
+// white stretches the stock's natural white back to paper white (bright/airy stocks).
+const STOCK_LEVELS = {
+  faded_matte: { black: 0.09 },
+  pastel_airy: { black: 0.05, white: 1.0 },
+  golden_200: { black: 0.035 },
+  cinema_matte: { black: 0.035 },
+  bright_cinema: { white: 1.0 }
+};
+
 function generateLutBuffer(stockId) {
   const bytes = Buffer.alloc(LUT_SIZE * LUT_SIZE * LUT_SIZE * 4);
   let offset = 0;
+  const levels = STOCK_LEVELS[stockId] ?? {};
+  const black = levels.black ?? 0;
+  // Scalar (max-channel) white so warm/cool highlight tints survive the stretch
+  const srcWhite = Math.max(...transformStock(stockId, 1, 1, 1).map(linearToSrgb));
+  const white = levels.white ?? srcWhite;
+  const applyLevels = c => clamp(black + (c / srcWhite) * (white - black), 0, 1);
 
   for (let b = 0; b < LUT_SIZE; b++) {
     const sb = b / (LUT_SIZE - 1);
@@ -356,9 +502,9 @@ function generateLutBuffer(stockId) {
 
         const [outLr, outLg, outLb] = transformStock(stockId, lr, lg, lb);
 
-        bytes[offset++] = Math.round(linearToSrgb(outLr) * 255);
-        bytes[offset++] = Math.round(linearToSrgb(outLg) * 255);
-        bytes[offset++] = Math.round(linearToSrgb(outLb) * 255);
+        bytes[offset++] = Math.round(applyLevels(linearToSrgb(outLr)) * 255);
+        bytes[offset++] = Math.round(applyLevels(linearToSrgb(outLg)) * 255);
+        bytes[offset++] = Math.round(applyLevels(linearToSrgb(outLb)) * 255);
         bytes[offset++] = 255;
       }
     }
@@ -447,7 +593,16 @@ const STOCK_IDS = [
   'bleach_bypass',
   'positive_street',
   'warm_portrait_400',
-  'nordic_natural'
+  'nordic_natural',
+  'creamy_portrait',
+  'golden_200',
+  'green_street',
+  'halation_800',
+  'saturated_100',
+  'pastel_airy',
+  'teal_orange',
+  'faded_matte',
+  'flash_snap'
 ];
 
 for (const dir of OUTPUT_DIRS) {
