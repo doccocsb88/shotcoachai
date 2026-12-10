@@ -9,11 +9,18 @@ interface Props {
   poses: Pose[];
   selectedPoseId: string;
   onSelectPose: (pose: Pose) => void;
+  compact?: boolean;
 }
 
 const THUMB_WIDTH = 48;
+const COMPACT_THUMB_SIZE = 40;
 
-export function PoseCameraPoseStrip({ poses, selectedPoseId, onSelectPose }: Props) {
+export function PoseCameraPoseStrip({
+  poses,
+  selectedPoseId,
+  onSelectPose,
+  compact = false
+}: Props) {
   const listRef = useRef<FlatList<Pose>>(null);
   const { tokens } = useV3Theme();
 
@@ -41,7 +48,7 @@ export function PoseCameraPoseStrip({ poses, selectedPoseId, onSelectPose }: Pro
       data={poses}
       keyExtractor={item => item.id}
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.listContent}
+      contentContainerStyle={compact ? styles.listContentCompact : styles.listContent}
       onScrollToIndexFailed={info => {
         listRef.current?.scrollToOffset({
           animated: true,
@@ -56,11 +63,14 @@ export function PoseCameraPoseStrip({ poses, selectedPoseId, onSelectPose }: Pro
             accessibilityLabel={item.title}
             accessibilityState={{ selected: isSelected }}
             onPress={() => onSelectPose(item)}
-            style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              compact ? styles.itemCompact : styles.item,
+              pressed && styles.pressed
+            ]}
           >
             <View
               style={[
-                styles.thumbFrame,
+                compact ? styles.thumbFrameCompact : styles.thumbFrame,
                 isSelected
                   ? { borderColor: tokens.accent, borderWidth: 2, opacity: 1 }
                   : styles.thumbFrameInactive
@@ -86,8 +96,15 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 2
   },
+  listContentCompact: {
+    gap: 6,
+    paddingVertical: 1
+  },
   item: {
     width: THUMB_WIDTH
+  },
+  itemCompact: {
+    width: COMPACT_THUMB_SIZE
   },
   thumbFrame: {
     backgroundColor: '#0B121D',
@@ -96,6 +113,14 @@ const styles = StyleSheet.create({
     height: 58,
     overflow: 'hidden',
     width: THUMB_WIDTH
+  },
+  thumbFrameCompact: {
+    backgroundColor: '#0B121D',
+    borderCurve: 'continuous',
+    borderRadius: 10,
+    height: COMPACT_THUMB_SIZE,
+    overflow: 'hidden',
+    width: COMPACT_THUMB_SIZE
   },
   thumbFrameInactive: {
     borderColor: 'rgba(255,255,255,0.22)',

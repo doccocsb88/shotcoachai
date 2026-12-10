@@ -7,12 +7,15 @@ import { useV3Theme } from '../../../core/store/studioThemeStore';
 
 const THUMB_SIZE = 20;
 const THUMB_RADIUS = THUMB_SIZE / 2;
+const VERTICAL_THUMB_SIZE = 16;
+const VERTICAL_THUMB_RADIUS = VERTICAL_THUMB_SIZE / 2;
 
 interface Props {
   value: number; // 0..1
   onChange: (value: number) => void;
   onSlidingComplete?: (value: number) => void;
   darkSurface?: boolean;
+  orientation?: 'horizontal' | 'vertical';
 }
 
 function clampIntensity(value: number): number {
@@ -27,7 +30,8 @@ export function FilmIntensitySlider({
   value,
   onChange,
   onSlidingComplete,
-  darkSurface = false
+  darkSurface = false,
+  orientation = 'horizontal'
 }: Props) {
   const { tokens } = useV3Theme();
   const cardBg = darkSurface ? 'rgba(18, 22, 32, 0.88)' : tokens.card;
@@ -37,26 +41,35 @@ export function FilmIntensitySlider({
   const textColor = darkSurface ? '#FFFFFF' : tokens.text;
   const accentTextColor = darkSurface ? '#93C5FD' : tokens.accentText;
   const trackWrapRef = useRef<View>(null);
-  const trackMetricsRef = useRef({ pageX: 0, width: 0 });
+  const trackMetricsRef = useRef({ pageX: 0, pageY: 0, width: 0, height: 0 });
   const onChangeRef = useRef(onChange);
   const onCompleteRef = useRef(onSlidingComplete);
+  const orientationRef = useRef(orientation);
   const latestValueRef = useRef(clampIntensity(value));
-  const [trackWidth, setTrackWidth] = useState(0);
+  const [trackLength, setTrackLength] = useState(0);
 
   onChangeRef.current = onChange;
   onCompleteRef.current = onSlidingComplete;
+  orientationRef.current = orientation;
   latestValueRef.current = clampIntensity(value);
 
   const syncTrackMetrics = useCallback(() => {
-    trackWrapRef.current?.measureInWindow((pageX, _pageY, width) => {
-      if (width <= 0) return;
-      trackMetricsRef.current = { pageX, width };
-      setTrackWidth(width);
+    trackWrapRef.current?.measureInWindow((pageX, pageY, width, height) => {
+      const length = orientationRef.current === 'vertical' ? height : width;
+      if (length <= 0) return;
+      trackMetricsRef.current = { pageX, pageY, width, height };
+      setTrackLength(length);
     });
   }, []);
 
-  const computeFromPageX = useCallback((pageX: number): number | null => {
-    const { pageX: trackPageX, width } = trackMetricsRef.current;
+  const computeFromPoint = useCallback((pageX: number, pageY: number): number | null => {
+    const { pageX: trackPageX, pageY: trackPageY, width, height } = trackMetricsRef.current;
+    if (orientationRef.current === 'vertical') {
+      if (height <= 0) return null;
+      const offsetFromBottom = trackPageY + height - pageY;
+      const clampedOffset = Math.max(0, Math.min(height, offsetFromBottom));
+      return clampIntensity(clampedOffset / height);
+    }
     if (width <= 0) return null;
     const clampedOffset = Math.max(0, Math.min(width, pageX - trackPageX));
     return clampIntensity(clampedOffset / width);
@@ -70,21 +83,23 @@ export function FilmIntensitySlider({
       onShouldBlockNativeResponder: () => true,
       onPanResponderGrant: event => {
         syncTrackMetrics();
-        const next = computeFromPageX(event.nativeEvent.pageX);
+        const next = computeFromPoint(event.nativeEvent.pageX, event.nativeEvent.pageY);
         if (next !== null) {
           latestValueRef.current = next;
           onChangeRef.current(next);
         }
       },
       onPanResponderMove: event => {
-        const next = computeFromPageX(event.nativeEvent.pageX);
+        const next = computeFromPoint(event.nativeEvent.pageX, event.nativeEvent.pageY);
         if (next !== null) {
           latestValueRef.current = next;
           onChangeRef.current(next);
         }
       },
       onPanResponderRelease: event => {
-        const next = computeFromPageX(event.nativeEvent.pageX) ?? latestValueRef.current;
+        const next =
+          computeFromPoint(event.nativeEvent.pageX, event.nativeEvent.pageY) ??
+          latestValueRef.current;
         latestValueRef.current = next;
         onCompleteRef.current?.(next);
       },
@@ -110,8 +125,80 @@ export function FilmIntensitySlider({
   };
 
   const clampedValue = clampIntensity(value);
+
+  if (orientation === 'vertical') {
+    const fillHeight = trackLength > 0 ? clampedValue * trackLength : undefined;
+    const thumbTop =
+      trackLength > 0
+        ? Math.max(0, Math.min(trackLength, (1 - clampedValue) * trackLength)) -
+          VERTICAL_THUMB_RADIUS
+        : 0;
+
+    return (
+      <View
+        style={[
+          styles.verticalContainer,
+          {
+            backgroundColor: darkSurface ? 'rgba(10, 14, 22, 0.76)' : cardBg,
+            borderColor: cardBorder
+          }
+        ]}
+      >
+        <Text style={[styles.verticalLabel, { color: mutedColor }]}>STR</Text>
+
+        <View
+          ref={trackWrapRef}
+          collapsable={false}
+          style={styles.verticalTrackWrap}
+          onLayout={handleLayout}
+          accessibilityRole="adjustable"
+          accessibilityLabel="Film strength"
+          {...panResponder.panHandlers}
+        >
+          <View style={[styles.verticalTrack, { backgroundColor: trackBg }]}>
+            <View
+              style={[
+                styles.verticalFill,
+                { backgroundColor: tokens.accent },
+                fillHeight !== undefined
+                  ? { height: fillHeight }
+                  : { height: `${clampedValue * 100}%` }
+              ]}
+            />
+          </View>
+          <View
+            style={[
+              styles.verticalThumb,
+              { borderColor: tokens.accent },
+              trackLength > 0
+                ? { transform: [{ translateY: thumbTop }] }
+                : { top: `${(1 - clampedValue) * 100}%`, marginTop: -VERTICAL_THUMB_RADIUS }
+            ]}
+          />
+        </View>
+
+        <Pressable
+          accessibilityLabel="Reset film strength to 100%"
+          accessibilityRole="button"
+          hitSlop={8}
+          onPress={handleReset}
+          style={({ pressed }) => [styles.verticalValuePill, pressed && styles.pressed]}
+        >
+          <Text
+            style={[
+              styles.verticalValueText,
+              { color: clampedValue < 0.995 ? accentTextColor : textColor }
+            ]}
+          >
+            {Math.round(clampedValue * 100)}%
+          </Text>
+        </Pressable>
+      </View>
+    );
+  }
+
   const thumbOffset =
-    Math.max(0, Math.min(trackWidth, clampedValue * trackWidth)) - THUMB_RADIUS;
+    Math.max(0, Math.min(trackLength, clampedValue * trackLength)) - THUMB_RADIUS;
 
   return (
     <View
@@ -137,8 +224,8 @@ export function FilmIntensitySlider({
             style={[
               styles.fill,
               { backgroundColor: tokens.accent },
-              trackWidth > 0
-                ? { width: clampedValue * trackWidth }
+              trackLength > 0
+                ? { width: clampedValue * trackLength }
                 : { width: `${clampedValue * 100}%` }
             ]}
           />
@@ -147,7 +234,7 @@ export function FilmIntensitySlider({
           style={[
             styles.thumb,
             { borderColor: tokens.accent },
-            trackWidth > 0
+            trackLength > 0
               ? { transform: [{ translateX: thumbOffset }] }
               : { left: `${clampedValue * 100}%`, marginLeft: -THUMB_RADIUS }
           ]}
@@ -231,5 +318,61 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.7
+  },
+  verticalContainer: {
+    alignItems: 'center',
+    borderRadius: 999,
+    borderWidth: 1,
+    gap: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 10,
+    width: 40
+  },
+  verticalLabel: {
+    fontFamily: monoFont,
+    fontSize: 8.5,
+    fontWeight: '800',
+    letterSpacing: 0.6
+  },
+  verticalTrackWrap: {
+    alignItems: 'center',
+    height: 132,
+    justifyContent: 'center',
+    width: 28
+  },
+  verticalTrack: {
+    borderRadius: radius.pill,
+    height: '100%',
+    justifyContent: 'flex-end',
+    overflow: 'hidden',
+    width: 4
+  },
+  verticalFill: {
+    width: '100%'
+  },
+  verticalThumb: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: VERTICAL_THUMB_RADIUS,
+    borderWidth: 2,
+    elevation: 3,
+    height: VERTICAL_THUMB_SIZE,
+    left: 6,
+    position: 'absolute',
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.28,
+    shadowRadius: 4,
+    top: 0,
+    width: VERTICAL_THUMB_SIZE
+  },
+  verticalValuePill: {
+    alignItems: 'center',
+    minWidth: 32
+  },
+  verticalValueText: {
+    fontFamily: monoFont,
+    fontSize: 9.5,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '800'
   }
 });

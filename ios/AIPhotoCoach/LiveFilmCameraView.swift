@@ -136,9 +136,42 @@ final class LiveFilmCameraView: UIView,
     super.removeFromSuperview()
   }
 
+  private var currentInterfaceVideoOrientation: AVCaptureVideoOrientation = .portrait
+
+  private static func resolveVideoOrientation(for view: UIView) -> AVCaptureVideoOrientation {
+    let interfaceOrientation = view.window?.windowScene?.interfaceOrientation
+    switch interfaceOrientation {
+    case .landscapeLeft:
+      return .landscapeLeft
+    case .landscapeRight:
+      return .landscapeRight
+    case .portraitUpsideDown:
+      return .portraitUpsideDown
+    case .portrait:
+      return .portrait
+    default:
+      return .portrait
+    }
+  }
+
+  private func syncVideoOrientationIfNeeded() {
+    let nextOrientation = Self.resolveVideoOrientation(for: self)
+    if nextOrientation == currentInterfaceVideoOrientation {
+      return
+    }
+    currentInterfaceVideoOrientation = nextOrientation
+    sessionQueue.async { [weak self] in
+      guard let self else { return }
+      if let conn = self.videoOutput?.connection(with: .video), conn.isVideoOrientationSupported {
+        conn.videoOrientation = nextOrientation
+      }
+    }
+  }
+
   override func layoutSubviews() {
     super.layoutSubviews()
     mtkView?.frame = bounds
+    syncVideoOrientationIfNeeded()
   }
 
   private func teardown() {
@@ -435,9 +468,10 @@ final class LiveFilmCameraView: UIView,
       }
     }
 
+    let resolvedOrientation = self.currentInterfaceVideoOrientation
     if let conn = self.videoOutput?.connection(with: .video) {
       if conn.isVideoOrientationSupported {
-        conn.videoOrientation = .portrait
+        conn.videoOrientation = resolvedOrientation
       }
       if conn.isVideoMirroringSupported {
         conn.automaticallyAdjustsVideoMirroring = false
@@ -556,9 +590,10 @@ final class LiveFilmCameraView: UIView,
       self.pendingPhotoReject = reject
       self.captureLock.unlock()
 
+      let captureOrientation = self.currentInterfaceVideoOrientation
       if let conn = photoOutput.connection(with: .video) {
         if conn.isVideoOrientationSupported {
-          conn.videoOrientation = .portrait
+          conn.videoOrientation = captureOrientation
         }
         if conn.isVideoMirroringSupported {
           conn.automaticallyAdjustsVideoMirroring = false

@@ -13,6 +13,7 @@ import { useStudioThemeStore, useV3Theme } from './src/core/store/studioThemeSto
 import { LoadingScreen } from './src/features/onboarding/LoadingScreen';
 import { OnboardingScreen } from './src/features/onboarding/OnboardingScreen';
 import { ViewfinderOnboardingScreen } from './src/features/onboarding/ViewfinderOnboardingScreen';
+import { lockAppToPortrait } from './src/features/camera/useCameraScreenOrientation';
 import { PaywallScreen } from './src/features/paywall/PaywallScreen';
 import {
   hydratePoseCatalogFromCache,
@@ -42,6 +43,7 @@ void SplashScreen.preventAutoHideAsync().catch(() => {
 if (typeof SplashScreen.setOptions === 'function') {
   SplashScreen.setOptions({ duration: 180, fade: true });
 }
+lockAppToPortrait();
 
 type AppGate = 'loading' | 'onboarding' | 'onboarding_paywall' | 'main';
 

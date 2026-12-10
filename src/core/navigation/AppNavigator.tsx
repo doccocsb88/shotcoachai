@@ -4,6 +4,7 @@ import { NavigationContainer, type NavigationState } from '@react-navigation/nat
 import { enableScreens } from 'react-native-screens';
 
 import { AppWebView } from '../../components/common/AppWebView';
+import { useForcePortraitOverlay } from '../../features/camera/useCameraScreenOrientation';
 import { PaywallScreen } from '../../features/paywall/PaywallScreen';
 import { FilmPhotoSourceSheet } from '../../features/photo-recipes/components/FilmPhotoSourceSheet';
 import { SettingView } from '../../features/settings/SettingView';
@@ -40,6 +41,10 @@ function getActiveRoute(
 function NavigationOverlays({ onResetFlow }: { onResetFlow?: () => void | Promise<void> }) {
   const navigation = useAppNavigation();
   const [accessState, setAccessState] = useState<UserAccessState>(() => UserManager.getState());
+
+  useForcePortraitOverlay(
+    navigation.paywallOpen || navigation.menuOpen || navigation.legalDocument !== null
+  );
 
   useEffect(() => UserManager.subscribe(setAccessState), []);
 

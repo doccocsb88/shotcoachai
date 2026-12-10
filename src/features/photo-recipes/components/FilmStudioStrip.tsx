@@ -25,6 +25,10 @@ const ITEM_WIDTH = 74;
 const ITEM_GAP = 8;
 const ITEM_STRIDE = ITEM_WIDTH + ITEM_GAP;
 
+const COMPACT_ITEM_WIDTH = 52;
+const COMPACT_ITEM_GAP = 6;
+const COMPACT_ITEM_STRIDE = COMPACT_ITEM_WIDTH + COMPACT_ITEM_GAP;
+
 interface Props {
   recipes: PhotoRecipe[];
   activeCategory: RecipeFilterTab;
@@ -35,6 +39,7 @@ interface Props {
   onSelectRecipe: (recipe: PhotoRecipe) => void;
   onToggleIntensity: () => void;
   darkSurface?: boolean;
+  compact?: boolean;
 }
 
 /**
@@ -49,9 +54,11 @@ export function FilmStudioStrip({
   showIntensitySlider,
   onSelectRecipe,
   onToggleIntensity,
-  darkSurface = false
+  darkSurface = false,
+  compact = false
 }: Props) {
   const { tokens } = useV3Theme();
+  const itemStride = compact ? COMPACT_ITEM_STRIDE : ITEM_STRIDE;
   const textColor = darkSurface ? '#FFFFFF' : tokens.text;
   const mutedColor = darkSurface ? 'rgba(255, 255, 255, 0.7)' : tokens.muted;
   const chipBg = darkSurface ? 'rgba(255, 255, 255, 0.1)' : tokens.chipBg;
@@ -95,12 +102,12 @@ export function FilmStudioStrip({
   }, [activeRecipeId, filteredRecipes]);
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, compact && styles.rootCompact]}>
       {/* Compact Category Filter Row */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.filterRow}
+        contentContainerStyle={[styles.filterRow, compact && styles.filterRowCompact]}
       >
         {filterTabs.map(tab => {
           const active = activeCategory === tab.id;
@@ -112,6 +119,7 @@ export function FilmStudioStrip({
               onPress={() => onSelectCategory(tab.id)}
               style={({ pressed }) => [
                 styles.filterPill,
+                compact && styles.filterPillCompact,
                 active
                   ? {
                       backgroundColor: tokens.accent,
@@ -127,6 +135,7 @@ export function FilmStudioStrip({
               <Text
                 style={[
                   styles.filterText,
+                  compact && styles.filterTextCompact,
                   {
                     color: active ? tokens.onAccent : mutedColor,
                     fontWeight: active ? '800' : '600'
@@ -147,15 +156,15 @@ export function FilmStudioStrip({
         data={filteredRecipes}
         keyExtractor={item => item.id}
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.stripContent}
+        contentContainerStyle={[styles.stripContent, compact && styles.stripContentCompact]}
         getItemLayout={(_, index) => ({
-          length: ITEM_STRIDE,
-          offset: ITEM_STRIDE * index,
+          length: itemStride,
+          offset: itemStride * index,
           index
         })}
         onScrollToIndexFailed={({ index }) => {
           listRef.current?.scrollToOffset({
-            offset: Math.max(0, index * ITEM_STRIDE),
+            offset: Math.max(0, index * itemStride),
             animated: false
           });
         }}
@@ -178,12 +187,14 @@ export function FilmStudioStrip({
               }}
               style={({ pressed }) => [
                 styles.cardWrap,
+                compact && styles.cardWrapCompact,
                 pressed && styles.cardPressed
               ]}
             >
               <View
                 style={[
                   styles.thumbBox,
+                  compact && styles.thumbBoxCompact,
                   {
                     backgroundColor: cardBg,
                     borderColor: isActive ? tokens.accent : cardBorder,
@@ -203,13 +214,16 @@ export function FilmStudioStrip({
                   <View
                     style={[
                       styles.proPill,
+                      compact && styles.proPillCompact,
                       {
                         backgroundColor: 'rgba(12, 16, 24, 0.78)',
                         borderColor: tokens.accentBorder
                       }
                     ]}
                   >
-                    <Text style={styles.proPillText}>PRO</Text>
+                    <Text style={[styles.proPillText, compact && styles.proPillTextCompact]}>
+                      PRO
+                    </Text>
                   </View>
                 ) : null}
 
@@ -217,13 +231,14 @@ export function FilmStudioStrip({
                   <View
                     style={[
                       styles.activeBadge,
+                      compact && styles.activeBadgeCompact,
                       showIntensitySlider
                         ? { backgroundColor: tokens.accent }
                         : { backgroundColor: 'rgba(12, 16, 24, 0.74)' }
                     ]}
                   >
                     <SlidersHorizontal
-                      size={12}
+                      size={compact ? 10 : 12}
                       color={showIntensitySlider ? tokens.onAccent : '#FFFFFF'}
                       weight="bold"
                     />
@@ -235,6 +250,7 @@ export function FilmStudioStrip({
                 numberOfLines={1}
                 style={[
                   styles.cardTitle,
+                  compact && styles.cardTitleCompact,
                   {
                     color: isActive ? activeTextColor : textColor,
                     fontWeight: isActive ? '800' : '600'
@@ -334,5 +350,56 @@ const styles = StyleSheet.create({
   cardPressed: {
     opacity: 0.85,
     transform: [{ scale: 0.97 }]
+  },
+  rootCompact: {
+    gap: 5,
+    paddingTop: 0
+  },
+  filterRowCompact: {
+    gap: 5,
+    paddingHorizontal: 2
+  },
+  filterPillCompact: {
+    minHeight: 22,
+    paddingHorizontal: 9,
+    paddingVertical: 2
+  },
+  filterTextCompact: {
+    fontSize: 10.5
+  },
+  stripContentCompact: {
+    gap: COMPACT_ITEM_GAP,
+    paddingBottom: 0,
+    paddingHorizontal: 2
+  },
+  cardWrapCompact: {
+    gap: 3,
+    width: COMPACT_ITEM_WIDTH
+  },
+  thumbBoxCompact: {
+    borderRadius: 9,
+    height: 44,
+    width: COMPACT_ITEM_WIDTH
+  },
+  proPillCompact: {
+    borderRadius: 4,
+    paddingHorizontal: 3,
+    paddingVertical: 0.5,
+    right: 3,
+    top: 3
+  },
+  proPillTextCompact: {
+    fontSize: 7.5
+  },
+  activeBadgeCompact: {
+    borderRadius: 9,
+    bottom: 3,
+    height: 18,
+    left: 3,
+    width: 18
+  },
+  cardTitleCompact: {
+    fontSize: 9,
+    width: COMPACT_ITEM_WIDTH
   }
 });

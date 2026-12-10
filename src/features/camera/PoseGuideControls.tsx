@@ -1,7 +1,15 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { Eye, EyeSlash, FlipHorizontal, UserFocus } from 'phosphor-react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  CaretDown,
+  CaretUp,
+  Eye,
+  EyeSlash,
+  FlipHorizontal,
+  UserFocus
+} from 'phosphor-react-native';
 
+import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { Pose } from '../../models/pose';
 import { OverlayOpacitySlider } from '../pose-collection/components/OverlayOpacitySlider';
@@ -12,6 +20,8 @@ interface PoseSilhouetteOverlayProps {
   pose: Pose;
   top: number;
   bottom: number;
+  left?: number;
+  right?: number;
   opacity: number;
   mirrored: boolean;
 }
@@ -23,6 +33,8 @@ export function PoseSilhouetteOverlay({
   pose,
   top,
   bottom,
+  left = 16,
+  right = 16,
   opacity,
   mirrored
 }: PoseSilhouetteOverlayProps) {
@@ -37,7 +49,9 @@ export function PoseSilhouetteOverlay({
         styles.overlayLayer,
         {
           top,
-          bottom
+          bottom,
+          left,
+          right
         }
       ]}
     >
@@ -55,6 +69,151 @@ export function PoseSilhouetteOverlay({
           }
         ]}
       />
+    </View>
+  );
+}
+
+interface PoseGuideVerticalOpacityRailProps {
+  value: number;
+  onChange: (value: number) => void;
+}
+
+/**
+ * Left-edge vertical opacity slider rail for Landscape Pose Guide mode.
+ */
+export function PoseGuideVerticalOpacityRail({
+  value,
+  onChange
+}: PoseGuideVerticalOpacityRailProps) {
+  return (
+    <View style={styles.landscapeOpacityRail}>
+      <OverlayOpacitySlider value={value} onChange={onChange} orientation="vertical" />
+    </View>
+  );
+}
+
+interface PoseGuideLandscapeDockProps {
+  pose: Pose;
+  collectionPoses: Pose[];
+  isOverlayHidden: boolean;
+  isOverlayMirrored: boolean;
+  isCollapsed: boolean;
+  maxStripWidth: number;
+  onToggleHidden: () => void;
+  onToggleMirrored: () => void;
+  onToggleCollapsed: () => void;
+  onSelectPose: (pose: Pose) => void;
+}
+
+/**
+ * Compact floating glass bottom dock for Landscape Pose Guide mode.
+ * Combines quick pose strip, mirror, hide/show overlay, and 1-tap collapse.
+ */
+export function PoseGuideLandscapeDock({
+  pose,
+  collectionPoses,
+  isOverlayHidden,
+  isOverlayMirrored,
+  isCollapsed,
+  maxStripWidth,
+  onToggleHidden,
+  onToggleMirrored,
+  onToggleCollapsed,
+  onSelectPose
+}: PoseGuideLandscapeDockProps) {
+  const { tokens } = useV3Theme();
+  const showPoseStrip = collectionPoses.length > 1;
+  const activeIdx = Math.max(
+    0,
+    collectionPoses.findIndex(entry => entry.id === pose.id)
+  );
+  const poseCounterText = showPoseStrip
+    ? `Poses (${activeIdx + 1}/${collectionPoses.length})`
+    : 'Pose Tools';
+
+  if (isCollapsed) {
+    return (
+      <Pressable
+        onPress={onToggleCollapsed}
+        accessibilityRole="button"
+        accessibilityLabel="Expand pose controls"
+        style={({ pressed }) => [
+          styles.landscapeDockCollapsed,
+          pressed && styles.pressed
+        ]}
+      >
+        <CaretUp size={14} color="#FFFFFF" weight="bold" />
+        <Text style={styles.landscapeCollapsedText}>{poseCounterText}</Text>
+      </Pressable>
+    );
+  }
+
+  return (
+    <View style={styles.landscapeDock}>
+      {showPoseStrip ? (
+        <>
+          <View style={[styles.landscapeStripWrap, { maxWidth: maxStripWidth }]}>
+            <PoseCameraPoseStrip
+              poses={collectionPoses}
+              selectedPoseId={pose.id}
+              onSelectPose={onSelectPose}
+              compact
+            />
+          </View>
+          <View style={styles.landscapeDockDivider} />
+        </>
+      ) : null}
+
+      <View style={styles.landscapeDockActions}>
+        <Pressable
+          onPress={onToggleMirrored}
+          style={({ pressed }) => [
+            styles.landscapeDockIconBtn,
+            isOverlayMirrored && {
+              backgroundColor: tokens.accentSoft,
+              borderColor: tokens.accent
+            },
+            pressed && styles.pressed
+          ]}
+          accessibilityLabel="Mirror Guide"
+          accessibilityRole="button"
+        >
+          <FlipHorizontal
+            size={17}
+            color={isOverlayMirrored ? tokens.accent : '#FFFFFF'}
+            weight="bold"
+          />
+        </Pressable>
+
+        <Pressable
+          onPress={onToggleHidden}
+          style={({ pressed }) => [
+            styles.landscapeDockIconBtn,
+            isOverlayHidden && {
+              backgroundColor: tokens.accentSoft,
+              borderColor: tokens.accent
+            },
+            pressed && styles.pressed
+          ]}
+          accessibilityLabel={isOverlayHidden ? 'Show overlay' : 'Hide overlay'}
+          accessibilityRole="button"
+        >
+          {isOverlayHidden ? (
+            <EyeSlash size={17} color={tokens.accent} weight="bold" />
+          ) : (
+            <Eye size={17} color="#FFFFFF" weight="bold" />
+          )}
+        </Pressable>
+
+        <Pressable
+          onPress={onToggleCollapsed}
+          style={({ pressed }) => [styles.landscapeDockCollapseBtn, pressed && styles.pressed]}
+          accessibilityLabel="Collapse pose controls"
+          accessibilityRole="button"
+        >
+          <CaretDown size={14} color="rgba(255,255,255,0.78)" weight="bold" />
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -290,5 +449,76 @@ const styles = StyleSheet.create({
   shutterPressed: {
     opacity: 0.85,
     transform: [{ scale: 0.95 }]
+  },
+  landscapeOpacityRail: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(10, 12, 18, 0.72)',
+    borderColor: 'rgba(255, 255, 255, 0.14)',
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 5,
+    paddingVertical: 10
+  },
+  landscapeDock: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(10, 12, 18, 0.82)',
+    borderColor: 'rgba(255, 255, 255, 0.14)',
+    borderCurve: 'continuous',
+    borderRadius: 18,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 6
+  },
+  landscapeDockCollapsed: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(10, 12, 18, 0.82)',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 7
+  },
+  landscapeCollapsedText: {
+    color: '#FFFFFF',
+    fontFamily: monoFont,
+    fontSize: 11,
+    fontWeight: '700'
+  },
+  landscapeStripWrap: {
+    flexShrink: 1
+  },
+  landscapeDockDivider: {
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+    height: 26,
+    width: 1
+  },
+  landscapeDockActions: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 6
+  },
+  landscapeDockIconBtn: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: 'rgba(255, 255, 255, 0.14)',
+    borderCurve: 'continuous',
+    borderRadius: 10,
+    borderWidth: 1,
+    height: 36,
+    justifyContent: 'center',
+    width: 36
+  },
+  landscapeDockCollapseBtn: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderCurve: 'continuous',
+    borderRadius: 10,
+    height: 36,
+    justifyContent: 'center',
+    width: 28
   }
 });

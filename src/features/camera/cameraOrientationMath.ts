@@ -65,7 +65,8 @@ function isFiniteVec3(
  */
 export function extractPortraitAngles(
   sample: DeviceMotionSample,
-  cameraFacing: 'front' | 'back'
+  cameraFacing: 'front' | 'back',
+  isLandscape = false
 ): OrientationAngles | null {
   const g = sample.accelerationIncludingGravity;
   if (isFiniteVec3(g)) {
@@ -77,7 +78,12 @@ export function extractPortraitAngles(
     const magnitude = Math.hypot(gx, gy, gz);
 
     if (magnitude > 1.0) {
-      const rollDeg = clamp(Math.atan2(gx, -gy) * RAD_TO_DEG, -45, 45);
+      const rawRollRad = isLandscape
+        ? gx < 0
+          ? Math.atan2(-gy, -gx)
+          : Math.atan2(gy, gx)
+        : Math.atan2(gx, -gy);
+      const rollDeg = clamp(rawRollRad * RAD_TO_DEG, -45, 45);
       const xyNorm = Math.hypot(gx, gy);
       const rearPitchDeg = Math.atan2(gz, xyNorm) * RAD_TO_DEG;
       const pitchDeg = clamp(

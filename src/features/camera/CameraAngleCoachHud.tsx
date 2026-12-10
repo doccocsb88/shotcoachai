@@ -8,6 +8,9 @@ interface CameraAngleCoachHudProps {
   evaluation: CameraOrientationEvaluation | null;
   top: number;
   bottom: number;
+  left?: number;
+  right?: number;
+  pillBottomOffset?: number;
   showAnglePill: boolean;
 }
 
@@ -15,6 +18,9 @@ export function CameraAngleCoachHud({
   evaluation,
   top,
   bottom,
+  left = 16,
+  right = 16,
+  pillBottomOffset = 8,
   showAnglePill
 }: CameraAngleCoachHudProps) {
   const { tokens } = useV3Theme();
@@ -44,7 +50,7 @@ export function CameraAngleCoachHud({
       : '#FFFFFF';
 
   return (
-    <View pointerEvents="none" style={[styles.root, { top, bottom }]}>
+    <View pointerEvents="none" style={[styles.root, { top, bottom, left, right }]}>
       {/* Center Horizon Level Reticle */}
       <View style={styles.horizonCenterWrap}>
         <View style={styles.horizonTickLeft} />
@@ -92,7 +98,7 @@ export function CameraAngleCoachHud({
 
       {/* Bottom-Center Compact Angle Status Pill */}
       {showAnglePill ? (
-        <View style={styles.pillRow}>
+        <View style={[styles.pillRow, { bottom: pillBottomOffset }]}>
           <View style={[styles.anglePill, { borderColor: pillBorderColor }]}>
             <View style={[styles.statusDot, { backgroundColor: statusDotColor }]} />
             <Text style={styles.targetLabel}>{evaluation.targetLabel}</Text>
