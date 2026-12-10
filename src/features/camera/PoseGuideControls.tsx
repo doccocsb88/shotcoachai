@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { CameraRotate, Eye, EyeSlash, UserFocus } from 'phosphor-react-native';
+import { Eye, EyeSlash, FlipHorizontal, UserFocus } from 'phosphor-react-native';
 
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { Pose } from '../../models/pose';
@@ -64,14 +64,15 @@ interface PoseGuideBottomDeckProps {
   collectionPoses: Pose[];
   overlayOpacity: number;
   isOverlayHidden: boolean;
+  isOverlayMirrored: boolean;
   isCapturing: boolean;
   bottomPadding: number;
   onChangeOpacity: (value: number) => void;
   onToggleHidden: () => void;
+  onToggleMirrored: () => void;
   onSelectPose: (pose: Pose) => void;
   onOpenPoseCollections?: () => void;
   onCapture: () => void;
-  onSwapCamera: () => void;
 }
 
 /**
@@ -82,14 +83,15 @@ export function PoseGuideBottomDeck({
   collectionPoses,
   overlayOpacity,
   isOverlayHidden,
+  isOverlayMirrored,
   isCapturing,
   bottomPadding,
   onChangeOpacity,
   onToggleHidden,
+  onToggleMirrored,
   onSelectPose,
   onOpenPoseCollections,
-  onCapture,
-  onSwapCamera
+  onCapture
 }: PoseGuideBottomDeckProps) {
   const { tokens } = useV3Theme();
   const showPoseStrip = collectionPoses.length > 1;
@@ -100,11 +102,31 @@ export function PoseGuideBottomDeck({
       locations={[0, 0.35, 1]}
       style={[styles.bottomDeck, { paddingBottom: bottomPadding }]}
     >
-      {/* Guide Opacity Slider + Hide Eye Button */}
+      {/* Guide Opacity Slider + Mirror & Hide Overlay Buttons */}
       <View style={styles.sliderRow}>
         <View style={styles.sliderPill}>
           <OverlayOpacitySlider value={overlayOpacity} onChange={onChangeOpacity} />
         </View>
+
+        <Pressable
+          onPress={onToggleMirrored}
+          style={({ pressed }) => [
+            styles.eyeBtn,
+            isOverlayMirrored && {
+              backgroundColor: tokens.accentSoft,
+              borderColor: tokens.accent
+            },
+            pressed && styles.pressed
+          ]}
+          accessibilityLabel="Mirror Guide"
+          accessibilityRole="button"
+        >
+          <FlipHorizontal
+            size={18}
+            color={isOverlayMirrored ? tokens.accent : '#FFFFFF'}
+            weight="bold"
+          />
+        </Pressable>
 
         <Pressable
           onPress={onToggleHidden}
@@ -138,18 +160,7 @@ export function PoseGuideBottomDeck({
 
       {/* Primary Shutter Row */}
       <View style={styles.shutterBar}>
-        {onOpenPoseCollections ? (
-          <Pressable
-            onPress={onOpenPoseCollections}
-            style={({ pressed }) => [styles.deckSquareBtn, pressed && styles.pressed]}
-            accessibilityLabel="Pose Collections"
-            accessibilityRole="button"
-          >
-            <UserFocus size={21} color="#FFFFFF" weight="bold" />
-          </Pressable>
-        ) : (
-          <View style={styles.deckSquareSpacer} />
-        )}
+        <View style={styles.deckSquareSpacer} />
 
         <Pressable
           disabled={isCapturing}
@@ -172,15 +183,18 @@ export function PoseGuideBottomDeck({
           </View>
         </Pressable>
 
-        <Pressable
-          disabled={isCapturing}
-          onPress={onSwapCamera}
-          style={({ pressed }) => [styles.deckSquareBtn, pressed && styles.pressed]}
-          accessibilityLabel="Flip camera"
-          accessibilityRole="button"
-        >
-          <CameraRotate size={21} color="#FFFFFF" weight="bold" />
-        </Pressable>
+        {onOpenPoseCollections ? (
+          <Pressable
+            onPress={onOpenPoseCollections}
+            style={({ pressed }) => [styles.deckSquareBtn, pressed && styles.pressed]}
+            accessibilityLabel="Pose Collections"
+            accessibilityRole="button"
+          >
+            <UserFocus size={21} color="#FFFFFF" weight="bold" />
+          </Pressable>
+        ) : (
+          <View style={styles.deckSquareSpacer} />
+        )}
       </View>
     </LinearGradient>
   );
@@ -214,7 +228,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
     flex: 1,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 4
   },
   eyeBtn: {

@@ -80,7 +80,6 @@ export function OverlayOpacitySlider({ value, onChange }: Props) {
 
   return (
     <View style={styles.row}>
-      <Text style={styles.label}>Guide</Text>
       <View
         ref={trackWrapRef}
         collapsable={false}
@@ -120,12 +119,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
     minWidth: 0
-  },
-  label: {
-    color: 'rgba(255,255,255,0.82)',
-    fontFamily: monoFont,
-    fontSize: 11.5,
-    fontWeight: '700'
   },
   trackWrap: {
     flex: 1,

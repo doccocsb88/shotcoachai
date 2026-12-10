@@ -21,7 +21,6 @@ import {
   CameraSlash,
   CaretLeft,
   Compass,
-  FlipHorizontal,
   Images,
   Lightning,
   LightningSlash,
@@ -288,10 +287,6 @@ export function CameraScreen({
 
   const showPoseStrip = isPoseMode && collectionPoses.length > 1;
   const isMatchedPoseList = Boolean(isPoseMode && poseList && poseList.length > 0);
-
-  useEffect(() => {
-    setIsOverlayMirrored(cameraFacing === 'front');
-  }, [cameraFacing]);
 
   useEffect(() => {
     if (pose?.id) {
@@ -740,7 +735,7 @@ export function CameraScreen({
     }
 
     if (isCoachIntent) {
-      await handleCoachPhotoFlow(picked, { fromGallery: true });
+      await handleCoachPhotoFlow(picked);
       return;
     }
 
@@ -1158,44 +1153,15 @@ export function CameraScreen({
                 )}
               </Pressable>
 
-              {isPoseMode ? (
-                <Pressable
-                  accessibilityLabel="Mirror Guide"
-                  accessibilityRole="button"
-                  onPress={() =>
-                    setIsOverlayMirrored(current => {
-                      const next = !current;
-                      triggerControlHaptic(prefHaptic);
-                      void TrackingManager.studio.cameraAction('mirror_toggle', next ? 'on' : 'off');
-                      return next;
-                    })
-                  }
-                  style={({ pressed }) => [
-                    styles.smallGlassCircleBtn,
-                    isOverlayMirrored && {
-                      backgroundColor: tokens.accentSoft,
-                      borderColor: tokens.accent
-                    },
-                    pressed && styles.pressed
-                  ]}
-                >
-                  <FlipHorizontal
-                    size={16}
-                    color={isOverlayMirrored ? tokens.accent : '#FFFFFF'}
-                    weight="bold"
-                  />
-                </Pressable>
-              ) : (
-                <Pressable
-                  accessibilityLabel="Switch front/back camera"
-                  accessibilityRole="button"
-                  disabled={isCapturing}
-                  onPress={swapCamera}
-                  style={({ pressed }) => [styles.smallGlassCircleBtn, pressed && styles.pressed]}
-                >
-                  <CameraRotate size={16} color="#FFFFFF" weight="bold" />
-                </Pressable>
-              )}
+              <Pressable
+                accessibilityLabel="Switch front/back camera"
+                accessibilityRole="button"
+                disabled={isCapturing}
+                onPress={swapCamera}
+                style={({ pressed }) => [styles.smallGlassCircleBtn, pressed && styles.pressed]}
+              >
+                <CameraRotate size={16} color="#FFFFFF" weight="bold" />
+              </Pressable>
             </View>
           </View>
 
@@ -1219,6 +1185,7 @@ export function CameraScreen({
             collectionPoses={collectionPoses}
             overlayOpacity={overlayOpacity}
             isOverlayHidden={isOverlayHidden}
+            isOverlayMirrored={isOverlayMirrored}
             isCapturing={isCapturing}
             bottomPadding={bottomPadding}
             onChangeOpacity={setOverlayOpacity}
@@ -1230,12 +1197,19 @@ export function CameraScreen({
                 return next;
               })
             }
+            onToggleMirrored={() =>
+              setIsOverlayMirrored(current => {
+                const next = !current;
+                triggerControlHaptic(prefHaptic);
+                void TrackingManager.studio.cameraAction('mirror_toggle', next ? 'on' : 'off');
+                return next;
+              })
+            }
             onSelectPose={handleSelectPose}
             onOpenPoseCollections={onOpenPoseCollections}
             onCapture={() => {
               void takePosePhoto();
             }}
-            onSwapCamera={swapCamera}
           />
         ) : (
           <LinearGradient
