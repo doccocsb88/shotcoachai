@@ -1,7 +1,9 @@
 import {
+  type ConsentSettings,
   getAnalytics,
   logEvent as firebaseLogEvent,
   logScreenView as firebaseLogScreenView,
+  setConsent as firebaseSetConsent,
   setUserId as firebaseSetUserId,
   setUserProperties as firebaseSetUserProperties
 } from '@react-native-firebase/analytics';
@@ -186,5 +188,14 @@ export async function setTrackingUserProperties(properties: UserPropertyMap) {
     await firebaseSetUserProperties(analytics, changed);
   } catch (e) {
     console.warn('[Firebase] setTrackingUserProperties failed:', e);
+  }
+}
+
+export async function setTrackingConsent(consentSettings: ConsentSettings): Promise<void> {
+  if (!analytics) return;
+  try {
+    await firebaseSetConsent(analytics, consentSettings);
+  } catch (e) {
+    console.warn('[Firebase] setTrackingConsent failed:', e);
   }
 }

@@ -24,3 +24,11 @@ Expo 54 / React Native 0.81 mobile app (`co.q7labs.shotcoachai`) for AI photo co
 | Smoke-test R2 upload/public read | `npm run upload:r2 -- --test` |
 | Verify all ICM links | `python3 -I map/_tools/links.py . --skip node_modules --skip graphify-out --skip ios --skip android --skip demos --skip screenshots` |
 | Rebuild a map `_index.md` | `python3 -I map/_tools/index.py <folder-under-map>` |
+
+## iOS Release Reminders (Next App Store Version)
+
+Whenever preparing, building, or submitting an iOS release for `co.q7labs.shotcoachai` (App Store ID `6773058480`), proactively remind the user of these pending App Store Connect items (previously locked while v1.5 was in review / distribution):
+
+1. **Marketing URL for AdMob `app-ads.txt`:** Set **Marketing URL** to `https://doccocsb88.github.io` in App Store Connect (`co.q7labs.shotcoachai`) so Google AdMob can crawl `https://doccocsb88.github.io/app-ads.txt` and verify/approve iOS ad serving (`ca-app-pub-9552312736312538~6795108639`).
+2. **App Privacy disclosures:** Review App Store Connect **App Privacy** so it matches [ios/AIPhotoCoach/PrivacyInfo.xcprivacy](ios/AIPhotoCoach/PrivacyInfo.xcprivacy) (AdMob + ATT `IDFA`, Firebase Analytics & Crashlytics, StoreKit) and [assets/legal/privacy-policy.html](assets/legal/privacy-policy.html).
+3. **Version & build sync:** Keep `app.json` (`expo.version`, `expo.ios.buildNumber`) in sync with `ios/AIPhotoCoach/Info.plist` (`CFBundleShortVersionString`, `CFBundleVersion`).

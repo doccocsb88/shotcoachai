@@ -28,6 +28,7 @@ class AdsManagerImpl {
   private loaded = false;
   private loading = false;
   private isShowing = false;
+  private activePlacement: string | null = null;
   private nonPersonalizedOnly = false;
   private sessionStartTime = Date.now();
   private onboardingSessionBlocked = false;
@@ -47,13 +48,39 @@ class AdsManagerImpl {
     this.initialized = true;
 
     this.appStateSub = AppState.addEventListener('change', state => {
-      if (state === 'active' && !this.loaded && !this.loading && !this.isShowing) {
+      if (
+        state === 'active' &&
+        !this.loaded &&
+        !this.loading &&
+        !this.isShowing &&
+        !UserManager.getState().isPremium
+      ) {
         this.retryAttempt = 0;
         this.loadInterstitial();
       }
     });
 
     this.loadInterstitial();
+  }
+
+  public updateConsent(options: { nonPersonalizedOnly: boolean }) {
+    const nextNonPersonalized = Boolean(options.nonPersonalizedOnly);
+    if (this.nonPersonalizedOnly === nextNonPersonalized) {
+      return;
+    }
+    this.nonPersonalizedOnly = nextNonPersonalized;
+    if (!this.initialized || this.isShowing) {
+      return;
+    }
+    this.clearRetryTimer();
+    this.interstitial?.removeAllListeners();
+    this.interstitial = null;
+    this.loaded = false;
+    this.loading = false;
+    if (!UserManager.getState().isPremium) {
+      this.retryAttempt = 0;
+      this.loadInterstitial();
+    }
   }
 
   public markOnboardingSession() {
@@ -101,11 +128,12 @@ class AdsManagerImpl {
   }
 
   private loadInterstitial() {
-    if (this.loading || this.loaded) {
+    if (this.loading || this.loaded || UserManager.getState().isPremium) {
       return;
     }
     this.clearRetryTimer();
     this.loading = true;
+    this.interstitial?.removeAllListeners();
 
     this.interstitial = InterstitialAd.createForAdRequest(INTERSTITIAL_ID, {
       requestNonPersonalizedAdsOnly: this.nonPersonalizedOnly
@@ -122,8 +150,28 @@ class AdsManagerImpl {
       this.loading = false;
       this.isShowing = false;
       this.lastAdShowTime = Date.now();
-      this.loadInterstitial();
+      if (!UserManager.getState().isPremium) {
+        this.loadInterstitial();
+      }
     });
+
+    this.interstitial.addAdEventListener(AdEventType.PAID, ((payload: unknown) => {
+      const paid = payload as { value?: unknown; currency?: unknown } | undefined;
+      if (
+        paid &&
+        typeof paid.value === 'number' &&
+        Number.isFinite(paid.value) &&
+        typeof paid.currency === 'string' &&
+        paid.currency.trim().length > 0
+      ) {
+        void TrackingManager.ads.adImpression({
+          value: paid.value,
+          currency: paid.currency,
+          adUnitId: INTERSTITIAL_ID,
+          placement: this.activePlacement ?? undefined
+        });
+      }
+    }) as never);
 
     this.interstitial.addAdEventListener(AdEventType.ERROR, error => {
       if (__DEV__) {
@@ -205,6 +253,7 @@ class AdsManagerImpl {
     }
 
     this.isShowing = true;
+    this.activePlacement = placement;
 
     return new Promise(resolve => {
       const ad = this.interstitial!;
@@ -229,6 +278,7 @@ class AdsManagerImpl {
         if (settled) return;
         settled = true;
         this.isShowing = false;
+        this.activePlacement = null;
         cleanup();
         resolve();
       };

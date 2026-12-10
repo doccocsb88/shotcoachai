@@ -1,16 +1,26 @@
+import { Platform } from 'react-native';
+
 import { AppError } from '../errors/appError';
 
 /**
  * Controls whether the client emits GA4's standard `purchase` ecommerce event for
  * paid (non-free-trial) transactions.
  *
- * Set `EXPO_PUBLIC_GA4_EMIT_PURCHASE=0` once Google Play Console / App Store
- * auto-linking is active in Firebase/GA4 so total revenue is not double-counted
- * alongside GA4's automatic `in_app_purchase` event. `billing_purchase_success`
- * and `start_trial` always fire so paywall_source funnel breakdowns remain intact.
+ * Set `EXPO_PUBLIC_GA4_EMIT_PURCHASE_ANDROID=0` once Google Play Console ↔ Firebase/GA4
+ * auto-linking is active so Android revenue is not double-counted alongside GA4's
+ * automatic `in_app_purchase` event, while keeping iOS client `purchase` independent.
+ * `EXPO_PUBLIC_GA4_EMIT_PURCHASE_IOS` and `EXPO_PUBLIC_GA4_EMIT_PURCHASE` are also
+ * supported. `billing_purchase_success` and `start_trial` always fire so
+ * `paywall_source` funnel breakdowns remain intact.
  */
+const androidEmitPurchaseFlag = process.env.EXPO_PUBLIC_GA4_EMIT_PURCHASE_ANDROID;
+const iosEmitPurchaseFlag = process.env.EXPO_PUBLIC_GA4_EMIT_PURCHASE_IOS;
+const globalEmitPurchaseFlag = process.env.EXPO_PUBLIC_GA4_EMIT_PURCHASE;
+const platformEmitPurchaseFlag =
+  Platform.OS === 'android' ? androidEmitPurchaseFlag : iosEmitPurchaseFlag;
+
 export const EMIT_STANDARD_GA4_PURCHASE_EVENT =
-  process.env.EXPO_PUBLIC_GA4_EMIT_PURCHASE !== '0';
+  (platformEmitPurchaseFlag ?? globalEmitPurchaseFlag) !== '0';
 
 /**
  * Reserved / automatically-collected GA4 event names that must never be logged

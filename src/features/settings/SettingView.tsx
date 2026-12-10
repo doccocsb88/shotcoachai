@@ -53,6 +53,11 @@ import {
 } from '../../services/app-icon/appIconCatalog';
 import { AppIconService } from '../../services/app-icon/AppIconService';
 import {
+  isPrivacyOptionsRequired,
+  openPrivacyOptionsForm,
+  refreshPrivacyOptionsRequired
+} from '../../services/ads/mobileAds';
+import {
   type PaywallRemoteConfig,
   RemoteConfigService
 } from '../../services/firebase/remoteConfigService';
@@ -148,8 +153,12 @@ export function SettingView({
   const [remotePaywallConfig, setRemotePaywallConfig] = useState<PaywallRemoteConfig>(() =>
     RemoteConfigService.getPaywallConfig()
   );
+  const [showPrivacyOptions, setShowPrivacyOptions] = useState<boolean>(() =>
+    isPrivacyOptionsRequired()
+  );
 
   useEffect(() => {
+    let mounted = true;
     const unsubscribe = UserManager.subscribe(setAccessState);
     if (visible) {
       void UserManager.refresh();
@@ -160,14 +169,23 @@ export function SettingView({
         AppIconService.getCurrentAppIcon(),
         getOnboardingVariantOverride()
       ]).then(([supported, currentIcon, savedOverride]) => {
+        if (!mounted) return;
         setAppIconSupported(supported);
         setActiveIconId(currentIcon);
         setOnboardingOverride(savedOverride);
       });
+      void refreshPrivacyOptionsRequired().then(required => {
+        if (mounted) {
+          setShowPrivacyOptions(required);
+        }
+      });
     } else {
       setAppIconPickerOpen(false);
     }
-    return unsubscribe;
+    return () => {
+      mounted = false;
+      unsubscribe();
+    };
   }, [visible]);
 
   const activeAppIcon = getAppIconOption(activeIconId);
@@ -253,6 +271,16 @@ export function SettingView({
     }
   };
 
+  const handleOpenPrivacyOptions = async () => {
+    void TrackingManager.settings.action('privacy_options');
+    try {
+      await openPrivacyOptionsForm();
+      setShowPrivacyOptions(isPrivacyOptionsRequired());
+    } catch {
+      Alert.alert('Privacy Preferences', 'Could not open privacy preferences right now.');
+    }
+  };
+
   const supportRows: Array<{
     label: string;
     icon: PhosphorIcon;
@@ -303,6 +331,17 @@ export function SettingView({
         void openUrl(`mailto:${SUPPORT_EMAIL}`);
       }
     },
+    ...(showPrivacyOptions
+      ? [
+          {
+            label: 'Privacy & Ad Preferences',
+            icon: ShieldCheck,
+            onPress: () => {
+              void handleOpenPrivacyOptions();
+            }
+          }
+        ]
+      : []),
     {
       label: 'Privacy Policy',
       icon: ShieldCheck,

@@ -1,6 +1,8 @@
+import { type ConsentSettings } from '@react-native-firebase/analytics';
 import { Platform } from 'react-native';
 
 import {
+  setTrackingConsent as firebaseSetConsent,
   setTrackingUserId as firebaseSetUserId,
   setTrackingUserProperties as firebaseSetUserProperties,
   trackCommerceEvent,
@@ -100,6 +102,9 @@ export const TrackingManager = {
     },
     setUserProperties(properties: UserPropertyMap) {
       return firebaseSetUserProperties(properties);
+    },
+    setConsent(settings: ConsentSettings) {
+      return firebaseSetConsent(settings);
     }
   },
 
@@ -805,6 +810,22 @@ export const TrackingManager = {
     },
     interstitialLoadFailed(errorCode: string) {
       return firebaseTrackEvent('ads_interstitial_load_failed', { error_code: errorCode });
+    },
+    adImpression(params: {
+      value: number;
+      currency: string;
+      adUnitId: string;
+      placement?: string;
+    }) {
+      return firebaseTrackEvent('ad_impression', {
+        ad_platform: 'AdMob',
+        ad_source: 'Google AdMob',
+        ad_format: 'interstitial',
+        ad_unit_name: params.adUnitId,
+        currency: params.currency,
+        value: params.value,
+        ...(params.placement ? { placement: params.placement } : {})
+      });
     }
   },
 
@@ -837,6 +858,7 @@ export const TrackingManager = {
         | 'review'
         | 'contact'
         | 'share'
+        | 'privacy_options'
         | 'privacy_policy'
         | 'terms_of_use'
         | 'app_icon'

@@ -46,7 +46,7 @@ Register in **GA4 Admin → Data display → Custom definitions → Event parame
 ## 3. Preventing Double-Counted Revenue on GA4
 - Free trials emit `start_trial` with `value: 0` and `expected_value: <recurring_price>`.
 - Immediate paid purchases (`weekly1`, `lifetime1`) emit `billing_purchase_success` and (by default) standard GA4 `purchase`.
-- Once **Google Play Console ↔ Firebase/GA4** linking is enabled in production (where Google Play auto-emits `in_app_purchase` + trial conversion + renewals), set `EXPO_PUBLIC_GA4_EMIT_PURCHASE=0` in your build environment to suppress client-side `purchase` while keeping `billing_purchase_success` and `start_trial` active for `paywall_source` funnel attribution.
+- Once **Google Play Console ↔ Firebase/GA4** linking is enabled in production (where Google Play auto-emits `in_app_purchase` + trial conversion + renewals), set `EXPO_PUBLIC_GA4_EMIT_PURCHASE_ANDROID=0` in your build environment to suppress client-side Android `purchase` (while keeping iOS client `purchase` independent via optional `EXPO_PUBLIC_GA4_EMIT_PURCHASE_IOS`, or `EXPO_PUBLIC_GA4_EMIT_PURCHASE=0` for both) and keeping `billing_purchase_success` and `start_trial` active for `paywall_source` funnel attribution.
 
 ## 4. Interstitial Ad Placements & Skip Reasons
 - **Placements (`placement`):** `result_save`, `result_share`, `pose_save`, `pose_share`, `result_exit`, `pose_entry` (from 2nd pose in session).
