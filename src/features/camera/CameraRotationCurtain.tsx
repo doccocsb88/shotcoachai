@@ -7,9 +7,13 @@ import {
   useCameraRotationActive
 } from './useCameraScreenOrientation';
 
-/** Roughly the iOS interface rotation animation + one RN layout commit. */
-const HOLD_MS = 380;
-const FADE_OUT_MS = 220;
+/**
+ * Light dim only: the native/root backgrounds are already black (fix A), so the
+ * curtain just softens the layout jump instead of blacking out the camera.
+ */
+const PEAK_OPACITY = 0.45;
+const HOLD_MS = 160;
+const FADE_OUT_MS = 260;
 
 /**
  * Full-screen black curtain shown while the interface is rotating on camera
@@ -34,7 +38,7 @@ export function CameraRotationCurtain() {
 
     const cover = () => {
       opacity.stopAnimation();
-      opacity.setValue(1);
+      opacity.setValue(PEAK_OPACITY);
       if (hideTimer.current) clearTimeout(hideTimer.current);
       hideTimer.current = setTimeout(() => {
         hideTimer.current = null;

@@ -29,12 +29,15 @@ final class LiveFilmCameraModule: NSObject {
     resolver resolve: @escaping RCTPromiseResolveBlock,
     rejecter reject: @escaping RCTPromiseRejectBlock
   ) {
-    guard let uiManager = bridge?.uiManager else {
-      reject("bridge_unavailable", "UIManager is not ready.", nil)
-      return
-    }
-    uiManager.addUIBlock { _, viewRegistry in
-      guard let view = viewRegistry?[reactTag] as? LiveFilmCameraView else {
+    // Bridge methods run on this module's own background queue, but
+    // `addUIBlock` must be called on the UIManager queue (asserts otherwise).
+    // Resolve the view on the main thread via `view(forReactTag:)` instead.
+    DispatchQueue.main.async { [weak self] in
+      guard let uiManager = self?.bridge?.uiManager else {
+        reject("bridge_unavailable", "UIManager is not ready.", nil)
+        return
+      }
+      guard let view = uiManager.view(forReactTag: reactTag) as? LiveFilmCameraView else {
         reject("view_not_found", "LiveFilmCameraView not found for tag \(reactTag).", nil)
         return
       }
@@ -50,12 +53,12 @@ final class LiveFilmCameraModule: NSObject {
     resolver resolve: @escaping RCTPromiseResolveBlock,
     rejecter reject: @escaping RCTPromiseRejectBlock
   ) {
-    guard let uiManager = bridge?.uiManager else {
-      reject("bridge_unavailable", "UIManager is not ready.", nil)
-      return
-    }
-    uiManager.addUIBlock { _, viewRegistry in
-      guard let view = viewRegistry?[reactTag] as? LiveFilmCameraView else {
+    DispatchQueue.main.async { [weak self] in
+      guard let uiManager = self?.bridge?.uiManager else {
+        reject("bridge_unavailable", "UIManager is not ready.", nil)
+        return
+      }
+      guard let view = uiManager.view(forReactTag: reactTag) as? LiveFilmCameraView else {
         resolve(false)
         return
       }
