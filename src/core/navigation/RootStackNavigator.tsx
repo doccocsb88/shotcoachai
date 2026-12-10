@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AnalyzingScreen } from '../../features/analysis/AnalyzingScreen';
 import { CameraScreen } from '../../features/camera/CameraScreen';
 import { PhotoPreviewScreen } from '../../features/photo-preview/PhotoPreviewScreen';
+import { FilmStudioScreen } from '../../features/photo-recipes/FilmStudioScreen';
 import { RecipeDetailScreen } from '../../features/photo-recipes/RecipeDetailScreen';
 import { RecipeListScreen } from '../../features/photo-recipes/RecipeListScreen';
 import { PoseAssistScreen } from '../../features/pose-assist/PoseAssistScreen';
@@ -16,7 +17,9 @@ import { AnalysisResultScreen } from '../../features/result/AnalysisResultScreen
 import { GeneratedResultScreen } from '../../features/result/GeneratedResultScreen';
 import { ImageResultView } from '../../features/result/ImageResultView';
 import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary';
+import { shouldUseLocalFilmEngine } from '../../services/photo-recipes/localFilmRecipeService';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
+import { useAnalysisStore } from '../store/analysisStore';
 import { useV3Theme } from '../store/studioThemeStore';
 import { useAppNavigation } from './AppNavigationProvider';
 import { getRecipeFromResult } from './createFlowResult';
@@ -83,7 +86,13 @@ function PreviewRouteScreen() {
     <PhotoPreviewScreen
       onBack={goBack}
       onAnalyze={navigation.openSelectedPreviewFlow}
-      onOpenRecipes={() => navigation.openRecipeList('home')}
+      onOpenRecipes={() => {
+        if (shouldUseLocalFilmEngine() && useAnalysisStore.getState().currentPhoto) {
+          navigation.openFilmStudioWithCurrentPhoto();
+          return;
+        }
+        navigation.openRecipeList('home');
+      }}
       onOpenPaywall={toolId => navigation.openPaywall('Store', 'locked_tool', toolId)}
       initialStep="instructions"
     />
@@ -150,12 +159,32 @@ function GeneratedResultRouteScreen() {
   );
 }
 
+function FilmStudioRouteScreen() {
+  const navigation = useAppNavigation();
+  const route = useRoute<RouteProp<RootStackParamList, 'FilmStudio'>>();
+
+  return (
+    <FilmStudioScreen
+      initialRecipeId={route.params.initialRecipeId}
+      source={route.params.source}
+      onBack={() => {
+        TrackingManager.studio.clearFlow();
+        goBack();
+      }}
+      onRetakeCamera={navigation.retakeCameraFromFilmStudio}
+      onPickNewPhoto={navigation.pickGalleryPhotoForFilmStudio}
+      onOpenPaywall={recipeId => navigation.openPaywall('Store', 'locked_recipe', recipeId)}
+    />
+  );
+}
+
 function RecipeListRouteScreen() {
   const navigation = useAppNavigation();
   return (
     <RecipeListScreen
       onBack={goBack}
-      onSelectRecipe={recipe => navigation.openRecipeDetail(recipe, 'recipe_list')}
+      onSelectRecipe={recipe => navigation.openRecipeEntry(recipe, 'recipe_list')}
+      onQuickImportPhoto={recipe => void navigation.openFilmStudioWithGallery(recipe, 'recipe_list')}
       onOpenPaywall={() => navigation.openPaywall('Store', 'locked_recipe')}
     />
   );
@@ -315,6 +344,15 @@ export function RootStackNavigator() {
       <Stack.Screen
         name="GeneratedResult"
         component={GeneratedResultRouteScreen}
+        options={{
+          animation: 'slide_from_bottom',
+          gestureEnabled: false,
+          fullScreenGestureEnabled: false
+        }}
+      />
+      <Stack.Screen
+        name="FilmStudio"
+        component={FilmStudioRouteScreen}
         options={{
           animation: 'slide_from_bottom',
           gestureEnabled: false,

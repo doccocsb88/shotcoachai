@@ -21,7 +21,7 @@ import { getPhotoAiTool, PHOTO_AI_TOOLS, PhotoAiToolId } from '../../models/phot
 import { PhotoRecipe } from '../../models/photoRecipe';
 import { Pose } from '../../models/pose';
 import { AdsManager } from '../../services/ads/AdsManager';
-import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary';
+import { getPhotoRecipe, PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { shouldUseLocalFilmEngine } from '../../services/photo-recipes/localFilmRecipeService';
 import { getAiProcessingConsent, setAiProcessingConsent } from '../../services/storage/aiProcessingConsentStorage';
 import {
@@ -66,6 +66,8 @@ interface AppNavigationContextValue {
   activePoseList: Pose[] | null;
   poseReferenceSession: PoseReferenceSession | null;
   selectedRecipe: PhotoRecipe | null;
+  filmSourceSheetRecipe: PhotoRecipe | null;
+  filmSourceSheetOrigin: FlowEntrySource;
   imageViewerResult: AnalysisResult | null;
   menuOpen: boolean;
   paywallOpen: boolean;
@@ -101,6 +103,13 @@ interface AppNavigationContextValue {
   openPreview: () => void;
   openRecipeList: (source?: 'home') => void;
   openRecipeDetail: (recipe: PhotoRecipe, source?: string) => void;
+  openRecipeEntry: (recipe: PhotoRecipe, source?: 'home' | 'recipe_list') => void;
+  closeFilmSourceSheet: () => void;
+  openFilmStudioWithGallery: (recipe?: PhotoRecipe, entrySource?: FlowEntrySource) => Promise<void>;
+  openFilmStudioWithCamera: (recipe: PhotoRecipe, entrySource?: FlowEntrySource) => void;
+  openFilmStudioWithCurrentPhoto: (recipeId?: string) => void;
+  pickGalleryPhotoForFilmStudio: () => Promise<PickedPhoto | null>;
+  retakeCameraFromFilmStudio: (activeRecipeId: string) => void;
   openCurrentRecipeDetail: () => void;
   generateRecipe: (recipe: PhotoRecipe) => Promise<void>;
   handleSelectRecipeFromList: (recipe: PhotoRecipe) => void;
@@ -196,6 +205,8 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
   const [activePoseList, setActivePoseList] = useState<Pose[] | null>(null);
   const [poseReferenceSession, setPoseReferenceSession] = useState<PoseReferenceSession | null>(null);
   const [selectedRecipe, setSelectedRecipe] = useState<PhotoRecipe | null>(null);
+  const [filmSourceSheetRecipe, setFilmSourceSheetRecipe] = useState<PhotoRecipe | null>(null);
+  const [filmSourceSheetOrigin, setFilmSourceSheetOrigin] = useState<FlowEntrySource>('recipe_list');
   const [initialCollectionPoseId, setInitialCollectionPoseId] = useState<string | null>(null);
   const [poseBrowseSource, setPoseBrowseSource] = useState<PoseBrowseSource>('home');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -262,10 +273,11 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     return true;
   }, [openPaywall]);
 
-  const pickGalleryPhoto = useCallback(async (): Promise<PickedPhoto | null> => {
-    if (!(await ensureLibraryCaptureAllowed())) {
-      return null;
-    }
+  const pickGalleryPhoto = useCallback(
+    async (options?: { skipCaptureLimitCheck?: boolean }): Promise<PickedPhoto | null> => {
+      if (!options?.skipCaptureLimitCheck && !(await ensureLibraryCaptureAllowed())) {
+        return null;
+      }
 
     if (Platform.OS !== 'android') {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -594,6 +606,98 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     navigate('RecipeDetail', { recipeId: recipe.id });
   }, []);
 
+  const openFilmStudioWithCurrentPhoto = useCallback((recipeId?: string) => {
+    const existingPhoto = useAnalysisStore.getState().currentPhoto;
+    if (!existingPhoto) {
+      openHome();
+      return;
+    }
+    const targetRecipe =
+      (recipeId ? getPhotoRecipe(recipeId) : undefined) ?? selectedRecipe ?? PHOTO_RECIPES[0];
+    setSelectedRecipe(targetRecipe);
+    void TrackingManager.studio.startFlow('photo_recipe', 'home_import', targetRecipe.id);
+    navigate('FilmStudio', { initialRecipeId: targetRecipe.id, source: 'preview' });
+  }, [openHome, selectedRecipe]);
+
+  const openRecipeEntry = useCallback(
+    (recipe: PhotoRecipe, source: 'home' | 'recipe_list' = 'recipe_list') => {
+      if (!shouldUseLocalFilmEngine()) {
+        openRecipeDetail(recipe, source);
+        return;
+      }
+      if (hasScreenInStack('Preview') && useAnalysisStore.getState().currentPhoto) {
+        openFilmStudioWithCurrentPhoto(recipe.id);
+        return;
+      }
+      void TrackingManager.studio.recipeDetailView(recipe.id, source);
+      setSelectedRecipe(recipe);
+      setFilmSourceSheetOrigin(source === 'home' ? 'home_recipe' : 'recipe_list');
+      setFilmSourceSheetRecipe(recipe);
+    },
+    [openFilmStudioWithCurrentPhoto, openRecipeDetail]
+  );
+
+  const closeFilmSourceSheet = useCallback(() => {
+    setFilmSourceSheetRecipe(null);
+  }, []);
+
+  const openFilmStudioWithGallery = useCallback(
+    async (recipe?: PhotoRecipe, entrySource?: FlowEntrySource) => {
+      const targetRecipe = recipe ?? selectedRecipe ?? PHOTO_RECIPES[0];
+      const wasSheetOpen = Boolean(filmSourceSheetRecipe);
+      setFilmSourceSheetRecipe(null);
+      if (wasSheetOpen && Platform.OS === 'ios') {
+        await new Promise<void>(resolve => setTimeout(resolve, 280));
+      }
+      const picked = await pickGalleryPhoto({ skipCaptureLimitCheck: true });
+      if (!picked) {
+        return;
+      }
+      const resolvedEntry: FlowEntrySource = entrySource ?? filmSourceSheetOrigin ?? 'recipe_list';
+      setSelectedRecipe(targetRecipe);
+      void TrackingManager.studio.startFlow('photo_recipe', resolvedEntry, targetRecipe.id);
+      navigate('FilmStudio', { initialRecipeId: targetRecipe.id, source: 'gallery' });
+    },
+    [filmSourceSheetOrigin, filmSourceSheetRecipe, pickGalleryPhoto, selectedRecipe]
+  );
+
+  const openFilmStudioWithCamera = useCallback(
+    (recipe: PhotoRecipe, entrySource?: FlowEntrySource) => {
+      setFilmSourceSheetRecipe(null);
+      clearCurrent();
+      setSelectedRecipe(recipe);
+      const resolvedEntry: FlowEntrySource = entrySource ?? filmSourceSheetOrigin ?? 'recipe_list';
+      openCamera({ type: 'recipe', recipeId: recipe.id }, 'recipeList', resolvedEntry);
+    },
+    [clearCurrent, filmSourceSheetOrigin, openCamera]
+  );
+
+  const pickGalleryPhotoForFilmStudio = useCallback(async (): Promise<PickedPhoto | null> => {
+    return pickGalleryPhoto({ skipCaptureLimitCheck: true });
+  }, [pickGalleryPhoto]);
+
+  const retakeCameraFromFilmStudio = useCallback(
+    (activeRecipeId: string) => {
+      const nextIntent: CameraIntent = { type: 'recipe', recipeId: activeRecipeId };
+      setCoachReferenceUri(null);
+      setCameraIntent(nextIntent);
+      setCameraSource('recipeList');
+      setCameraViewMode('coach');
+      const params: RootStackParamList['Camera'] = {
+        intent: nextIntent,
+        source: 'recipeList',
+        initialMode: 'coach',
+        referenceImageUri: null
+      };
+      if (!popToScreen('Camera', params, { merge: true })) {
+        replace('Camera', params);
+      }
+      clearCurrent();
+      startTrackedCameraFlow(nextIntent, 'retake');
+    },
+    [clearCurrent]
+  );
+
   const openCurrentRecipeDetail = useCallback(() => {
     const recipe = getRecipeFromResult(useAnalysisStore.getState().currentResult);
     if (!recipe) return;
@@ -745,7 +849,13 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       useAnalysisStore.getState().setSelectedPhotoAiTool(cameraIntent.toolId);
       openPreview();
     } else if (cameraIntent.type === 'recipe') {
-      if (cameraIntent.recipeId === 'all') {
+      if (shouldUseLocalFilmEngine()) {
+        const targetRecipeId =
+          cameraIntent.recipeId === 'all' ? PHOTO_RECIPES[0].id : cameraIntent.recipeId;
+        const recipe = getPhotoRecipe(targetRecipeId) ?? PHOTO_RECIPES[0];
+        setSelectedRecipe(recipe);
+        navigate('FilmStudio', { initialRecipeId: recipe.id, source: 'camera' });
+      } else if (cameraIntent.recipeId === 'all') {
         openRecipeList('home');
       } else {
         const recipe = getPhotoRecipe(cameraIntent.recipeId);
@@ -1046,6 +1156,8 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       activePoseList,
       poseReferenceSession,
       selectedRecipe,
+      filmSourceSheetRecipe,
+      filmSourceSheetOrigin,
       imageViewerResult,
       menuOpen,
       paywallOpen,
@@ -1077,6 +1189,13 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       openPreview,
       openRecipeList,
       openRecipeDetail,
+      openRecipeEntry,
+      closeFilmSourceSheet,
+      openFilmStudioWithGallery,
+      openFilmStudioWithCamera,
+      openFilmStudioWithCurrentPhoto,
+      pickGalleryPhotoForFilmStudio,
+      retakeCameraFromFilmStudio,
       openCurrentRecipeDetail,
       generateRecipe,
       handleSelectRecipeFromList,
@@ -1109,6 +1228,8 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       activePoseList,
       poseReferenceSession,
       selectedRecipe,
+      filmSourceSheetRecipe,
+      filmSourceSheetOrigin,
       imageViewerResult,
       menuOpen,
       paywallOpen,
@@ -1140,6 +1261,13 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       openPreview,
       openRecipeList,
       openRecipeDetail,
+      openRecipeEntry,
+      closeFilmSourceSheet,
+      openFilmStudioWithGallery,
+      openFilmStudioWithCamera,
+      openFilmStudioWithCurrentPhoto,
+      pickGalleryPhotoForFilmStudio,
+      retakeCameraFromFilmStudio,
       openCurrentRecipeDetail,
       generateRecipe,
       handleSelectRecipeFromList,

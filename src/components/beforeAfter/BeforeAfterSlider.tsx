@@ -27,22 +27,24 @@ export interface BeforeAfterSliderProps {
   beforeUri: string;
   afterUri: string | null;
   isLoadingAfter: boolean;
+  preserveSplitOnAfterChange?: boolean;
 }
 
 export function BeforeAfterSlider({
   beforeUri,
   afterUri,
-  isLoadingAfter
+  isLoadingAfter,
+  preserveSplitOnAfterChange = false
 }: BeforeAfterSliderProps) {
   const { tokens } = useV3Theme();
   const [layout, setLayout] = useState({ width: 0, height: 0 });
   const [splitRatio, setSplitRatio] = useState(0.54);
 
   useEffect(() => {
-    if (afterUri && !isLoadingAfter) {
+    if (!preserveSplitOnAfterChange && afterUri && !isLoadingAfter) {
       setSplitRatio(0.54);
     }
-  }, [afterUri, isLoadingAfter]);
+  }, [afterUri, isLoadingAfter, preserveSplitOnAfterChange]);
 
   const clampSplit = useCallback((ratio: number) => {
     return Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, ratio));

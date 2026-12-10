@@ -23,7 +23,8 @@ import { useV3Theme } from '../../core/store/studioThemeStore';
 import { getPhotoAiTool, PhotoAiToolId } from '../../models/photoAiTool';
 import { PhotoRecipe } from '../../models/photoRecipe';
 import { Pose } from '../../models/pose';
-import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
+import { shouldUseLocalFilmEngine } from '../../services/photo-recipes/localFilmRecipeService';
+import { isPremiumRecipe, PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { RecipeCard } from '../photo-recipes/components/RecipeCard';
@@ -408,7 +409,11 @@ export function HomeScreen({
               renderItem={({ item }) => (
                 <RecipeCard
                   recipe={item}
-                  isLocked={!UserManager.canUseRecipe(item.id)}
+                  isLocked={
+                    shouldUseLocalFilmEngine()
+                      ? !accessState.isPremium && isPremiumRecipe(item.id)
+                      : !UserManager.canUseRecipe(item.id)
+                  }
                   onPress={() => {
                     void TrackingManager.home.click('recipe_card', { item_id: item.id });
                     onOpenRecipeDetail(item);

@@ -9,6 +9,7 @@ export type TrackingScreenName =
   | 'analyzing'
   | 'analysis_result'
   | 'generated_result'
+  | 'film_studio'
   | 'recipe_list'
   | 'recipe_detail'
   | 'pose_collection'

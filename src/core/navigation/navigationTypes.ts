@@ -43,6 +43,10 @@ export type RootStackParamList = {
     openedFromHistory?: boolean;
     canReturnToAnalysis?: boolean;
   };
+  FilmStudio: {
+    initialRecipeId: string;
+    source?: 'gallery' | 'camera' | 'preview';
+  };
   RecipeList: {
     source?: 'home';
   };
@@ -99,6 +103,7 @@ export function routeNameToTrackingScreen(
     Analyzing: 'analyzing',
     AnalysisResult: 'analysis_result',
     GeneratedResult: 'generated_result',
+    FilmStudio: 'film_studio',
     RecipeList: 'recipe_list',
     RecipeDetail: 'recipe_detail',
     PoseCollection: 'pose_collection',

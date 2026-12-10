@@ -44,6 +44,7 @@ import { Pose } from '../../models/pose';
 import { DirectCoachService } from '../../services/coach/DirectCoachService';
 import { toGuideImageMessage } from '../../services/errors/appError';
 import { generateEditedImage } from '../../services/openai/generateImage';
+import { shouldUseLocalFilmEngine } from '../../services/photo-recipes/localFilmRecipeService';
 import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { getFreeCaptureLimit } from '../../services/user/usageLimits';
@@ -402,6 +403,9 @@ export function CameraScreen({
   };
 
   const ensureCaptureAllowed = async (): Promise<boolean> => {
+    if (intent?.type === 'recipe' && shouldUseLocalFilmEngine()) {
+      return true;
+    }
     await UserManager.ensureReady();
     if (!UserManager.canStartCapture()) {
       showCaptureLimitPaywall();

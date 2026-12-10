@@ -1,12 +1,14 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Modal, StyleSheet, View } from 'react-native';
 import { NavigationContainer, type NavigationState } from '@react-navigation/native';
 import { enableScreens } from 'react-native-screens';
 
 import { AppWebView } from '../../components/common/AppWebView';
 import { PaywallScreen } from '../../features/paywall/PaywallScreen';
+import { FilmPhotoSourceSheet } from '../../features/photo-recipes/components/FilmPhotoSourceSheet';
 import { SettingView } from '../../features/settings/SettingView';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
+import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { useV3Theme } from '../store/studioThemeStore';
 import { AppNavigationProvider, useAppNavigation } from './AppNavigationProvider';
 import { navigationRef } from './navigationRef';
@@ -37,6 +39,9 @@ function getActiveRoute(
 
 function NavigationOverlays({ onResetFlow }: { onResetFlow?: () => void | Promise<void> }) {
   const navigation = useAppNavigation();
+  const [accessState, setAccessState] = useState<UserAccessState>(() => UserManager.getState());
+
+  useEffect(() => UserManager.subscribe(setAccessState), []);
 
   useEffect(() => {
     if (navigation.paywallOpen) {
@@ -111,6 +116,23 @@ function NavigationOverlays({ onResetFlow }: { onResetFlow?: () => void | Promis
           triggerItemId={navigation.paywallTriggerItemId}
         />
       </Modal>
+      <FilmPhotoSourceSheet
+        recipe={navigation.filmSourceSheetRecipe}
+        isPremium={accessState.isPremium}
+        onClose={navigation.closeFilmSourceSheet}
+        onChooseLibrary={recipe =>
+          void navigation.openFilmStudioWithGallery(recipe, navigation.filmSourceSheetOrigin)
+        }
+        onShootCamera={recipe =>
+          navigation.openFilmStudioWithCamera(recipe, navigation.filmSourceSheetOrigin)
+        }
+        onInspectSpecs={recipe => {
+          const detailSource =
+            navigation.filmSourceSheetOrigin === 'home_recipe' ? 'home' : 'recipe_list';
+          navigation.closeFilmSourceSheet();
+          navigation.openRecipeDetail(recipe, detailSource);
+        }}
+      />
     </>
   );
 }

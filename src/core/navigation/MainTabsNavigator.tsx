@@ -43,7 +43,7 @@ function HomeTabScreen() {
       }}
       onOpenPaywall={() => navigation.openPaywall('Store', 'home_pro_pill')}
       onOpenRecipeList={() => navigation.selectDockTab('films', 'cta')}
-      onOpenRecipeDetail={recipe => navigation.openRecipeDetail(recipe, 'home')}
+      onOpenRecipeDetail={recipe => navigation.openRecipeEntry(recipe, 'home')}
       onOpenPoseCollection={() => navigation.selectDockTab('poses', 'cta')}
       onOpenPose={navigation.openFeaturedPose}
     />
@@ -67,7 +67,8 @@ function FilmsTabScreen() {
   return (
     <RecipeListScreen
       hasBottomDock
-      onSelectRecipe={recipe => navigation.openRecipeDetail(recipe, 'recipe_list')}
+      onSelectRecipe={recipe => navigation.openRecipeEntry(recipe, 'recipe_list')}
+      onQuickImportPhoto={recipe => void navigation.openFilmStudioWithGallery(recipe, 'recipe_list')}
       onOpenPaywall={() => navigation.openPaywall('Store', 'locked_recipe')}
     />
   );
