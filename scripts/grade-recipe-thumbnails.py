@@ -164,8 +164,8 @@ RECIPES = [
         "id": "tungsten_800",
         "lutId": "tungsten_cinema",
         "wbMode": "fluorescent_3",
-        "redShift": -4,
-        "blueShift": 4,
+        "redShift": 0,
+        "blueShift": 0,
         "dynamicRange": 1.0,
         "highlight": 0.0,
         "shadow": 2.0,
@@ -672,6 +672,8 @@ def apply_tone_scalar(x: np.ndarray, h_val: float, s_val: float) -> np.ndarray:
     sh_w = np.power(1.0 - xc, 2.2) * xc * 2.4
     sh_d = -s_val * 0.085 * sh_w
     hi_w = np.power(xc, 1.8) * (1.0 - xc * 0.35)
+    if h_val < 0.0:  # keep clipped white at 1.0, matches native shaders
+        hi_w = hi_w * (1.0 - smoothstep(0.75, 1.0, xc))
     hi_d = h_val * 0.075 * hi_w
     return np.clip(xc + sh_d + hi_d, 0.0, 1.0)
 

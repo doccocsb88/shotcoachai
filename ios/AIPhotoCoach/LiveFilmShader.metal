@@ -138,7 +138,9 @@ static inline float applyToneScalar(float x, float highlightVal, float shadowVal
   float xc = clamp(x, 0.0, 1.0);
   float shWeight = pow(1.0 - xc, 2.2) * xc * 2.4;
   float shDelta = -shadowVal * 0.085 * shWeight;
+  // Negative H softens the shoulder but keeps clipped white at 1.0 (was dimming whites to ~230).
   float hiWeight = pow(xc, 1.8) * (1.0 - xc * 0.35);
+  if (highlightVal < 0.0) hiWeight *= 1.0 - smoothstep(0.75, 1.0, xc);
   float hiDelta = highlightVal * 0.075 * hiWeight;
   return clamp(xc + shDelta + hiDelta, 0.0, 1.0);
 }

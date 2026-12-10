@@ -198,7 +198,7 @@ export const PHOTO_RECIPES: PhotoRecipe[] = [
     colorChromeFXBlue: 'Off',
     highlight: 1,
     shadow: 2,
-    color: -3,
+    color: 2,
     sharpness: 3,
     noiseReduction: -4,
     clarity: 0,
@@ -638,7 +638,7 @@ export const PHOTO_RECIPES: PhotoRecipe[] = [
     colorChromeFXBlue: 'Off',
     highlight: -2,
     shadow: -2,
-    color: 1,
+    color: 2,
     sharpness: -2,
     noiseReduction: -4,
     clarity: 0,
@@ -648,7 +648,7 @@ export const PHOTO_RECIPES: PhotoRecipe[] = [
       filmSimulation: 'Muted Chrome',
       highlight: -2,
       shadow: -2,
-      color: 1,
+      color: 2,
       sharpness: -2,
       clarity: 0,
       grain: 'Off',
@@ -807,7 +807,7 @@ export const PHOTO_RECIPES: PhotoRecipe[] = [
     description: 'A beautiful Retro Negative simulation with unique color grading.',
     name: 'Sea Salt Summer',
     filmSimulation: 'Retro Negative',
-    whiteBalance: {"mode":"Fluorescent 1","redShift":-3,"blueShift":-4},
+    whiteBalance: {"mode":"Fluorescent 1","redShift":-1,"blueShift":1},
     dynamicRange: 'DR200',
     grain: {"enabled":true,"size":"medium","strength":"strong"},
     colorChromeEffect: 'Weak',
@@ -829,7 +829,7 @@ export const PHOTO_RECIPES: PhotoRecipe[] = [
       clarity: 0,
       grain: 'Strong',
       dynamicRange: 'DR200',
-      whiteBalance: 'Fluorescent Light 1 (R:-3, B:-4)'
+      whiteBalance: 'Fluorescent Light 1 (R:-1, B:1)'
     },
     promptPreset: {
       mood: 'Sea Salt Summer vibe.',
@@ -895,7 +895,7 @@ export const PHOTO_RECIPES: PhotoRecipe[] = [
     description: 'A beautiful Retro Negative simulation with unique color grading.',
     name: 'Harbour Holiday',
     filmSimulation: 'Retro Negative',
-    whiteBalance: {"mode":"Fluorescent 1","redShift":-2,"blueShift":-5},
+    whiteBalance: {"mode":"Fluorescent 1","redShift":0,"blueShift":-1},
     dynamicRange: 'DR200',
     grain: {"enabled":true,"size":"small","strength":"weak"},
     colorChromeEffect: 'Strong',
@@ -917,7 +917,7 @@ export const PHOTO_RECIPES: PhotoRecipe[] = [
       clarity: 0,
       grain: 'Weak',
       dynamicRange: 'DR200',
-      whiteBalance: 'Fluorescent Light 1 (R:-2, B:-5)'
+      whiteBalance: 'Fluorescent Light 1 (R:0, B:-1)'
     },
     promptPreset: {
       mood: 'Harbour Holiday vibe.',
@@ -1291,7 +1291,7 @@ export const PHOTO_RECIPES: PhotoRecipe[] = [
     description: 'Tungsten-balanced cinema night profile turning city lanterns warm amber while keeping wet pavement shadows cool cyan.',
     name: 'Tungsten 800',
     filmSimulation: 'Tungsten Cinema',
-    whiteBalance: { mode: 'Fluorescent 3', redShift: -4, blueShift: 4 },
+    whiteBalance: { mode: 'Fluorescent 3', redShift: 0, blueShift: 0 },
     dynamicRange: 'DR400',
     grain: { enabled: true, size: 'Medium', strength: 'Strong' },
     colorChromeEffect: 'Strong',
@@ -1313,7 +1313,7 @@ export const PHOTO_RECIPES: PhotoRecipe[] = [
       clarity: -2,
       grain: 'Strong Medium',
       dynamicRange: 'DR400',
-      whiteBalance: 'Fluorescent 3 (R:-4, B:4)'
+      whiteBalance: 'Fluorescent 3 (R:0, B:0)'
     },
     promptPreset: {
       mood: '800-speed tungsten night film.',
