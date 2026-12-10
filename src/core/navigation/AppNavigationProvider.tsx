@@ -93,7 +93,7 @@ interface AppNavigationContextValue {
   openCoachDirectResult: (result: AnalysisResult) => void;
   openResultFromHistory: (result: AnalysisResult) => void;
   openCamera: (intent?: CameraIntent, source?: CameraSource, entrySource?: FlowEntrySource) => void;
-  importPhotoToStudio: (initialToolId?: PhotoAiToolId) => Promise<void>;
+  importPhotoToStudio: (initialToolId?: PhotoAiToolId, entrySource?: FlowEntrySource) => Promise<void>;
   importAndGenerateRecipe: (recipe: PhotoRecipe) => Promise<void>;
   switchCameraToPose: () => void;
   switchPoseToCoachCamera: () => void;
@@ -415,10 +415,10 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
   );
 
   const importPhotoToStudio = useCallback(
-    async (initialToolId: PhotoAiToolId = 'ai_coach') => {
+    async (initialToolId: PhotoAiToolId = 'ai_coach', entrySource?: FlowEntrySource) => {
       void TrackingManager.studio.startFlow(
         initialToolId === 'ai_coach' ? 'ai_coach_critique' : 'darkroom_tool',
-        initialToolId === 'ai_coach' ? 'home_import' : 'home_darkroom',
+        entrySource ?? (initialToolId === 'ai_coach' ? 'home_import' : 'home_darkroom'),
         initialToolId === 'ai_coach' ? undefined : initialToolId
       );
       const picked = await pickGalleryPhoto();

@@ -12,7 +12,7 @@ import {
 import { useScrollToTop } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Check, Images } from 'phosphor-react-native';
+import { Camera, Check, FilmStrip, Sparkle } from 'phosphor-react-native';
 
 import { SegmentedSwitch } from '../../components/common/SegmentedSwitch';
 import { Screen } from '../../components/common/Screen';
@@ -32,6 +32,44 @@ interface Props {
   hasBottomDock?: boolean;
   onOpenResult: (result: AnalysisResult) => void;
   onOpenCoachCamera?: () => void;
+  onOpenDarkroom?: () => void;
+  onOpenFilms?: () => void;
+}
+
+const EMPTY_STATE_CONFIG: Record<
+  FlowType,
+  {
+    title: string;
+    body: string;
+    ctaLabel: string;
+  }
+> = {
+  aiCoach: {
+    title: 'No coached shots yet',
+    body: 'Capture with live AI framing & pose guidance. Your critiques and reference previews are saved here automatically.',
+    ctaLabel: 'Take First Coached Shot →'
+  },
+  editingTool: {
+    title: 'No darkroom edits yet',
+    body: 'Import any photo for 1-tap enhancement, light & color balancing, or object cleanup. Every edit is archived here.',
+    ctaLabel: 'Edit a Photo in Darkroom →'
+  },
+  photoRecipe: {
+    title: 'No film edits yet',
+    body: 'Apply Kodak, Fuji, and analog film profiles to your photos. Your finished film frames will appear here.',
+    ctaLabel: 'Explore Film Stocks →'
+  }
+};
+
+function renderEmptyIcon(flow: FlowType, color: string) {
+  switch (flow) {
+    case 'aiCoach':
+      return <Camera size={22} color={color} weight="bold" />;
+    case 'editingTool':
+      return <Sparkle size={22} color={color} weight="bold" />;
+    case 'photoRecipe':
+      return <FilmStrip size={22} color={color} weight="bold" />;
+  }
 }
 
 const COLUMN_COUNT = 3;
@@ -66,7 +104,9 @@ export function HistoryScreen({
   onBack,
   hasBottomDock = true,
   onOpenResult,
-  onOpenCoachCamera
+  onOpenCoachCamera,
+  onOpenDarkroom,
+  onOpenFilms
 }: Props) {
   const listRef = useRef<FlatList<AnalysisResult>>(null);
   useScrollToTop(listRef);
@@ -198,33 +238,43 @@ export function HistoryScreen({
                     }
                   ]}
                 >
-                  <Images size={22} color={tokens.accentText} weight="bold" />
+                  {renderEmptyIcon(activeTab, tokens.accentText)}
                 </View>
 
                 <Text style={[styles.emptyTitle, { color: tokens.text }]}>
-                  Your darkroom roll is empty
+                  {EMPTY_STATE_CONFIG[activeTab].title}
                 </Text>
 
                 <Text style={[styles.emptyBody, { color: tokens.muted }]}>
-                  Coached captures, 1-tap retouches, and analog film edits are automatically
-                  archived here for non-destructive re-export.
+                  {EMPTY_STATE_CONFIG[activeTab].body}
                 </Text>
 
-                {onOpenCoachCamera ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={onOpenCoachCamera}
-                    style={({ pressed }) => [
-                      styles.emptyCta,
-                      { backgroundColor: tokens.accent },
-                      pressed && styles.pressed
-                    ]}
-                  >
-                    <Text style={[styles.emptyCtaText, { color: tokens.onAccent }]}>
-                      Take First Coached Shot →
-                    </Text>
-                  </Pressable>
-                ) : null}
+                {(() => {
+                  const ctaAction =
+                    activeTab === 'aiCoach'
+                      ? onOpenCoachCamera
+                      : activeTab === 'editingTool'
+                        ? onOpenDarkroom
+                        : onOpenFilms;
+
+                  if (!ctaAction) return null;
+
+                  return (
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={ctaAction}
+                      style={({ pressed }) => [
+                        styles.emptyCta,
+                        { backgroundColor: tokens.accent },
+                        pressed && styles.pressed
+                      ]}
+                    >
+                      <Text style={[styles.emptyCtaText, { color: tokens.onAccent }]}>
+                        {EMPTY_STATE_CONFIG[activeTab].ctaLabel}
+                      </Text>
+                    </Pressable>
+                  );
+                })()}
               </DoubleBezel>
             </View>
           ) : (
