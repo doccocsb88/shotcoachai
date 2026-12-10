@@ -20,7 +20,9 @@ Film-style color-grading preset (`PhotoRecipe`), surfaced in the UI as the **Fil
 ## Shape
 
 - Runtime prompt selection in `createPhotoRecipeResult` checks `process.env.EXPO_PUBLIC_PHOTO_RECIPE_VERSION === 'v2'` (`buildPhotoRecipePromptV2` vs leftover V1 `buildPhotoRecipePrompt`).
-- `PHOTO_RECIPES` in `photoRecipeLibrary.ts` defines the catalog; note early entries (e.g. `coastal-blue-day`) currently repeat V2 property keys inside the JS object literal.
+- `PHOTO_RECIPES` in `photoRecipeLibrary.ts` defines all 22 recipes with normalized V2 Fujifilm optical dials (`filmSimulation`, `whiteBalance`, `dynamicRange`, `colorChromeEffect`, `colorChromeFXBlue`, `highlight`, `shadow`, `color`, `clarity`, `sharpness`, `noiseReduction`, `grain`).
+- Local GPU execution (`localFilmRecipeParams.ts`, `localFilmRecipeService.ts`) maps each `PhotoRecipe` to `LocalFilmRecipeParams` (8 shared 33³ 3D LUTs + 512×512 grain + parametric shader dials) and invokes native `FilmRecipeModule` (`ios/AIPhotoCoach/FilmRecipeModule.swift` + `FilmRecipeKernels.ci.metal` on iOS; `android/app/src/main/java/co/q7labs/shotcoachai/FilmRecipeModule.kt` + `FilmRecipeGlRenderer.kt` on Android).
+- Remote Config flag `film_recipe_engine` (`'local' | 'ai'`, default `'local'`) acts as an instant kill-switch back to `applyRecipeWithBackend`.
 - Root `v2_recipes.json` has zero imports in `src/` (**ghost**).
 
 Citations: `src/models/photoRecipe.ts:71-101`, `src/core/navigation/createFlowResult.ts:59-61`, `src/services/photo-recipes/photoRecipeLibrary.ts:7-45`, `src/services/photo-recipes/photoRecipePromptBuilderV2.ts:4-13`
@@ -34,7 +36,7 @@ Citations: `src/models/photoRecipe.ts:71-101`, `src/core/navigation/createFlowRe
 
 ## If you change this
 
-- **Hits:** `src/services/photo-recipes/photoRecipeLibrary.ts`, `src/services/photo-recipes/photoRecipePromptBuilder.ts` (V1), `src/services/photo-recipes/photoRecipePromptBuilderV2.ts` (V2), `src/features/photo-recipes/RecipeListScreen.tsx`, `src/features/photo-recipes/RecipeDetailScreen.tsx`, `src/services/api/ApiClient.ts` (`RecipeApplyRequest`)
+- **Hits:** `src/services/photo-recipes/photoRecipeLibrary.ts`, `src/services/photo-recipes/localFilmRecipeParams.ts`, `src/services/photo-recipes/localFilmRecipeService.ts`, `src/services/photo-recipes/photoRecipePromptBuilder.ts` (V1), `src/services/photo-recipes/photoRecipePromptBuilderV2.ts` (V2), `src/features/photo-recipes/RecipeListScreen.tsx`, `src/features/photo-recipes/RecipeDetailScreen.tsx`, `src/services/api/ApiClient.ts` (`RecipeApplyRequest`)
 - **Does not hit:** `src/models/photoAiTool.ts` or `src/features/pose-collection/`
 
 ## Surfaces
@@ -43,11 +45,14 @@ Citations: `src/models/photoRecipe.ts:71-101`, `src/core/navigation/createFlowRe
 |---|---|
 | `RecipeListScreen`, `RecipeDetailScreen` | browses, gates free vs Pro, and launches recipe generation or camera shoot |
 | `createFlowResult.ts` | constructs `AnalysisResult` and chooses V1/V2 prompt builder |
-| `shotCoachBackendService` | sends `recipe` payload to backend recipe-apply endpoint |
+| `localFilmRecipeService.ts` | normalizes recipe dials and runs on-device GPU `FilmRecipeModule` (iOS Core Image + Metal / Android GLES 3.0) |
+| `shotCoachBackendService` | sends `recipe` payload to backend recipe-apply endpoint when `film_recipe_engine` is `'ai'` |
 
 ## See
 
 - Source: [src/models/photoRecipe.ts](../../../src/models/photoRecipe.ts)
 - Library: [src/services/photo-recipes/photoRecipeLibrary.ts](../../../src/services/photo-recipes/photoRecipeLibrary.ts)
+- Local engine service: [src/services/photo-recipes/localFilmRecipeService.ts](../../../src/services/photo-recipes/localFilmRecipeService.ts)
+- Local parameter mapper: [src/services/photo-recipes/localFilmRecipeParams.ts](../../../src/services/photo-recipes/localFilmRecipeParams.ts)
 - V2 prompt builder: [src/services/photo-recipes/photoRecipePromptBuilderV2.ts](../../../src/services/photo-recipes/photoRecipePromptBuilderV2.ts)
 - V1 prompt builder (leftover): [src/services/photo-recipes/photoRecipePromptBuilder.ts](../../../src/services/photo-recipes/photoRecipePromptBuilder.ts)

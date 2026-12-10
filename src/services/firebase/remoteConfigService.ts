@@ -15,12 +15,17 @@ import { type OnboardingVariant } from '../storage/onboardingStorage';
 
 export const REMOTE_CONFIG_KEYS = {
   ONBOARDING_VERSION: 'onboarding_version',
-  PAYWALL_CONFIG: 'paywall_config'
+  PAYWALL_CONFIG: 'paywall_config',
+  FILM_RECIPE_ENGINE: 'film_recipe_engine'
 } as const;
 
 export type OnboardingVersion = 1 | 2;
 
 export const DEFAULT_ONBOARDING_VERSION: OnboardingVersion = 2;
+
+export type FilmRecipeEngineMode = 'local' | 'ai';
+
+export const DEFAULT_FILM_RECIPE_ENGINE: FilmRecipeEngineMode = 'local';
 
 export type PaywallRemoteConfigType = 'direct' | 'store' | (string & {});
 
@@ -146,7 +151,8 @@ class RemoteConfigManager {
         });
         await setDefaults(instance, {
           [REMOTE_CONFIG_KEYS.ONBOARDING_VERSION]: DEFAULT_ONBOARDING_VERSION,
-          [REMOTE_CONFIG_KEYS.PAYWALL_CONFIG]: JSON.stringify(DEFAULT_PAYWALL_CONFIG)
+          [REMOTE_CONFIG_KEYS.PAYWALL_CONFIG]: JSON.stringify(DEFAULT_PAYWALL_CONFIG),
+          [REMOTE_CONFIG_KEYS.FILM_RECIPE_ENGINE]: DEFAULT_FILM_RECIPE_ENGINE
         });
         this.configured = true;
       }
@@ -222,6 +228,22 @@ class RemoteConfigManager {
     }
 
     return resolved.length > 0 ? resolved : purchaseProductIds;
+  }
+
+  getFilmRecipeEngineMode(): FilmRecipeEngineMode {
+    if (!remoteConfigInstance) {
+      return DEFAULT_FILM_RECIPE_ENGINE;
+    }
+
+    try {
+      const value = getValue(remoteConfigInstance, REMOTE_CONFIG_KEYS.FILM_RECIPE_ENGINE)
+        .asString()
+        .trim()
+        .toLowerCase();
+      return value === 'ai' ? 'ai' : 'local';
+    } catch {
+      return DEFAULT_FILM_RECIPE_ENGINE;
+    }
   }
 }
 

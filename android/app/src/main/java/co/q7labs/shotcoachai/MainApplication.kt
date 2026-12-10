@@ -27,6 +27,7 @@ class MainApplication : Application(), ReactApplication {
             // packages.add(MyReactNativePackage())
             packages.add(AppIconPackage())
             packages.add(PurchasePackage())
+            packages.add(FilmRecipePackage())
             return packages
           }
 

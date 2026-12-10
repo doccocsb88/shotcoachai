@@ -37,6 +37,10 @@ import { toGuideImageMessage, toSafeActionMessage } from '../../services/errors/
 import { AdsManager } from '../../services/ads/AdsManager';
 import { generateEditedImage } from '../../services/openai/generateImage';
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
+import {
+  applyRecipeLocally,
+  shouldUseLocalFilmEngine
+} from '../../services/photo-recipes/localFilmRecipeService';
 import { RatingManager } from '../../services/rating/RatingManager';
 import { saveImageToLibrary, shareImage } from '../../services/share/shareGuide';
 import { TrackingFlowType, TrackingManager } from '../../services/tracking/TrackingManager';
@@ -246,16 +250,28 @@ export function GeneratedResultScreen({
           'The AI edit is taking too long. Please check your connection and try again.'
         );
       } else if (flowType === 'photoRecipe' && recipe) {
-        uri = await withTimeout(
-          applyRecipeWithBackend({
-            recipe,
-            originalImageUri: result.originalImageUri,
-            originalImageMimeType: result.originalImageMimeType,
-            signal
-          }).then(item => item.generatedImageUri),
-          IMAGE_GENERATION_TIMEOUT_MS,
-          'The AI edit is taking too long. Please check your connection and try again.'
-        );
+        if (shouldUseLocalFilmEngine()) {
+          uri = await withTimeout(
+            applyRecipeLocally({
+              recipe,
+              originalImageUri: result.originalImageUri,
+              signal
+            }).then(item => item.generatedImageUri),
+            30_000,
+            'Local film rendering took too long. Please try again.'
+          );
+        } else {
+          uri = await withTimeout(
+            applyRecipeWithBackend({
+              recipe,
+              originalImageUri: result.originalImageUri,
+              originalImageMimeType: result.originalImageMimeType,
+              signal
+            }).then(item => item.generatedImageUri),
+            IMAGE_GENERATION_TIMEOUT_MS,
+            'The AI edit is taking too long. Please check your connection and try again.'
+          );
+        }
       } else if (isDirectToolResult && directToolId) {
         const instruction = selected.changes
           .find(change => change.startsWith('User instruction: '))

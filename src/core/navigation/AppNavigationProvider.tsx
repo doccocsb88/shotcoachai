@@ -22,6 +22,7 @@ import { PhotoRecipe } from '../../models/photoRecipe';
 import { Pose } from '../../models/pose';
 import { AdsManager } from '../../services/ads/AdsManager';
 import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary';
+import { shouldUseLocalFilmEngine } from '../../services/photo-recipes/localFilmRecipeService';
 import { getAiProcessingConsent, setAiProcessingConsent } from '../../services/storage/aiProcessingConsentStorage';
 import {
   FlowEntrySource,
@@ -494,6 +495,11 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
 
   const generateRecipe = useCallback(
     async (recipe: PhotoRecipe) => {
+      if (shouldUseLocalFilmEngine()) {
+        startRecipeGeneration(recipe);
+        return;
+      }
+
       const consentValue = await getAiProcessingConsent();
       if (consentValue) {
         startRecipeGeneration(recipe);
