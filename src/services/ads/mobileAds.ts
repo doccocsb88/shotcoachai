@@ -6,19 +6,53 @@ import {
 } from 'expo-tracking-transparency';
 import mobileAds, {
   AdsConsent,
+  AdsConsentDebugGeography,
   type AdsConsentInfo,
+  type AdsConsentInfoOptions,
   AdsConsentPrivacyOptionsRequirementStatus,
   AdsConsentStatus
 } from 'react-native-google-mobile-ads';
 
 import { TrackingManager } from '../tracking/TrackingManager';
 import { AttTrackingStatus } from '../tracking/trackingTypes';
+import { isDebugUsageEnvironment } from '../user/usageLimits';
 import { AdsManager } from './AdsManager';
 
 let mobileAdsInitPromise: Promise<void> | null = null;
 let trackingRequestPromise: Promise<PermissionStatus> | null = null;
 let privacyOptionsRequired = false;
 let lastAttGranted = Platform.OS !== 'ios';
+
+function getDebugConsentOptions(): AdsConsentInfoOptions | undefined {
+  if (!isDebugUsageEnvironment()) {
+    return undefined;
+  }
+
+  const rawGeography = process.env.EXPO_PUBLIC_UMP_DEBUG_GEOGRAPHY?.trim().toUpperCase();
+  let debugGeography: AdsConsentDebugGeography | undefined;
+  if (rawGeography === 'EEA') {
+    debugGeography = AdsConsentDebugGeography.EEA;
+  } else if (rawGeography === 'US' || rawGeography === 'REGULATED_US_STATE') {
+    debugGeography = AdsConsentDebugGeography.REGULATED_US_STATE;
+  }
+
+  const rawTestDeviceIds = process.env.EXPO_PUBLIC_UMP_DEBUG_TEST_DEVICE_IDS?.trim();
+  const testDeviceIdentifiers = rawTestDeviceIds
+    ? rawTestDeviceIds
+        .split(',')
+        .map((id: string) => id.trim())
+        .filter(Boolean)
+    : undefined;
+
+  if (debugGeography === undefined && !testDeviceIdentifiers?.length) {
+    return undefined;
+  }
+
+  return {
+    ...(debugGeography !== undefined ? { debugGeography } : {}),
+    ...(testDeviceIdentifiers?.length ? { testDeviceIdentifiers } : {})
+  };
+}
 
 function toAttTrackingStatus(status: PermissionStatus): AttTrackingStatus {
   if (status === PermissionStatus.GRANTED) return 'authorized';
@@ -111,9 +145,16 @@ function ensureMobileAdsInitialized(nonPersonalizedOnly: boolean): Promise<void>
 
 export async function initializeGoogleMobileAds(): Promise<void> {
   let consentInfo: AdsConsentInfo | null = null;
+  const debugOptions = getDebugConsentOptions();
 
   try {
-    consentInfo = await AdsConsent.gatherConsent();
+    if (debugOptions && process.env.EXPO_PUBLIC_UMP_DEBUG_RESET === '1') {
+      AdsConsent.reset();
+    }
+    consentInfo = await AdsConsent.gatherConsent(debugOptions);
+    if (__DEV__) {
+      console.info('[UMP] gatherConsent', consentInfo);
+    }
   } catch (error) {
     if (__DEV__) {
       console.warn('UMP AdsConsent failed, falling back to non-personalized if needed:', error);
@@ -170,6 +211,41 @@ export async function openPrivacyOptionsForm(): Promise<boolean> {
     }
   }
   return true;
+}
+
+export async function previewUmpConsentForDebug(
+  region: 'EEA' | 'REGULATED_US_STATE' = 'EEA'
+): Promise<AdsConsentInfo | null> {
+  if (!isDebugUsageEnvironment()) {
+    return null;
+  }
+
+  AdsConsent.reset();
+  const consentInfo = await AdsConsent.gatherConsent({
+    debugGeography:
+      region === 'EEA'
+        ? AdsConsentDebugGeography.EEA
+        : AdsConsentDebugGeography.REGULATED_US_STATE
+  });
+
+  const { canRequestAds, nonPersonalizedOnly } = await syncConsentState(
+    consentInfo,
+    lastAttGranted
+  );
+
+  if (canRequestAds) {
+    if (mobileAdsInitPromise) {
+      AdsManager.updateConsent({ nonPersonalizedOnly });
+    } else {
+      await ensureMobileAdsInitialized(nonPersonalizedOnly);
+    }
+  }
+
+  if (__DEV__) {
+    console.info('[UMP Debug]', { region, consentInfo });
+  }
+
+  return consentInfo;
 }
 
 export async function prepareAdsTrackingForOnboarding(): Promise<void> {

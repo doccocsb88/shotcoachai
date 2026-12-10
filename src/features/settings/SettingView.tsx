@@ -55,6 +55,7 @@ import { AppIconService } from '../../services/app-icon/AppIconService';
 import {
   isPrivacyOptionsRequired,
   openPrivacyOptionsForm,
+  previewUmpConsentForDebug,
   refreshPrivacyOptionsRequired
 } from '../../services/ads/mobileAds';
 import {
@@ -279,6 +280,25 @@ export function SettingView({
     } catch {
       Alert.alert('Privacy Preferences', 'Could not open privacy preferences right now.');
     }
+  };
+
+  const handlePreviewUmpConsent = (region: 'EEA' | 'REGULATED_US_STATE') => {
+    onClose();
+    setTimeout(() => {
+      void previewUmpConsentForDebug(region)
+        .then(info => {
+          setShowPrivacyOptions(isPrivacyOptionsRequired());
+          if (info) {
+            showToast(`UMP ${region}: ${info.status}`);
+          }
+        })
+        .catch(error => {
+          Alert.alert(
+            'UMP Debug Error',
+            error instanceof Error ? error.message : String(error)
+          );
+        });
+    }, 350);
   };
 
   const supportRows: Array<{
@@ -1025,6 +1045,10 @@ export function SettingView({
                 }}
                 style={({ pressed }) => [
                   styles.toggleRow,
+                  {
+                    borderBottomColor: tokens.cardBorder,
+                    borderBottomWidth: StyleSheet.hairlineWidth
+                  },
                   pressed && styles.pressed
                 ]}
               >
@@ -1064,6 +1088,69 @@ export function SettingView({
                   </Text>
                 </View>
               </Pressable>
+
+              <View style={styles.toggleRow}>
+                <View
+                  style={[
+                    styles.optionIconWrap,
+                    {
+                      backgroundColor: tokens.chipBg,
+                      borderColor: tokens.chipBorder
+                    }
+                  ]}
+                >
+                  <ShieldCheck size={17} color={tokens.text} weight="duotone" />
+                </View>
+
+                <View style={styles.toggleTextCol}>
+                  <Text style={[styles.rowTitle, { color: tokens.text }]}>
+                    UMP Consent Popup
+                  </Text>
+                  <Text style={[styles.rowSubtitle, { color: tokens.muted }]}>
+                    Reset UMP &amp; show GDPR (EEA) or US form
+                  </Text>
+                </View>
+
+                <View style={styles.debugSegmentRow}>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => {
+                      handlePreviewUmpConsent('EEA');
+                    }}
+                    style={({ pressed }) => [
+                      styles.debugActionPill,
+                      {
+                        backgroundColor: tokens.accentSoft,
+                        borderColor: tokens.accentBorder
+                      },
+                      pressed && styles.pressed
+                    ]}
+                  >
+                    <Text style={[styles.debugActionText, { color: tokens.accentText }]}>
+                      GDPR
+                    </Text>
+                  </Pressable>
+
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => {
+                      handlePreviewUmpConsent('REGULATED_US_STATE');
+                    }}
+                    style={({ pressed }) => [
+                      styles.debugActionPill,
+                      {
+                        backgroundColor: tokens.chipBg,
+                        borderColor: tokens.chipBorder
+                      },
+                      pressed && styles.pressed
+                    ]}
+                  >
+                    <Text style={[styles.debugActionText, { color: tokens.text }]}>
+                      US
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
             </View>
           ) : null}
             </ScrollView>
