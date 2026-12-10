@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Modal, Platform, StyleSheet, View } from 'react-native';
 import { Asset } from 'expo-asset';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -19,51 +19,67 @@ interface AppWebViewProps {
 
 type WebViewContent = { uri: string } | { html: string; baseUrl?: string };
 
-async function resolveWebViewContent(documentKey?: LegalDocumentKey, url?: string): Promise<WebViewContent | null> {
-  if (documentKey) {
-    const asset = Asset.fromModule(LEGAL_DOCUMENT_MODULES[documentKey]);
-    await asset.downloadAsync();
-    const localUri = asset.localUri ?? asset.uri;
-    if (localUri && Platform.OS === 'android') {
-      try {
-        const html = localUri.startsWith('http')
-          ? await fetch(localUri).then(res => res.text())
-          : await FileSystem.readAsStringAsync(localUri);
-        if (html.trim().length > 0) {
-          return { html, baseUrl: 'https://localhost' };
-        }
-      } catch {
-        return { uri: LEGAL_URLS[documentKey] };
+async function resolveBundledLegalContent(documentKey: LegalDocumentKey): Promise<WebViewContent | null> {
+  const asset = Asset.fromModule(LEGAL_DOCUMENT_MODULES[documentKey]);
+  await asset.downloadAsync();
+  const localUri = asset.localUri ?? asset.uri;
+
+  if (localUri && Platform.OS === 'android') {
+    try {
+      const html = localUri.startsWith('http')
+        ? await fetch(localUri).then(res => res.text())
+        : await FileSystem.readAsStringAsync(localUri);
+      if (html.trim().length > 0) {
+        return { html, baseUrl: 'https://localhost' };
       }
+    } catch {
+      return null;
     }
-    return localUri ? { uri: localUri } : { uri: LEGAL_URLS[documentKey] };
   }
 
-  return url ? { uri: url } : null;
+  return localUri ? { uri: localUri } : null;
 }
 
 export function AppWebView({ title, documentKey, url, visible, onClose }: AppWebViewProps) {
   const insets = useSafeAreaInsets();
   const { tokens } = useV3Theme();
   const [contentSource, setContentSource] = useState<WebViewContent | null>(null);
+  const fallbackTriggeredRef = useRef(false);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    fallbackTriggeredRef.current = false;
     if (!visible) {
       setContentSource(null);
       return;
     }
 
-    let cancelled = false;
-    void resolveWebViewContent(documentKey, url).then(resolved => {
-      if (!cancelled) {
+    if (documentKey) {
+      setContentSource({ uri: LEGAL_URLS[documentKey] });
+      return;
+    }
+
+    setContentSource(url ? { uri: url } : null);
+  }, [documentKey, url, visible]);
+
+  const handleFallbackToBundled = useCallback(() => {
+    if (!documentKey || fallbackTriggeredRef.current) {
+      return;
+    }
+    fallbackTriggeredRef.current = true;
+    void resolveBundledLegalContent(documentKey).then(resolved => {
+      if (mountedRef.current && resolved) {
         setContentSource(resolved);
       }
     });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [documentKey, url, visible]);
+  }, [documentKey]);
 
   return (
     <Modal animationType="slide" visible={visible} onRequestClose={onClose}>
@@ -75,6 +91,12 @@ export function AppWebView({ title, documentKey, url, visible, onClose }: AppWeb
             allowFileAccessFromFileURLs
             originWhitelist={['*']}
             source={contentSource}
+            onError={handleFallbackToBundled}
+            onHttpError={event => {
+              if (event.nativeEvent.statusCode >= 400) {
+                handleFallbackToBundled();
+              }
+            }}
             style={[styles.webView, { backgroundColor: tokens.bg }]}
           />
         ) : null}
