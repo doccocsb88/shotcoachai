@@ -34,7 +34,10 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 const cameraScreenStackOptions = {
   gestureEnabled: false,
   animation: 'slide_from_bottom' as const,
-  animationDuration: 300
+  animationDuration: 300,
+  // Black behind rotating camera UI so the rotation animation never exposes
+  // the light theme background.
+  contentStyle: { backgroundColor: '#000000', flex: 1 }
 };
 
 function CameraRouteScreen() {

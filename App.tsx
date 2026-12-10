@@ -13,7 +13,13 @@ import { useStudioThemeStore, useV3Theme } from './src/core/store/studioThemeSto
 import { LoadingScreen } from './src/features/onboarding/LoadingScreen';
 import { OnboardingScreen } from './src/features/onboarding/OnboardingScreen';
 import { ViewfinderOnboardingScreen } from './src/features/onboarding/ViewfinderOnboardingScreen';
-import { lockAppToPortrait } from './src/features/camera/useCameraScreenOrientation';
+import { CameraRotationCurtain } from './src/features/camera/CameraRotationCurtain';
+import {
+  CAMERA_ROTATION_BACKGROUND,
+  lockAppToPortrait,
+  setAppRootBackgroundColor,
+  useCameraRotationActive
+} from './src/features/camera/useCameraScreenOrientation';
 import { PaywallScreen } from './src/features/paywall/PaywallScreen';
 import {
   hydratePoseCatalogFromCache,
@@ -244,11 +250,19 @@ function AppRootShell() {
 
   const isViewfinderOnboarding =
     gate === 'onboarding' && onboardingVariant === 'viewfinder_b03';
-  const shellBg = isViewfinderOnboarding
+  const cameraRotationActive = useCameraRotationActive();
+  const themeShellBg = isViewfinderOnboarding
     ? isDark
       ? tokens.bg
       : V3_THEMES.gunmetal_cyan.bg
     : tokens.bg;
+  // Camera screens rotate; keep every layer behind them black so the gap
+  // exposed during the rotation animation matches the dark camera UI.
+  const shellBg = cameraRotationActive ? CAMERA_ROTATION_BACKGROUND : themeShellBg;
+
+  useEffect(() => {
+    setAppRootBackgroundColor(themeShellBg);
+  }, [themeShellBg]);
 
   return (
     <View style={[styles.shell, { backgroundColor: shellBg }]}>
@@ -267,7 +281,12 @@ function AppRootShell() {
           onBack={handleOnboardingPaywallDone}
         />
       ) : gate === 'main' ? (
-        <View style={[styles.root, { backgroundColor: tokens.bg }]}>
+        <View
+          style={[
+            styles.root,
+            { backgroundColor: cameraRotationActive ? CAMERA_ROTATION_BACKGROUND : tokens.bg }
+          ]}
+        >
           <AppNavigator
             launchPaywallSource={launchPaywallSource}
             onResetFlow={handleResetFlow}
@@ -281,6 +300,7 @@ function AppRootShell() {
           onExitComplete={handleSplashExitComplete}
         />
       ) : null}
+      <CameraRotationCurtain />
       <StudioToast />
       <RatingPromptSheet />
     </View>
