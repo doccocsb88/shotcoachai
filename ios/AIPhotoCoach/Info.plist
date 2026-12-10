@@ -54,6 +54,8 @@
 	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Allow AI Photo Coach to take photos for analysis.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Allow AI Photo Coach to access device motion sensors to guide camera tilt and horizon leveling.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Allow AI Photo Coach to save guide images.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

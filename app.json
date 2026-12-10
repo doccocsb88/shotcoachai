@@ -24,7 +24,8 @@
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
         "RCTNewArchEnabled": false,
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSMotionUsageDescription": "Allow AI Photo Coach to access device motion sensors to guide camera tilt and horizon leveling."
       }
     },
     "android": {

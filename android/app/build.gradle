@@ -82,7 +82,7 @@ def enableProguardInReleaseBuilds = (findProperty('android.enableProguardInRelea
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
 def explicitVersionCode = findProperty('VERSION_CODE')?.toInteger()
-def computedVersionCode = explicitVersionCode ?: 17
+def computedVersionCode = explicitVersionCode ?: 18
 
 def localSigningProps = new Properties()
 def localSigningFile = file('../keys/signing.env')
