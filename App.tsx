@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -155,6 +155,9 @@ function AppRootShell() {
             billingReady: PurchaseService.isAvailable,
             freeCapturesUsed: accessState.freeCaptureCount
           });
+          if (!accessState.isPremium && Platform.OS === 'android') {
+            PurchaseService.prewarmProducts(RemoteConfigService.getPaywallProductIds());
+          }
           if (onboardingComplete) {
             setLaunchPaywallSource(accessState.isPremium ? null : 'app_open');
             void prepareAdsTrackingForOnboarding();

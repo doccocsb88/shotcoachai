@@ -169,9 +169,25 @@ export const purchaseProductIds: PurchaseProductId[] = [
   'co.q7labs.shotcoachai.lifetime1'
 ];
 
+let prewarmInFlight: Promise<void> | null = null;
+
 export const PurchaseService = {
   /** Whether in-app purchases are available on the current platform. */
   isAvailable,
+
+  prewarmProducts(productIds?: PurchaseProductId[]): void {
+    if (Platform.OS !== 'android' || !isAvailable || prewarmInFlight) {
+      return;
+    }
+    prewarmInFlight = this.getProducts(productIds)
+      .then(
+        () => undefined,
+        () => undefined
+      )
+      .finally(() => {
+        prewarmInFlight = null;
+      });
+  },
 
   getProducts(productIds?: PurchaseProductId[]): Promise<PurchaseProduct[]> {
     if (!isAvailable) return Promise.resolve([]);

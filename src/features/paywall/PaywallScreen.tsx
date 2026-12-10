@@ -29,6 +29,7 @@ import { toSafeActionMessage } from '../../services/errors/appError';
 import { RemoteConfigService } from '../../services/firebase/remoteConfigService';
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import {
+  parseBillingError,
   PurchaseProduct,
   PurchaseProductId,
   PurchaseService,
@@ -205,6 +206,8 @@ export function PaywallScreen({
         )
       );
 
+  const isMountedRef = useRef(true);
+  const loadRequestIdRef = useRef(0);
   const impressionTrackedRef = useRef(false);
   const heroScrollRef = useRef<ScrollView | null>(null);
   const autoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -292,8 +295,56 @@ export function PaywallScreen({
     }, HERO_SLIDE_INTERVAL_MS);
   }, [heroInnerWidth, startSlideProgress]);
 
+  const loadStoreProducts = useCallback(async () => {
+    const requestId = ++loadRequestIdRef.current;
+    setProductsLoaded(false);
+    setStoreUnavailableMessage(null);
+
+    const loadStartMs = Date.now();
+    const shouldFallbackToDefaults =
+      configuredProductIds.join(',') !== purchaseProductIds.join(',');
+
+    try {
+      let resolvedProducts = await PurchaseService.getProducts(configuredProductIds);
+      let resolvedIds = configuredProductIds;
+
+      if (resolvedProducts.length === 0 && shouldFallbackToDefaults) {
+        const fallbackProducts = await PurchaseService.getProducts(purchaseProductIds);
+        if (fallbackProducts.length > 0) {
+          resolvedProducts = fallbackProducts;
+          resolvedIds = purchaseProductIds;
+        }
+      }
+
+      void TrackingManager.paywall.productsLoaded(resolvedProducts, Date.now() - loadStartMs);
+      if (!isMountedRef.current || requestId !== loadRequestIdRef.current) return;
+
+      setActiveProductIds(resolvedIds);
+      setProducts(resolvedProducts);
+      setProductsLoaded(true);
+      setStoreUnavailableMessage(
+        resolvedProducts.length === 0
+          ? Platform.OS === 'ios'
+            ? 'No StoreKit products were returned. Run from Xcode with Shot Coach AI.storekit enabled to test local purchases.'
+            : 'No Google Play products were returned. Check Play Console subscription/in-app setup and test track.'
+          : null
+      );
+    } catch (error) {
+      void TrackingManager.paywall.productsFailed(error, Date.now() - loadStartMs);
+      if (!isMountedRef.current || requestId !== loadRequestIdRef.current) return;
+
+      const parsed = parseBillingError(error);
+      setProductsLoaded(true);
+      setStoreUnavailableMessage(
+        Platform.OS === 'android' && parsed.billingCode === 'BILLING_UNAVAILABLE'
+          ? 'Google Play Billing is unavailable on this device. Sign in to Google Play Store and try again.'
+          : toSafeActionMessage(error, 'Could not load store products right now.')
+      );
+    }
+  }, [configuredProductIds]);
+
   useEffect(() => {
-    let mounted = true;
+    isMountedRef.current = true;
     const resolvedSource: PaywallSource =
       paywallSource ?? (source === 'onboarding' ? 'onboarding' : 'unknown');
 
@@ -307,51 +358,12 @@ export function PaywallScreen({
       );
     }
 
-    const loadStartMs = Date.now();
-    const shouldFallbackToDefaults =
-      configuredProductIds.join(',') !== purchaseProductIds.join(',');
-
-    PurchaseService.getProducts(configuredProductIds)
-      .then(async storeProducts => {
-        let resolvedProducts = storeProducts;
-        let resolvedIds = configuredProductIds;
-
-        if (resolvedProducts.length === 0 && shouldFallbackToDefaults) {
-          const fallbackProducts = await PurchaseService.getProducts(purchaseProductIds);
-          if (fallbackProducts.length > 0) {
-            resolvedProducts = fallbackProducts;
-            resolvedIds = purchaseProductIds;
-          }
-        }
-
-        void TrackingManager.paywall.productsLoaded(resolvedProducts, Date.now() - loadStartMs);
-        if (mounted) {
-          setActiveProductIds(resolvedIds);
-          setProducts(resolvedProducts);
-          setProductsLoaded(true);
-          setStoreUnavailableMessage(
-            resolvedProducts.length === 0
-              ? Platform.OS === 'ios'
-                ? 'No StoreKit products were returned. Run from Xcode with Shot Coach AI.storekit enabled to test local purchases.'
-                : 'No Google Play products were returned. Check Play Console subscription/in-app setup and test track.'
-              : null
-          );
-        }
-      })
-      .catch(error => {
-        void TrackingManager.paywall.productsFailed(error, Date.now() - loadStartMs);
-        if (mounted) {
-          setProductsLoaded(true);
-          setStoreUnavailableMessage(
-            toSafeActionMessage(error, 'Could not load store products right now.')
-          );
-        }
-      });
+    void loadStoreProducts();
 
     return () => {
-      mounted = false;
+      isMountedRef.current = false;
     };
-  }, [configuredProductIds, paywallConfig.trackingName, paywallSource, paywallType, source, triggerItemId]);
+  }, [loadStoreProducts, paywallConfig.trackingName, paywallSource, paywallType, source, triggerItemId]);
 
   useEffect(() => {
     heroScrollRef.current?.scrollTo({
@@ -790,6 +802,26 @@ export function PaywallScreen({
                 {storeUnavailableMessage ??
                   `Store did not return configured products: ${activeProductIds.join(', ')}`}
               </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Try again loading store products"
+                disabled={!productsLoaded}
+                onPress={() => {
+                  void loadStoreProducts();
+                }}
+                style={({ pressed }) => [
+                  styles.retryButton,
+                  {
+                    backgroundColor: tokens.accentSoft,
+                    borderColor: tokens.accent,
+                    opacity: !productsLoaded ? 0.5 : pressed ? 0.8 : 1
+                  }
+                ]}
+              >
+                <Text style={[styles.retryButtonText, { color: tokens.accent }]}>
+                  Try Again
+                </Text>
+              </Pressable>
             </View>
           ) : (
             displayPlans.map(plan => {
@@ -1364,6 +1396,21 @@ const styles = StyleSheet.create({
   statusBody: {
     fontSize: 12,
     lineHeight: 17
+  },
+  retryButton: {
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    borderCurve: 'continuous',
+    borderRadius: 10,
+    borderWidth: 1,
+    justifyContent: 'center',
+    marginTop: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 8
+  },
+  retryButtonText: {
+    fontSize: 12.5,
+    fontWeight: '700'
   },
   linksRow: {
     alignItems: 'center',
