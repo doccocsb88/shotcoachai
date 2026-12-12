@@ -16,7 +16,8 @@ import { type OnboardingVariant } from '../storage/onboardingStorage';
 export const REMOTE_CONFIG_KEYS = {
   ONBOARDING_VERSION: 'onboarding_version',
   PAYWALL_CONFIG: 'paywall_config',
-  FILM_RECIPE_ENGINE: 'film_recipe_engine'
+  FILM_RECIPE_ENGINE: 'film_recipe_engine',
+  ADS_CONFIG: 'ads_config'
 } as const;
 
 export type OnboardingVersion = 1 | 2;
@@ -44,6 +45,71 @@ export const DEFAULT_PAYWALL_CONFIG: PaywallRemoteConfig = {
   type: 'direct',
   enabled: true
 };
+
+export interface AdsRemoteConfig {
+  cooldownSec: number;
+  sessionGraceSec: number;
+  postPaywallGraceSec: number;
+  postRatingGraceSec: number;
+  blockFirstSession: boolean;
+  poseEntryMinCount: number;
+}
+
+export const DEFAULT_ADS_CONFIG: AdsRemoteConfig = {
+  cooldownSec: 90,
+  sessionGraceSec: 90,
+  postPaywallGraceSec: 60,
+  postRatingGraceSec: 60,
+  blockFirstSession: true,
+  poseEntryMinCount: 2
+};
+
+function resolveNonNegativeNumber(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback;
+}
+
+export function parseAdsConfig(raw: string): AdsRemoteConfig {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return DEFAULT_ADS_CONFIG;
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(trimmed);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return DEFAULT_ADS_CONFIG;
+    }
+
+    const record = parsed as Record<string, unknown>;
+    const rawPoseMin = resolveNonNegativeNumber(
+      record.poseEntryMinCount,
+      DEFAULT_ADS_CONFIG.poseEntryMinCount
+    );
+
+    return {
+      cooldownSec: resolveNonNegativeNumber(record.cooldownSec, DEFAULT_ADS_CONFIG.cooldownSec),
+      sessionGraceSec: resolveNonNegativeNumber(
+        record.sessionGraceSec,
+        DEFAULT_ADS_CONFIG.sessionGraceSec
+      ),
+      postPaywallGraceSec: resolveNonNegativeNumber(
+        record.postPaywallGraceSec,
+        DEFAULT_ADS_CONFIG.postPaywallGraceSec
+      ),
+      postRatingGraceSec: resolveNonNegativeNumber(
+        record.postRatingGraceSec,
+        DEFAULT_ADS_CONFIG.postRatingGraceSec
+      ),
+      blockFirstSession:
+        typeof record.blockFirstSession === 'boolean'
+          ? record.blockFirstSession
+          : DEFAULT_ADS_CONFIG.blockFirstSession,
+      poseEntryMinCount: Math.max(1, Math.floor(rawPoseMin))
+    };
+  } catch {
+    return DEFAULT_ADS_CONFIG;
+  }
+}
 
 function normalizePaywallConfigObject(candidate: unknown): PaywallRemoteConfig | null {
   if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
@@ -152,7 +218,8 @@ class RemoteConfigManager {
         await setDefaults(instance, {
           [REMOTE_CONFIG_KEYS.ONBOARDING_VERSION]: DEFAULT_ONBOARDING_VERSION,
           [REMOTE_CONFIG_KEYS.PAYWALL_CONFIG]: JSON.stringify(DEFAULT_PAYWALL_CONFIG),
-          [REMOTE_CONFIG_KEYS.FILM_RECIPE_ENGINE]: DEFAULT_FILM_RECIPE_ENGINE
+          [REMOTE_CONFIG_KEYS.FILM_RECIPE_ENGINE]: DEFAULT_FILM_RECIPE_ENGINE,
+          [REMOTE_CONFIG_KEYS.ADS_CONFIG]: JSON.stringify(DEFAULT_ADS_CONFIG)
         });
         this.configured = true;
       }
@@ -243,6 +310,19 @@ class RemoteConfigManager {
       return value === 'ai' ? 'ai' : 'local';
     } catch {
       return DEFAULT_FILM_RECIPE_ENGINE;
+    }
+  }
+
+  getAdsConfig(): AdsRemoteConfig {
+    if (!remoteConfigInstance) {
+      return DEFAULT_ADS_CONFIG;
+    }
+
+    try {
+      const raw = getValue(remoteConfigInstance, REMOTE_CONFIG_KEYS.ADS_CONFIG).asString();
+      return parseAdsConfig(raw);
+    } catch {
+      return DEFAULT_ADS_CONFIG;
     }
   }
 }

@@ -1,6 +1,7 @@
 import { InterstitialAd, AdEventType, TestIds } from 'react-native-google-mobile-ads';
 import { AppState, Platform } from 'react-native';
 
+import { RemoteConfigService } from '../firebase/remoteConfigService';
 import { normalizeErrorCode } from '../tracking/trackingConfig';
 import { TrackingManager } from '../tracking/TrackingManager';
 import { UserManager } from '../user/UserManager';
@@ -15,10 +16,6 @@ const INTERSTITIAL_ID = __DEV__
     ? IOS_INTERSTITIAL_ID
     : ANDROID_INTERSTITIAL_ID;
 
-const COOLDOWN_MS = 90 * 1000;
-const SESSION_GRACE_MS = 90 * 1000;
-const POST_PAYWALL_GRACE_MS = 60 * 1000;
-const POST_RATING_GRACE_MS = 60 * 1000;
 const SHOW_OPEN_TIMEOUT_MS = 4 * 1000;
 const RETRY_BACKOFF_MS = [10_000, 30_000, 60_000, 120_000];
 
@@ -204,20 +201,22 @@ class AdsManagerImpl {
       return;
     }
 
-    if (this.onboardingSessionBlocked) {
+    const adsConfig = RemoteConfigService.getAdsConfig();
+
+    if (adsConfig.blockFirstSession && this.onboardingSessionBlocked) {
       trackSkip('first_session_grace');
       return;
     }
 
     const now = Date.now();
-    if (now - this.sessionStartTime < SESSION_GRACE_MS) {
+    if (now - this.sessionStartTime < adsConfig.sessionGraceSec * 1000) {
       trackSkip('session_grace');
       return;
     }
 
     if (
       this.lastPaywallDismissTime > 0 &&
-      now - this.lastPaywallDismissTime < POST_PAYWALL_GRACE_MS
+      now - this.lastPaywallDismissTime < adsConfig.postPaywallGraceSec * 1000
     ) {
       trackSkip('post_paywall_grace');
       return;
@@ -225,7 +224,7 @@ class AdsManagerImpl {
 
     if (
       this.lastRatingPromptTime > 0 &&
-      now - this.lastRatingPromptTime < POST_RATING_GRACE_MS
+      now - this.lastRatingPromptTime < adsConfig.postRatingGraceSec * 1000
     ) {
       trackSkip('post_rating_grace');
       return;
@@ -233,13 +232,13 @@ class AdsManagerImpl {
 
     if (placement === 'pose_entry') {
       this.poseEntryCount += 1;
-      if (this.poseEntryCount < 2) {
+      if (this.poseEntryCount < adsConfig.poseEntryMinCount) {
         trackSkip('first_pose_grace');
         return;
       }
     }
 
-    if (this.lastAdShowTime > 0 && now - this.lastAdShowTime < COOLDOWN_MS) {
+    if (this.lastAdShowTime > 0 && now - this.lastAdShowTime < adsConfig.cooldownSec * 1000) {
       trackSkip('cooldown');
       return;
     }
