@@ -69,8 +69,8 @@ export function PoseCameraLab({ copy }: PoseCameraLabProps) {
         ref={pinWrapRef}
         className="mx-auto flex max-w-7xl flex-col justify-center px-4 sm:px-6 lg:min-h-[100dvh] lg:px-8 lg:pt-16 lg:pb-10"
       >
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-7">
+        <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-12">
+          <div className="order-1 lg:order-none lg:col-span-7">
             <div className="double-bezel rounded-3xl p-2.5 sm:p-3.5">
               <div className="relative w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-[#06080C]">
                 <img
@@ -106,36 +106,38 @@ export function PoseCameraLab({ copy }: PoseCameraLabProps) {
             </p>
           </div>
 
-          <div className="lg:col-span-5">
-            <h2 className="text-3xl font-extrabold tracking-tight leading-tight text-[var(--ink)] sm:text-4xl">
-              {copy.poseLab.headline}
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-[var(--ink-muted)]">
-              {copy.poseLab.subtext}
-            </p>
+          <div className="contents lg:block lg:col-span-5">
+            <div className="order-3 mt-4 lg:order-none lg:mt-0">
+              <h2 className="text-3xl font-extrabold tracking-tight leading-tight text-[var(--ink)] sm:text-4xl">
+                {copy.poseLab.headline}
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-[var(--ink-muted)]">
+                {copy.poseLab.subtext}
+              </p>
 
-            <div className="mt-6 flex flex-wrap gap-2">
-              {copy.poseLab.scenes.map((scene, idx) => {
-                const isActive = idx === sceneIndex;
-                return (
-                  <button
-                    key={scene.id}
-                    type="button"
-                    onClick={() => handleManualScene(idx)}
-                    aria-pressed={isActive}
-                    className={`touch-target inline-flex h-11 items-center justify-center rounded-full px-4 text-sm font-semibold transition-all active:scale-[0.98] whitespace-nowrap cursor-pointer ${
-                      isActive
-                        ? 'bg-[var(--accent)] text-[var(--on-accent)] accent-shadow'
-                        : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                    }`}
-                  >
-                    {scene.label}
-                  </button>
-                );
-              })}
+              <div className="mt-6 flex flex-wrap gap-2">
+                {copy.poseLab.scenes.map((scene, idx) => {
+                  const isActive = idx === sceneIndex;
+                  return (
+                    <button
+                      key={scene.id}
+                      type="button"
+                      onClick={() => handleManualScene(idx)}
+                      aria-pressed={isActive}
+                      className={`touch-target inline-flex h-11 items-center justify-center rounded-full px-4 text-sm font-semibold transition-all active:scale-[0.98] whitespace-nowrap cursor-pointer ${
+                        isActive
+                          ? 'bg-[var(--accent)] text-[var(--on-accent)] accent-shadow'
+                          : 'border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      {scene.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            <div className="mt-6 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+            <div className="order-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 lg:order-none lg:mt-6">
               <div className="flex items-center justify-between gap-3">
                 <label
                   htmlFor="pose-opacity-range"
@@ -177,7 +179,7 @@ export function PoseCameraLab({ copy }: PoseCameraLabProps) {
               </div>
             </div>
 
-            <div className="mt-6">
+            <div className="order-4 lg:order-none lg:mt-6">
               <p className="text-xs font-semibold text-[var(--ink-tertiary)]">
                 {copy.poseLab.collectionsHeading}
               </p>

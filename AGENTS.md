@@ -27,6 +27,10 @@ Expo 54 / React Native 0.81 mobile app (`co.q7labs.shotcoachai`) for AI photo co
 | Rebuild a map `_index.md` | `python3 -I map/_tools/index.py <folder-under-map>` |
 | Deploy landing page to Firebase Hosting | `cd landing && npm run build && npx -y firebase-tools@latest deploy --only hosting` |
 
+## Creative & Video Projects (HyperFrames / Flow)
+
+- Always create new HyperFrames, Flow, and video/creative projects inside `creative-assets/` (e.g., `creative-assets/<project-name>/`), never at the repository root.
+
 ## Release Reminders (Next App Store & Google Play Version)
 
 Whenever preparing, building, or submitting an iOS or Android release for `co.q7labs.shotcoachai` (App Store ID `6773058480`), proactively remind the user of these pending store & migration items (previously locked on `doccocsb88.github.io` while v1.5 was in review / distribution):
