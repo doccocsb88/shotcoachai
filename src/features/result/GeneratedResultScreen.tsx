@@ -70,7 +70,7 @@ const STUDIO_RENDER_HUD_STEPS: readonly OpticalApertureStepSpec[] = [
   { id: 3, label: 'Studio Render', activeTag: 'GEN' }
 ];
 
-const IMAGE_GENERATION_TIMEOUT_MS = 300_000;
+const IMAGE_GENERATION_TIMEOUT_MS = 95_000;
 const GENERATE_EDIT_ERROR_MESSAGE =
   "We couldn't create your AI edit right now. Please check your connection and try again.";
 const SAFE_MEDIA_ERROR_MESSAGES = [

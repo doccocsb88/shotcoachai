@@ -12,7 +12,7 @@ import { recordShotCoachTiming } from './timingLogger';
 
 const DEFAULT_BASE_URL = 'https://shotcoachai-backend.vercel.app';
 const DEFAULT_TIMEOUT_MS = 90_000;
-const IMAGE_GENERATION_TIMEOUT_MS = 300_000;
+const IMAGE_GENERATION_TIMEOUT_MS = 90_000;
 
 export interface ShotCoachApiErrorPayload {
   error?: {

@@ -22,7 +22,7 @@ import { shouldDebugOpenAIFlow } from '../openai/debugOpenAIFlow';
 import { recordShotCoachTiming } from './timingLogger';
 
 const ANALYSIS_TIMEOUT_MS = 90_000;
-const GENERATION_TIMEOUT_MS = 300_000;
+const GENERATION_TIMEOUT_MS = 90_000;
 const LOCAL_STEP_TIMEOUT_MS = 20_000;
 const POSE_SCENE_IMAGE_PRESET: ResizeImageOptions = {
   maxLongEdge: 768,
