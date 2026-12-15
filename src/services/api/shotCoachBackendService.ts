@@ -235,7 +235,12 @@ export async function generateEditedImageWithBackend(input: {
 }): Promise<{ generatedImageUri: string; qualityEvaluation?: ImageQualityEvaluation }> {
   const totalStart = Date.now();
   const client = input.client ?? shotCoachApiClient;
-  const prepared = await prepareImagePayload(input.originalImageUri, input.originalImageMimeType ?? 'image/jpeg');
+  const effectiveToolId = input.toolId ?? 'ai_coach';
+  const prepared = await prepareImagePayload(
+    input.originalImageUri,
+    input.originalImageMimeType ?? 'image/jpeg',
+    effectiveToolId === 'ai_coach' ? COACH_IMAGE_PRESET : undefined
+  );
   const hasRecipeMarker = input.prompt.includes('Selected flow: Photo Recipes.');
 
   const apiStart = Date.now();
@@ -244,7 +249,7 @@ export async function generateEditedImageWithBackend(input: {
       imageBase64: prepared.imageBase64,
       mimeType: prepared.mimeType,
       prompt: input.prompt,
-      toolId: input.toolId ?? 'ai_coach',
+      toolId: effectiveToolId,
       evaluateQuality: input.evaluateQuality ?? false,
       selectedDirection: input.selectedDirection as { title: string } | undefined,
       originalImageBase64: input.evaluateQuality ? prepared.imageBase64 : undefined
@@ -261,7 +266,7 @@ export async function generateEditedImageWithBackend(input: {
 
   logStepTiming('image-edit', {
     route: '/api/v1/images/edit',
-    toolId: input.toolId ?? 'ai_coach',
+    toolId: effectiveToolId,
     resizeMs: prepared.resizeMs,
     base64Ms: prepared.base64Ms,
     apiMs,
@@ -275,7 +280,7 @@ export async function generateEditedImageWithBackend(input: {
 
   logBackendRequestResponse('image-edit', {
     route: '/api/v1/images/edit',
-    toolId: input.toolId ?? 'ai_coach',
+    toolId: effectiveToolId,
     mimeType: prepared.mimeType,
     imageBase64Length: prepared.imageBase64.length,
     evaluateQuality: input.evaluateQuality ?? false,

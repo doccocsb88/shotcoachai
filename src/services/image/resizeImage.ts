@@ -5,9 +5,9 @@ import { Image } from 'react-native';
 const MAX_LONG_EDGE = 1536;
 const MAX_FILE_SIZE_BYTES = 2_400_000;
 const JPEG_COMPRESSION = 0.82;
-const COACH_MAX_LONG_EDGE = 1792;
-const COACH_MAX_FILE_SIZE_BYTES = 2_800_000;
-const COACH_JPEG_COMPRESSION = 0.9;
+const COACH_MAX_LONG_EDGE = 1024;
+const COACH_MAX_FILE_SIZE_BYTES = 450_000;
+const COACH_JPEG_COMPRESSION = 0.82;
 
 export interface PreparedImage {
   uri: string;
@@ -18,12 +18,14 @@ export interface ResizeImageOptions {
   maxLongEdge?: number;
   maxFileSizeBytes?: number;
   jpegCompression?: number;
+  normalizeUnknownFileSize?: boolean;
 }
 
 export const COACH_IMAGE_PRESET: ResizeImageOptions = {
   maxLongEdge: COACH_MAX_LONG_EDGE,
   maxFileSizeBytes: COACH_MAX_FILE_SIZE_BYTES,
-  jpegCompression: COACH_JPEG_COMPRESSION
+  jpegCompression: COACH_JPEG_COMPRESSION,
+  normalizeUnknownFileSize: true
 };
 
 export async function resizeImageIfNeeded(
@@ -31,16 +33,38 @@ export async function resizeImageIfNeeded(
   mimeType = 'image/jpeg',
   options: ResizeImageOptions = {}
 ): Promise<PreparedImage> {
+  const startedAt = Date.now();
   const maxLongEdge = options.maxLongEdge ?? MAX_LONG_EDGE;
   const maxFileSizeBytes = options.maxFileSizeBytes ?? MAX_FILE_SIZE_BYTES;
   const jpegCompression = options.jpegCompression ?? JPEG_COMPRESSION;
+  const normalizeUnknownFileSize = options.normalizeUnknownFileSize ?? false;
   const size = await getImageSize(uri);
   const longEdge = Math.max(size.width, size.height);
-  const fileInfo = await FileSystem.getInfoAsync(uri, { size: true });
+  const fileInfo = await FileSystem.getInfoAsync(uri);
   const fileSize = fileInfo.exists ? fileInfo.size ?? 0 : 0;
-  const shouldNormalizeToJpeg = mimeType !== 'image/jpeg' || fileSize > maxFileSizeBytes;
+  const shouldNormalizeToJpeg =
+    mimeType !== 'image/jpeg' ||
+    (normalizeUnknownFileSize && fileSize === 0) ||
+    fileSize > maxFileSizeBytes;
 
   if (longEdge <= maxLongEdge && !shouldNormalizeToJpeg) {
+    if (__DEV__) {
+      console.log('[ShotCoach][ImageResize]', {
+        action: 'skip',
+        presetMaxLongEdge: maxLongEdge,
+        presetMaxBytes: maxFileSizeBytes,
+        presetCompression: jpegCompression,
+        normalizeUnknownFileSize,
+        srcWidth: size.width,
+        srcHeight: size.height,
+        srcBytes: fileSize,
+        srcMimeType: mimeType,
+        outWidth: size.width,
+        outHeight: size.height,
+        outBytes: fileSize,
+        ms: Date.now() - startedAt
+      });
+    }
     return { uri, mimeType };
   }
 
@@ -57,6 +81,25 @@ export async function resizeImageIfNeeded(
       format: ImageManipulator.SaveFormat.JPEG
     }
   );
+
+  if (__DEV__) {
+    const outInfo = await FileSystem.getInfoAsync(result.uri);
+    console.log('[ShotCoach][ImageResize]', {
+      action: longEdge > maxLongEdge ? 'resize_and_compress' : 'recompress',
+      presetMaxLongEdge: maxLongEdge,
+      presetMaxBytes: maxFileSizeBytes,
+      presetCompression: jpegCompression,
+      normalizeUnknownFileSize,
+      srcWidth: size.width,
+      srcHeight: size.height,
+      srcBytes: fileSize,
+      srcMimeType: mimeType,
+      outWidth: result.width,
+      outHeight: result.height,
+      outBytes: outInfo.exists ? outInfo.size ?? 0 : 0,
+      ms: Date.now() - startedAt
+    });
+  }
 
   return {
     uri: result.uri,

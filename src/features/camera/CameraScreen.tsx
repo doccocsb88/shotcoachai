@@ -473,8 +473,22 @@ export function CameraScreen({
     try {
       setIsCapturing(true);
       triggerShutterHaptic(prefHaptic);
-      const photo = await cameraRef.current?.takePictureAsync({ quality: 1 });
+      const isCoachDraftCapture = isCoachIntent && !isPoseMode && !hasCoachReference;
+      const photo = await cameraRef.current?.takePictureAsync({
+        quality: isCoachDraftCapture ? 0.75 : 1
+      });
       if (!photo) return;
+      if (__DEV__) {
+        console.log('[ShotCoach][Camera][takePhoto]', {
+          isCoachIntent,
+          isPoseMode,
+          hasCoachReference,
+          isCoachDraftCapture,
+          quality: isCoachDraftCapture ? 0.75 : 1,
+          width: photo.width,
+          height: photo.height
+        });
+      }
       await handleCapturedPhoto(photo);
     } catch {
       void TrackingManager.studio.photoRejected('capture_failed');
