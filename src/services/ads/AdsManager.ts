@@ -17,7 +17,7 @@ const INTERSTITIAL_ID = __DEV__
     : ANDROID_INTERSTITIAL_ID;
 
 const SHOW_OPEN_TIMEOUT_MS = 4 * 1000;
-const RETRY_BACKOFF_MS = [10_000, 30_000, 60_000, 120_000];
+const RETRY_BACKOFF_MS = [30_000, 90_000];
 
 class AdsManagerImpl {
   private interstitial: InterstitialAd | null = null;
@@ -50,14 +50,17 @@ class AdsManagerImpl {
         !this.loaded &&
         !this.loading &&
         !this.isShowing &&
-        !UserManager.getState().isPremium
+        !UserManager.getState().isPremium &&
+        !this.isFirstSessionBlocked()
       ) {
         this.retryAttempt = 0;
         this.loadInterstitial();
       }
     });
 
-    this.loadInterstitial();
+    if (!UserManager.getState().isPremium && !this.isFirstSessionBlocked()) {
+      this.loadInterstitial();
+    }
   }
 
   public updateConsent(options: { nonPersonalizedOnly: boolean }) {
@@ -74,7 +77,7 @@ class AdsManagerImpl {
     this.interstitial = null;
     this.loaded = false;
     this.loading = false;
-    if (!UserManager.getState().isPremium) {
+    if (!UserManager.getState().isPremium && !this.isFirstSessionBlocked()) {
       this.retryAttempt = 0;
       this.loadInterstitial();
     }
@@ -104,6 +107,10 @@ class AdsManagerImpl {
     return this.sessionStartTime;
   }
 
+  private isFirstSessionBlocked(): boolean {
+    return RemoteConfigService.getAdsConfig().blockFirstSession && this.onboardingSessionBlocked;
+  }
+
   private clearRetryTimer() {
     if (this.retryTimer) {
       clearTimeout(this.retryTimer);
@@ -125,7 +132,12 @@ class AdsManagerImpl {
   }
 
   private loadInterstitial() {
-    if (this.loading || this.loaded || UserManager.getState().isPremium) {
+    if (
+      this.loading ||
+      this.loaded ||
+      UserManager.getState().isPremium ||
+      this.isFirstSessionBlocked()
+    ) {
       return;
     }
     this.clearRetryTimer();
@@ -203,7 +215,7 @@ class AdsManagerImpl {
 
     const adsConfig = RemoteConfigService.getAdsConfig();
 
-    if (adsConfig.blockFirstSession && this.onboardingSessionBlocked) {
+    if (this.isFirstSessionBlocked()) {
       trackSkip('first_session_grace');
       return;
     }
@@ -273,6 +285,16 @@ class AdsManagerImpl {
         unsubscribeError();
       };
 
+      const resetFailedAd = () => {
+        this.loaded = false;
+        this.loading = false;
+        ad.removeAllListeners();
+        if (this.interstitial === ad) {
+          this.interstitial = null;
+        }
+        this.scheduleRetryLoad();
+      };
+
       const finish = () => {
         if (settled) return;
         settled = true;
@@ -284,6 +306,7 @@ class AdsManagerImpl {
 
       openTimer = setTimeout(() => {
         trackSkip('show_timeout');
+        resetFailedAd();
         finish();
       }, SHOW_OPEN_TIMEOUT_MS);
 
@@ -301,6 +324,7 @@ class AdsManagerImpl {
       const unsubscribeError = ad.addAdEventListener(AdEventType.ERROR, () => {
         clearOpenTimer();
         trackSkip('show_failed');
+        resetFailedAd();
         finish();
       });
 
@@ -311,6 +335,7 @@ class AdsManagerImpl {
           console.warn('Failed to show interstitial:', error);
         }
         trackSkip('show_failed');
+        resetFailedAd();
         finish();
       }
     });

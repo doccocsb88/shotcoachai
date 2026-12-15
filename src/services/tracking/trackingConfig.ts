@@ -59,6 +59,20 @@ export function normalizeErrorCode(error: unknown): string {
       if (status >= 500) return 'server_busy';
       if (status >= 400) return 'client_error';
     }
+
+    const rawCode = (error as { code?: unknown }).code;
+    if (typeof rawCode === 'string' && rawCode.trim()) {
+      const normalized = rawCode.trim().toLowerCase();
+      if (normalized.startsWith('googlemobileads/')) {
+        const suffix = normalized.slice('googlemobileads/'.length).replace(/[^a-z0-9]+/g, '_');
+        if (suffix === 'network_error') return 'network_offline';
+        if (suffix === 'no_fill') return 'ad_no_fill';
+        if (suffix === 'internal_error') return 'ad_internal_error';
+        if (suffix === 'invalid_request') return 'ad_invalid_request';
+        if (suffix === 'app_id_missing') return 'ad_app_id_missing';
+        return `ad_${suffix}`.slice(0, 40);
+      }
+    }
   }
 
   const message =

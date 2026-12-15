@@ -49,9 +49,9 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
       "co.q7labs.shotcoachai.lifetime1"
     )
     private const val PURCHASE_UPDATED_EVENT = "ShotCoachPurchaseUpdated"
-    private const val MAX_CONNECT_RETRIES = 2
-    private const val MAX_QUERY_RETRIES = 2
-    private val RETRY_DELAYS_MS = longArrayOf(400L, 1200L)
+    private const val MAX_CONNECT_RETRIES = 3
+    private const val MAX_QUERY_RETRIES = 3
+    private val RETRY_DELAYS_MS = longArrayOf(500L, 1200L, 2500L)
     private const val RESPONSE_CODE_SERVICE_TIMEOUT = -3
   }
 
@@ -528,7 +528,7 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
       return
     }
 
-    if (billingClient.isReady) {
+    if (billingClient.isReady && billingClient.connectionState == BillingClient.ConnectionState.CONNECTED) {
       onReady()
       return
     }
@@ -539,7 +539,7 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
         onError("SERVICE_DISCONNECTED", "Billing module has been invalidated.")
         return
       }
-      if (billingClient.isReady) {
+      if (billingClient.isReady && billingClient.connectionState == BillingClient.ConnectionState.CONNECTED) {
         onReady()
         return
       }
@@ -568,17 +568,47 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
       connectAttempt = attempt
     }
 
-    billingClient.startConnection(object : BillingClientStateListener {
-      override fun onBillingSetupFinished(billingResult: BillingResult) {
-        if (isInvalidated) {
-          synchronized(connectionLock) {
-            isConnecting = false
-            pendingConnectionCallbacks.clear()
-          }
-          return
+    UiThreadUtil.runOnUiThread {
+      if (isInvalidated) {
+        synchronized(connectionLock) {
+          isConnecting = false
+          pendingConnectionCallbacks.clear()
         }
+        return@runOnUiThread
+      }
 
-        if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+      billingClient.startConnection(object : BillingClientStateListener {
+        override fun onBillingSetupFinished(billingResult: BillingResult) {
+          if (isInvalidated) {
+            synchronized(connectionLock) {
+              isConnecting = false
+              pendingConnectionCallbacks.clear()
+            }
+            return
+          }
+
+          if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+            val callbacks: List<ConnectionCallback>
+            synchronized(connectionLock) {
+              isConnecting = false
+              connectAttempt = 0
+              callbacks = pendingConnectionCallbacks.toList()
+              pendingConnectionCallbacks.clear()
+            }
+            callbacks.forEach { it.onReady() }
+            return
+          }
+
+          if (isRetryableBillingCode(billingResult.responseCode) && attempt < MAX_CONNECT_RETRIES) {
+            val delayMs = RETRY_DELAYS_MS.getOrElse(attempt) { RETRY_DELAYS_MS.last() }
+            mainHandler.postDelayed({
+              if (!isInvalidated) {
+                startConnectionWithRetry(attempt + 1)
+              }
+            }, delayMs)
+            return
+          }
+
           val callbacks: List<ConnectionCallback>
           synchronized(connectionLock) {
             isConnecting = false
@@ -586,54 +616,46 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
             callbacks = pendingConnectionCallbacks.toList()
             pendingConnectionCallbacks.clear()
           }
-          callbacks.forEach { it.onReady() }
-          return
+          val codeName = billingCodeName(billingResult.responseCode)
+          val msg = billingResult.debugMessage.ifBlank { "Google Play Billing setup failed ($codeName)." }
+          callbacks.forEach { it.onError(codeName, msg) }
         }
 
-        if (isRetryableBillingCode(billingResult.responseCode) && attempt < MAX_CONNECT_RETRIES) {
-          val delayMs = RETRY_DELAYS_MS.getOrElse(attempt) { RETRY_DELAYS_MS.last() }
-          mainHandler.postDelayed({
-            if (!isInvalidated) {
-              startConnectionWithRetry(attempt + 1)
+        override fun onBillingServiceDisconnected() {
+          val nextAttempt: Int?
+          var failedCallbacks: List<ConnectionCallback> = emptyList()
+          synchronized(connectionLock) {
+            if (!isInvalidated && pendingConnectionCallbacks.isNotEmpty() && connectAttempt < MAX_CONNECT_RETRIES) {
+              isConnecting = true
+              nextAttempt = connectAttempt + 1
+              connectAttempt = nextAttempt
+            } else {
+              isConnecting = false
+              connectAttempt = 0
+              nextAttempt = null
+              if (!isInvalidated && pendingConnectionCallbacks.isNotEmpty()) {
+                failedCallbacks = pendingConnectionCallbacks.toList()
+                pendingConnectionCallbacks.clear()
+              } else {
+                pendingConnectionCallbacks.clear()
+              }
             }
-          }, delayMs)
-          return
-        }
-
-        val callbacks: List<ConnectionCallback>
-        synchronized(connectionLock) {
-          isConnecting = false
-          connectAttempt = 0
-          callbacks = pendingConnectionCallbacks.toList()
-          pendingConnectionCallbacks.clear()
-        }
-        val codeName = billingCodeName(billingResult.responseCode)
-        val msg = billingResult.debugMessage.ifBlank { "Google Play Billing setup failed ($codeName)." }
-        callbacks.forEach { it.onError(codeName, msg) }
-      }
-
-      override fun onBillingServiceDisconnected() {
-        val nextAttempt: Int?
-        synchronized(connectionLock) {
-          if (!isInvalidated && pendingConnectionCallbacks.isNotEmpty() && connectAttempt < MAX_CONNECT_RETRIES) {
-            isConnecting = true
-            nextAttempt = connectAttempt + 1
-            connectAttempt = nextAttempt
+          }
+          if (nextAttempt != null) {
+            val delayMs = RETRY_DELAYS_MS.getOrElse(nextAttempt - 1) { RETRY_DELAYS_MS.last() }
+            mainHandler.postDelayed({
+              if (!isInvalidated) {
+                startConnectionWithRetry(nextAttempt)
+              }
+            }, delayMs)
           } else {
-            isConnecting = false
-            nextAttempt = null
+            failedCallbacks.forEach {
+              it.onError("SERVICE_DISCONNECTED", "Google Play Billing service disconnected.")
+            }
           }
         }
-        if (nextAttempt != null) {
-          val delayMs = RETRY_DELAYS_MS.getOrElse(nextAttempt - 1) { RETRY_DELAYS_MS.last() }
-          mainHandler.postDelayed({
-            if (!isInvalidated) {
-              startConnectionWithRetry(nextAttempt)
-            }
-          }, delayMs)
-        }
-      }
-    })
+      })
+    }
   }
 
   private fun queryAllProducts(
@@ -913,7 +935,7 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
       purchases.firstOrNull { it.products.contains(expectedProductId) }?.let { return it }
     }
     return purchases.firstOrNull { purchase ->
-      purchase.products.any { ALL_PRODUCT_IDS.contains(it) }
+      purchase.products.any { it.startsWith(PRODUCT_ID_PREFIX) || ALL_PRODUCT_IDS.contains(it) }
     }
   }
 
@@ -988,7 +1010,9 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
     purchase: Purchase,
     acknowledgedOverride: Boolean? = null
   ): WritableMap {
-    val productId = purchase.products.firstOrNull { ALL_PRODUCT_IDS.contains(it) }
+    val productId = purchase.products.firstOrNull {
+      it.startsWith(PRODUCT_ID_PREFIX) || ALL_PRODUCT_IDS.contains(it)
+    }
       ?: purchase.products.firstOrNull()
       ?: ""
     val orderOrToken = purchase.orderId?.takeIf { it.isNotBlank() }

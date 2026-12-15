@@ -56,12 +56,12 @@ export interface AdsRemoteConfig {
 }
 
 export const DEFAULT_ADS_CONFIG: AdsRemoteConfig = {
-  cooldownSec: 90,
-  sessionGraceSec: 90,
-  postPaywallGraceSec: 60,
-  postRatingGraceSec: 60,
-  blockFirstSession: true,
-  poseEntryMinCount: 2
+  cooldownSec: 45,
+  sessionGraceSec: 30,
+  postPaywallGraceSec: 30,
+  postRatingGraceSec: 45,
+  blockFirstSession: false,
+  poseEntryMinCount: 1
 };
 
 function resolveNonNegativeNumber(value: unknown, fallback: number): number {

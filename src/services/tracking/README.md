@@ -28,6 +28,8 @@ Register in **GA4 Admin → Data display → Custom definitions → Event parame
 - `billing_code` (`OK` | `USER_CANCELED` | `BILLING_UNAVAILABLE` | `SERVICE_UNAVAILABLE` | `ITEM_ALREADY_OWNED` | `DEVELOPER_ERROR` | `NETWORK_ERROR` | ...)
 - `dismiss_method` (`close_x` | `continue_free` | `back_gesture` | `system_back`)
 - `placement` (ad placement)
+- `skip_reason` (interstitial skip reason)
+- `product_count` (billing products returned)
 
 ### Event-Scoped Custom Metrics
 - `duration_ms` (Millisecond)
