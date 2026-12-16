@@ -625,24 +625,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     navigate('FilmStudio', { initialRecipeId: targetRecipe.id, source: 'preview' });
   }, [openHome, selectedRecipe]);
 
-  const openRecipeEntry = useCallback(
-    (recipe: PhotoRecipe, source: 'home' | 'recipe_list' = 'recipe_list') => {
-      if (!shouldUseLocalFilmEngine()) {
-        openRecipeDetail(recipe, source);
-        return;
-      }
-      if (hasScreenInStack('Preview') && useAnalysisStore.getState().currentPhoto) {
-        openFilmStudioWithCurrentPhoto(recipe.id);
-        return;
-      }
-      void TrackingManager.studio.recipeDetailView(recipe.id, source);
-      setSelectedRecipe(recipe);
-      setFilmSourceSheetOrigin(source === 'home' ? 'home_recipe' : 'recipe_list');
-      setFilmSourceSheetRecipe(recipe);
-    },
-    [openFilmStudioWithCurrentPhoto, openRecipeDetail]
-  );
-
   const closeFilmSourceSheet = useCallback(() => {
     setFilmSourceSheetRecipe(null);
   }, []);
@@ -681,6 +663,22 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       openCamera({ type: 'recipe', recipeId: recipe.id }, 'recipeList', resolvedEntry);
     },
     [clearCurrent, filmSourceSheetOrigin, openCamera]
+  );
+
+  const openRecipeEntry = useCallback(
+    (recipe: PhotoRecipe, source: 'home' | 'recipe_list' = 'recipe_list') => {
+      if (!shouldUseLocalFilmEngine()) {
+        openRecipeDetail(recipe, source);
+        return;
+      }
+      if (hasScreenInStack('Preview') && useAnalysisStore.getState().currentPhoto) {
+        openFilmStudioWithCurrentPhoto(recipe.id);
+        return;
+      }
+      void TrackingManager.studio.recipeDetailView(recipe.id, source);
+      openFilmStudioWithCamera(recipe, source === 'home' ? 'home_recipe' : 'recipe_list');
+    },
+    [openFilmStudioWithCamera, openFilmStudioWithCurrentPhoto, openRecipeDetail]
   );
 
   const openFilmStudioFromLiveCamera = useCallback(

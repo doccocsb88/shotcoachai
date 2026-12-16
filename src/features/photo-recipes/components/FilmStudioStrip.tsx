@@ -9,7 +9,6 @@ import {
   Text,
   View
 } from 'react-native';
-import { SlidersHorizontal } from 'phosphor-react-native';
 
 import {
   getRecipeDisplayTitle,
@@ -31,9 +30,7 @@ interface Props {
   onSelectCategory: (cat: RecipeFilterTab) => void;
   activeRecipeId: string;
   isPremium: boolean;
-  showIntensitySlider: boolean;
   onSelectRecipe: (recipe: PhotoRecipe) => void;
-  onToggleIntensity: () => void;
   darkSurface?: boolean;
 }
 
@@ -46,9 +43,7 @@ export function FilmStudioStrip({
   onSelectCategory,
   activeRecipeId,
   isPremium,
-  showIntensitySlider,
   onSelectRecipe,
-  onToggleIntensity,
   darkSurface = false
 }: Props) {
   const { tokens } = useV3Theme();
@@ -170,12 +165,9 @@ export function FilmStudioStrip({
               accessibilityRole="button"
               accessibilityState={{ selected: isActive }}
               onPress={() => {
+                if (isActive) return;
                 void Haptics.selectionAsync().catch(() => undefined);
-                if (isActive) {
-                  onToggleIntensity();
-                } else {
-                  onSelectRecipe(item);
-                }
+                onSelectRecipe(item);
               }}
               style={({ pressed }) => [
                 styles.cardWrap,
@@ -211,23 +203,6 @@ export function FilmStudioStrip({
                     ]}
                   >
                     <Text style={styles.proPillText}>PRO</Text>
-                  </View>
-                ) : null}
-
-                {isActive ? (
-                  <View
-                    style={[
-                      styles.activeBadge,
-                      showIntensitySlider
-                        ? { backgroundColor: tokens.accent }
-                        : { backgroundColor: 'rgba(12, 16, 24, 0.74)' }
-                    ]}
-                  >
-                    <SlidersHorizontal
-                      size={12}
-                      color={showIntensitySlider ? tokens.onAccent : '#FFFFFF'}
-                      weight="bold"
-                    />
                   </View>
                 ) : null}
               </View>
@@ -309,18 +284,6 @@ const styles = StyleSheet.create({
     fontFamily: monoFont,
     fontSize: 8.5,
     fontWeight: '800'
-  },
-  activeBadge: {
-    alignItems: 'center',
-    borderColor: 'rgba(255,255,255,0.28)',
-    borderRadius: 12,
-    borderWidth: 1,
-    bottom: 5,
-    height: 24,
-    justifyContent: 'center',
-    left: 5,
-    position: 'absolute',
-    width: 24
   },
   cardTitle: {
     fontSize: 10.5,

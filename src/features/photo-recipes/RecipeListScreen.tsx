@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useScrollToTop } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Images } from 'phosphor-react-native';
 
 import { Screen } from '../../components/common/Screen';
 import {
@@ -22,7 +21,6 @@ interface Props {
   onBack?: () => void;
   hasBottomDock?: boolean;
   onSelectRecipe: (recipe: PhotoRecipe) => void;
-  onQuickImportPhoto?: (initialRecipe: PhotoRecipe) => void;
   onOpenPaywall: () => void;
 }
 
@@ -38,8 +36,7 @@ const FILTER_TABS: Array<{ id: RecipeFilterTab; label: string }> = [
 export function RecipeListScreen({
   onBack,
   hasBottomDock = false,
-  onSelectRecipe,
-  onQuickImportPhoto
+  onSelectRecipe
 }: Props) {
   const listRef = useRef<FlatList<PhotoRecipe>>(null);
   useScrollToTop(listRef);
@@ -71,28 +68,6 @@ export function RecipeListScreen({
           title="Film Simulations"
           subtitle={`${PHOTO_RECIPES.length} OPTICAL PROFILES`}
           onBack={onBack}
-          rightSlot={
-            isLocalEngine && onQuickImportPhoto ? (
-              <Pressable
-                accessibilityLabel="Pick photo to try all film simulations"
-                accessibilityRole="button"
-                onPress={() => onQuickImportPhoto(filteredRecipes[0] ?? PHOTO_RECIPES[0])}
-                style={({ pressed }) => [
-                  styles.pickPhotoPill,
-                  {
-                    backgroundColor: tokens.accentSoft,
-                    borderColor: tokens.accentBorder
-                  },
-                  pressed && styles.pressed
-                ]}
-              >
-                <Images size={14} color={tokens.accentText} weight="bold" />
-                <Text style={[styles.pickPhotoPillText, { color: tokens.accentText }]}>
-                  Pick Photo
-                </Text>
-              </Pressable>
-            ) : undefined
-          }
         />
 
         {/* Category Filter Pills */}
@@ -211,19 +186,6 @@ const styles = StyleSheet.create({
   gridItem: {
     flex: 1,
     maxWidth: '48.6%'
-  },
-  pickPhotoPill: {
-    alignItems: 'center',
-    borderRadius: 999,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: 5,
-    paddingHorizontal: 11,
-    paddingVertical: 6
-  },
-  pickPhotoPillText: {
-    fontSize: 12,
-    fontWeight: '800'
   },
   pressed: {
     opacity: 0.75,

@@ -736,9 +736,7 @@ export function LiveFilmCameraScreen({
             onSelectCategory={setActiveCategory}
             activeRecipeId={activeRecipe.id}
             isPremium={accessState.isPremium}
-            showIntensitySlider={showIntensitySlider}
             onSelectRecipe={handleSelectRecipe}
-            onToggleIntensity={handleToggleIntensity}
           />
 
           {/* Shutter Row */}

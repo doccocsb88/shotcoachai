@@ -68,7 +68,6 @@ function FilmsTabScreen() {
     <RecipeListScreen
       hasBottomDock
       onSelectRecipe={recipe => navigation.openRecipeEntry(recipe, 'recipe_list')}
-      onQuickImportPhoto={recipe => void navigation.openFilmStudioWithGallery(recipe, 'recipe_list')}
       onOpenPaywall={() => navigation.openPaywall('Store', 'locked_recipe')}
     />
   );

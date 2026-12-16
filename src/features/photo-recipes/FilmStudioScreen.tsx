@@ -511,7 +511,6 @@ export function FilmStudioScreen({
   const stockLabel = getRecipeStockLabel(activeRecipe).toUpperCase();
   const drLabel = getRecipeDynamicRange(activeRecipe);
   const resolvedPreviewUri = displayUri ?? sourcePhoto.uri;
-  const intensityPercent = Math.round(activeIntensity * 100);
   const intensityActive = showIntensitySlider || activeIntensity < 0.995;
 
   return (
@@ -678,25 +677,6 @@ export function FilmStudioScreen({
                 </View>
               ) : null}
             </View>
-
-            <View style={styles.bezelFooterRow}>
-              <Text style={[styles.bezelMetaText, { color: tokens.muted }]}>
-                {activeIntensity < 0.995
-                  ? `Strength ${intensityPercent}%`
-                  : compareMode === 'hold'
-                    ? 'Hold photo for original'
-                    : 'Drag divider to compare'}
-              </Text>
-              <Pressable
-                hitSlop={6}
-                onPress={() => setSpecSheetVisible(true)}
-                style={({ pressed }) => pressed && styles.pressed}
-              >
-                <Text style={[styles.bezelSpecsLink, { color: tokens.accentText }]}>
-                  Specs ⓘ
-                </Text>
-              </Pressable>
-            </View>
           </DoubleBezel>
         </View>
 
@@ -718,9 +698,7 @@ export function FilmStudioScreen({
           onSelectCategory={setActiveCategory}
           activeRecipeId={activeRecipe.id}
           isPremium={accessState.isPremium}
-          showIntensitySlider={showIntensitySlider}
           onSelectRecipe={handleSelectRecipe}
-          onToggleIntensity={handleToggleIntensity}
         />
 
         {/* Compact Bottom Action Dock */}
@@ -919,12 +897,10 @@ const styles = StyleSheet.create({
   },
   stageCore: {
     flex: 1,
-    padding: 8
+    padding: 0
   },
   imageClip: {
     backgroundColor: '#000000',
-    borderCurve: 'continuous',
-    borderRadius: 18,
     flex: 1,
     overflow: 'hidden',
     position: 'relative'
@@ -979,24 +955,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 32,
     zIndex: 5
-  },
-  bezelFooterRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    height: 26,
-    justifyContent: 'space-between',
-    paddingHorizontal: 4,
-    paddingTop: 4
-  },
-  bezelMetaText: {
-    fontFamily: monoFont,
-    fontSize: 10.5,
-    fontWeight: '600'
-  },
-  bezelSpecsLink: {
-    fontFamily: monoFont,
-    fontSize: 11,
-    fontWeight: '800'
   },
   sliderSection: {
     paddingBottom: 2,
