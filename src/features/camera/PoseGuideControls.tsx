@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { Animated, LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 import {
   Eye,
   EyeSlash,
@@ -12,7 +13,7 @@ import { Pose } from '../../models/pose';
 import { OverlayOpacitySlider } from '../pose-collection/components/OverlayOpacitySlider';
 import { PoseAssetImage } from '../pose-collection/components/PoseAssetImage';
 import { PoseCameraPoseStrip } from '../pose-collection/components/PoseCameraPoseStrip';
-import { IconRotateStyle } from './useCameraIconRotation';
+import { IconRotateStyle, PhysicalDeviceOrientation } from './useCameraIconRotation';
 
 interface PoseSilhouetteOverlayProps {
   pose: Pose;
@@ -20,6 +21,8 @@ interface PoseSilhouetteOverlayProps {
   bottom: number;
   opacity: number;
   mirrored: boolean;
+  orientation?: PhysicalDeviceOrientation;
+  iconRotateStyle?: IconRotateStyle;
 }
 
 /**
@@ -30,15 +33,38 @@ export function PoseSilhouetteOverlay({
   top,
   bottom,
   opacity,
-  mirrored
+  mirrored,
+  orientation = 'portrait',
+  iconRotateStyle
 }: PoseSilhouetteOverlayProps) {
+  const [containerSize, setContainerSize] = useState<{ width: number; height: number } | null>(null);
+
+  const handleLayout = useCallback((event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    if (width <= 0 || height <= 0) return;
+    setContainerSize(prev =>
+      prev && Math.abs(prev.width - width) < 0.5 && Math.abs(prev.height - height) < 0.5
+        ? prev
+        : { width, height }
+    );
+  }, []);
+
   if (!pose.overlayImage) {
     return null;
   }
 
+  const isLandscape = orientation === 'landscape-left' || orientation === 'landscape-right';
+  const rotatedFrameStyle = containerSize
+    ? {
+        width: isLandscape ? containerSize.height : containerSize.width,
+        height: isLandscape ? containerSize.width : containerSize.height
+      }
+    : styles.overlayFrameFull;
+
   return (
     <View
       pointerEvents="none"
+      onLayout={handleLayout}
       style={[
         styles.overlayLayer,
         {
@@ -47,20 +73,22 @@ export function PoseSilhouetteOverlay({
         }
       ]}
     >
-      <PoseAssetImage
-        key={pose.overlayImage.assetKey}
-        asset={pose.overlayImage}
-        contentFit="contain"
-        transition={0}
-        priority="high"
-        style={[
-          styles.overlayImage,
-          {
-            opacity,
-            transform: [{ scaleX: mirrored ? -1 : 1 }]
-          }
-        ]}
-      />
+      <Animated.View style={[rotatedFrameStyle, iconRotateStyle]}>
+        <PoseAssetImage
+          key={pose.overlayImage.assetKey}
+          asset={pose.overlayImage}
+          contentFit="contain"
+          transition={0}
+          priority="high"
+          style={[
+            styles.overlayImage,
+            {
+              opacity,
+              transform: [{ scaleX: mirrored ? -1 : 1 }]
+            }
+          ]}
+        />
+      </Animated.View>
     </View>
   );
 }
@@ -167,6 +195,7 @@ export function PoseGuideBottomDeck({
           poses={collectionPoses}
           selectedPoseId={pose.id}
           onSelectPose={onSelectPose}
+          iconRotateStyle={iconRotateStyle}
         />
       ) : null}
 
@@ -216,10 +245,16 @@ export function PoseGuideBottomDeck({
 
 const styles = StyleSheet.create({
   overlayLayer: {
+    alignItems: 'center',
+    justifyContent: 'center',
     left: 16,
     overflow: 'hidden',
     position: 'absolute',
     right: 16
+  },
+  overlayFrameFull: {
+    height: '100%',
+    width: '100%'
   },
   overlayImage: {
     height: '100%',

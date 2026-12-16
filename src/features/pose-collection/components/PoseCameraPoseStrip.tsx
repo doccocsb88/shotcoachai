@@ -1,22 +1,27 @@
 import { useEffect, useRef } from 'react';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { useV3Theme } from '../../../core/store/studioThemeStore';
 import { Pose } from '../../../models/pose';
+import type { IconRotateStyle } from '../../camera/useCameraIconRotation';
 import { PoseAssetImage } from './PoseAssetImage';
 
 interface Props {
   poses: Pose[];
   selectedPoseId: string;
   onSelectPose: (pose: Pose) => void;
+  iconRotateStyle?: IconRotateStyle;
 }
 
 const THUMB_WIDTH = 48;
+const THUMB_HEIGHT = 58;
+const THUMB_ROTATE_SIZE = Math.max(THUMB_WIDTH, THUMB_HEIGHT);
 
 export function PoseCameraPoseStrip({
   poses,
   selectedPoseId,
-  onSelectPose
+  onSelectPose,
+  iconRotateStyle
 }: Props) {
   const listRef = useRef<FlatList<Pose>>(null);
   const { tokens } = useV3Theme();
@@ -73,13 +78,15 @@ export function PoseCameraPoseStrip({
                   : styles.thumbFrameInactive
               ]}
             >
-              <PoseAssetImage
-                asset={item.browsingImage}
-                style={styles.thumbImage}
-                contentFit="cover"
-                transition={80}
-                recyclingKey={item.id}
-              />
+              <Animated.View style={[styles.thumbImageWrap, iconRotateStyle]}>
+                <PoseAssetImage
+                  asset={item.browsingImage}
+                  style={styles.thumbImage}
+                  contentFit="cover"
+                  transition={80}
+                  recyclingKey={item.id}
+                />
+              </Animated.View>
             </View>
           </Pressable>
         );
@@ -97,10 +104,12 @@ const styles = StyleSheet.create({
     width: THUMB_WIDTH
   },
   thumbFrame: {
+    alignItems: 'center',
     backgroundColor: '#0B121D',
     borderCurve: 'continuous',
     borderRadius: 12,
-    height: 58,
+    height: THUMB_HEIGHT,
+    justifyContent: 'center',
     overflow: 'hidden',
     width: THUMB_WIDTH
   },
@@ -108,6 +117,10 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.22)',
     borderWidth: 1.5,
     opacity: 0.66
+  },
+  thumbImageWrap: {
+    height: THUMB_ROTATE_SIZE,
+    width: THUMB_ROTATE_SIZE
   },
   thumbImage: {
     height: '100%',

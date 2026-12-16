@@ -1085,6 +1085,8 @@ export function CameraScreen({
               bottom={vfBottom}
               opacity={overlayOpacity}
               mirrored={isOverlayMirrored}
+              orientation={physicalOrientation}
+              iconRotateStyle={iconRotateStyle}
             />
           ) : null}
 
