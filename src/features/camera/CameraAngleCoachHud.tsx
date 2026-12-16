@@ -1,6 +1,5 @@
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 
-import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { CameraOrientationEvaluation } from './cameraOrientationMath';
 import { IconRotateStyle } from './useCameraIconRotation';
@@ -9,7 +8,7 @@ interface CameraAngleCoachHudProps {
   evaluation: CameraOrientationEvaluation | null;
   top: number;
   bottom: number;
-  showAnglePill: boolean;
+  showPitchGauge: boolean;
   iconRotateStyle?: IconRotateStyle;
 }
 
@@ -17,7 +16,7 @@ export function CameraAngleCoachHud({
   evaluation,
   top,
   bottom,
-  showAnglePill,
+  showPitchGauge,
   iconRotateStyle
 }: CameraAngleCoachHudProps) {
   const { tokens } = useV3Theme();
@@ -28,18 +27,6 @@ export function CameraAngleCoachHud({
 
   const clampedRoll = Math.max(-25, Math.min(25, evaluation.rollDeg));
   const horizonColor = evaluation.isHorizonLevel ? tokens.success : 'rgba(255,255,255,0.78)';
-  const pillBorderColor =
-    evaluation.alignmentState === 'locked'
-      ? tokens.success
-      : evaluation.alignmentState === 'close'
-        ? tokens.accentBorder
-        : 'rgba(255,255,255,0.18)';
-  const statusDotColor =
-    evaluation.alignmentState === 'locked'
-      ? tokens.success
-      : evaluation.alignmentState === 'close'
-        ? tokens.warning
-        : 'rgba(255,255,255,0.65)';
   const pitchDotColor = evaluation.isPitchInRange
     ? tokens.success
     : evaluation.alignmentState === 'close'
@@ -64,7 +51,7 @@ export function CameraAngleCoachHud({
       </Animated.View>
 
       {/* Right-Edge Compact Pitch Gauge (for Low/High/Eye-Level targets in Pose Mode) */}
-      {showAnglePill && evaluation.showPitchGauge ? (
+      {showPitchGauge && evaluation.showPitchGauge ? (
         <View style={styles.pitchTrackWrap}>
           <View style={styles.pitchTrack}>
             <View
@@ -89,23 +76,6 @@ export function CameraAngleCoachHud({
                 }
               ]}
             />
-          </View>
-        </View>
-      ) : null}
-
-      {/* Bottom-Center Compact Angle Status Pill */}
-      {showAnglePill ? (
-        <View style={styles.pillRow}>
-          <View style={[styles.anglePill, { borderColor: pillBorderColor }]}>
-            <View style={[styles.statusDot, { backgroundColor: statusDotColor }]} />
-            <Text style={styles.targetLabel}>{evaluation.targetLabel}</Text>
-            <Text style={styles.separator}>·</Text>
-            <Text numberOfLines={1} style={styles.cueText}>
-              {evaluation.cueText}
-            </Text>
-            <Text style={[styles.horizonBadge, { color: horizonColor }]}>
-              {evaluation.horizonLabel}
-            </Text>
           </View>
         </View>
       ) : null}
@@ -172,53 +142,5 @@ const styles = StyleSheet.create({
     height: 9,
     position: 'absolute',
     width: 9
-  },
-  pillRow: {
-    alignItems: 'center',
-    bottom: 8,
-    left: 0,
-    position: 'absolute',
-    right: 0
-  },
-  anglePill: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(6, 8, 12, 0.74)',
-    borderRadius: 999,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: 6,
-    maxWidth: '94%',
-    paddingHorizontal: 11,
-    paddingVertical: 6
-  },
-  statusDot: {
-    borderRadius: 3.5,
-    height: 7,
-    width: 7
-  },
-  targetLabel: {
-    color: '#FFFFFF',
-    fontFamily: monoFont,
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.4
-  },
-  separator: {
-    color: 'rgba(255,255,255,0.45)',
-    fontSize: 11,
-    fontWeight: '700'
-  },
-  cueText: {
-    color: 'rgba(255,255,255,0.88)',
-    flexShrink: 1,
-    fontSize: 11.5,
-    fontWeight: '600'
-  },
-  horizonBadge: {
-    fontFamily: monoFont,
-    fontSize: 10.5,
-    fontVariant: ['tabular-nums'],
-    fontWeight: '800',
-    marginLeft: 2
   }
 });
