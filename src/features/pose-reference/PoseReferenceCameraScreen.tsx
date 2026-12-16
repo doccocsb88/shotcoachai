@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
+  Animated,
   Linking,
   Platform,
   Pressable,
@@ -48,6 +49,7 @@ import {
   OpticalApertureStepSpec
 } from '../camera/OpticalApertureLoadingHud';
 import { useCameraAppLifecycle } from '../camera/useCameraAppLifecycle';
+import { useCameraIconRotation } from '../camera/useCameraIconRotation';
 import { useCameraReadyWatchdog } from '../camera/useCameraReadyWatchdog';
 import { getAllPoses } from '../pose-collection/poseCollectionCatalog';
 import { matchPosesForScene } from './poseReferenceMatcher';
@@ -104,6 +106,7 @@ export function PoseReferenceCameraScreen({
   const analyzeAbortRef = useRef<AbortController | null>(null);
   const isMountedRef = useRef(true);
   const cameraPreviewEnabled = Boolean(cameraPermission?.granted && isCameraRuntimeActive);
+  const { iconRotateStyle } = useCameraIconRotation({ enabled: cameraPreviewEnabled });
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -463,6 +466,7 @@ export function PoseReferenceCameraScreen({
               flash={flashMode}
               style={StyleSheet.absoluteFill}
               mode="picture"
+              responsiveOrientationWhenOrientationLocked
               onCameraReady={() => {
                 mountErrorRetryCountRef.current = 0;
                 markCameraReady({ facing: cameraFacing, flashMode });
@@ -527,7 +531,9 @@ export function PoseReferenceCameraScreen({
               onPress={onBack}
               style={({ pressed }) => [styles.glassCircleBtn, pressed && styles.pressed]}
             >
-              <X size={20} color="#FFFFFF" weight="bold" />
+              <Animated.View style={iconRotateStyle}>
+                <X size={20} color="#FFFFFF" weight="bold" />
+              </Animated.View>
             </Pressable>
 
             <View style={styles.modeBadgePill}>
@@ -553,11 +559,13 @@ export function PoseReferenceCameraScreen({
                   pressed && styles.pressed
                 ]}
               >
-                {flashMode === 'on' ? (
-                  <Lightning size={16} color={tokens.onAccent} weight="fill" />
-                ) : (
-                  <LightningSlash size={16} color="#FFFFFF" weight="bold" />
-                )}
+                <Animated.View style={iconRotateStyle}>
+                  {flashMode === 'on' ? (
+                    <Lightning size={16} color={tokens.onAccent} weight="fill" />
+                  ) : (
+                    <LightningSlash size={16} color="#FFFFFF" weight="bold" />
+                  )}
+                </Animated.View>
               </Pressable>
 
               <Pressable
@@ -570,7 +578,9 @@ export function PoseReferenceCameraScreen({
                 }}
                 style={({ pressed }) => [styles.smallGlassCircleBtn, pressed && styles.pressed]}
               >
-                <CameraRotate size={16} color="#FFFFFF" weight="bold" />
+                <Animated.View style={iconRotateStyle}>
+                  <CameraRotate size={16} color="#FFFFFF" weight="bold" />
+                </Animated.View>
               </Pressable>
             </View>
           </View>
@@ -698,7 +708,9 @@ export function PoseReferenceCameraScreen({
                       pressed && styles.pressed
                     ]}
                   >
-                    <Images size={21} color="#FFFFFF" weight="bold" />
+                    <Animated.View style={iconRotateStyle}>
+                      <Images size={21} color="#FFFFFF" weight="bold" />
+                    </Animated.View>
                   </Pressable>
                 ) : null}
 

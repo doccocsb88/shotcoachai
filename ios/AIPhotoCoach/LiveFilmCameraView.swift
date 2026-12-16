@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreMotion
 import CoreVideo
 import ImageIO
 import Metal
@@ -109,6 +110,15 @@ final class LiveFilmCameraView: UIView,
   private var pendingPhotoResolve: RCTPromiseResolveBlock?
   private var pendingPhotoReject: RCTPromiseRejectBlock?
 
+  private let motionManager = CMMotionManager()
+  private let motionQueue: OperationQueue = {
+    let queue = OperationQueue()
+    queue.name = "co.q7labs.shotcoachai.livefilm.motion"
+    queue.maxConcurrentOperationCount = 1
+    return queue
+  }()
+  private var physicalCaptureOrientation: AVCaptureVideoOrientation = .portrait
+
   // MARK: - Init / Teardown
 
   override init(frame: CGRect) {
@@ -136,48 +146,51 @@ final class LiveFilmCameraView: UIView,
     super.removeFromSuperview()
   }
 
-  private var currentInterfaceVideoOrientation: AVCaptureVideoOrientation = .portrait
-
-  private static func resolveVideoOrientation(for view: UIView) -> AVCaptureVideoOrientation {
-    let interfaceOrientation = view.window?.windowScene?.interfaceOrientation
-    switch interfaceOrientation {
-    case .landscapeLeft:
-      return .landscapeLeft
-    case .landscapeRight:
-      return .landscapeRight
-    case .portraitUpsideDown:
-      return .portraitUpsideDown
-    case .portrait:
-      return .portrait
-    default:
-      return .portrait
-    }
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    mtkView?.frame = bounds
   }
 
-  private func syncVideoOrientationIfNeeded() {
-    let nextOrientation = Self.resolveVideoOrientation(for: self)
-    if nextOrientation == currentInterfaceVideoOrientation {
+  private func startPhysicalOrientationUpdates() {
+    guard motionManager.isAccelerometerAvailable, !motionManager.isAccelerometerActive else {
       return
     }
-    currentInterfaceVideoOrientation = nextOrientation
-    sessionQueue.async { [weak self] in
-      guard let self else { return }
-      if let conn = self.videoOutput?.connection(with: .video), conn.isVideoOrientationSupported {
-        conn.videoOrientation = nextOrientation
+    motionManager.accelerometerUpdateInterval = 0.25
+    motionManager.startAccelerometerUpdates(to: motionQueue) { [weak self] data, error in
+      guard error == nil, let data, let self else { return }
+      let ax = data.acceleration.x
+      let ay = data.acceleration.y
+      let nextOrientation: AVCaptureVideoOrientation?
+      if ax >= 0.75 {
+        nextOrientation = .landscapeLeft
+      } else if ax <= -0.75 {
+        nextOrientation = .landscapeRight
+      } else if ay <= -0.75 {
+        nextOrientation = .portrait
+      } else if ay >= 0.75 {
+        nextOrientation = .portraitUpsideDown
+      } else {
+        nextOrientation = nil
+      }
+      if let nextOrientation {
+        self.captureLock.lock()
+        self.physicalCaptureOrientation = nextOrientation
+        self.captureLock.unlock()
       }
     }
   }
 
-  override func layoutSubviews() {
-    super.layoutSubviews()
-    mtkView?.frame = bounds
-    syncVideoOrientationIfNeeded()
+  private func stopPhysicalOrientationUpdates() {
+    if motionManager.isAccelerometerActive {
+      motionManager.stopAccelerometerUpdates()
+    }
   }
 
   private func teardown() {
     if isTornDown { return }
     isTornDown = true
 
+    stopPhysicalOrientationUpdates()
     mtkView?.isPaused = true
     mtkView?.delegate = nil
 
@@ -340,6 +353,11 @@ final class LiveFilmCameraView: UIView,
     if isTornDown { return }
     let shouldRun = isActive
     mtkView?.isPaused = !shouldRun
+    if shouldRun {
+      startPhysicalOrientationUpdates()
+    } else {
+      stopPhysicalOrientationUpdates()
+    }
 
     sessionQueue.async { [weak self] in
       guard let self, !self.isTornDown else { return }
@@ -468,10 +486,9 @@ final class LiveFilmCameraView: UIView,
       }
     }
 
-    let resolvedOrientation = self.currentInterfaceVideoOrientation
     if let conn = self.videoOutput?.connection(with: .video) {
       if conn.isVideoOrientationSupported {
-        conn.videoOrientation = resolvedOrientation
+        conn.videoOrientation = .portrait
       }
       if conn.isVideoMirroringSupported {
         conn.automaticallyAdjustsVideoMirroring = false
@@ -588,9 +605,9 @@ final class LiveFilmCameraView: UIView,
       }
       self.pendingPhotoResolve = resolve
       self.pendingPhotoReject = reject
+      let captureOrientation = self.physicalCaptureOrientation
       self.captureLock.unlock()
 
-      let captureOrientation = self.currentInterfaceVideoOrientation
       if let conn = photoOutput.connection(with: .video) {
         if conn.isVideoOrientationSupported {
           conn.videoOrientation = captureOrientation

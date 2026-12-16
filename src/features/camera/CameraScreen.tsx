@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
+  Animated,
   AppState,
   Image,
   Linking,
@@ -58,14 +59,12 @@ import { triggerControlHaptic, triggerShutterHaptic } from './cameraHaptics';
 import { OpticalApertureLoadingHud } from './OpticalApertureLoadingHud';
 import {
   PoseGuideBottomDeck,
-  PoseGuideLandscapeDock,
-  PoseGuideVerticalOpacityRail,
   PoseSilhouetteOverlay
 } from './PoseGuideControls';
 import { useCameraAppLifecycle } from './useCameraAppLifecycle';
+import { useCameraIconRotation } from './useCameraIconRotation';
 import { useCameraOrientationCoach } from './useCameraOrientationCoach';
 import { useCameraReadyWatchdog } from './useCameraReadyWatchdog';
-import { useCameraScreenOrientation } from './useCameraScreenOrientation';
 
 const USE_DIRECT_COACH_FLOW = true;
 const DEFAULT_OVERLAY_OPACITY = 0.8;
@@ -114,7 +113,6 @@ export function CameraScreen({
   const topInset = useNavBarTopInset();
   const insets = useSafeAreaInsets();
   const { tokens, prefGrid, prefHaptic } = useV3Theme();
-  useCameraScreenOrientation();
 
   const setCurrentPhoto = useAnalysisStore(state => state.setCurrentPhoto);
   const cameraMode = useAnalysisStore(state => state.cameraMode);
@@ -151,15 +149,15 @@ export function CameraScreen({
   const [isOverlayHidden, setIsOverlayHidden] = useState(false);
   const [isOverlayMirrored, setIsOverlayMirrored] = useState(false);
   const [isAngleCoachEnabled, setIsAngleCoachEnabled] = useState(true);
-  const [isPoseDockCollapsed, setIsPoseDockCollapsed] = useState(false);
-
-  const isLandscape = width > height;
 
   const referenceWidth = Math.min(220, Math.round((Math.min(width, height) * 2) / 5));
   const mountErrorRetryCountRef = useRef(0);
   const coachFlowRunIdRef = useRef(0);
   const coachFlowAbortRef = useRef<AbortController | null>(null);
   const cameraPreviewEnabled = Boolean(cameraPermission?.granted && isCameraRuntimeActive);
+  const { orientation: physicalOrientation, iconRotateStyle } = useCameraIconRotation({
+    enabled: cameraPreviewEnabled
+  });
 
   const findLensByKeywords = useCallback(
     (keywords: string[]) => {
@@ -284,7 +282,7 @@ export function CameraScreen({
     enabled: isAngleCoachEnabled && cameraPreviewEnabled && !isAnalyzing && !isGeneratingImage,
     targetAngle: isPoseMode && pose ? pose.cameraAngle : null,
     cameraFacing: cameraFacing === 'front' ? 'front' : 'back',
-    isLandscape,
+    physicalOrientation,
     hapticsEnabled: prefHaptic
   });
 
@@ -305,12 +303,6 @@ export function CameraScreen({
       setIsOverlayHidden(false);
     }
   }, [pose?.id]);
-
-  useEffect(() => {
-    if (!isPoseMode) {
-      setIsPoseDockCollapsed(false);
-    }
-  }, [isPoseMode]);
 
   useEffect(() => {
     if (!isPoseMode || collectionPoses.length === 0) return;
@@ -847,6 +839,7 @@ export function CameraScreen({
         barcodeScannerSettings={undefined}
         enableTorch={false}
         mode="picture"
+        responsiveOrientationWhenOrientationLocked
         onCameraReady={() => {
           mountErrorRetryCountRef.current = 0;
           markCameraReady({
@@ -921,26 +914,8 @@ export function CameraScreen({
 
   const bottomPadding = Math.max(insets.bottom, 18);
   const gridBottomInset = bottomPadding + (showPoseStrip ? 216 : 168);
-
-  // Landscape Three-Zone Optical Geometry (safe-area aware for left/right Dynamic Island)
-  const landscapeLeftInset = Math.max(insets.left, 16);
-  const landscapeRightInset = Math.max(insets.right, 16);
-  const landscapeTopInset = Math.max(insets.top, 10);
-  const landscapeBottomInset = Math.max(insets.bottom, 12);
-
-  const vfTop = isLandscape ? landscapeTopInset + 2 : topInset + 98;
-  const vfBottom = isLandscape ? landscapeBottomInset + 4 : gridBottomInset;
-  const vfLeft = isLandscape ? landscapeLeftInset + 56 : 16;
-  const vfRight = isLandscape ? landscapeRightInset + 96 : 16;
-  const landscapeMaxStripWidth = Math.max(140, Math.min(276, width - vfLeft - vfRight - 150));
-
-  const activePoseIndex =
-    isPoseMode && pose
-      ? Math.max(
-          0,
-          collectionPoses.findIndex(entry => entry.id === pose.id)
-        )
-      : 0;
+  const vfTop = topInset + 98;
+  const vfBottom = gridBottomInset;
 
   const handleToggleAngleCoach = () => {
     setIsAngleCoachEnabled(current => {
@@ -976,11 +951,6 @@ export function CameraScreen({
       void TrackingManager.studio.cameraAction('mirror_toggle', next ? 'on' : 'off');
       return next;
     });
-  };
-
-  const handleTogglePoseDock = () => {
-    triggerControlHaptic(prefHaptic);
-    setIsPoseDockCollapsed(current => !current);
   };
 
   const modeSwitcherElement =
@@ -1048,43 +1018,16 @@ export function CameraScreen({
         <View style={styles.previewLayer}>
           {renderCameraPreview()}
 
-          {isLandscape ? (
-            <>
-              <LinearGradient
-                colors={['rgba(6,8,12,0.84)', 'rgba(6,8,12,0.42)', 'transparent']}
-                locations={[0, 0.55, 1]}
-                start={{ x: 0, y: 0.5 }}
-                end={{ x: 1, y: 0.5 }}
-                pointerEvents="none"
-                style={[styles.landscapeVignetteLeft, { width: vfLeft + 28 }]}
-              />
-              <LinearGradient
-                colors={['transparent', 'rgba(6,8,12,0.48)', 'rgba(6,8,12,0.88)']}
-                locations={[0, 0.45, 1]}
-                start={{ x: 0, y: 0.5 }}
-                end={{ x: 1, y: 0.5 }}
-                pointerEvents="none"
-                style={[styles.landscapeVignetteRight, { width: vfRight + 40 }]}
-              />
-              <LinearGradient
-                colors={['rgba(6,8,12,0.62)', 'transparent', 'rgba(6,8,12,0.68)']}
-                locations={[0, 0.45, 1]}
-                pointerEvents="none"
-                style={StyleSheet.absoluteFill}
-              />
-            </>
-          ) : (
-            <LinearGradient
-              colors={[
-                'rgba(6,8,12,0.62)',
-                'transparent',
-                isPoseMode ? 'rgba(6,8,12,0.90)' : 'rgba(6,8,12,0.88)'
-              ]}
-              locations={[0, 0.45, 1]}
-              pointerEvents="none"
-              style={StyleSheet.absoluteFill}
-            />
-          )}
+          <LinearGradient
+            colors={[
+              'rgba(6,8,12,0.62)',
+              'transparent',
+              isPoseMode ? 'rgba(6,8,12,0.90)' : 'rgba(6,8,12,0.88)'
+            ]}
+            locations={[0, 0.45, 1]}
+            pointerEvents="none"
+            style={StyleSheet.absoluteFill}
+          />
 
           {/* Rule-of-Thirds Optical Grid + V3 Accent Reticles */}
           {prefGrid ? (
@@ -1094,9 +1037,7 @@ export function CameraScreen({
                 styles.gridBox,
                 {
                   top: vfTop,
-                  bottom: vfBottom,
-                  left: vfLeft,
-                  right: vfRight
+                  bottom: vfBottom
                 }
               ]}
             >
@@ -1140,14 +1081,8 @@ export function CameraScreen({
           {isPoseMode && pose && !isOverlayHidden && pose.overlayImage ? (
             <PoseSilhouetteOverlay
               pose={pose}
-              top={isLandscape ? vfTop + 44 : vfTop}
-              bottom={
-                isLandscape
-                  ? vfBottom + (isPoseDockCollapsed ? 36 : 66)
-                  : vfBottom
-              }
-              left={isLandscape ? vfLeft + 44 : 16}
-              right={isLandscape ? vfRight + 32 : 16}
+              top={vfTop}
+              bottom={vfBottom}
               opacity={overlayOpacity}
               mirrored={isOverlayMirrored}
             />
@@ -1162,10 +1097,8 @@ export function CameraScreen({
             }
             top={vfTop}
             bottom={vfBottom}
-            left={vfLeft}
-            right={vfRight}
-            pillBottomOffset={isLandscape ? (isPoseDockCollapsed ? 42 : 62) : 8}
             showAnglePill={isPoseMode && Boolean(pose)}
+            iconRotateStyle={iconRotateStyle}
           />
 
           {/* Coach Reference Floating Card */}
@@ -1174,9 +1107,9 @@ export function CameraScreen({
               style={[
                 styles.referencePreview,
                 {
-                  width: isLandscape ? Math.min(130, referenceWidth) : referenceWidth,
-                  top: isLandscape ? vfTop + 12 : topInset + 106,
-                  right: isLandscape ? vfRight + 14 : 20,
+                  width: referenceWidth,
+                  top: topInset + 106,
+                  right: 20,
                   borderColor: tokens.accent
                 }
               ]}
@@ -1216,153 +1149,142 @@ export function CameraScreen({
           ) : null}
         </View>
 
-        {isLandscape ? (
-          <>
-            {/* Landscape Top-Center Floating Mode Switcher + Live Cue Pill */}
-            <View
-              pointerEvents="box-none"
-              style={[
-                styles.landscapeTopCenterHud,
-                {
-                  top: landscapeTopInset,
-                  left: vfLeft,
-                  right: vfRight
-                }
-              ]}
+        {/* Top Optical Controls */}
+        <View style={[styles.topControlsWrap, { paddingTop: topInset + 4 }]}>
+          <View style={styles.topRow}>
+            <Pressable
+              accessibilityLabel="Close Camera"
+              accessibilityRole="button"
+              onPress={onBack}
+              style={({ pressed }) => [styles.glassCircleBtn, pressed && styles.pressed]}
             >
-              {modeSwitcherElement}
-              <View style={styles.telemetryPill}>
-                <View style={styles.emeraldPulseDot} />
-                <Text numberOfLines={1} style={styles.telemetryText}>
-                  {activeCueText}
-                </Text>
-              </View>
-            </View>
-
-            {/* Landscape Left Control Rail (Back + Angle Coach / Flash / Flip) */}
-            <View
-              style={[
-                styles.landscapeLeftRail,
-                {
-                  left: landscapeLeftInset,
-                  top: landscapeTopInset,
-                  bottom: landscapeBottomInset
-                }
-              ]}
-            >
-              <Pressable
-                accessibilityLabel="Close Camera"
-                accessibilityRole="button"
-                onPress={onBack}
-                style={({ pressed }) => [styles.landscapeCircleBtn, pressed && styles.pressed]}
-              >
+              <Animated.View style={iconRotateStyle}>
                 <CaretLeft size={20} color="#FFFFFF" weight="bold" />
-              </Pressable>
+              </Animated.View>
+            </Pressable>
 
-              <View style={styles.landscapeLeftUtilityStack}>
-                <Pressable
-                  accessibilityLabel={
-                    isAngleCoachEnabled
-                      ? 'Hide angle & horizon guide'
-                      : 'Show angle & horizon guide'
-                  }
-                  accessibilityRole="button"
-                  onPress={handleToggleAngleCoach}
-                  style={({ pressed }) => [
-                    styles.landscapeCircleBtn,
-                    isAngleCoachEnabled && {
-                      backgroundColor: tokens.accentSoft,
-                      borderColor: tokens.accent
-                    },
-                    pressed && styles.pressed
-                  ]}
-                >
+            {/* Mode Switcher Pill (AI Coach vs Pose Guide) or Active Tool/Recipe Pill */}
+            {modeSwitcherElement}
+
+            <View style={styles.topRightActions}>
+              <Pressable
+                accessibilityLabel={
+                  isAngleCoachEnabled
+                    ? 'Hide angle & horizon guide'
+                    : 'Show angle & horizon guide'
+                }
+                accessibilityRole="button"
+                onPress={handleToggleAngleCoach}
+                style={({ pressed }) => [
+                  styles.smallGlassCircleBtn,
+                  isAngleCoachEnabled && {
+                    backgroundColor: tokens.accentSoft,
+                    borderColor: tokens.accent
+                  },
+                  pressed && styles.pressed
+                ]}
+              >
+                <Animated.View style={iconRotateStyle}>
                   <Compass
-                    size={18}
+                    size={16}
                     color={isAngleCoachEnabled ? tokens.accent : '#FFFFFF'}
                     weight="bold"
                   />
-                </Pressable>
+                </Animated.View>
+              </Pressable>
 
-                <Pressable
-                  accessibilityLabel={flashMode === 'on' ? 'Turn flash off' : 'Turn flash on'}
-                  accessibilityRole="button"
-                  onPress={handleToggleFlash}
-                  style={({ pressed }) => [
-                    styles.landscapeCircleBtn,
-                    flashMode === 'on' && {
-                      backgroundColor: tokens.accent,
-                      borderColor: tokens.accent
-                    },
-                    pressed && styles.pressed
-                  ]}
-                >
+              <Pressable
+                accessibilityLabel={flashMode === 'on' ? 'Turn flash off' : 'Turn flash on'}
+                accessibilityRole="button"
+                onPress={handleToggleFlash}
+                style={({ pressed }) => [
+                  styles.smallGlassCircleBtn,
+                  flashMode === 'on' && {
+                    backgroundColor: tokens.accent,
+                    borderColor: tokens.accent
+                  },
+                  pressed && styles.pressed
+                ]}
+              >
+                <Animated.View style={iconRotateStyle}>
                   {flashMode === 'on' ? (
-                    <Lightning size={18} color={tokens.onAccent} weight="fill" />
+                    <Lightning size={16} color={tokens.onAccent} weight="fill" />
                   ) : (
-                    <LightningSlash size={18} color="#FFFFFF" weight="bold" />
+                    <LightningSlash size={16} color="#FFFFFF" weight="bold" />
                   )}
-                </Pressable>
+                </Animated.View>
+              </Pressable>
 
-                <Pressable
-                  accessibilityLabel="Switch front/back camera"
-                  accessibilityRole="button"
-                  disabled={isCapturing}
-                  onPress={swapCamera}
-                  style={({ pressed }) => [styles.landscapeCircleBtn, pressed && styles.pressed]}
-                >
-                  <CameraRotate size={18} color="#FFFFFF" weight="bold" />
-                </Pressable>
-              </View>
+              <Pressable
+                accessibilityLabel="Switch front/back camera"
+                accessibilityRole="button"
+                disabled={isCapturing}
+                onPress={swapCamera}
+                style={({ pressed }) => [styles.smallGlassCircleBtn, pressed && styles.pressed]}
+              >
+                <Animated.View style={iconRotateStyle}>
+                  <CameraRotate size={16} color="#FFFFFF" weight="bold" />
+                </Animated.View>
+              </Pressable>
             </View>
+          </View>
 
-            {/* Landscape Pose Guide: Left-Edge Vertical Opacity Rail */}
-            {isPoseMode && pose ? (
-              <View
-                pointerEvents="box-none"
-                style={[
-                  styles.landscapeOpacityRailWrap,
-                  {
-                    left: vfLeft + 10,
-                    top: vfTop,
-                    bottom: vfBottom
-                  }
-                ]}
-              >
-                <PoseGuideVerticalOpacityRail
-                  value={overlayOpacity}
-                  onChange={setOverlayOpacity}
-                />
-              </View>
-            ) : null}
+          {/* Live AI Telemetry Pill */}
+          <View style={styles.telemetryRow}>
+            <View style={styles.telemetryPill}>
+              <View style={styles.emeraldPulseDot} />
+              <Text numberOfLines={1} style={styles.telemetryText}>
+                {activeCueText}
+              </Text>
+            </View>
+          </View>
+        </View>
 
-            {/* Landscape AI Coach: Vertical Zoom Pill beside Right Shutter Rail */}
-            {!isPoseMode ? (
-              <View
-                pointerEvents="box-none"
-                style={[
-                  styles.landscapeZoomRailWrap,
-                  {
-                    right: landscapeRightInset + 84,
-                    top: vfTop,
-                    bottom: vfBottom
-                  }
-                ]}
-              >
-                <View style={styles.landscapeZoomPill}>
-                  {(['2', '1', '0.5'] as const).map(z => {
-                    const active = activeZoomLevel === z;
-                    return (
-                      <Pressable
-                        key={z}
-                        accessibilityRole="button"
-                        onPress={() => handleZoomSelect(z)}
-                        style={({ pressed }) => [
-                          styles.landscapeZoomBtn,
-                          active && { backgroundColor: tokens.accent },
-                          pressed && styles.pressed
-                        ]}
-                      >
+        <View style={styles.spacer} pointerEvents="none" />
+
+        {/* Bottom Camera Deck */}
+        {isPoseMode && pose ? (
+          <PoseGuideBottomDeck
+            pose={pose}
+            collectionPoses={collectionPoses}
+            overlayOpacity={overlayOpacity}
+            isOverlayHidden={isOverlayHidden}
+            isOverlayMirrored={isOverlayMirrored}
+            isCapturing={isCapturing}
+            bottomPadding={bottomPadding}
+            iconRotateStyle={iconRotateStyle}
+            onChangeOpacity={setOverlayOpacity}
+            onToggleHidden={handleToggleOverlayHidden}
+            onToggleMirrored={handleToggleOverlayMirrored}
+            onSelectPose={handleSelectPose}
+            onOpenPoseCollections={onOpenPoseCollections}
+            onCapture={() => {
+              void takePosePhoto();
+            }}
+          />
+        ) : (
+          <LinearGradient
+            colors={['transparent', 'rgba(6,8,12,0.88)', '#06080C']}
+            locations={[0, 0.42, 1]}
+            style={[styles.bottomDeck, { paddingBottom: bottomPadding }]}
+          >
+            {/* Focal Zoom Dial */}
+            <View style={styles.dialRow}>
+              <View style={styles.zoomDialPill}>
+                {(['0.5', '1', '2'] as const).map(z => {
+                  const active = activeZoomLevel === z;
+                  return (
+                    <Pressable
+                      key={z}
+                      accessibilityRole="button"
+                      onPress={() => handleZoomSelect(z)}
+                      style={({ pressed }) => [
+                        styles.zoomBtn,
+                        active && { backgroundColor: tokens.accent },
+                        pressed && styles.pressed
+                      ]}
+                    >
+                      <Animated.View style={iconRotateStyle}>
                         <Text
                           style={[
                             styles.zoomBtnText,
@@ -1371,81 +1293,40 @@ export function CameraScreen({
                         >
                           {z}×
                         </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
+                      </Animated.View>
+                    </Pressable>
+                  );
+                })}
               </View>
-            ) : null}
+            </View>
 
-            {/* Landscape Pose Guide: Bottom-Center Collapsible Floating Pose Dock */}
-            {isPoseMode && pose ? (
-              <View
-                pointerEvents="box-none"
-                style={[
-                  styles.landscapePoseDockWrap,
-                  {
-                    left: vfLeft,
-                    right: vfRight,
-                    bottom: landscapeBottomInset + 4
-                  }
-                ]}
+            {/* Primary Shutter Bar */}
+            <View style={styles.shutterBar}>
+              <Pressable
+                accessibilityLabel="Import from Photo Library"
+                accessibilityRole="button"
+                onPress={() => {
+                  void choosePhoto();
+                }}
+                style={({ pressed }) => [styles.deckSquareBtn, pressed && styles.pressed]}
               >
-                <PoseGuideLandscapeDock
-                  pose={pose}
-                  collectionPoses={collectionPoses}
-                  isOverlayHidden={isOverlayHidden}
-                  isOverlayMirrored={isOverlayMirrored}
-                  isCollapsed={isPoseDockCollapsed}
-                  maxStripWidth={landscapeMaxStripWidth}
-                  onToggleHidden={handleToggleOverlayHidden}
-                  onToggleMirrored={handleToggleOverlayMirrored}
-                  onToggleCollapsed={handleTogglePoseDock}
-                  onSelectPose={handleSelectPose}
-                />
-              </View>
-            ) : null}
+                <Animated.View style={iconRotateStyle}>
+                  <Images size={21} color="#FFFFFF" weight="bold" />
+                </Animated.View>
+              </Pressable>
 
-            {/* Landscape Right Shutter Rail (Pose Collections + Shutter + Gallery / Pose Counter) */}
-            <View
-              style={[
-                styles.landscapeRightRail,
-                {
-                  right: landscapeRightInset,
-                  top: landscapeTopInset,
-                  bottom: landscapeBottomInset
-                }
-              ]}
-            >
-              {onOpenPoseCollections ? (
-                <Pressable
-                  accessibilityLabel="Open Pose Collections"
-                  accessibilityRole="button"
-                  onPress={onOpenPoseCollections}
-                  style={({ pressed }) => [styles.landscapeSquareBtn, pressed && styles.pressed]}
-                >
-                  <UserFocus size={21} color="#FFFFFF" weight="bold" />
-                </Pressable>
-              ) : (
-                <View style={styles.landscapeSquareSpacer} />
-              )}
-
+              {/* Machined Anodized Shutter Trigger */}
               <Pressable
                 accessibilityLabel="Capture Photo"
                 accessibilityRole="button"
-                disabled={isCapturing || (!isPoseMode && isGeneratingImage)}
+                disabled={isCapturing || isGeneratingImage}
                 onPress={() => {
-                  if (isPoseMode && pose) {
-                    void takePosePhoto();
-                  } else {
-                    void takePhoto();
-                  }
+                  void takePhoto();
                 }}
                 style={({ pressed }) => [
                   styles.shutterOuter,
                   { borderColor: tokens.accent },
-                  (pressed || isCapturing || (!isPoseMode && isGeneratingImage)) &&
-                    styles.shutterPressed
+                  (pressed || isCapturing || isGeneratingImage) && styles.shutterPressed
                 ]}
               >
                 <View style={styles.shutterInnerWhite}>
@@ -1458,245 +1339,31 @@ export function CameraScreen({
                 </View>
               </Pressable>
 
-              {isPoseMode && pose ? (
+              {onOpenPoseCollections ? (
                 <Pressable
-                  accessibilityLabel={
-                    isPoseDockCollapsed ? 'Show pose strip' : 'Hide pose strip'
-                  }
+                  accessibilityLabel="Open Pose Collections"
                   accessibilityRole="button"
-                  onPress={handleTogglePoseDock}
-                  style={({ pressed }) => [
-                    styles.landscapePoseCounterBtn,
-                    !isPoseDockCollapsed && {
-                      borderColor: tokens.accentBorder,
-                      backgroundColor: tokens.accentSoft
-                    },
-                    pressed && styles.pressed
-                  ]}
+                  onPress={onOpenPoseCollections}
+                  style={({ pressed }) => [styles.deckSquareBtn, pressed && styles.pressed]}
                 >
-                  <Text style={styles.landscapePoseCounterNum}>
-                    {collectionPoses.length > 1
-                      ? `${activePoseIndex + 1}/${collectionPoses.length}`
-                      : '1/1'}
-                  </Text>
-                  <Text style={styles.landscapePoseCounterLbl}>POSE</Text>
+                  <Animated.View style={iconRotateStyle}>
+                    <UserFocus size={21} color="#FFFFFF" weight="bold" />
+                  </Animated.View>
                 </Pressable>
               ) : (
                 <Pressable
-                  accessibilityLabel="Import from Photo Library"
+                  accessibilityLabel="Switch Camera"
                   accessibilityRole="button"
-                  onPress={() => {
-                    void choosePhoto();
-                  }}
-                  style={({ pressed }) => [styles.landscapeSquareBtn, pressed && styles.pressed]}
+                  onPress={swapCamera}
+                  style={({ pressed }) => [styles.deckSquareBtn, pressed && styles.pressed]}
                 >
-                  <Images size={21} color="#FFFFFF" weight="bold" />
+                  <Animated.View style={iconRotateStyle}>
+                    <CameraRotate size={21} color="#FFFFFF" weight="bold" />
+                  </Animated.View>
                 </Pressable>
               )}
             </View>
-          </>
-        ) : (
-          <>
-            {/* Portrait Top Optical Controls */}
-            <View style={[styles.topControlsWrap, { paddingTop: topInset + 4 }]}>
-              <View style={styles.topRow}>
-                <Pressable
-                  accessibilityLabel="Close Camera"
-                  accessibilityRole="button"
-                  onPress={onBack}
-                  style={({ pressed }) => [styles.glassCircleBtn, pressed && styles.pressed]}
-                >
-                  <CaretLeft size={20} color="#FFFFFF" weight="bold" />
-                </Pressable>
-
-                {/* Mode Switcher Pill (AI Coach vs Pose Guide) or Active Tool/Recipe Pill */}
-                {modeSwitcherElement}
-
-                <View style={styles.topRightActions}>
-                  <Pressable
-                    accessibilityLabel={
-                      isAngleCoachEnabled
-                        ? 'Hide angle & horizon guide'
-                        : 'Show angle & horizon guide'
-                    }
-                    accessibilityRole="button"
-                    onPress={handleToggleAngleCoach}
-                    style={({ pressed }) => [
-                      styles.smallGlassCircleBtn,
-                      isAngleCoachEnabled && {
-                        backgroundColor: tokens.accentSoft,
-                        borderColor: tokens.accent
-                      },
-                      pressed && styles.pressed
-                    ]}
-                  >
-                    <Compass
-                      size={16}
-                      color={isAngleCoachEnabled ? tokens.accent : '#FFFFFF'}
-                      weight="bold"
-                    />
-                  </Pressable>
-
-                  <Pressable
-                    accessibilityLabel={flashMode === 'on' ? 'Turn flash off' : 'Turn flash on'}
-                    accessibilityRole="button"
-                    onPress={handleToggleFlash}
-                    style={({ pressed }) => [
-                      styles.smallGlassCircleBtn,
-                      flashMode === 'on' && {
-                        backgroundColor: tokens.accent,
-                        borderColor: tokens.accent
-                      },
-                      pressed && styles.pressed
-                    ]}
-                  >
-                    {flashMode === 'on' ? (
-                      <Lightning size={16} color={tokens.onAccent} weight="fill" />
-                    ) : (
-                      <LightningSlash size={16} color="#FFFFFF" weight="bold" />
-                    )}
-                  </Pressable>
-
-                  <Pressable
-                    accessibilityLabel="Switch front/back camera"
-                    accessibilityRole="button"
-                    disabled={isCapturing}
-                    onPress={swapCamera}
-                    style={({ pressed }) => [styles.smallGlassCircleBtn, pressed && styles.pressed]}
-                  >
-                    <CameraRotate size={16} color="#FFFFFF" weight="bold" />
-                  </Pressable>
-                </View>
-              </View>
-
-              {/* Live AI Telemetry Pill */}
-              <View style={styles.telemetryRow}>
-                <View style={styles.telemetryPill}>
-                  <View style={styles.emeraldPulseDot} />
-                  <Text numberOfLines={1} style={styles.telemetryText}>
-                    {activeCueText}
-                  </Text>
-                </View>
-              </View>
-            </View>
-
-            <View style={styles.spacer} pointerEvents="none" />
-
-            {/* Portrait Bottom Camera Deck */}
-            {isPoseMode && pose ? (
-              <PoseGuideBottomDeck
-                pose={pose}
-                collectionPoses={collectionPoses}
-                overlayOpacity={overlayOpacity}
-                isOverlayHidden={isOverlayHidden}
-                isOverlayMirrored={isOverlayMirrored}
-                isCapturing={isCapturing}
-                bottomPadding={bottomPadding}
-                onChangeOpacity={setOverlayOpacity}
-                onToggleHidden={handleToggleOverlayHidden}
-                onToggleMirrored={handleToggleOverlayMirrored}
-                onSelectPose={handleSelectPose}
-                onOpenPoseCollections={onOpenPoseCollections}
-                onCapture={() => {
-                  void takePosePhoto();
-                }}
-              />
-            ) : (
-              <LinearGradient
-                colors={['transparent', 'rgba(6,8,12,0.88)', '#06080C']}
-                locations={[0, 0.42, 1]}
-                style={[styles.bottomDeck, { paddingBottom: bottomPadding }]}
-              >
-                {/* Focal Zoom Dial */}
-                <View style={styles.dialRow}>
-                  <View style={styles.zoomDialPill}>
-                    {(['0.5', '1', '2'] as const).map(z => {
-                      const active = activeZoomLevel === z;
-                      return (
-                        <Pressable
-                          key={z}
-                          accessibilityRole="button"
-                          onPress={() => handleZoomSelect(z)}
-                          style={({ pressed }) => [
-                            styles.zoomBtn,
-                            active && { backgroundColor: tokens.accent },
-                            pressed && styles.pressed
-                          ]}
-                        >
-                          <Text
-                            style={[
-                              styles.zoomBtnText,
-                              { color: active ? tokens.onAccent : 'rgba(255,255,255,0.78)' }
-                            ]}
-                          >
-                            {z}×
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-                </View>
-
-                {/* Primary Shutter Bar */}
-                <View style={styles.shutterBar}>
-                  <Pressable
-                    accessibilityLabel="Import from Photo Library"
-                    accessibilityRole="button"
-                    onPress={() => {
-                      void choosePhoto();
-                    }}
-                    style={({ pressed }) => [styles.deckSquareBtn, pressed && styles.pressed]}
-                  >
-                    <Images size={21} color="#FFFFFF" weight="bold" />
-                  </Pressable>
-
-                  {/* Machined Anodized Shutter Trigger */}
-                  <Pressable
-                    accessibilityLabel="Capture Photo"
-                    accessibilityRole="button"
-                    disabled={isCapturing || isGeneratingImage}
-                    onPress={() => {
-                      void takePhoto();
-                    }}
-                    style={({ pressed }) => [
-                      styles.shutterOuter,
-                      { borderColor: tokens.accent },
-                      (pressed || isCapturing || isGeneratingImage) && styles.shutterPressed
-                    ]}
-                  >
-                    <View style={styles.shutterInnerWhite}>
-                      <View
-                        style={[
-                          styles.shutterCenterDot,
-                          { backgroundColor: tokens.accent }
-                        ]}
-                      />
-                    </View>
-                  </Pressable>
-
-                  {onOpenPoseCollections ? (
-                    <Pressable
-                      accessibilityLabel="Open Pose Collections"
-                      accessibilityRole="button"
-                      onPress={onOpenPoseCollections}
-                      style={({ pressed }) => [styles.deckSquareBtn, pressed && styles.pressed]}
-                    >
-                      <UserFocus size={21} color="#FFFFFF" weight="bold" />
-                    </Pressable>
-                  ) : (
-                    <Pressable
-                      accessibilityLabel="Switch Camera"
-                      accessibilityRole="button"
-                      onPress={swapCamera}
-                      style={({ pressed }) => [styles.deckSquareBtn, pressed && styles.pressed]}
-                    >
-                      <CameraRotate size={21} color="#FFFFFF" weight="bold" />
-                    </Pressable>
-                  )}
-                </View>
-              </LinearGradient>
-            )}
-          </>
+          </LinearGradient>
         )}
       </View>
     </Screen>
@@ -1998,15 +1665,14 @@ const styles = StyleSheet.create({
   },
   zoomBtn: {
     alignItems: 'center',
-    borderRadius: 999,
-    height: 30,
+    borderRadius: 17,
+    height: 34,
     justifyContent: 'center',
-    minWidth: 38,
-    paddingHorizontal: 8
+    width: 34
   },
   zoomBtnText: {
     fontFamily: monoFont,
-    fontSize: 11.5,
+    fontSize: 10.5,
     fontVariant: ['tabular-nums'],
     fontWeight: '800'
   },
@@ -2054,124 +1720,5 @@ const styles = StyleSheet.create({
   shutterPressed: {
     opacity: 0.85,
     transform: [{ scale: 0.95 }]
-  },
-  landscapeVignetteLeft: {
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-    top: 0
-  },
-  landscapeVignetteRight: {
-    bottom: 0,
-    position: 'absolute',
-    right: 0,
-    top: 0
-  },
-  landscapeTopCenterHud: {
-    alignItems: 'center',
-    gap: 6,
-    position: 'absolute',
-    zIndex: 25
-  },
-  landscapeLeftRail: {
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    position: 'absolute',
-    width: 46,
-    zIndex: 30
-  },
-  landscapeLeftUtilityStack: {
-    alignItems: 'center',
-    gap: 10
-  },
-  landscapeCircleBtn: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(10, 12, 18, 0.72)',
-    borderColor: 'rgba(255, 255, 255, 0.16)',
-    borderRadius: 21,
-    borderWidth: 1,
-    height: 42,
-    justifyContent: 'center',
-    width: 42
-  },
-  landscapeOpacityRailWrap: {
-    justifyContent: 'center',
-    position: 'absolute',
-    zIndex: 26
-  },
-  landscapeZoomRailWrap: {
-    justifyContent: 'center',
-    position: 'absolute',
-    zIndex: 28
-  },
-  landscapeZoomPill: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(10, 12, 18, 0.72)',
-    borderColor: 'rgba(255, 255, 255, 0.16)',
-    borderRadius: 999,
-    borderWidth: 1,
-    gap: 4,
-    padding: 4
-  },
-  landscapeZoomBtn: {
-    alignItems: 'center',
-    borderRadius: 17,
-    height: 34,
-    justifyContent: 'center',
-    width: 34
-  },
-  landscapePoseDockWrap: {
-    alignItems: 'center',
-    position: 'absolute',
-    zIndex: 28
-  },
-  landscapeRightRail: {
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 6,
-    position: 'absolute',
-    width: 78,
-    zIndex: 30
-  },
-  landscapeSquareBtn: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(10, 12, 18, 0.72)',
-    borderColor: 'rgba(255, 255, 255, 0.18)',
-    borderCurve: 'continuous',
-    borderRadius: 14,
-    borderWidth: 1,
-    height: 44,
-    justifyContent: 'center',
-    width: 44
-  },
-  landscapeSquareSpacer: {
-    height: 44,
-    width: 44
-  },
-  landscapePoseCounterBtn: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(10, 12, 18, 0.72)',
-    borderColor: 'rgba(255, 255, 255, 0.18)',
-    borderCurve: 'continuous',
-    borderRadius: 14,
-    borderWidth: 1,
-    gap: 1,
-    height: 44,
-    justifyContent: 'center',
-    width: 44
-  },
-  landscapePoseCounterNum: {
-    color: '#FFFFFF',
-    fontFamily: monoFont,
-    fontSize: 11,
-    fontVariant: ['tabular-nums'],
-    fontWeight: '800',
-    lineHeight: 13
-  },
-  landscapePoseCounterLbl: {
-    color: 'rgba(255, 255, 255, 0.72)',
-    fontSize: 8.5,
-    fontWeight: '700',
-    letterSpacing: 0.6
   }
 });

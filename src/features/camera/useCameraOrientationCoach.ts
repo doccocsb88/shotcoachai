@@ -10,6 +10,7 @@ import {
   OrientationAngles,
   smoothAngles
 } from './cameraOrientationMath';
+import { PhysicalDeviceOrientation } from './useCameraIconRotation';
 
 const UPDATE_INTERVAL_MS = 66; // ~15 Hz
 const LOCK_HYSTERESIS_MS = 350;
@@ -19,7 +20,7 @@ interface UseCameraOrientationCoachOptions {
   enabled: boolean;
   targetAngle?: PoseCameraAngle | null;
   cameraFacing: 'front' | 'back';
-  isLandscape?: boolean;
+  physicalOrientation?: PhysicalDeviceOrientation;
   hapticsEnabled?: boolean;
 }
 
@@ -27,7 +28,7 @@ export function useCameraOrientationCoach({
   enabled,
   targetAngle = null,
   cameraFacing,
-  isLandscape = false,
+  physicalOrientation = 'portrait',
   hapticsEnabled = true
 }: UseCameraOrientationCoachOptions): {
   isAvailable: boolean;
@@ -46,7 +47,7 @@ export function useCameraOrientationCoach({
     smoothedRef.current = null;
     lockedSinceRef.current = null;
     hapticFiredForLockRef.current = false;
-  }, [cameraFacing, isLandscape, targetAngle]);
+  }, [cameraFacing, physicalOrientation, targetAngle]);
 
   useEffect(() => {
     if (!enabled) {
@@ -73,7 +74,7 @@ export function useCameraOrientationCoach({
         DeviceMotion.setUpdateInterval(UPDATE_INTERVAL_MS);
         subscription = DeviceMotion.addListener(sample => {
           if (!mounted) return;
-          const rawAngles = extractPortraitAngles(sample, cameraFacing, isLandscape);
+          const rawAngles = extractPortraitAngles(sample, cameraFacing, physicalOrientation);
           if (!rawAngles) return;
 
           const smoothed = smoothAngles(smoothedRef.current, rawAngles);
@@ -126,7 +127,7 @@ export function useCameraOrientationCoach({
       mounted = false;
       subscription?.remove();
     };
-  }, [cameraFacing, enabled, hapticsEnabled, isLandscape, targetAngle]);
+  }, [cameraFacing, enabled, hapticsEnabled, physicalOrientation, targetAngle]);
 
   return {
     isAvailable,

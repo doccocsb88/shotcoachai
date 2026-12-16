@@ -1,27 +1,24 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { CameraOrientationEvaluation } from './cameraOrientationMath';
+import { IconRotateStyle } from './useCameraIconRotation';
 
 interface CameraAngleCoachHudProps {
   evaluation: CameraOrientationEvaluation | null;
   top: number;
   bottom: number;
-  left?: number;
-  right?: number;
-  pillBottomOffset?: number;
   showAnglePill: boolean;
+  iconRotateStyle?: IconRotateStyle;
 }
 
 export function CameraAngleCoachHud({
   evaluation,
   top,
   bottom,
-  left = 16,
-  right = 16,
-  pillBottomOffset = 8,
-  showAnglePill
+  showAnglePill,
+  iconRotateStyle
 }: CameraAngleCoachHudProps) {
   const { tokens } = useV3Theme();
 
@@ -50,9 +47,9 @@ export function CameraAngleCoachHud({
       : '#FFFFFF';
 
   return (
-    <View pointerEvents="none" style={[styles.root, { top, bottom, left, right }]}>
+    <View pointerEvents="none" style={[styles.root, { top, bottom }]}>
       {/* Center Horizon Level Reticle */}
-      <View style={styles.horizonCenterWrap}>
+      <Animated.View style={[styles.horizonCenterWrap, iconRotateStyle]}>
         <View style={styles.horizonTickLeft} />
         <View
           style={[
@@ -64,7 +61,7 @@ export function CameraAngleCoachHud({
           ]}
         />
         <View style={styles.horizonTickRight} />
-      </View>
+      </Animated.View>
 
       {/* Right-Edge Compact Pitch Gauge (for Low/High/Eye-Level targets in Pose Mode) */}
       {showAnglePill && evaluation.showPitchGauge ? (
@@ -98,7 +95,7 @@ export function CameraAngleCoachHud({
 
       {/* Bottom-Center Compact Angle Status Pill */}
       {showAnglePill ? (
-        <View style={[styles.pillRow, { bottom: pillBottomOffset }]}>
+        <View style={styles.pillRow}>
           <View style={[styles.anglePill, { borderColor: pillBorderColor }]}>
             <View style={[styles.statusDot, { backgroundColor: statusDotColor }]} />
             <Text style={styles.targetLabel}>{evaluation.targetLabel}</Text>

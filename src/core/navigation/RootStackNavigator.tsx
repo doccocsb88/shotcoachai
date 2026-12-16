@@ -35,8 +35,8 @@ const cameraScreenStackOptions = {
   gestureEnabled: false,
   animation: 'slide_from_bottom' as const,
   animationDuration: 300,
-  // Black behind rotating camera UI so the rotation animation never exposes
-  // the light theme background.
+  // Keep stack container black behind dark camera modal transitions so the
+  // light theme background never flashes during presentation or dismissal.
   contentStyle: { backgroundColor: '#000000', flex: 1 }
 };
 

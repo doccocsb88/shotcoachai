@@ -1,4 +1,5 @@
 import { PoseCameraAngle } from '../../models/pose';
+import { PhysicalDeviceOrientation } from './useCameraIconRotation';
 
 export type OrientationAlignmentState = 'adjust' | 'close' | 'locked';
 
@@ -66,7 +67,7 @@ function isFiniteVec3(
 export function extractPortraitAngles(
   sample: DeviceMotionSample,
   cameraFacing: 'front' | 'back',
-  isLandscape = false
+  physicalOrientation: PhysicalDeviceOrientation = 'portrait'
 ): OrientationAngles | null {
   const g = sample.accelerationIncludingGravity;
   if (isFiniteVec3(g)) {
@@ -78,11 +79,22 @@ export function extractPortraitAngles(
     const magnitude = Math.hypot(gx, gy, gz);
 
     if (magnitude > 1.0) {
-      const rawRollRad = isLandscape
-        ? gx < 0
-          ? Math.atan2(-gy, -gx)
-          : Math.atan2(gy, gx)
-        : Math.atan2(gx, -gy);
+      let rawRollRad: number;
+      switch (physicalOrientation) {
+        case 'landscape-left':
+          rawRollRad = Math.atan2(-gy, -gx);
+          break;
+        case 'landscape-right':
+          rawRollRad = Math.atan2(gy, gx);
+          break;
+        case 'portrait-upside-down':
+          rawRollRad = Math.atan2(-gx, gy);
+          break;
+        case 'portrait':
+        default:
+          rawRollRad = Math.atan2(gx, -gy);
+          break;
+      }
       const rollDeg = clamp(rawRollRad * RAD_TO_DEG, -45, 45);
       const xyNorm = Math.hypot(gx, gy);
       const rearPitchDeg = Math.atan2(gz, xyNorm) * RAD_TO_DEG;

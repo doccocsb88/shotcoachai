@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.graphics.BitmapFactory
 import android.graphics.SurfaceTexture
 import android.media.ExifInterface
+import android.view.OrientationEventListener
 import android.view.Surface
 import android.widget.FrameLayout
 import androidx.camera.core.AspectRatio
@@ -48,6 +49,24 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
   private var isActiveProp: Boolean = false
   private var isHostResumed: Boolean = true
   private var isTornDown: Boolean = false
+  @Volatile private var captureTargetRotation: Int = Surface.ROTATION_0
+
+  private val orientationEventListener by lazy {
+    val ctx = reactContext.currentActivity ?: reactContext
+    object : OrientationEventListener(ctx) {
+      override fun onOrientationChanged(orientation: Int) {
+        if (orientation == ORIENTATION_UNKNOWN) return
+        val rotation = when (orientation) {
+          in 45 until 135 -> Surface.ROTATION_270
+          in 135 until 225 -> Surface.ROTATION_180
+          in 225 until 315 -> Surface.ROTATION_90
+          else -> Surface.ROTATION_0
+        }
+        captureTargetRotation = rotation
+        imageCapture?.targetRotation = rotation
+      }
+    }
+  }
 
   private val measureAndLayoutRunnable = Runnable {
     measure(
@@ -83,6 +102,7 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
     if (isActiveProp && isHostResumed && !isTornDown) {
+      enableOrientationListener()
       glView.onResume()
       bindCameraWhenReady()
     }
@@ -96,6 +116,7 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
   override fun onHostResume() {
     isHostResumed = true
     if (isActiveProp && !isTornDown) {
+      enableOrientationListener()
       glView.onResume()
       bindCameraWhenReady()
     }
@@ -103,6 +124,7 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
 
   override fun onHostPause() {
     isHostResumed = false
+    disableOrientationListener()
     unbindCamera()
     glView.onPause()
   }
@@ -139,12 +161,24 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
     if (active == isActiveProp) return
     isActiveProp = active
     if (active && isHostResumed && !isTornDown) {
+      enableOrientationListener()
       glView.onResume()
       bindCameraWhenReady()
     } else {
+      disableOrientationListener()
       unbindCamera()
       glView.onPause()
     }
+  }
+
+  private fun enableOrientationListener() {
+    if (orientationEventListener.canDetectOrientation()) {
+      orientationEventListener.enable()
+    }
+  }
+
+  private fun disableOrientationListener() {
+    orientationEventListener.disable()
   }
 
   fun focusAtPoint(x: Double, y: Double) {
@@ -203,6 +237,7 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
   private fun teardown() {
     if (isTornDown) return
     isTornDown = true
+    disableOrientationListener()
     reactContext.removeLifecycleEventListener(this)
     unbindCamera()
     glView.onPause()
@@ -291,6 +326,7 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
       .setTargetAspectRatio(AspectRatio.RATIO_4_3)
       .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
       .setFlashMode(toImageCaptureFlashMode(flash))
+      .setTargetRotation(captureTargetRotation)
       .build()
     imageCapture = capture
 

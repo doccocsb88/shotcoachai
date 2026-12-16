@@ -1,5 +1,4 @@
 import { useCameraPermissions } from 'expo-camera';
-import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -12,7 +11,6 @@ import {
   StyleSheet,
   Text,
   View,
-  useWindowDimensions,
   type GestureResponderEvent,
   type LayoutChangeEvent
 } from 'react-native';
@@ -20,11 +18,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   CameraRotate,
   CameraSlash,
-  CaretDown,
   CaretLeft,
-  CaretUp,
   Crown,
-  FilmStrip,
   GridFour,
   Images,
   Info,
@@ -58,7 +53,7 @@ import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { triggerControlHaptic, triggerShutterHaptic } from '../camera/cameraHaptics';
 import { logCameraLifecycle, logCameraLifecycleError } from '../camera/cameraLifecycleLog';
 import { useCameraAppLifecycle } from '../camera/useCameraAppLifecycle';
-import { useCameraScreenOrientation } from '../camera/useCameraScreenOrientation';
+import { useCameraIconRotation } from '../camera/useCameraIconRotation';
 import { RecipeDetailScreen } from './RecipeDetailScreen';
 import { FilmIntensitySlider } from './components/FilmIntensitySlider';
 import { FilmStudioStrip } from './components/FilmStudioStrip';
@@ -105,8 +100,6 @@ export function LiveFilmCameraScreen({
 }: Props) {
   const insets = useSafeAreaInsets();
   const topInset = useNavBarTopInset();
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const isLandscape = windowWidth > windowHeight;
   const { tokens, prefGrid, prefHaptic } = useV3Theme();
   const setCurrentPhoto = useAnalysisStore(state => state.setCurrentPhoto);
 
@@ -119,7 +112,6 @@ export function LiveFilmCameraScreen({
   const [activeCategory, setActiveCategory] = useState<RecipeFilterTab>('all');
   const [intensityMap, setIntensityMap] = useState<Record<string, number>>({});
   const [showIntensitySlider, setShowIntensitySlider] = useState(false);
-  const [dockCollapsed, setDockCollapsed] = useState(false);
 
   const [facing, setFacing] = useState<LiveFilmFacing>('back');
   const [flash, setFlash] = useState<LiveFilmFlashMode>('off');
@@ -127,7 +119,6 @@ export function LiveFilmCameraScreen({
   const [hasUltrawide, setHasUltrawide] = useState(false);
   const [showGrid, setShowGrid] = useState<boolean>(prefGrid);
   const [specSheetVisible, setSpecSheetVisible] = useState(false);
-  useCameraScreenOrientation(!specSheetVisible);
   const [isCapturing, setIsCapturing] = useState(false);
   const [isPickingGallery, setIsPickingGallery] = useState(false);
   const [cameraSimulated, setCameraSimulated] = useState(false);
@@ -193,6 +184,7 @@ export function LiveFilmCameraScreen({
   const isCameraActive = Boolean(
     cameraPermission?.granted && isCameraRuntimeActive && !specSheetVisible
   );
+  const { iconRotateStyle } = useCameraIconRotation({ enabled: isCameraActive });
 
   const recipeParams = useMemo(
     () =>
@@ -426,11 +418,6 @@ export function LiveFilmCameraScreen({
     return <Lightning size={17} color="#FBBF24" weight="fill" />;
   };
 
-  const handleToggleDock = useCallback(() => {
-    triggerControlHaptic(prefHaptic);
-    setDockCollapsed(prev => !prev);
-  }, [prefHaptic]);
-
   const handleOpenProPaywall = useCallback(() => {
     void TrackingManager.gate.hit(
       'locked_recipe',
@@ -460,7 +447,7 @@ export function LiveFilmCameraScreen({
           <Text style={styles.permissionSub}>
             Allow camera access to preview all 40 analog film looks in real time.
           </Text>
-          <View style={[styles.permissionActions, isLandscape && styles.permissionActionsLandscape]}>
+          <View style={styles.permissionActions}>
             <Pressable
               onPress={() => {
                 if (cameraPermission.canAskAgain) {
@@ -541,12 +528,7 @@ export function LiveFilmCameraScreen({
 
         {/* Simulator / Camera error fallback banner */}
         {cameraSimulated || cameraError ? (
-          <View
-            style={[
-              styles.simulatedBanner,
-              isLandscape && styles.simulatedBannerLandscape
-            ]}
-          >
+          <View style={styles.simulatedBanner}>
             <Text style={styles.simulatedTitle}>
               {cameraError ? 'Camera Sensor Issue' : 'Simulator Viewfinder'}
             </Text>
@@ -570,392 +552,6 @@ export function LiveFilmCameraScreen({
     );
   };
 
-  if (isLandscape) {
-    const leftSafe = Math.max(insets.left, 14);
-    const rightSafe = Math.max(insets.right, 14);
-    const topSafe = Math.max(insets.top, 10);
-    const bottomSafe = Math.max(insets.bottom, 10);
-    const landscapeZoomOptions = [...zoomOptions].reverse();
-    const isStrengthHighlighted = showIntensitySlider || activeIntensity < 0.995;
-
-    return (
-      <Screen scroll={false}>
-        <StatusBar style="light" hidden />
-        <View style={styles.root}>
-          {/* 100% Full-Screen Edge-to-Edge Live Viewfinder */}
-          <View style={styles.landscapeStage} onLayout={handleStageLayout}>
-            {renderViewfinderCore()}
-          </View>
-
-          {/* Subtle Directional Edge Scrims */}
-          <LinearGradient
-            pointerEvents="none"
-            colors={['rgba(6, 8, 12, 0.72)', 'rgba(6, 8, 12, 0.24)', 'rgba(6, 8, 12, 0)']}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
-            style={[styles.landscapeLeftScrim, { width: leftSafe + 78 }]}
-          />
-          <LinearGradient
-            pointerEvents="none"
-            colors={['rgba(6, 8, 12, 0)', 'rgba(6, 8, 12, 0.30)', 'rgba(6, 8, 12, 0.78)']}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
-            style={[styles.landscapeRightScrim, { width: rightSafe + 108 }]}
-          />
-
-          {/* Floating Top-Center Recipe Pill + PRO PREVIEW Badge */}
-          <View
-            pointerEvents="box-none"
-            style={[
-              styles.landscapeTopHud,
-              {
-                left: leftSafe + 54,
-                right: rightSafe + 86,
-                top: topSafe
-              }
-            ]}
-          >
-            <View style={styles.landscapeTopCluster}>
-              <Pressable
-                accessibilityLabel="Inspect recipe optical specifications"
-                accessibilityRole="button"
-                onPress={() => setSpecSheetVisible(true)}
-                style={({ pressed }) => [
-                  styles.landscapeRecipePill,
-                  pressed && styles.pressed
-                ]}
-              >
-                <Text numberOfLines={1} style={styles.landscapeRecipeTitle}>
-                  {recipeTitle}
-                </Text>
-                <Text style={styles.landscapeRecipeDot}>·</Text>
-                <Text numberOfLines={1} style={styles.landscapeRecipeStock}>
-                  {stockLabel}
-                </Text>
-                <Info size={13} color="#93C5FD" weight="bold" />
-              </Pressable>
-
-              {isProPreview ? (
-                <Pressable
-                  accessibilityLabel="Unlock PRO to save this film look"
-                  accessibilityRole="button"
-                  onPress={handleOpenProPaywall}
-                  style={({ pressed }) => [
-                    styles.landscapeProBadge,
-                    pressed && styles.pressed
-                  ]}
-                >
-                  <Crown size={11} color="#FBBF24" weight="fill" />
-                  <Text style={styles.proBadgeText}>PRO PREVIEW</Text>
-                </Pressable>
-              ) : null}
-            </View>
-          </View>
-
-          {/* Floating Left Control Rail */}
-          <View
-            pointerEvents="box-none"
-            style={[
-              styles.landscapeLeftRail,
-              {
-                bottom: bottomSafe,
-                left: leftSafe,
-                top: topSafe
-              }
-            ]}
-          >
-            <Pressable
-              accessibilityLabel="Go back"
-              accessibilityRole="button"
-              hitSlop={8}
-              onPress={onBack}
-              style={({ pressed }) => [
-                styles.landscapeGlassCircleBtn,
-                pressed && styles.pressed
-              ]}
-            >
-              <CaretLeft size={18} color="#FFFFFF" weight="bold" />
-            </Pressable>
-
-            <View style={styles.landscapeLeftBottomStack}>
-              <Pressable
-                accessibilityLabel={`Flash mode ${flash}`}
-                accessibilityRole="button"
-                disabled={facing === 'front'}
-                onPress={handleCycleFlash}
-                style={({ pressed }) => [
-                  styles.landscapeGlassCircleBtn,
-                  facing === 'front' && styles.disabled,
-                  pressed && facing !== 'front' && styles.pressed
-                ]}
-              >
-                {renderFlashIcon()}
-              </Pressable>
-
-              <Pressable
-                accessibilityLabel={showGrid ? 'Hide 3x3 grid' : 'Show 3x3 grid'}
-                accessibilityRole="button"
-                onPress={handleToggleGrid}
-                style={({ pressed }) => [
-                  styles.landscapeGlassCircleBtn,
-                  showGrid && {
-                    backgroundColor: 'rgba(59, 130, 246, 0.34)',
-                    borderColor: 'rgba(147, 197, 253, 0.72)'
-                  },
-                  pressed && styles.pressed
-                ]}
-              >
-                <GridFour
-                  size={17}
-                  color={showGrid ? '#93C5FD' : '#FFFFFF'}
-                  weight="bold"
-                />
-              </Pressable>
-
-              <Pressable
-                accessibilityLabel="Flip camera"
-                accessibilityRole="button"
-                onPress={handleFlipCamera}
-                style={({ pressed }) => [
-                  styles.landscapeGlassCircleBtn,
-                  pressed && styles.pressed
-                ]}
-              >
-                <CameraRotate size={17} color="#FFFFFF" weight="bold" />
-              </Pressable>
-            </View>
-          </View>
-
-          {/* Floating Left-Edge Vertical Film Strength Rail */}
-          {showIntensitySlider && cameraPermission?.granted ? (
-            <View
-              pointerEvents="box-none"
-              style={[
-                styles.landscapeStrengthSlot,
-                {
-                  bottom: bottomSafe + (dockCollapsed ? 44 : 102),
-                  left: leftSafe + 52,
-                  top: topSafe + 40
-                }
-              ]}
-            >
-              <FilmIntensitySlider
-                darkSurface
-                orientation="vertical"
-                value={activeIntensity}
-                onChange={handleIntensityChange}
-                onSlidingComplete={handleIntensityChange}
-              />
-            </View>
-          ) : null}
-
-          {/* Floating Right-Edge Vertical Zoom Pill */}
-          {landscapeZoomOptions.length > 0 && cameraPermission?.granted && !cameraSimulated ? (
-            <View
-              pointerEvents="box-none"
-              style={[
-                styles.landscapeZoomSlot,
-                {
-                  bottom: bottomSafe + 24,
-                  right: rightSafe + 86,
-                  top: topSafe + 24
-                }
-              ]}
-            >
-              <View style={styles.landscapeZoomBar}>
-                {landscapeZoomOptions.map(option => {
-                  const selected = Math.abs(zoom - option) < 0.05;
-                  return (
-                    <Pressable
-                      key={option}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected }}
-                      onPress={() => handleSelectZoom(option)}
-                      style={({ pressed }) => [
-                        styles.landscapeZoomPill,
-                        selected && {
-                          backgroundColor: tokens.accent,
-                          borderColor: tokens.accent
-                        },
-                        pressed && styles.pressed
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.zoomText,
-                          selected && { color: tokens.onAccent }
-                        ]}
-                      >
-                        {option === 0.5 ? '.5×' : `${option}×`}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
-          ) : null}
-
-          {/* Floating Right Shutter Rail */}
-          <View
-            pointerEvents="box-none"
-            style={[
-              styles.landscapeRightRail,
-              {
-                bottom: bottomSafe,
-                right: rightSafe,
-                top: topSafe
-              }
-            ]}
-          >
-            <Pressable
-              accessibilityLabel="Import photo from library"
-              accessibilityRole="button"
-              disabled={isCapturing || isPickingGallery}
-              onPress={() => void handleQuickGallery()}
-              style={({ pressed }) => [
-                styles.landscapeRailActionBtn,
-                (isCapturing || isPickingGallery) && styles.disabled,
-                pressed && styles.pressed
-              ]}
-            >
-              {isPickingGallery ? (
-                <OpticalApertureSpinner size={16} color="#FFFFFF" showOuterRing={false} />
-              ) : (
-                <Images size={19} color="#FFFFFF" weight="bold" />
-              )}
-              <Text style={styles.deckSideLabel}>Library</Text>
-            </Pressable>
-
-            <Pressable
-              accessibilityLabel="Take photo with live film simulation"
-              accessibilityRole="button"
-              disabled={isCapturing || isPickingGallery || !cameraPermission?.granted}
-              onPress={() => void handleCapture()}
-              style={({ pressed }) => [
-                styles.landscapeShutterOuter,
-                (!cameraPermission?.granted || isCapturing) && styles.disabled,
-                pressed && styles.shutterPressed
-              ]}
-            >
-              <View style={styles.shutterInner}>
-                {isCapturing ? (
-                  <OpticalApertureSpinner size={24} color="#06080C" showOuterRing={false} />
-                ) : null}
-              </View>
-            </Pressable>
-
-            <Pressable
-              accessibilityLabel="Toggle film strength slider"
-              accessibilityRole="button"
-              onPress={handleToggleIntensity}
-              style={({ pressed }) => [
-                styles.landscapeRailActionBtn,
-                isStrengthHighlighted && {
-                  backgroundColor: 'rgba(59, 130, 246, 0.3)',
-                  borderColor: 'rgba(147, 197, 253, 0.65)'
-                },
-                pressed && styles.pressed
-              ]}
-            >
-              <SlidersHorizontal
-                size={18}
-                color={isStrengthHighlighted ? '#93C5FD' : '#FFFFFF'}
-                weight="bold"
-              />
-              <Text
-                style={[
-                  styles.deckSideLabel,
-                  isStrengthHighlighted && { color: '#93C5FD' }
-                ]}
-              >
-                {intensityPercent}%
-              </Text>
-            </Pressable>
-          </View>
-
-          {/* Collapsible Floating Film Recipe Dock */}
-          <View
-            pointerEvents="box-none"
-            style={[
-              styles.landscapeDockWrap,
-              {
-                bottom: bottomSafe,
-                left: leftSafe + 54,
-                right: rightSafe + 86
-              }
-            ]}
-          >
-            {dockCollapsed ? (
-              <Pressable
-                accessibilityLabel="Expand film recipe dock"
-                accessibilityRole="button"
-                onPress={handleToggleDock}
-                style={({ pressed }) => [
-                  styles.landscapeCollapsedPill,
-                  pressed && styles.pressed
-                ]}
-              >
-                <FilmStrip size={14} color={tokens.accent} weight="bold" />
-                <Text numberOfLines={1} style={styles.landscapeCollapsedTitle}>
-                  {recipeTitle}
-                </Text>
-                <Text style={styles.landscapeCollapsedCount}>
-                  {PHOTO_RECIPES.length}
-                </Text>
-                <CaretUp size={13} color="rgba(255, 255, 255, 0.76)" weight="bold" />
-              </Pressable>
-            ) : (
-              <View style={styles.landscapeDockCard}>
-                <FilmStudioStrip
-                  compact
-                  darkSurface
-                  recipes={PHOTO_RECIPES}
-                  activeCategory={activeCategory}
-                  onSelectCategory={setActiveCategory}
-                  activeRecipeId={activeRecipe.id}
-                  isPremium={accessState.isPremium}
-                  showIntensitySlider={showIntensitySlider}
-                  onSelectRecipe={handleSelectRecipe}
-                  onToggleIntensity={handleToggleIntensity}
-                />
-                <Pressable
-                  accessibilityLabel="Collapse film recipe dock"
-                  accessibilityRole="button"
-                  hitSlop={8}
-                  onPress={handleToggleDock}
-                  style={({ pressed }) => [
-                    styles.landscapeDockCollapseBtn,
-                    pressed && styles.pressed
-                  ]}
-                >
-                  <CaretDown size={13} color="rgba(255, 255, 255, 0.85)" weight="bold" />
-                </Pressable>
-              </View>
-            )}
-          </View>
-
-          {/* EXIF Optical Specs Sheet Modal */}
-          <Modal
-            animationType="slide"
-            presentationStyle="pageSheet"
-            supportedOrientations={['portrait', 'landscape']}
-            visible={specSheetVisible}
-            onRequestClose={() => setSpecSheetVisible(false)}
-          >
-            <RecipeDetailScreen
-              asSheet
-              recipe={activeRecipe}
-              showGenerateAction={false}
-              onBack={() => setSpecSheetVisible(false)}
-              onClose={() => setSpecSheetVisible(false)}
-              onGenerate={() => undefined}
-            />
-          </Modal>
-        </View>
-      </Screen>
-    );
-  }
-
   return (
     <Screen scroll={false}>
       <StatusBar style="light" />
@@ -972,7 +568,9 @@ export function LiveFilmCameraScreen({
               pressed && styles.pressed
             ]}
           >
-            <CaretLeft size={18} color="#FFFFFF" weight="bold" />
+            <Animated.View style={iconRotateStyle}>
+              <CaretLeft size={18} color="#FFFFFF" weight="bold" />
+            </Animated.View>
           </Pressable>
 
           <Pressable
@@ -1007,7 +605,9 @@ export function LiveFilmCameraScreen({
                 pressed && facing !== 'front' && styles.pressed
               ]}
             >
-              {renderFlashIcon()}
+              <Animated.View style={iconRotateStyle}>
+                {renderFlashIcon()}
+              </Animated.View>
             </Pressable>
 
             <Pressable
@@ -1023,11 +623,13 @@ export function LiveFilmCameraScreen({
                 pressed && styles.pressed
               ]}
             >
-              <GridFour
-                size={17}
-                color={showGrid ? '#93C5FD' : '#FFFFFF'}
-                weight="bold"
-              />
+              <Animated.View style={iconRotateStyle}>
+                <GridFour
+                  size={17}
+                  color={showGrid ? '#93C5FD' : '#FFFFFF'}
+                  weight="bold"
+                />
+              </Animated.View>
             </Pressable>
 
             <Pressable
@@ -1039,7 +641,9 @@ export function LiveFilmCameraScreen({
                 pressed && styles.pressed
               ]}
             >
-              <CameraRotate size={17} color="#FFFFFF" weight="bold" />
+              <Animated.View style={iconRotateStyle}>
+                <CameraRotate size={17} color="#FFFFFF" weight="bold" />
+              </Animated.View>
             </Pressable>
           </View>
         </View>
@@ -1086,14 +690,16 @@ export function LiveFilmCameraScreen({
                           pressed && styles.pressed
                         ]}
                       >
-                        <Text
-                          style={[
-                            styles.zoomText,
-                            selected && { color: tokens.onAccent }
-                          ]}
-                        >
-                          {option === 0.5 ? '.5×' : `${option}×`}
-                        </Text>
+                        <Animated.View style={iconRotateStyle}>
+                          <Text
+                            style={[
+                              styles.zoomText,
+                              selected && { color: tokens.onAccent }
+                            ]}
+                          >
+                            {option === 0.5 ? '.5×' : `${option}×`}
+                          </Text>
+                        </Animated.View>
                       </Pressable>
                     );
                   })}
@@ -1146,12 +752,14 @@ export function LiveFilmCameraScreen({
                 pressed && styles.pressed
               ]}
             >
-              {isPickingGallery ? (
-                <OpticalApertureSpinner size={18} color="#FFFFFF" showOuterRing={false} />
-              ) : (
-                <Images size={21} color="#FFFFFF" weight="bold" />
-              )}
-              <Text style={styles.deckSideLabel}>Library</Text>
+              <Animated.View style={[styles.deckSideInner, iconRotateStyle]}>
+                {isPickingGallery ? (
+                  <OpticalApertureSpinner size={18} color="#FFFFFF" showOuterRing={false} />
+                ) : (
+                  <Images size={21} color="#FFFFFF" weight="bold" />
+                )}
+                <Text style={styles.deckSideLabel}>Library</Text>
+              </Animated.View>
             </Pressable>
 
             <Pressable
@@ -1185,25 +793,27 @@ export function LiveFilmCameraScreen({
                 pressed && styles.pressed
               ]}
             >
-              <SlidersHorizontal
-                size={20}
-                color={
-                  showIntensitySlider || activeIntensity < 0.995
-                    ? '#93C5FD'
-                    : '#FFFFFF'
-                }
-                weight="bold"
-              />
-              <Text
-                style={[
-                  styles.deckSideLabel,
-                  (showIntensitySlider || activeIntensity < 0.995) && {
-                    color: '#93C5FD'
+              <Animated.View style={[styles.deckSideInner, iconRotateStyle]}>
+                <SlidersHorizontal
+                  size={20}
+                  color={
+                    showIntensitySlider || activeIntensity < 0.995
+                      ? '#93C5FD'
+                      : '#FFFFFF'
                   }
-                ]}
-              >
-                {intensityPercent}%
-              </Text>
+                  weight="bold"
+                />
+                <Text
+                  style={[
+                    styles.deckSideLabel,
+                    (showIntensitySlider || activeIntensity < 0.995) && {
+                      color: '#93C5FD'
+                    }
+                  ]}
+                >
+                  {intensityPercent}%
+                </Text>
+              </Animated.View>
             </Pressable>
           </View>
         </View>
@@ -1458,17 +1068,16 @@ const styles = StyleSheet.create({
   zoomPill: {
     alignItems: 'center',
     borderColor: 'transparent',
-    borderRadius: 999,
+    borderRadius: 17,
     borderWidth: 1,
-    height: 28,
+    height: 34,
     justifyContent: 'center',
-    minWidth: 36,
-    paddingHorizontal: 8
+    width: 34
   },
   zoomText: {
     color: '#FFFFFF',
     fontFamily: monoFont,
-    fontSize: 11,
+    fontSize: 10.5,
     fontWeight: '800'
   },
   bottomDeck: {
@@ -1492,10 +1101,14 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     borderRadius: 16,
     borderWidth: 1,
-    gap: 2,
-    height: 52,
+    height: 56,
     justifyContent: 'center',
-    width: 62
+    width: 56
+  },
+  deckSideInner: {
+    alignItems: 'center',
+    gap: 2,
+    justifyContent: 'center'
   },
   deckSideLabel: {
     color: 'rgba(255, 255, 255, 0.86)',
@@ -1531,225 +1144,5 @@ const styles = StyleSheet.create({
   },
   disabled: {
     opacity: 0.45
-  },
-  // Landscape Full-Screen Optical Layout
-  landscapeStage: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#000000'
-  },
-  landscapeLeftScrim: {
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-    top: 0,
-    zIndex: 2
-  },
-  landscapeRightScrim: {
-    bottom: 0,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-    zIndex: 2
-  },
-  landscapeTopHud: {
-    alignItems: 'center',
-    position: 'absolute',
-    zIndex: 5
-  },
-  landscapeTopCluster: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 8,
-    maxWidth: '100%'
-  },
-  landscapeRecipePill: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(10, 14, 22, 0.66)',
-    borderColor: 'rgba(255, 255, 255, 0.2)',
-    borderRadius: 999,
-    borderWidth: 1,
-    flexDirection: 'row',
-    flexShrink: 1,
-    gap: 6,
-    maxWidth: 320,
-    paddingHorizontal: 12,
-    paddingVertical: 6
-  },
-  landscapeRecipeTitle: {
-    color: '#FFFFFF',
-    flexShrink: 1,
-    fontSize: 12,
-    fontWeight: '800',
-    letterSpacing: -0.2
-  },
-  landscapeRecipeDot: {
-    color: 'rgba(255, 255, 255, 0.45)',
-    fontSize: 12,
-    fontWeight: '700'
-  },
-  landscapeRecipeStock: {
-    color: 'rgba(255, 255, 255, 0.7)',
-    flexShrink: 1,
-    fontFamily: monoFont,
-    fontSize: 9.5,
-    fontWeight: '700'
-  },
-  landscapeProBadge: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(10, 14, 22, 0.72)',
-    borderColor: 'rgba(251, 191, 36, 0.45)',
-    borderRadius: 999,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: 5,
-    paddingHorizontal: 9,
-    paddingVertical: 6
-  },
-  landscapeLeftRail: {
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    position: 'absolute',
-    width: 42,
-    zIndex: 6
-  },
-  landscapeLeftBottomStack: {
-    alignItems: 'center',
-    gap: 10
-  },
-  landscapeGlassCircleBtn: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(10, 14, 22, 0.56)',
-    borderColor: 'rgba(255, 255, 255, 0.2)',
-    borderRadius: 20,
-    borderWidth: 1,
-    height: 40,
-    justifyContent: 'center',
-    width: 40
-  },
-  landscapeStrengthSlot: {
-    justifyContent: 'center',
-    position: 'absolute',
-    zIndex: 5
-  },
-  landscapeZoomSlot: {
-    justifyContent: 'center',
-    position: 'absolute',
-    zIndex: 5
-  },
-  landscapeZoomBar: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(10, 14, 22, 0.66)',
-    borderColor: 'rgba(255, 255, 255, 0.16)',
-    borderRadius: 999,
-    borderWidth: 1,
-    flexDirection: 'column',
-    gap: 4,
-    padding: 3
-  },
-  landscapeZoomPill: {
-    alignItems: 'center',
-    borderColor: 'transparent',
-    borderRadius: 999,
-    borderWidth: 1,
-    height: 30,
-    justifyContent: 'center',
-    width: 34
-  },
-  landscapeRightRail: {
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    position: 'absolute',
-    width: 74,
-    zIndex: 6
-  },
-  landscapeRailActionBtn: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(10, 14, 22, 0.58)',
-    borderColor: 'rgba(255, 255, 255, 0.2)',
-    borderCurve: 'continuous',
-    borderRadius: 14,
-    borderWidth: 1,
-    gap: 2,
-    height: 46,
-    justifyContent: 'center',
-    width: 58
-  },
-  landscapeShutterOuter: {
-    alignItems: 'center',
-    borderColor: '#FFFFFF',
-    borderRadius: 36,
-    borderWidth: 3.5,
-    height: 72,
-    justifyContent: 'center',
-    padding: 4,
-    width: 72
-  },
-  landscapeDockWrap: {
-    alignItems: 'center',
-    position: 'absolute',
-    zIndex: 5
-  },
-  landscapeDockCard: {
-    backgroundColor: 'rgba(10, 14, 22, 0.72)',
-    borderColor: 'rgba(255, 255, 255, 0.16)',
-    borderCurve: 'continuous',
-    borderRadius: 16,
-    borderWidth: 1,
-    maxWidth: 480,
-    paddingBottom: 6,
-    paddingLeft: 8,
-    paddingRight: 32,
-    paddingTop: 6,
-    position: 'relative',
-    width: '100%'
-  },
-  landscapeDockCollapseBtn: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderColor: 'rgba(255, 255, 255, 0.16)',
-    borderRadius: 12,
-    borderWidth: 1,
-    height: 24,
-    justifyContent: 'center',
-    position: 'absolute',
-    right: 6,
-    top: 6,
-    width: 24
-  },
-  landscapeCollapsedPill: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(10, 14, 22, 0.76)',
-    borderColor: 'rgba(255, 255, 255, 0.2)',
-    borderRadius: 999,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: 7,
-    maxWidth: 240,
-    paddingHorizontal: 12,
-    paddingVertical: 7
-  },
-  landscapeCollapsedTitle: {
-    color: '#FFFFFF',
-    flexShrink: 1,
-    fontSize: 11.5,
-    fontWeight: '800',
-    letterSpacing: -0.2
-  },
-  landscapeCollapsedCount: {
-    color: 'rgba(255, 255, 255, 0.6)',
-    fontFamily: monoFont,
-    fontSize: 10,
-    fontWeight: '700'
-  },
-  permissionActionsLandscape: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    maxWidth: 380
-  },
-  simulatedBannerLandscape: {
-    alignSelf: 'center',
-    left: '22%',
-    right: '22%',
-    top: '24%'
   }
 });

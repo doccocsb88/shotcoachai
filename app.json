@@ -4,7 +4,7 @@
     "slug": "shotcoach-ai",
     "version": "0.1.5",
     "icon": "./assets/app-icon.png",
-    "orientation": "default",
+    "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "jsEngine": "hermes",
     "newArchEnabled": false,
@@ -56,12 +56,6 @@
       "@react-native-firebase/app",
       "@react-native-firebase/app-check",
       "@react-native-firebase/crashlytics",
-      [
-        "expo-screen-orientation",
-        {
-          "initialOrientation": "PORTRAIT_UP"
-        }
-      ],
       [
         "expo-camera",
         {
