@@ -7,6 +7,13 @@ import {
 } from '@react-native-firebase/remote-config';
 
 import {
+  ALL_ADS_PLACEMENT_IDS,
+  type AdsPlacementConfig,
+  type AdsPlacementId,
+  cloneDefaultAdsPlacements,
+  DEFAULT_ADS_PLACEMENTS
+} from '../ads/adsPlacements';
+import {
   normalizePurchaseProductId,
   type PurchaseProductId,
   purchaseProductIds
@@ -17,7 +24,8 @@ export const REMOTE_CONFIG_KEYS = {
   ONBOARDING_VERSION: 'onboarding_version',
   PAYWALL_CONFIG: 'paywall_config',
   FILM_RECIPE_ENGINE: 'film_recipe_engine',
-  ADS_CONFIG: 'ads_config'
+  ADS_CONFIG: 'ads_config',
+  LOCK_CONFIG: 'lock_config'
 } as const;
 
 export type OnboardingVersion = 1 | 2;
@@ -47,67 +55,268 @@ export const DEFAULT_PAYWALL_CONFIG: PaywallRemoteConfig = {
 };
 
 export interface AdsRemoteConfig {
+  enabled: boolean;
   cooldownSec: number;
   sessionGraceSec: number;
   postPaywallGraceSec: number;
   postRatingGraceSec: number;
   blockFirstSession: boolean;
-  poseEntryMinCount: number;
+  maxPerSession: number;
+  placements: Record<AdsPlacementId, AdsPlacementConfig>;
 }
 
 export const DEFAULT_ADS_CONFIG: AdsRemoteConfig = {
+  enabled: true,
   cooldownSec: 45,
-  sessionGraceSec: 30,
+  sessionGraceSec: 20,
   postPaywallGraceSec: 30,
   postRatingGraceSec: 45,
   blockFirstSession: false,
-  poseEntryMinCount: 1
+  maxPerSession: 12,
+  placements: cloneDefaultAdsPlacements()
+};
+
+export type CreditResetPeriod = 'none' | 'daily';
+export type NonAiPoolMode = 'shared' | 'separate';
+export type LocalFilmLockMode = 'all_with_credit' | 'premium_with_credit' | 'premium_locked';
+export type PoseLockMode = 'all_with_credit' | 'premium_with_credit' | 'free';
+
+export interface LockRemoteConfig {
+  ai: {
+    limit: number;
+    resetPeriod: CreditResetPeriod;
+    lockExtraCoachDirections: boolean;
+  };
+  nonAi: {
+    poolMode: NonAiPoolMode;
+    limit: number;
+    resetPeriod: CreditResetPeriod;
+    film: {
+      enabled: boolean;
+      limit: number;
+      mode: LocalFilmLockMode;
+      freeRecipeCount: number;
+    };
+    pose: {
+      enabled: boolean;
+      limit: number;
+      mode: PoseLockMode;
+      freePosesPerCollection: number;
+    };
+  };
+}
+
+export const DEFAULT_LOCK_CONFIG: LockRemoteConfig = {
+  ai: {
+    limit: 3,
+    resetPeriod: 'none',
+    lockExtraCoachDirections: true
+  },
+  nonAi: {
+    poolMode: 'shared',
+    limit: 10,
+    resetPeriod: 'daily',
+    film: {
+      enabled: true,
+      limit: 10,
+      mode: 'all_with_credit',
+      freeRecipeCount: 3
+    },
+    pose: {
+      enabled: true,
+      limit: 10,
+      mode: 'all_with_credit',
+      freePosesPerCollection: 2
+    }
+  }
 };
 
 function resolveNonNegativeNumber(value: unknown, fallback: number): number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback;
 }
 
+function resolveBoolean(value: unknown, fallback: boolean): boolean {
+  return typeof value === 'boolean' ? value : fallback;
+}
+
+function resolvePositiveInt(value: unknown, fallback: number): number {
+  return Math.max(1, Math.floor(resolveNonNegativeNumber(value, fallback)));
+}
+
+function resolveNonNegativeInt(value: unknown, fallback: number): number {
+  return Math.max(0, Math.floor(resolveNonNegativeNumber(value, fallback)));
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
 export function parseAdsConfig(raw: string): AdsRemoteConfig {
   const trimmed = raw.trim();
   if (!trimmed) {
-    return DEFAULT_ADS_CONFIG;
+    return {
+      ...DEFAULT_ADS_CONFIG,
+      placements: cloneDefaultAdsPlacements()
+    };
   }
 
   try {
     const parsed: unknown = JSON.parse(trimmed);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return DEFAULT_ADS_CONFIG;
+    if (!isPlainRecord(parsed)) {
+      return {
+        ...DEFAULT_ADS_CONFIG,
+        placements: cloneDefaultAdsPlacements()
+      };
     }
 
-    const record = parsed as Record<string, unknown>;
-    const rawPoseMin = resolveNonNegativeNumber(
-      record.poseEntryMinCount,
-      DEFAULT_ADS_CONFIG.poseEntryMinCount
-    );
+    const placements = cloneDefaultAdsPlacements();
+    const rawPlacements = isPlainRecord(parsed.placements) ? parsed.placements : null;
+
+    if (rawPlacements) {
+      for (const id of ALL_ADS_PLACEMENT_IDS) {
+        const defaultCfg = DEFAULT_ADS_PLACEMENTS[id];
+        const candidate = rawPlacements[id];
+        if (typeof candidate === 'boolean') {
+          placements[id] = { ...defaultCfg, enabled: candidate };
+          continue;
+        }
+        if (isPlainRecord(candidate)) {
+          const cooldownSec =
+            typeof candidate.cooldownSec === 'number' &&
+            Number.isFinite(candidate.cooldownSec) &&
+            candidate.cooldownSec >= 0
+              ? candidate.cooldownSec
+              : undefined;
+          placements[id] = {
+            enabled: resolveBoolean(candidate.enabled, defaultCfg.enabled),
+            minCount: resolvePositiveInt(candidate.minCount, defaultCfg.minCount),
+            everyN: resolvePositiveInt(candidate.everyN, defaultCfg.everyN),
+            ...(cooldownSec !== undefined ? { cooldownSec } : {})
+          };
+        }
+      }
+    }
+
+    // Legacy fallback: support poseEntryMinCount if placements.pose_entry was not specified.
+    if (
+      (!rawPlacements || rawPlacements.pose_entry === undefined) &&
+      typeof parsed.poseEntryMinCount === 'number' &&
+      Number.isFinite(parsed.poseEntryMinCount) &&
+      parsed.poseEntryMinCount >= 0
+    ) {
+      placements.pose_entry = {
+        ...placements.pose_entry,
+        minCount: Math.max(1, Math.floor(parsed.poseEntryMinCount))
+      };
+    }
 
     return {
-      cooldownSec: resolveNonNegativeNumber(record.cooldownSec, DEFAULT_ADS_CONFIG.cooldownSec),
+      enabled: resolveBoolean(parsed.enabled, DEFAULT_ADS_CONFIG.enabled),
+      cooldownSec: resolveNonNegativeNumber(parsed.cooldownSec, DEFAULT_ADS_CONFIG.cooldownSec),
       sessionGraceSec: resolveNonNegativeNumber(
-        record.sessionGraceSec,
+        parsed.sessionGraceSec,
         DEFAULT_ADS_CONFIG.sessionGraceSec
       ),
       postPaywallGraceSec: resolveNonNegativeNumber(
-        record.postPaywallGraceSec,
+        parsed.postPaywallGraceSec,
         DEFAULT_ADS_CONFIG.postPaywallGraceSec
       ),
       postRatingGraceSec: resolveNonNegativeNumber(
-        record.postRatingGraceSec,
+        parsed.postRatingGraceSec,
         DEFAULT_ADS_CONFIG.postRatingGraceSec
       ),
-      blockFirstSession:
-        typeof record.blockFirstSession === 'boolean'
-          ? record.blockFirstSession
-          : DEFAULT_ADS_CONFIG.blockFirstSession,
-      poseEntryMinCount: Math.max(1, Math.floor(rawPoseMin))
+      blockFirstSession: resolveBoolean(
+        parsed.blockFirstSession,
+        DEFAULT_ADS_CONFIG.blockFirstSession
+      ),
+      maxPerSession: resolveNonNegativeInt(parsed.maxPerSession, DEFAULT_ADS_CONFIG.maxPerSession),
+      placements
     };
   } catch {
-    return DEFAULT_ADS_CONFIG;
+    return {
+      ...DEFAULT_ADS_CONFIG,
+      placements: cloneDefaultAdsPlacements()
+    };
+  }
+}
+
+function resolveResetPeriod(value: unknown, fallback: CreditResetPeriod): CreditResetPeriod {
+  return value === 'none' || value === 'daily' ? value : fallback;
+}
+
+function resolvePoolMode(value: unknown, fallback: NonAiPoolMode): NonAiPoolMode {
+  return value === 'shared' || value === 'separate' ? value : fallback;
+}
+
+function resolveLocalFilmMode(value: unknown, fallback: LocalFilmLockMode): LocalFilmLockMode {
+  return value === 'all_with_credit' ||
+    value === 'premium_with_credit' ||
+    value === 'premium_locked'
+    ? value
+    : fallback;
+}
+
+function resolvePoseMode(value: unknown, fallback: PoseLockMode): PoseLockMode {
+  return value === 'all_with_credit' || value === 'premium_with_credit' || value === 'free'
+    ? value
+    : fallback;
+}
+
+export function parseLockConfig(raw: string): LockRemoteConfig {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return DEFAULT_LOCK_CONFIG;
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(trimmed);
+    if (!isPlainRecord(parsed)) {
+      return DEFAULT_LOCK_CONFIG;
+    }
+
+    const rawAi = isPlainRecord(parsed.ai) ? parsed.ai : {};
+    const rawNonAi = isPlainRecord(parsed.nonAi) ? parsed.nonAi : {};
+    const rawFilm = isPlainRecord(rawNonAi.film) ? rawNonAi.film : {};
+    const rawPose = isPlainRecord(rawNonAi.pose) ? rawNonAi.pose : {};
+
+    return {
+      ai: {
+        limit: resolveNonNegativeInt(rawAi.limit, DEFAULT_LOCK_CONFIG.ai.limit),
+        resetPeriod: resolveResetPeriod(rawAi.resetPeriod, DEFAULT_LOCK_CONFIG.ai.resetPeriod),
+        lockExtraCoachDirections: resolveBoolean(
+          rawAi.lockExtraCoachDirections,
+          DEFAULT_LOCK_CONFIG.ai.lockExtraCoachDirections
+        )
+      },
+      nonAi: {
+        poolMode: resolvePoolMode(rawNonAi.poolMode, DEFAULT_LOCK_CONFIG.nonAi.poolMode),
+        limit: resolveNonNegativeInt(rawNonAi.limit, DEFAULT_LOCK_CONFIG.nonAi.limit),
+        resetPeriod: resolveResetPeriod(
+          rawNonAi.resetPeriod,
+          DEFAULT_LOCK_CONFIG.nonAi.resetPeriod
+        ),
+        film: {
+          enabled: resolveBoolean(rawFilm.enabled, DEFAULT_LOCK_CONFIG.nonAi.film.enabled),
+          limit: resolveNonNegativeInt(rawFilm.limit, DEFAULT_LOCK_CONFIG.nonAi.film.limit),
+          mode: resolveLocalFilmMode(rawFilm.mode, DEFAULT_LOCK_CONFIG.nonAi.film.mode),
+          freeRecipeCount: resolveNonNegativeInt(
+            rawFilm.freeRecipeCount,
+            DEFAULT_LOCK_CONFIG.nonAi.film.freeRecipeCount
+          )
+        },
+        pose: {
+          enabled: resolveBoolean(rawPose.enabled, DEFAULT_LOCK_CONFIG.nonAi.pose.enabled),
+          limit: resolveNonNegativeInt(rawPose.limit, DEFAULT_LOCK_CONFIG.nonAi.pose.limit),
+          mode: resolvePoseMode(rawPose.mode, DEFAULT_LOCK_CONFIG.nonAi.pose.mode),
+          freePosesPerCollection: resolveNonNegativeInt(
+            rawPose.freePosesPerCollection,
+            DEFAULT_LOCK_CONFIG.nonAi.pose.freePosesPerCollection
+          )
+        }
+      }
+    };
+  } catch {
+    return DEFAULT_LOCK_CONFIG;
   }
 }
 
@@ -219,7 +428,8 @@ class RemoteConfigManager {
           [REMOTE_CONFIG_KEYS.ONBOARDING_VERSION]: DEFAULT_ONBOARDING_VERSION,
           [REMOTE_CONFIG_KEYS.PAYWALL_CONFIG]: JSON.stringify(DEFAULT_PAYWALL_CONFIG),
           [REMOTE_CONFIG_KEYS.FILM_RECIPE_ENGINE]: DEFAULT_FILM_RECIPE_ENGINE,
-          [REMOTE_CONFIG_KEYS.ADS_CONFIG]: JSON.stringify(DEFAULT_ADS_CONFIG)
+          [REMOTE_CONFIG_KEYS.ADS_CONFIG]: JSON.stringify(DEFAULT_ADS_CONFIG),
+          [REMOTE_CONFIG_KEYS.LOCK_CONFIG]: JSON.stringify(DEFAULT_LOCK_CONFIG)
         });
         this.configured = true;
       }
@@ -323,6 +533,19 @@ class RemoteConfigManager {
       return parseAdsConfig(raw);
     } catch {
       return DEFAULT_ADS_CONFIG;
+    }
+  }
+
+  getLockConfig(): LockRemoteConfig {
+    if (!remoteConfigInstance) {
+      return DEFAULT_LOCK_CONFIG;
+    }
+
+    try {
+      const raw = getValue(remoteConfigInstance, REMOTE_CONFIG_KEYS.LOCK_CONFIG).asString();
+      return parseLockConfig(raw);
+    } catch {
+      return DEFAULT_LOCK_CONFIG;
     }
   }
 }

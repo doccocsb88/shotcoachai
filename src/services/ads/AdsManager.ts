@@ -5,6 +5,7 @@ import { RemoteConfigService } from '../firebase/remoteConfigService';
 import { normalizeErrorCode } from '../tracking/trackingConfig';
 import { TrackingManager } from '../tracking/TrackingManager';
 import { UserManager } from '../user/UserManager';
+import { ALL_ADS_PLACEMENT_IDS, type AdsPlacementId } from './adsPlacements';
 
 type InterstitialTrackingParams = Record<string, unknown>;
 
@@ -32,7 +33,8 @@ class AdsManagerImpl {
   private lastPaywallDismissTime = 0;
   private lastRatingPromptTime = 0;
   private lastAdShowTime = 0;
-  private poseEntryCount = 0;
+  private sessionShowCount = 0;
+  private placementCounts = new Map<AdsPlacementId, number>();
   private retryAttempt = 0;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private appStateSub: { remove: () => void } | null = null;
@@ -50,6 +52,7 @@ class AdsManagerImpl {
         !this.loaded &&
         !this.loading &&
         !this.isShowing &&
+        RemoteConfigService.getAdsConfig().enabled &&
         !UserManager.getState().isPremium &&
         !this.isFirstSessionBlocked()
       ) {
@@ -58,7 +61,11 @@ class AdsManagerImpl {
       }
     });
 
-    if (!UserManager.getState().isPremium && !this.isFirstSessionBlocked()) {
+    if (
+      RemoteConfigService.getAdsConfig().enabled &&
+      !UserManager.getState().isPremium &&
+      !this.isFirstSessionBlocked()
+    ) {
       this.loadInterstitial();
     }
   }
@@ -77,7 +84,11 @@ class AdsManagerImpl {
     this.interstitial = null;
     this.loaded = false;
     this.loading = false;
-    if (!UserManager.getState().isPremium && !this.isFirstSessionBlocked()) {
+    if (
+      RemoteConfigService.getAdsConfig().enabled &&
+      !UserManager.getState().isPremium &&
+      !this.isFirstSessionBlocked()
+    ) {
       this.retryAttempt = 0;
       this.loadInterstitial();
     }
@@ -105,6 +116,22 @@ class AdsManagerImpl {
 
   public getSessionStartTime(): number {
     return this.sessionStartTime;
+  }
+
+  public getDebugSnapshot() {
+    const adsConfig = RemoteConfigService.getAdsConfig();
+    const enabledPlacementCount = ALL_ADS_PLACEMENT_IDS.filter(
+      id => adsConfig.placements[id]?.enabled
+    ).length;
+    return {
+      enabled: adsConfig.enabled,
+      loaded: this.loaded,
+      sessionShowCount: this.sessionShowCount,
+      maxPerSession: adsConfig.maxPerSession,
+      cooldownSec: adsConfig.cooldownSec,
+      enabledPlacementCount,
+      totalPlacementCount: ALL_ADS_PLACEMENT_IDS.length
+    };
   }
 
   private isFirstSessionBlocked(): boolean {
@@ -135,6 +162,7 @@ class AdsManagerImpl {
     if (
       this.loading ||
       this.loaded ||
+      !RemoteConfigService.getAdsConfig().enabled ||
       UserManager.getState().isPremium ||
       this.isFirstSessionBlocked()
     ) {
@@ -196,7 +224,7 @@ class AdsManagerImpl {
   }
 
   public async showInterstitialIfAppropriate(
-    placement = 'app_nav',
+    placement: AdsPlacementId,
     trackingParams?: InterstitialTrackingParams
   ): Promise<void> {
     const trackSkip = (reason: string) => {
@@ -215,8 +243,24 @@ class AdsManagerImpl {
 
     const adsConfig = RemoteConfigService.getAdsConfig();
 
+    if (!adsConfig.enabled) {
+      trackSkip('ads_disabled');
+      return;
+    }
+
+    const placementConfig = adsConfig.placements[placement];
+    if (!placementConfig?.enabled) {
+      trackSkip('placement_disabled');
+      return;
+    }
+
     if (this.isFirstSessionBlocked()) {
       trackSkip('first_session_grace');
+      return;
+    }
+
+    if (adsConfig.maxPerSession > 0 && this.sessionShowCount >= adsConfig.maxPerSession) {
+      trackSkip('session_cap');
       return;
     }
 
@@ -242,15 +286,18 @@ class AdsManagerImpl {
       return;
     }
 
-    if (placement === 'pose_entry') {
-      this.poseEntryCount += 1;
-      if (this.poseEntryCount < adsConfig.poseEntryMinCount) {
-        trackSkip('first_pose_grace');
-        return;
-      }
+    const triggerCount = (this.placementCounts.get(placement) ?? 0) + 1;
+    this.placementCounts.set(placement, triggerCount);
+    if (
+      triggerCount < placementConfig.minCount ||
+      (triggerCount - placementConfig.minCount) % placementConfig.everyN !== 0
+    ) {
+      trackSkip('placement_frequency');
+      return;
     }
 
-    if (this.lastAdShowTime > 0 && now - this.lastAdShowTime < adsConfig.cooldownSec * 1000) {
+    const effectiveCooldownSec = placementConfig.cooldownSec ?? adsConfig.cooldownSec;
+    if (this.lastAdShowTime > 0 && now - this.lastAdShowTime < effectiveCooldownSec * 1000) {
       trackSkip('cooldown');
       return;
     }
@@ -312,6 +359,7 @@ class AdsManagerImpl {
 
       const unsubscribeOpened = ad.addAdEventListener(AdEventType.OPENED, () => {
         clearOpenTimer();
+        this.sessionShowCount += 1;
         void TrackingManager.ads.interstitialShown(placement, trackingParams);
       });
 

@@ -42,12 +42,9 @@ import { useAnalysisStore } from '../../core/store/analysisStore';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { PickedPhoto } from '../../models/analysis';
 import { PhotoRecipe } from '../../models/photoRecipe';
+import { AdsManager } from '../../services/ads/AdsManager';
 import { normalizeRecipeForLocalEngine } from '../../services/photo-recipes/localFilmRecipeParams';
-import {
-  getPhotoRecipe,
-  isPremiumRecipe,
-  PHOTO_RECIPES
-} from '../../services/photo-recipes/photoRecipeLibrary';
+import { getPhotoRecipe, PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { triggerControlHaptic, triggerShutterHaptic } from '../camera/cameraHaptics';
@@ -76,7 +73,7 @@ interface Props {
     intensity: number,
     source: 'camera' | 'gallery'
   ) => void;
-  onPickGalleryPhoto: () => Promise<PickedPhoto | null>;
+  onPickGalleryPhoto: (recipeId?: string) => Promise<PickedPhoto | null>;
   onOpenPaywall: (recipeId: string) => void;
 }
 
@@ -173,7 +170,7 @@ export function LiveFilmCameraScreen({
   );
 
   const activeIntensity = intensityMap[activeRecipe.id] ?? 1;
-  const isProPreview = !accessState.isPremium && isPremiumRecipe(activeRecipe.id);
+  const isProPreview = UserManager.shouldShowRecipeProBadge(activeRecipe.id, true);
 
   const { isCameraRuntimeActive } = useCameraAppLifecycle({
     scope: 'live_film',
@@ -289,6 +286,9 @@ export function LiveFilmCameraScreen({
 
   const handleSelectRecipe = useCallback((recipe: PhotoRecipe) => {
     setActiveRecipeId(recipe.id);
+    void AdsManager.showInterstitialIfAppropriate('film_studio_switch_recipe', {
+      recipe_id: recipe.id
+    });
   }, []);
 
   const handleToggleIntensity = useCallback(() => {
@@ -318,7 +318,7 @@ export function LiveFilmCameraScreen({
     triggerControlHaptic(prefHaptic);
     setIsPickingGallery(true);
     try {
-      const picked = await onPickGalleryPhoto();
+      const picked = await onPickGalleryPhoto(activeRecipe.id);
       if (!picked || !isMountedRef.current) return;
       onPhotoCaptured(activeRecipe.id, activeIntensity, 'gallery');
     } finally {
@@ -351,6 +351,46 @@ export function LiveFilmCameraScreen({
       return;
     }
 
+    await UserManager.ensureReady();
+    if (!UserManager.canUseNonAi('film', { recipeId: activeRecipe.id })) {
+      const state = UserManager.getState();
+      const isLockedMode = UserManager.isLocalFilmLockedForExport(activeRecipe.id);
+      const limit =
+        state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsLimit : state.nonAiCreditsLimit;
+      const used =
+        state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsUsed : state.nonAiCreditsUsed;
+      const gateType = isLockedMode ? 'locked_recipe' : 'non_ai_credit_limit';
+      const periodLabel = state.nonAiResetPeriod === 'daily' ? ' today' : '';
+      void TrackingManager.gate.hit(gateType, 'live_film_camera', activeRecipe.id, used);
+
+      if (isLockedMode) {
+        onOpenPaywall(activeRecipe.id);
+        return;
+      }
+
+      Alert.alert(
+        'Film credits used up',
+        `You've used all ${limit} free studio captures${periodLabel}. Upgrade to ShotCoach PRO for unlimited Film Studio captures.`,
+        [
+          {
+            text: 'Not now',
+            style: 'cancel',
+            onPress: () => {
+              void TrackingManager.gate.action(gateType, 'dismiss');
+            }
+          },
+          {
+            text: 'Upgrade',
+            onPress: () => {
+              void TrackingManager.gate.action(gateType, 'upgrade');
+              onOpenPaywall(activeRecipe.id);
+            }
+          }
+        ]
+      );
+      return;
+    }
+
     triggerShutterHaptic(prefHaptic);
     setIsCapturing(true);
 
@@ -359,6 +399,8 @@ export function LiveFilmCameraScreen({
         facing === 'front' ? 'off' : flash
       );
       if (!isMountedRef.current) return;
+
+      await UserManager.consumeNonAiCredit('film', { recipeId: activeRecipe.id });
 
       const picked: PickedPhoto = {
         uri: captured.uri,
@@ -397,6 +439,7 @@ export function LiveFilmCameraScreen({
     isCameraActive,
     isCapturing,
     isPickingGallery,
+    onOpenPaywall,
     onPhotoCaptured,
     prefHaptic,
     setCurrentPhoto

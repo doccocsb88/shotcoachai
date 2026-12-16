@@ -42,7 +42,9 @@ export function AnalysisResultScreen({
   }, []);
 
   const canUseSuggestion = (index: number) => {
-    return Boolean(getStoredGenerationUri(result, index)) || UserManager.canUseSuggestion(index);
+    return (
+      Boolean(getStoredGenerationUri(result, index)) || UserManager.canUseCoachDirection(index)
+    );
   };
 
   const v2Scores = result.coachAnalysisV2?.scores;

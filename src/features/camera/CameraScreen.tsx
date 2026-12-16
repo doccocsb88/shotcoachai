@@ -42,13 +42,14 @@ import {
 } from '../../models/analysis';
 import { getPhotoAiTool } from '../../models/photoAiTool';
 import { Pose } from '../../models/pose';
+import { AdsManager } from '../../services/ads/AdsManager';
 import { DirectCoachService } from '../../services/coach/DirectCoachService';
 import { toGuideImageMessage } from '../../services/errors/appError';
 import { generateEditedImage } from '../../services/openai/generateImage';
 import { shouldUseLocalFilmEngine } from '../../services/photo-recipes/localFilmRecipeService';
 import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary';
-import { TrackingManager } from '../../services/tracking/TrackingManager';
-import { getFreeCaptureLimit } from '../../services/user/usageLimits';
+import { type PaywallSource, TrackingManager } from '../../services/tracking/TrackingManager';
+import { getAiCreditLimit } from '../../services/user/usageLimits';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { useAnalyzePhoto } from '../analysis/useAnalyzePhoto';
 import { getPosesForCollection } from '../pose-collection/poseCollectionCatalog';
@@ -76,7 +77,7 @@ interface Props {
   onPhotoSelected: () => void;
   onCoachReferenceCreated?: (uri: string) => void;
   onCoachGalleryResultReady?: (result: AnalysisResult) => void;
-  onOpenPaywall: () => void;
+  onOpenPaywall: (source?: PaywallSource, itemId?: string) => void;
   viewMode?: CameraViewMode;
   pose?: Pose | null;
   poseList?: Pose[] | null;
@@ -296,7 +297,6 @@ export function CameraScreen({
   }, [pose, poseList]);
 
   const showPoseStrip = isPoseMode && collectionPoses.length > 1;
-  const isMatchedPoseList = Boolean(isPoseMode && poseList && poseList.length > 0);
 
   useEffect(() => {
     if (pose?.id) {
@@ -381,30 +381,68 @@ export function CameraScreen({
     }
   };
 
-  const showCaptureLimitPaywall = () => {
-    const freeCaptureLimit = getFreeCaptureLimit();
+  const showAiCreditLimitPaywall = () => {
+    const aiLimit = getAiCreditLimit();
     void TrackingManager.gate.hit(
-      'capture_limit',
+      'ai_credit_limit',
       isPoseMode ? 'camera_pose' : 'camera_coach',
       undefined,
-      accessState.freeCaptureCount
+      accessState.aiCreditsUsed
     );
     Alert.alert(
-      'Unlock unlimited captures',
-      `Free users can capture up to ${freeCaptureLimit} photos. Upgrade to ShotCoach Pro for unlimited shooting.`,
+      'Unlock unlimited AI studio',
+      `Free users get ${aiLimit} AI studio credits. Upgrade to ShotCoach Pro for unlimited AI coaching & shooting.`,
       [
         {
           text: 'Not now',
           style: 'cancel',
           onPress: () => {
-            void TrackingManager.gate.action('capture_limit', 'dismiss');
+            void TrackingManager.gate.action('ai_credit_limit', 'dismiss');
           }
         },
         {
           text: 'Upgrade',
           onPress: () => {
-            void TrackingManager.gate.action('capture_limit', 'upgrade');
-            onOpenPaywall();
+            void TrackingManager.gate.action('ai_credit_limit', 'upgrade');
+            onOpenPaywall('ai_credit_limit');
+          }
+        }
+      ]
+    );
+  };
+
+  const showNonAiFilmLimitPaywall = (targetRecipeId: string) => {
+    const state = UserManager.getState();
+    const isLockedMode = UserManager.isLocalFilmLockedForExport(targetRecipeId);
+    const limit =
+      state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsLimit : state.nonAiCreditsLimit;
+    const used =
+      state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsUsed : state.nonAiCreditsUsed;
+    const gateType = isLockedMode ? 'locked_recipe' : 'non_ai_credit_limit';
+    const periodLabel = state.nonAiResetPeriod === 'daily' ? ' today' : '';
+    void TrackingManager.gate.hit(gateType, 'camera_coach', targetRecipeId, used);
+
+    if (isLockedMode) {
+      onOpenPaywall('locked_recipe', targetRecipeId);
+      return;
+    }
+
+    Alert.alert(
+      'Film credits used up',
+      `You've used all ${limit} free studio captures${periodLabel}. Upgrade to ShotCoach Pro for unlimited Film Studio captures.`,
+      [
+        {
+          text: 'Not now',
+          style: 'cancel',
+          onPress: () => {
+            void TrackingManager.gate.action(gateType, 'dismiss');
+          }
+        },
+        {
+          text: 'Upgrade',
+          onPress: () => {
+            void TrackingManager.gate.action(gateType, 'upgrade');
+            onOpenPaywall('film_capture_limit', targetRecipeId);
           }
         }
       ]
@@ -412,12 +450,17 @@ export function CameraScreen({
   };
 
   const ensureCaptureAllowed = async (): Promise<boolean> => {
+    await UserManager.ensureReady();
     if (intent?.type === 'recipe' && shouldUseLocalFilmEngine()) {
+      const targetRecipeId = intent.recipeId;
+      if (!UserManager.canUseNonAi('film', { recipeId: targetRecipeId })) {
+        showNonAiFilmLimitPaywall(targetRecipeId);
+        return false;
+      }
       return true;
     }
-    await UserManager.ensureReady();
-    if (!UserManager.canStartCapture()) {
-      showCaptureLimitPaywall();
+    if (!UserManager.canUseAi()) {
+      showAiCreditLimitPaywall();
       return false;
     }
     return true;
@@ -514,11 +557,47 @@ export function CameraScreen({
     if (!pose || nextPose.id === pose.id) return;
     triggerControlHaptic(prefHaptic);
     void TrackingManager.studio.cameraAction('pose_switch', nextPose.id);
+    void AdsManager.showInterstitialIfAppropriate('pose_switch', { pose_id: nextPose.id });
     onPoseChange?.(nextPose);
   };
 
   const takePosePhoto = async () => {
     if (isCapturing || isGeneratingImage) return;
+
+    await UserManager.ensureReady();
+    const rawPoseIndex = pose ? collectionPoses.findIndex(entry => entry.id === pose.id) : -1;
+    const poseIndexInCollection = rawPoseIndex >= 0 ? rawPoseIndex : undefined;
+
+    if (!UserManager.canUseNonAi('pose', { poseIndexInCollection })) {
+      const state = UserManager.getState();
+      const limit =
+        state.nonAiPoolMode === 'separate' ? state.nonAiPoseCreditsLimit : state.nonAiCreditsLimit;
+      const used =
+        state.nonAiPoolMode === 'separate' ? state.nonAiPoseCreditsUsed : state.nonAiCreditsUsed;
+      const periodLabel = state.nonAiResetPeriod === 'daily' ? ' today' : '';
+      void TrackingManager.gate.hit('non_ai_credit_limit', 'camera_pose', pose?.id, used);
+      Alert.alert(
+        'Pose credits used up',
+        `You've used all ${limit} free studio captures${periodLabel}. Upgrade to ShotCoach Pro for unlimited Pose Guide captures.`,
+        [
+          {
+            text: 'Not now',
+            style: 'cancel',
+            onPress: () => {
+              void TrackingManager.gate.action('non_ai_credit_limit', 'dismiss');
+            }
+          },
+          {
+            text: 'Upgrade',
+            onPress: () => {
+              void TrackingManager.gate.action('non_ai_credit_limit', 'upgrade');
+              onOpenPaywall('pose_capture_limit', pose?.id);
+            }
+          }
+        ]
+      );
+      return;
+    }
 
     const permission = cameraPermission?.granted
       ? cameraPermission
@@ -537,6 +616,7 @@ export function CameraScreen({
       triggerShutterHaptic(prefHaptic);
       const photo = await cameraRef.current?.takePictureAsync({ quality: 1 });
       if (!photo?.uri) return;
+      await UserManager.consumeNonAiCredit('pose', { poseIndexInCollection });
       onPoseCaptured?.(photo.uri);
     } catch {
       void TrackingManager.studio.photoRejected('capture_failed', 'pose_guide');
@@ -583,7 +663,7 @@ export function CameraScreen({
           abortController.signal
         );
         if (coachFlowRunIdRef.current !== runId || abortController.signal.aborted) return;
-        await UserManager.trackCaptureCompleted();
+        await UserManager.consumeAiCredit();
         if (coachFlowRunIdRef.current !== runId || abortController.signal.aborted) return;
         const durationMs = Date.now() - flowStart;
         void TrackingManager.studio.genSuccess('ai_coach_live', 'direct_coach', durationMs);
@@ -641,7 +721,7 @@ export function CameraScreen({
             abortController.signal
           );
           if (coachFlowRunIdRef.current !== runId || abortController.signal.aborted) return;
-          await UserManager.trackCaptureCompleted();
+          await UserManager.consumeAiCredit();
           if (coachFlowRunIdRef.current !== runId || abortController.signal.aborted) return;
           void TrackingManager.studio.genSuccess(
             'ai_coach_live',
@@ -670,7 +750,7 @@ export function CameraScreen({
             totalMs: Date.now() - flowStart
           });
         } else {
-          await UserManager.trackCaptureCompleted();
+          await UserManager.consumeAiCredit();
         }
       }
     } catch (error) {
@@ -734,6 +814,12 @@ export function CameraScreen({
       return;
     }
 
+    if (intent?.type === 'recipe' && shouldUseLocalFilmEngine()) {
+      await UserManager.consumeNonAiCredit('film', {
+        recipeId: intent.recipeId === 'all' ? undefined : intent.recipeId
+      });
+    }
+
     clearRealtimeState();
     onPhotoSelected();
   };
@@ -764,6 +850,12 @@ export function CameraScreen({
     if (isCoachIntent) {
       await handleCoachPhotoFlow(picked);
       return;
+    }
+
+    if (intent?.type === 'recipe' && shouldUseLocalFilmEngine()) {
+      await UserManager.consumeNonAiCredit('film', {
+        recipeId: intent.recipeId === 'all' ? undefined : intent.recipeId
+      });
     }
 
     onPhotoSelected();
@@ -883,38 +975,9 @@ export function CameraScreen({
     );
   };
 
-  const telemetryCueText = (() => {
-    if (isAnalyzing) return 'Analyzing composition & lighting…';
-    if (isGeneratingImage) return 'Synthesizing live coaching reference…';
-    if (intent?.type === 'tool') {
-      const tool = getPhotoAiTool(intent.toolId);
-      return `${tool.title} · Capture or import RAW frame`;
-    }
-    if (intent?.type === 'recipe') {
-      const recipe = getPhotoRecipe(intent.recipeId);
-      return `${recipe?.filmSimulation ?? recipe?.title ?? 'Film Profile'} · Identity locked`;
-    }
-    const horizonPart =
-      isAngleCoachEnabled && orientationCoach.evaluation
-        ? `Horizon ${orientationCoach.evaluation.horizonLabel}`
-        : 'Horizon 0.0°';
-    if (!accessState.isPremium) {
-      const left = UserManager.remainingFreeCaptures();
-      return `${horizonPart} · ${left} free capture${left === 1 ? '' : 's'} remaining`;
-    }
-    return `${horizonPart} · Subject aligned on upper-right third`;
-  })();
-
-  const activeCueText =
-    isPoseMode && pose
-      ? isMatchedPoseList
-        ? `AI Match (${collectionPoses.length}) · ${pose.howToPose || pose.cameraGuidance || pose.title}`
-        : pose.howToPose || pose.cameraGuidance || pose.title
-      : telemetryCueText;
-
   const bottomPadding = Math.max(insets.bottom, 18);
   const gridBottomInset = bottomPadding + (showPoseStrip ? 216 : 168);
-  const vfTop = topInset + 98;
+  const vfTop = topInset + 60;
   const vfBottom = gridBottomInset;
 
   const handleToggleAngleCoach = () => {
@@ -1099,7 +1162,7 @@ export function CameraScreen({
             }
             top={vfTop}
             bottom={vfBottom}
-            showAnglePill={isPoseMode && Boolean(pose)}
+            showPitchGauge={isPoseMode && Boolean(pose)}
             iconRotateStyle={iconRotateStyle}
           />
 
@@ -1110,7 +1173,7 @@ export function CameraScreen({
                 styles.referencePreview,
                 {
                   width: referenceWidth,
-                  top: topInset + 106,
+                  top: vfTop + 8,
                   right: 20,
                   borderColor: tokens.accent
                 }
@@ -1228,16 +1291,6 @@ export function CameraScreen({
                   <CameraRotate size={16} color="#FFFFFF" weight="bold" />
                 </Animated.View>
               </Pressable>
-            </View>
-          </View>
-
-          {/* Live AI Telemetry Pill */}
-          <View style={styles.telemetryRow}>
-            <View style={styles.telemetryPill}>
-              <View style={styles.emeraldPulseDot} />
-              <Text numberOfLines={1} style={styles.telemetryText}>
-                {activeCueText}
-              </Text>
             </View>
           </View>
         </View>
@@ -1535,7 +1588,6 @@ const styles = StyleSheet.create({
     width: 24
   },
   topControlsWrap: {
-    gap: 10,
     paddingHorizontal: 16,
     zIndex: 20
   },
@@ -1614,33 +1666,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 12.5,
     fontWeight: '800'
-  },
-  telemetryRow: {
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  telemetryPill: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.70)',
-    borderColor: 'rgba(255, 255, 255, 0.15)',
-    borderRadius: 999,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: 8,
-    maxWidth: '94%',
-    paddingHorizontal: 14,
-    paddingVertical: 6
-  },
-  emeraldPulseDot: {
-    backgroundColor: '#34D399',
-    borderRadius: 4,
-    height: 7,
-    width: 7
-  },
-  telemetryText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '600'
   },
   spacer: {
     flex: 1

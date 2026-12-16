@@ -313,18 +313,12 @@ export function GeneratedResultScreen({
         totalMs: Date.now() - flowStart
       });
 
-      if (isDirectToolResult && directToolId) {
-        await Promise.all([
-          UserManager.trackCaptureCompleted(),
-          UserManager.trackAiToolUsed(directToolId)
-        ]);
-      } else if (isPhotoRecipeResult && recipeId) {
-        await Promise.all([
-          UserManager.trackCaptureCompleted(),
-          UserManager.trackRecipeUsed(recipeId)
-        ]);
-      } else if (flowType === 'aiCoach' && result.analysisId.startsWith('direct_coach:')) {
-        await UserManager.trackCaptureCompleted();
+      if (
+        (isDirectToolResult && directToolId) ||
+        (isPhotoRecipeResult && recipeId) ||
+        (flowType === 'aiCoach' && result.analysisId.startsWith('direct_coach:'))
+      ) {
+        await UserManager.consumeAiCredit();
       }
 
       const updatedResult = mergeSuggestionGeneration(result, targetIdx, uri);

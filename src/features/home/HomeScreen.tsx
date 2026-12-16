@@ -24,7 +24,7 @@ import { getPhotoAiTool, PhotoAiToolId } from '../../models/photoAiTool';
 import { PhotoRecipe } from '../../models/photoRecipe';
 import { Pose } from '../../models/pose';
 import { shouldUseLocalFilmEngine } from '../../services/photo-recipes/localFilmRecipeService';
-import { isPremiumRecipe, PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
+import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { RecipeCard } from '../photo-recipes/components/RecipeCard';
@@ -127,7 +127,8 @@ export function HomeScreen({
     [filteredHomePoses]
   );
 
-  const remainingFree = Math.max(0, accessState.freeCaptureLimit - accessState.freeCaptureCount);
+  const remainingAi = Math.max(0, accessState.aiCreditsLimit - accessState.aiCreditsUsed);
+  const remainingNonAi = UserManager.remainingNonAiCredits();
   const dockBottomOffset = Math.max(insets.bottom, 12);
 
   const openDarkroomTool = (toolId: PhotoAiToolId) => {
@@ -208,7 +209,7 @@ export function HomeScreen({
           >
             <Crown size={13} color={tokens.accentText} weight="fill" />
             <Text style={[styles.proPillText, { color: tokens.accentText }]}>
-              {accessState.isPremium ? 'PRO OPTICS' : `${remainingFree} FREE`}
+              {accessState.isPremium ? 'PRO OPTICS' : `${remainingAi} AI · ${remainingNonAi} FREE`}
             </Text>
           </Pressable>
         </View>
@@ -409,11 +410,7 @@ export function HomeScreen({
               renderItem={({ item }) => (
                 <RecipeCard
                   recipe={item}
-                  isLocked={
-                    shouldUseLocalFilmEngine()
-                      ? !accessState.isPremium && isPremiumRecipe(item.id)
-                      : !UserManager.canUseRecipe(item.id)
-                  }
+                  isLocked={UserManager.shouldShowRecipeProBadge(item.id, shouldUseLocalFilmEngine())}
                   onPress={() => {
                     void TrackingManager.home.click('recipe_card', { item_id: item.id });
                     onOpenRecipeDetail(item);

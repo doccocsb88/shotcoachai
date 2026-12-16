@@ -21,15 +21,15 @@ Centralizing all interstitial eligibility checks (`showInterstitialIfAppropriate
 
 - Ad unit IDs: uses `TestIds.INTERSTITIAL` in `__DEV__`, else platform production interstitial ID (`app.json` configures AdMob App IDs + `delayAppMeasurementInit: true`).
 - Consent & ATT (`mobileAds.ts`): gathers UMP `AdsConsent`, requests iOS IDFA via `requestTrackingPermissionsAsync`, syncs GA4 `att_status` user property, and falls back to `nonPersonalizedOnly` when denied.
-- Eligibility gates (`AdsManager.ts`): skips with GA4 `ad_interstitial_skipped` if `UserManager.isPremium`, `onboardingSessionBlocked`, `< 90s` session grace, `< 60s` post-paywall/post-rating grace, 1st `pose_entry`, or `< 90s` ad cooldown; retries load on backoff `[10s, 30s, 60s, 120s]`.
+- Eligibility gates (`AdsManager.ts` + `adsPlacements.ts`): configured via single Firebase Remote Config JSON `ads_config` (`enabled`, `maxPerSession`, grace windows, `cooldownSec`, and per-placement `placements[id]` supporting boolean or `{ enabled, minCount, everyN, cooldownSec }`). Skips with GA4 `ads_interstitial_skipped` (`premium`, `already_showing`, `ads_disabled`, `placement_disabled`, `first_session_grace`, `session_cap`, `session_grace`, `post_paywall_grace`, `post_rating_grace`, `placement_frequency`, `cooldown`, `not_loaded`).
 
-Citations: `src/services/ads/AdsManager.ts:10-271`, `src/services/ads/mobileAds.ts:22-100`, `app.json:87-93`
+Citations: `src/services/ads/AdsManager.ts:1-360`, `src/services/ads/adsPlacements.ts:1-60`, `src/services/ads/mobileAds.ts:22-100`, `src/services/firebase/remoteConfigService.ts:50-220`, `app.json:87-93`
 
 ## Connected to
 
-- **owns:** interstitial lifecycle, `poseEntryCount`, grace timestamps (`lastPaywallDismissTime`, `lastRatingPromptTime`, `lastAdShowTime`)
+- **owns:** interstitial lifecycle, `sessionShowCount`, `placementCounts`, grace timestamps (`lastPaywallDismissTime`, `lastRatingPromptTime`, `lastAdShowTime`)
 - **owned-by:** singleton `AdsManager`
-- **joins:** `UserManager` (`isPremium`), `RatingManager` (reads `getLastAdShowTime` / calls `markPostPromptGrace`), `TrackingManager.ads`
+- **joins:** `UserManager` (`isPremium`), `RemoteConfigService` (`ads_config`), `RatingManager` (reads `getLastAdShowTime` / calls `markPostPromptGrace`), `TrackingManager.ads`
 - **looks-like-but-is-not:** `PaywallScreen` (subscription monetization, whereas `AdsManager` monetizes free users)
 
 ## If you change this

@@ -12,7 +12,7 @@ import { SubHeader } from '../../components/v3/SubHeader';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { PhotoRecipe } from '../../models/photoRecipe';
 import { shouldUseLocalFilmEngine } from '../../services/photo-recipes/localFilmRecipeService';
-import { isPremiumRecipe, PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
+import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { RecipeCard } from './components/RecipeCard';
@@ -128,11 +128,7 @@ export function RecipeListScreen({
           renderItem={({ item }) => (
             <RecipeCard
               recipe={item}
-              isLocked={
-                isLocalEngine
-                  ? !accessState.isPremium && isPremiumRecipe(item.id)
-                  : !UserManager.canUseRecipe(item.id)
-              }
+              isLocked={UserManager.shouldShowRecipeProBadge(item.id, isLocalEngine)}
               onPress={() => onSelectRecipe(item)}
               style={styles.gridItem}
             />

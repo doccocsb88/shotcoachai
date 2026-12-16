@@ -52,6 +52,7 @@ import {
   getAppIconOption
 } from '../../services/app-icon/appIconCatalog';
 import { AppIconService } from '../../services/app-icon/AppIconService';
+import { AdsManager } from '../../services/ads/AdsManager';
 import {
   isPrivacyOptionsRequired,
   openPrivacyOptionsForm,
@@ -244,10 +245,14 @@ export function SettingView({
     });
   };
 
-  const remainingFree = Math.max(
-    0,
-    accessState.freeCaptureLimit - accessState.freeCaptureCount
-  );
+  const remainingAi = Math.max(0, accessState.aiCreditsLimit - accessState.aiCreditsUsed);
+  const nonAiLimit =
+    accessState.nonAiPoolMode === 'separate'
+      ? accessState.nonAiFilmCreditsLimit + accessState.nonAiPoseCreditsLimit
+      : accessState.nonAiCreditsLimit;
+  const remainingNonAi = UserManager.remainingNonAiCredits();
+  const adsSnapshot = AdsManager.getDebugSnapshot();
+  const lockConfig = RemoteConfigService.getLockConfig();
   const showDebugSection = isDebugUsageEnvironment();
 
   const handleResetCredits = async () => {
@@ -450,7 +455,7 @@ export function SettingView({
                   ]}
                 >
                   <Text style={[styles.proBadgeText, { color: tokens.accentText }]}>
-                    {accessState.isPremium ? 'PRO ACTIVE' : `${remainingFree} FREE LEFT`}
+                    {accessState.isPremium ? 'PRO ACTIVE' : `${remainingAi} AI · ${remainingNonAi} FREE`}
                   </Text>
                 </View>
 
@@ -826,7 +831,7 @@ export function SettingView({
                     Reset Credits
                   </Text>
                   <Text style={[styles.rowSubtitle, { color: tokens.muted }]}>
-                    {`${remainingFree}/${accessState.freeCaptureLimit} free captures · ${accessState.usedAiTools.length} tools · ${accessState.usedRecipes.length} films used`}
+                    {`AI ${remainingAi}/${accessState.aiCreditsLimit} (${accessState.aiResetPeriod}) · Studio ${remainingNonAi}/${nonAiLimit} (${accessState.nonAiResetPeriod})`}
                   </Text>
                 </View>
 
@@ -846,6 +851,62 @@ export function SettingView({
                   />
                   <Text style={[styles.debugActionText, { color: tokens.accentText }]}>
                     Reset
+                  </Text>
+                </View>
+              </Pressable>
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  void RemoteConfigService.ensureReady({ forceFetch: true })
+                    .then(() => UserManager.refresh())
+                    .then(() => {
+                      setRemoteOnboardingVersion(RemoteConfigService.getOnboardingVersion());
+                      setRemotePaywallConfig(RemoteConfigService.getPaywallConfig());
+                      showToast('Remote Config refreshed');
+                    });
+                }}
+                style={({ pressed }) => [
+                  styles.toggleRow,
+                  {
+                    borderBottomColor: tokens.cardBorder,
+                    borderBottomWidth: StyleSheet.hairlineWidth
+                  },
+                  pressed && styles.pressed
+                ]}
+              >
+                <View
+                  style={[
+                    styles.optionIconWrap,
+                    {
+                      backgroundColor: tokens.chipBg,
+                      borderColor: tokens.chipBorder
+                    }
+                  ]}
+                >
+                  <ArrowsClockwise size={17} color={tokens.text} weight="duotone" />
+                </View>
+
+                <View style={styles.toggleTextCol}>
+                  <Text style={[styles.rowTitle, { color: tokens.text }]}>
+                    Ads &amp; Lock Remote Config
+                  </Text>
+                  <Text style={[styles.rowSubtitle, { color: tokens.muted }]}>
+                    {`Ads: ${adsSnapshot.enabled ? 'ON' : 'OFF'} · ${adsSnapshot.enabledPlacementCount}/${adsSnapshot.totalPlacementCount} placements · ${adsSnapshot.sessionShowCount}/${adsSnapshot.maxPerSession || '∞'} shown · ${adsSnapshot.cooldownSec}s | Lock: ${lockConfig.nonAi.poolMode}/${lockConfig.nonAi.film.mode}/${lockConfig.nonAi.pose.mode}`}
+                  </Text>
+                </View>
+
+                <View
+                  style={[
+                    styles.debugActionPill,
+                    {
+                      backgroundColor: tokens.chipBg,
+                      borderColor: tokens.chipBorder
+                    }
+                  ]}
+                >
+                  <Text style={[styles.debugActionText, { color: tokens.text }]}>
+                    Sync
                   </Text>
                 </View>
               </Pressable>

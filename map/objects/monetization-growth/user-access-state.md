@@ -19,31 +19,32 @@ Persisting capture, tool, and recipe usage in `EncryptedStorage` survives app re
 
 ## Shape
 
-- Storage keys: `@shotcoach/free_capture_count`, `@shotcoach/used_ai_tools`, `@shotcoach/used_recipes`.
-- Quota limits (`usageLimits.ts`): production allows `3` free captures and `3` free recipes; `__DEV__` or simulator/emulator allows `10` each.
-- Suggestion gating: free users only unlock `suggestionIndex === 0` (`FREE_SUGGESTION_INDEX`).
-- Subscribes to `PurchaseService.subscribeToPurchaseUpdates` (Android delayed/pending purchases) and syncs GA4 user properties (`subscription_status`, `active_plan_id`, `free_captures_used`).
+- Storage keys: `@shotcoach/ai_credit_state` and `@shotcoach/non_ai_credit_state` (migrates & cleans up legacy `@shotcoach/free_capture_count`, `@shotcoach/free_pose_match_count`, `@shotcoach/used_ai_tools`, `@shotcoach/used_recipes`).
+- Remote quota config (`lock_config` in `remoteConfigService.ts` via `usageLimits.ts`):
+  - **AI pool (`ai`):** defaults to `3` lifetime credits (`resetPeriod: 'none'`, `lockExtraCoachDirections: true`) across Live AI Coach, AI Coach Critique, AI Darkroom tools, AI Pose Scene Match, and AI-engine recipes.
+  - **Non-AI pool (`nonAi`):** defaults to `10` daily credits (`poolMode: 'shared'`, `resetPeriod: 'daily'`), charged at capture/import time for Local Film (`film.mode: 'all_with_credit'`) and Live Pose Guides (`pose.mode: 'all_with_credit'`); supports switching to `separate` film/pose limits or `premium_with_credit`/`premium_locked`/`free` modes remotely.
+- Subscribes to `PurchaseService.subscribeToPurchaseUpdates` (Android delayed/pending purchases), `AppState` foreground daily-reset checks, and syncs GA4 user properties (`subscription_status`, `active_plan_id`, `free_captures_used`).
 
-Citations: `src/services/user/UserManager.ts:21-328`, `src/services/user/usageLimits.ts:4-48`
+Citations: `src/services/user/UserManager.ts:1-470`, `src/services/user/usageLimits.ts:1-50`, `src/services/firebase/remoteConfigService.ts:70-310`
 
 ## Connected to
 
-- **owns:** `UserAccessState`, free capture/tool/recipe counters
+- **owns:** `UserAccessState`, AI & Non-AI credit counters (`aiCreditsUsed`, `nonAiCreditsUsed`, `nonAiFilmCreditsUsed`, `nonAiPoseCreditsUsed`)
 - **owned-by:** singleton `UserManager`
-- **joins:** `PurchaseService`, `TrackingManager`, `photoRecipeLibrary` (`isPremiumRecipe`), `AdsManager` (checks `UserManager.getState().isPremium`), `RatingManager`
+- **joins:** `PurchaseService`, `RemoteConfigService` (`lock_config`), `TrackingManager`, `photoRecipeLibrary` (`isPremiumRecipe`), `AdsManager` (checks `UserManager.getState().isPremium`), `RatingManager`
 - **looks-like-but-is-not:** `FirebaseSession` (anonymous/App Check auth for backend API calls, not subscription state)
 
 ## If you change this
 
-- **Hits:** `src/services/user/usageLimits.ts`, `src/features/paywall/PaywallScreen.tsx`, `src/features/photo-preview/PhotoPreviewScreen.tsx`, `src/features/photo-recipes/RecipeDetailScreen.tsx`, `src/features/camera/CameraScreen.tsx`, `src/core/navigation/AppNavigationProvider.tsx`
-- **Does not hit:** `AnalysisResult` schema or `PoseCollection` browsing (poses are not Pro-gated)
+- **Hits:** `src/services/user/usageLimits.ts`, `src/services/firebase/remoteConfigService.ts`, `src/features/paywall/PaywallScreen.tsx`, `src/features/photo-preview/PhotoPreviewScreen.tsx`, `src/features/photo-recipes/LiveFilmCameraScreen.tsx`, `src/features/photo-recipes/FilmStudioScreen.tsx`, `src/features/camera/CameraScreen.tsx`, `src/features/pose-reference/PoseReferenceCameraScreen.tsx`, `src/core/navigation/AppNavigationProvider.tsx`
+- **Does not hit:** `AnalysisResult` schema or `PoseCollection` browsing (browsing poses is free; Non-AI Pose credits are charged on capture)
 
 ## Surfaces
 
 | Surface | Role |
 |---|---|
 | `AppRootShell` | calls `UserManager.ensureReady()` on boot and `refresh()` after onboarding paywall |
-| `CameraScreen`, `PhotoPreviewScreen`, `RecipeDetailScreen`, `AnalysisResultScreen` | checks `canStartCapture`, `canUseAiTool`, `canUseRecipe`, `canUseSuggestion` |
+| `CameraScreen`, `LiveFilmCameraScreen`, `PhotoPreviewScreen`, `PoseReferenceCameraScreen`, `RecipeDetailScreen`, `AnalysisResultScreen` | checks `canUseAi`, `canUseNonAi`, `canUseAiRecipe`, `canUseCoachDirection` |
 | `AdsManager`, `RatingManager` | reads `isPremium` to skip ads or emit `pro_first_save` |
 
 ## See

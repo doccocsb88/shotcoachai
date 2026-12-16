@@ -20,6 +20,7 @@ import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont, radius } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { PhotoRecipe } from '../../models/photoRecipe';
+import { shouldUseLocalFilmEngine } from '../../services/photo-recipes/localFilmRecipeService';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 
 interface Props {
@@ -71,7 +72,10 @@ export function RecipeDetailScreen({
     recipe.subtitle ??
     'Curated analog color profile with natural skin roll-off.';
 
-  const isLocked = !UserManager.canUseRecipe(recipe.id);
+  const isLocalEngine = shouldUseLocalFilmEngine();
+  const isLocked = isLocalEngine
+    ? UserManager.isLocalFilmLockedForExport(recipe.id)
+    : !UserManager.canUseAiRecipe(recipe.id);
 
   const dials: Array<[string, string]> = [
     ['FILM STOCK', stock],

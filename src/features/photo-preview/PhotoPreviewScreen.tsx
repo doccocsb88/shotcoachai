@@ -34,7 +34,7 @@ import {
   setAiProcessingConsent
 } from '../../services/storage/aiProcessingConsentStorage';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
-import { getFreeCaptureLimit } from '../../services/user/usageLimits';
+import { getAiCreditLimit } from '../../services/user/usageLimits';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { buildDirectEditInstruction } from './buildDirectEditInstruction';
 import { AiProcessingConsentModal } from './components/AiProcessingConsentModal';
@@ -206,35 +206,29 @@ export function PhotoPreviewScreen({
   const handlePrimaryRun = async () => {
     await UserManager.ensureReady();
 
-    if (flowMode === 'tool' && !UserManager.canUseAiTool(activeDirectTool.id)) {
-      void TrackingManager.gate.hit('locked_tool', 'photo_preview', activeDirectTool.id);
-      onOpenPaywall(activeDirectTool.id);
-      return;
-    }
-
-    if (!UserManager.canStartCapture()) {
-      const limit = getFreeCaptureLimit();
+    if (!UserManager.canUseAi()) {
+      const limit = getAiCreditLimit();
       void TrackingManager.gate.hit(
-        'capture_limit',
+        'ai_credit_limit',
         'photo_preview',
         flowMode === 'tool' ? activeDirectTool.id : 'ai_coach',
-        UserManager.getState().freeCaptureCount
+        UserManager.getState().aiCreditsUsed
       );
       Alert.alert(
-        'Unlock unlimited captures',
-        `Free users can process up to ${limit} photos. Upgrade to ShotCoach PRO for unlimited studio access.`,
+        'Unlock unlimited AI studio',
+        `Free users get ${limit} AI studio credits. Upgrade to ShotCoach PRO for unlimited AI edits & coaching.`,
         [
           {
             text: 'Not now',
             style: 'cancel',
             onPress: () => {
-              void TrackingManager.gate.action('capture_limit', 'dismiss');
+              void TrackingManager.gate.action('ai_credit_limit', 'dismiss');
             }
           },
           {
             text: 'Upgrade',
             onPress: () => {
-              void TrackingManager.gate.action('capture_limit', 'upgrade');
+              void TrackingManager.gate.action('ai_credit_limit', 'upgrade');
               onOpenPaywall(flowMode === 'tool' ? activeDirectTool.id : undefined);
             }
           }
@@ -279,8 +273,7 @@ export function PhotoPreviewScreen({
     );
   }
 
-  const isToolLocked =
-    flowMode === 'tool' && !UserManager.canUseAiTool(activeDirectTool.id);
+  const isAiLocked = !UserManager.canUseAi();
 
   return (
     <Screen scroll={false}>
@@ -499,7 +492,7 @@ export function PhotoPreviewScreen({
                   <Text style={[styles.cardTitle, { color: tokens.text }]}>
                     {activeDirectTool.title}
                   </Text>
-                  {isToolLocked ? (
+                  {isAiLocked ? (
                     <View
                       style={[
                         styles.previewsPill,
@@ -593,14 +586,16 @@ export function PhotoPreviewScreen({
           {/* Primary Run CTA */}
           <IslandButton
             title={
-              flowMode === 'coach'
-                ? 'Analyze with AI Coach'
-                : isToolLocked
-                  ? `Unlock ${activeDirectTool.title}`
+              isAiLocked
+                ? flowMode === 'coach'
+                  ? 'Unlock AI Coach'
+                  : `Unlock ${activeDirectTool.title}`
+                : flowMode === 'coach'
+                  ? 'Analyze with AI Coach'
                   : `Run ${activeDirectTool.title}`
             }
             leadingIcon={
-              isToolLocked ? (
+              isAiLocked ? (
                 <Crown size={15} color={tokens.onAccent} weight="fill" />
               ) : undefined
             }

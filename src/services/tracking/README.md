@@ -19,8 +19,8 @@ Register in **GA4 Admin → Data display → Custom definitions → Event parame
 - `photo_source` (`camera` | `gallery`)
 - `action` (`save` | `share` | `retake` | `view_specs` | `upgrade` | `dismiss` | ...)
 - `error_code` (`timeout` | `network_offline` | `server_busy` | `rate_limited` | `unauthorized` | `app_check_failed` | `aborted` | `unknown_error`)
-- `gate_type` (`capture_limit` | `locked_tool` | `locked_recipe` | `locked_direction`)
-- `paywall_source` (`onboarding` | `app_open` | `home_pro_pill` | `capture_limit_camera` | `capture_limit_gallery` | `locked_tool` | `locked_recipe` | `locked_direction` | `settings_banner` | `settings_row` | `deferred`)
+- `gate_type` (`capture_limit` | `pose_match_limit` | `ai_credit_limit` | `non_ai_credit_limit` | `locked_tool` | `locked_recipe` | `locked_direction`)
+- `paywall_source` (`onboarding` | `app_open` | `home_pro_pill` | `capture_limit_camera` | `capture_limit_gallery` | `pose_match_limit` | `ai_credit_limit` | `non_ai_credit_limit` | `film_capture_limit` | `pose_capture_limit` | `locked_tool` | `locked_recipe` | `locked_direction` | `settings_banner` | `settings_row` | `deferred`)
 - `paywall_type` (`DirectStore` | `Store`)
 - `trigger_item_id`
 - `plan_variant` (`weekly` | `monthly_trial` | `lifetime`)
@@ -51,8 +51,10 @@ Register in **GA4 Admin → Data display → Custom definitions → Event parame
 - Once **Google Play Console ↔ Firebase/GA4** linking is enabled in production (where Google Play auto-emits `in_app_purchase` + trial conversion + renewals), set `EXPO_PUBLIC_GA4_EMIT_PURCHASE_ANDROID=0` in your build environment to suppress client-side Android `purchase` (while keeping iOS client `purchase` independent via optional `EXPO_PUBLIC_GA4_EMIT_PURCHASE_IOS`, or `EXPO_PUBLIC_GA4_EMIT_PURCHASE=0` for both) and keeping `billing_purchase_success` and `start_trial` active for `paywall_source` funnel attribution.
 
 ## 4. Interstitial Ad Placements & Skip Reasons
-- **Placements (`placement`):** `result_save`, `result_share`, `pose_save`, `pose_share`, `result_exit`, `pose_entry` (from 2nd pose in session).
-- **Skip Reasons (`skip_reason`):** `premium`, `already_showing`, `first_session_grace`, `session_grace` (90s), `post_paywall_grace` (60s), `post_rating_grace` (60s), `first_pose_grace`, `cooldown` (90s), `not_loaded`, `show_timeout`, `show_failed`.
+- **Placements (`placement`, configured via single Remote Config JSON `ads_config.placements`):**
+  - Navigation & browsing: `tab_switch`, `select_film_recipe`, `film_studio_switch_recipe`, `film_studio_exit`, `open_pose_collection`, `pose_entry`, `pose_switch`, `select_darkroom_tool`, `history_item_open`
+  - Post-action & exit: `result_save`, `result_share`, `result_exit`, `pose_save`, `pose_share`, `pose_preview_exit`
+- **Skip Reasons (`skip_reason`):** `premium`, `already_showing`, `ads_disabled`, `placement_disabled`, `first_session_grace`, `session_cap`, `session_grace`, `post_paywall_grace`, `post_rating_grace`, `placement_frequency`, `cooldown`, `not_loaded`, `show_timeout`, `show_failed`.
 
 ## 5. Rating Prompt Events (Option A — Optical Delight Sheet)
 - `rating_prompt_skipped` (`trigger`, `skip_reason`, optional `flow_type`, `item_id`)

@@ -17,6 +17,7 @@ import { PoseReferenceCameraScreen } from '../../features/pose-reference/PoseRef
 import { AnalysisResultScreen } from '../../features/result/AnalysisResultScreen';
 import { GeneratedResultScreen } from '../../features/result/GeneratedResultScreen';
 import { ImageResultView } from '../../features/result/ImageResultView';
+import { AdsManager } from '../../services/ads/AdsManager';
 import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary';
 import { shouldUseLocalFilmEngine } from '../../services/photo-recipes/localFilmRecipeService';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
@@ -53,7 +54,9 @@ function CameraRouteScreen() {
       onPhotoSelected={navigation.handlePhotoSelected}
       onCoachReferenceCreated={navigation.handleCoachReferenceCreated}
       onCoachGalleryResultReady={navigation.openCoachDirectResult}
-      onOpenPaywall={() => navigation.openPaywall('DirectStore', 'capture_limit_camera')}
+      onOpenPaywall={(source, itemId) =>
+        navigation.openPaywall('DirectStore', source ?? 'capture_limit_camera', itemId)
+      }
       viewMode={navigation.cameraViewMode}
       pose={navigation.selectedPose}
       poseList={navigation.activePoseList}
@@ -173,12 +176,14 @@ function FilmStudioRouteScreen() {
       initialIntensity={route.params.initialIntensity}
       source={route.params.source}
       onBack={() => {
-        TrackingManager.studio.clearFlow();
-        goBack();
+        void AdsManager.showInterstitialIfAppropriate('film_studio_exit').finally(() => {
+          TrackingManager.studio.clearFlow();
+          goBack();
+        });
       }}
       onRetakeCamera={navigation.retakeCameraFromFilmStudio}
-      onPickNewPhoto={navigation.pickGalleryPhotoForFilmStudio}
-      onOpenPaywall={recipeId => navigation.openPaywall('Store', 'locked_recipe', recipeId)}
+      onPickNewPhoto={recipeId => navigation.pickGalleryPhotoForFilmStudio(recipeId)}
+      onOpenPaywall={recipeId => navigation.openPaywall('Store', 'film_capture_limit', recipeId)}
     />
   );
 }
@@ -195,8 +200,8 @@ function LiveFilmCameraRouteScreen() {
         goBack();
       }}
       onPhotoCaptured={navigation.openFilmStudioFromLiveCamera}
-      onPickGalleryPhoto={navigation.pickGalleryPhotoForFilmStudio}
-      onOpenPaywall={recipeId => navigation.openPaywall('Store', 'locked_recipe', recipeId)}
+      onPickGalleryPhoto={recipeId => navigation.pickGalleryPhotoForFilmStudio(recipeId)}
+      onOpenPaywall={recipeId => navigation.openPaywall('Store', 'film_capture_limit', recipeId)}
     />
   );
 }
@@ -281,7 +286,11 @@ function PoseCapturePreviewRouteScreen() {
     <PoseCapturePreviewScreen
       pose={pose}
       photoUri={route.params.photoUri}
-      onBack={goBack}
+      onBack={() => {
+        void AdsManager.showInterstitialIfAppropriate('pose_preview_exit').finally(() => {
+          goBack();
+        });
+      }}
       onRetake={goBack}
     />
   );
@@ -296,7 +305,7 @@ function PoseReferenceCameraRouteScreen() {
         goBack();
       }}
       onAnalysisComplete={navigation.openPoseMatchReview}
-      onOpenPaywall={() => navigation.openPaywall('DirectStore', 'pose_match_limit')}
+      onOpenPaywall={() => navigation.openPaywall('DirectStore', 'ai_credit_limit')}
     />
   );
 }

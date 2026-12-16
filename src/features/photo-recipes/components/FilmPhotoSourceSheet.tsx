@@ -12,7 +12,8 @@ import {
 import { monoFont, radius } from '../../../constants/theme';
 import { useV3Theme } from '../../../core/store/studioThemeStore';
 import { PhotoRecipe } from '../../../models/photoRecipe';
-import { isPremiumRecipe } from '../../../services/photo-recipes/photoRecipeLibrary';
+import { shouldUseLocalFilmEngine } from '../../../services/photo-recipes/localFilmRecipeService';
+import { UserManager } from '../../../services/user/UserManager';
 
 interface Props {
   recipe: PhotoRecipe | null;
@@ -46,7 +47,7 @@ export function FilmPhotoSourceSheet({
   const stock = getRecipeStockLabel(recipe).toUpperCase();
   const dr = getRecipeDynamicRange(recipe);
   const swatches = getRecipeSwatches(recipe);
-  const isProPreview = !isPremium && isPremiumRecipe(recipe.id);
+  const isProPreview = UserManager.shouldShowRecipeProBadge(recipe.id, shouldUseLocalFilmEngine());
   const description =
     recipe.description ??
     recipe.mood ??

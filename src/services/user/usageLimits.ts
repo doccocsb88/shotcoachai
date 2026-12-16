@@ -1,12 +1,7 @@
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
-export const PRODUCTION_FREE_CAPTURE_LIMIT = 3;
-export const DEBUG_FREE_CAPTURE_LIMIT = 10;
-export const PRODUCTION_FREE_POSE_MATCH_LIMIT = 3;
-export const DEBUG_FREE_POSE_MATCH_LIMIT = 4;
-export const PRODUCTION_FREE_PHOTO_RECIPE_COUNT = 3;
-export const DEBUG_FREE_PHOTO_RECIPE_COUNT = 10;
+import { type LockRemoteConfig, RemoteConfigService } from '../firebase/remoteConfigService';
 
 export function isDebugUsageEnvironment(): boolean {
   if (typeof __DEV__ !== 'undefined' && __DEV__) {
@@ -20,18 +15,24 @@ export function isDebugUsageEnvironment(): boolean {
   return isSimulatorOrEmulator();
 }
 
-export function getFreeCaptureLimit(): number {
-  return isDebugUsageEnvironment() ? DEBUG_FREE_CAPTURE_LIMIT : PRODUCTION_FREE_CAPTURE_LIMIT;
+export function getLockConfig(): LockRemoteConfig {
+  return RemoteConfigService.getLockConfig();
 }
 
-export function getFreePoseMatchLimit(): number {
-  return isDebugUsageEnvironment() ? DEBUG_FREE_POSE_MATCH_LIMIT : PRODUCTION_FREE_POSE_MATCH_LIMIT;
+export function getAiCreditLimit(): number {
+  return getLockConfig().ai.limit;
 }
 
-export function getFreePhotoRecipeCount(): number {
-  return isDebugUsageEnvironment()
-    ? DEBUG_FREE_PHOTO_RECIPE_COUNT
-    : PRODUCTION_FREE_PHOTO_RECIPE_COUNT;
+export function getNonAiCreditLimit(feature?: 'film' | 'pose'): number {
+  const { nonAi } = getLockConfig();
+  if (nonAi.poolMode === 'separate' && feature) {
+    return feature === 'film' ? nonAi.film.limit : nonAi.pose.limit;
+  }
+  return nonAi.limit;
+}
+
+export function getFreeFilmRecipeCount(): number {
+  return getLockConfig().nonAi.film.freeRecipeCount;
 }
 
 function isSimulatorOrEmulator(): boolean {

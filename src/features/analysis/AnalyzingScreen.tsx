@@ -119,7 +119,7 @@ export function AnalyzingScreen({ onComplete, onBack, onCancel }: Props) {
     analyze(photo.uri, photo.mimeType, abortController.signal)
       .then(async result => {
         if (!mounted || abortController.signal.aborted) return;
-        await UserManager.trackCaptureCompleted();
+        await UserManager.consumeAiCredit();
         if (!mounted || abortController.signal.aborted) return;
         void TrackingManager.studio.analysisSuccess(
           result.suggestions.length,

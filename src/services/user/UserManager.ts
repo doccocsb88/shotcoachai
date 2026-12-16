@@ -1,43 +1,81 @@
+import { AppState } from 'react-native';
 import EncryptedStorage from 'react-native-encrypted-storage';
 
+import {
+  type CreditResetPeriod,
+  type LockRemoteConfig,
+  type NonAiPoolMode,
+  RemoteConfigService
+} from '../firebase/remoteConfigService';
+import { isPremiumRecipe } from '../photo-recipes/photoRecipeLibrary';
 import {
   PurchaseProductId,
   PurchaseService,
   PurchaseTransaction
 } from '../purchase/PurchaseService';
-import { isPremiumRecipe } from '../photo-recipes/photoRecipeLibrary';
 import {
   consumePendingPurchaseProduct,
   productPlanVariant
 } from '../tracking/trackingCommerce';
 import { TrackingManager } from '../tracking/TrackingManager';
 import { ActivePlanId, SubscriptionStatus } from '../tracking/trackingTypes';
-import {
-  getFreeCaptureLimit,
-  getFreePhotoRecipeCount,
-  getFreePoseMatchLimit,
-  isDebugUsageEnvironment
-} from './usageLimits';
+import { isDebugUsageEnvironment } from './usageLimits';
 
 const FREE_SUGGESTION_INDEX = 0;
-const CAPTURE_COUNT_KEY = '@shotcoach/free_capture_count';
-const POSE_MATCH_COUNT_KEY = '@shotcoach/free_pose_match_count';
-const USED_AI_TOOLS_KEY = '@shotcoach/used_ai_tools';
-const USED_RECIPES_KEY = '@shotcoach/used_recipes';
+const AI_CREDIT_STATE_KEY = '@shotcoach/ai_credit_state';
+const NON_AI_CREDIT_STATE_KEY = '@shotcoach/non_ai_credit_state';
+
+// Legacy storage keys migrated & cleaned up on boot
+const LEGACY_CAPTURE_COUNT_KEY = '@shotcoach/free_capture_count';
+const LEGACY_POSE_MATCH_COUNT_KEY = '@shotcoach/free_pose_match_count';
+const LEGACY_USED_AI_TOOLS_KEY = '@shotcoach/used_ai_tools';
+const LEGACY_USED_RECIPES_KEY = '@shotcoach/used_recipes';
+
+export type NonAiFeature = 'film' | 'pose';
+
+interface StoredAiCreditState {
+  used: number;
+  periodKey: string | null;
+}
+
+interface StoredNonAiCreditState {
+  sharedUsed: number;
+  filmUsed: number;
+  poseUsed: number;
+  periodKey: string | null;
+}
 
 export type UserAccessState = {
   isPremium: boolean;
   activePlanId: ActivePlanId;
   subscriptionStatus: SubscriptionStatus;
-  freeCaptureCount: number;
-  freeCaptureLimit: number;
-  freePoseMatchCount: number;
-  freePoseMatchLimit: number;
-  usedAiTools: string[];
-  usedRecipes: string[];
+  aiCreditsUsed: number;
+  aiCreditsLimit: number;
+  aiResetPeriod: CreditResetPeriod;
+  nonAiPoolMode: NonAiPoolMode;
+  nonAiResetPeriod: CreditResetPeriod;
+  nonAiCreditsUsed: number;
+  nonAiCreditsLimit: number;
+  nonAiFilmCreditsUsed: number;
+  nonAiFilmCreditsLimit: number;
+  nonAiPoseCreditsUsed: number;
+  nonAiPoseCreditsLimit: number;
 };
 
 type Listener = (state: UserAccessState) => void;
+
+function getLocalDateKey(now = new Date()): string {
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function clampNonNegativeInt(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0
+    ? Math.floor(value)
+    : 0;
+}
 
 function derivePlanAndStatus(
   isPremium: boolean,
@@ -68,21 +106,23 @@ function derivePlanAndStatus(
 }
 
 class ShotCoachUserManager {
-  private state: UserAccessState = {
-    isPremium: false,
-    activePlanId: 'none',
-    subscriptionStatus: 'free',
-    freeCaptureCount: 0,
-    freeCaptureLimit: getFreeCaptureLimit(),
-    freePoseMatchCount: 0,
-    freePoseMatchLimit: getFreePoseMatchLimit(),
-    usedAiTools: [],
-    usedRecipes: []
+  private aiStored: StoredAiCreditState = { used: 0, periodKey: null };
+  private nonAiStored: StoredNonAiCreditState = {
+    sharedUsed: 0,
+    filmUsed: 0,
+    poseUsed: 0,
+    periodKey: null
   };
+
+  private state: UserAccessState = this.buildAccessState(
+    { isPremium: false, activePlanId: 'none', subscriptionStatus: 'free' },
+    RemoteConfigService.getLockConfig()
+  );
 
   private hydrated = false;
   private refreshPromise: Promise<UserAccessState> | null = null;
   private purchaseListenerRegistered = false;
+  private appStateListenerRegistered = false;
   private listeners = new Set<Listener>();
 
   getState(): UserAccessState {
@@ -98,7 +138,7 @@ class ShotCoachUserManager {
   }
 
   async refresh(): Promise<UserAccessState> {
-    this.ensurePurchaseUpdateListener();
+    this.ensureListenersRegistered();
     if (this.refreshPromise) {
       return this.refreshPromise;
     }
@@ -112,56 +152,161 @@ class ShotCoachUserManager {
   }
 
   async ensureReady(): Promise<UserAccessState> {
-    this.ensurePurchaseUpdateListener();
+    this.ensureListenersRegistered();
     if (this.hydrated) {
+      this.syncPeriodsWithConfig();
       return this.state;
     }
     return this.refresh();
   }
 
-  private ensurePurchaseUpdateListener(): void {
-    if (this.purchaseListenerRegistered) return;
-    this.purchaseListenerRegistered = true;
+  private ensureListenersRegistered(): void {
+    if (!this.purchaseListenerRegistered) {
+      this.purchaseListenerRegistered = true;
+      PurchaseService.subscribeToPurchaseUpdates(event => {
+        if (event.status !== 'purchased' || !event.transaction) {
+          return;
+        }
+        const transaction = event.transaction;
+        const entitlements = event.activeEntitlements ?? [transaction];
+        const { activePlanId, subscriptionStatus } = derivePlanAndStatus(true, entitlements);
+        this.setState({ isPremium: true, activePlanId, subscriptionStatus });
+        this.syncUserProperties();
+        void TrackingManager.paywall.deferredPurchaseCompleted(transaction, undefined, event);
+      });
+    }
 
-    PurchaseService.subscribeToPurchaseUpdates(event => {
-      if (event.status !== 'purchased' || !event.transaction) {
-        return;
+    if (!this.appStateListenerRegistered) {
+      this.appStateListenerRegistered = true;
+      AppState.addEventListener('change', nextState => {
+        if (nextState === 'active' && this.hydrated) {
+          this.syncPeriodsWithConfig();
+        }
+      });
+    }
+  }
+
+  private buildAccessState(
+    entitlement: {
+      isPremium: boolean;
+      activePlanId: ActivePlanId;
+      subscriptionStatus: SubscriptionStatus;
+    },
+    cfg: LockRemoteConfig
+  ): UserAccessState {
+    const aiLimit = cfg.ai.limit;
+    const nonAiLimit = cfg.nonAi.limit;
+    const filmLimit = cfg.nonAi.film.limit;
+    const poseLimit = cfg.nonAi.pose.limit;
+
+    return {
+      isPremium: entitlement.isPremium,
+      activePlanId: entitlement.activePlanId,
+      subscriptionStatus: entitlement.subscriptionStatus,
+      aiCreditsUsed: Math.min(this.aiStored.used, aiLimit),
+      aiCreditsLimit: aiLimit,
+      aiResetPeriod: cfg.ai.resetPeriod,
+      nonAiPoolMode: cfg.nonAi.poolMode,
+      nonAiResetPeriod: cfg.nonAi.resetPeriod,
+      nonAiCreditsUsed: Math.min(this.nonAiStored.sharedUsed, nonAiLimit),
+      nonAiCreditsLimit: nonAiLimit,
+      nonAiFilmCreditsUsed: Math.min(this.nonAiStored.filmUsed, filmLimit),
+      nonAiFilmCreditsLimit: filmLimit,
+      nonAiPoseCreditsUsed: Math.min(this.nonAiStored.poseUsed, poseLimit),
+      nonAiPoseCreditsLimit: poseLimit
+    };
+  }
+
+  private syncPeriodsWithConfig(): boolean {
+    const cfg = RemoteConfigService.getLockConfig();
+    const todayKey = getLocalDateKey();
+    let aiChanged = false;
+    let nonAiChanged = false;
+
+    if (cfg.ai.resetPeriod === 'daily') {
+      if (this.aiStored.periodKey !== todayKey) {
+        this.aiStored = { used: 0, periodKey: todayKey };
+        aiChanged = true;
       }
-      const transaction = event.transaction;
-      const entitlements = event.activeEntitlements ?? [transaction];
-      const { activePlanId, subscriptionStatus } = derivePlanAndStatus(true, entitlements);
-      this.setState({ isPremium: true, activePlanId, subscriptionStatus });
-      this.syncUserProperties();
-      void TrackingManager.paywall.deferredPurchaseCompleted(transaction, undefined, event);
-    });
+    } else if (this.aiStored.periodKey !== null) {
+      this.aiStored = { ...this.aiStored, periodKey: null };
+      aiChanged = true;
+    }
+
+    if (cfg.nonAi.resetPeriod === 'daily') {
+      if (this.nonAiStored.periodKey !== todayKey) {
+        this.nonAiStored = { sharedUsed: 0, filmUsed: 0, poseUsed: 0, periodKey: todayKey };
+        nonAiChanged = true;
+      }
+    } else if (this.nonAiStored.periodKey !== null) {
+      this.nonAiStored = { ...this.nonAiStored, periodKey: null };
+      nonAiChanged = true;
+    }
+
+    if (aiChanged) {
+      void EncryptedStorage.setItem(AI_CREDIT_STATE_KEY, JSON.stringify(this.aiStored));
+    }
+    if (nonAiChanged) {
+      void EncryptedStorage.setItem(NON_AI_CREDIT_STATE_KEY, JSON.stringify(this.nonAiStored));
+    }
+
+    const nextState = this.buildAccessState(
+      {
+        isPremium: this.state.isPremium,
+        activePlanId: this.state.activePlanId,
+        subscriptionStatus: this.state.subscriptionStatus
+      },
+      cfg
+    );
+
+    const changed =
+      aiChanged ||
+      nonAiChanged ||
+      nextState.aiCreditsLimit !== this.state.aiCreditsLimit ||
+      nextState.aiResetPeriod !== this.state.aiResetPeriod ||
+      nextState.nonAiPoolMode !== this.state.nonAiPoolMode ||
+      nextState.nonAiResetPeriod !== this.state.nonAiResetPeriod ||
+      nextState.nonAiCreditsLimit !== this.state.nonAiCreditsLimit ||
+      nextState.nonAiFilmCreditsLimit !== this.state.nonAiFilmCreditsLimit ||
+      nextState.nonAiPoseCreditsLimit !== this.state.nonAiPoseCreditsLimit;
+
+    if (changed) {
+      this.setState(nextState);
+      if (aiChanged) {
+        this.syncUserProperties();
+      }
+    }
+
+    return changed;
   }
 
   private async loadState(): Promise<UserAccessState> {
-    const [freeCaptureCount, freePoseMatchCount, verification, usedAiTools, usedRecipes] =
-      await Promise.all([
-        this.loadFreeCaptureCount(),
-        this.loadFreePoseMatchCount(),
-        this.verifyEntitlements(),
-        this.loadUsedItems(USED_AI_TOOLS_KEY),
-        this.loadUsedItems(USED_RECIPES_KEY)
-      ]);
+    const cfg = RemoteConfigService.getLockConfig();
+    const [aiStored, nonAiStored, verification] = await Promise.all([
+      this.loadAiCreditState(cfg),
+      this.loadNonAiCreditState(cfg),
+      this.verifyEntitlements()
+    ]);
+
+    this.aiStored = aiStored;
+    this.nonAiStored = nonAiStored;
 
     const { activePlanId, subscriptionStatus } = derivePlanAndStatus(
       verification.isPremium,
       verification.activeEntitlements
     );
 
-    this.setState({
-      freeCaptureCount,
-      freePoseMatchCount,
-      isPremium: verification.isPremium,
-      activePlanId,
-      subscriptionStatus,
-      usedAiTools,
-      usedRecipes,
-      freeCaptureLimit: getFreeCaptureLimit(),
-      freePoseMatchLimit: getFreePoseMatchLimit()
-    });
+    this.setState(
+      this.buildAccessState(
+        {
+          isPremium: verification.isPremium,
+          activePlanId,
+          subscriptionStatus
+        },
+        cfg
+      )
+    );
+    this.syncPeriodsWithConfig();
     this.syncUserProperties();
 
     // Only emit deferred purchase if this product was explicitly marked pending locally
@@ -173,74 +318,240 @@ class ShotCoachUserManager {
     }
 
     if (isDebugUsageEnvironment()) {
-      console.log('[ShotCoach][Usage] debug limits active', {
-        freeCaptureLimit: getFreeCaptureLimit(),
-        freePhotoRecipeCount: getFreePhotoRecipeCount(),
-        freeCaptureCount
+      console.log('[ShotCoach][Usage] credits active', {
+        ai: {
+          used: this.state.aiCreditsUsed,
+          limit: this.state.aiCreditsLimit,
+          resetPeriod: this.state.aiResetPeriod
+        },
+        nonAi: {
+          poolMode: this.state.nonAiPoolMode,
+          used: this.state.nonAiCreditsUsed,
+          limit: this.state.nonAiCreditsLimit,
+          filmUsed: this.state.nonAiFilmCreditsUsed,
+          poseUsed: this.state.nonAiPoseCreditsUsed,
+          resetPeriod: this.state.nonAiResetPeriod
+        }
       });
     }
     this.hydrated = true;
     return this.state;
   }
 
-  canStartCapture(): boolean {
-    const freeCaptureLimit = getFreeCaptureLimit();
-    return this.state.isPremium || this.state.freeCaptureCount < freeCaptureLimit;
+  // ---------------------------------------------------------------------------
+  // AI Credits
+  // ---------------------------------------------------------------------------
+
+  canUseAi(): boolean {
+    this.syncPeriodsWithConfig();
+    return this.state.isPremium || this.state.aiCreditsUsed < this.state.aiCreditsLimit;
   }
 
-  async trackCaptureStarted(): Promise<UserAccessState> {
+  remainingAiCredits(): number {
+    this.syncPeriodsWithConfig();
+    if (this.state.isPremium) {
+      return Number.POSITIVE_INFINITY;
+    }
+    return Math.max(0, this.state.aiCreditsLimit - this.state.aiCreditsUsed);
+  }
+
+  async consumeAiCredit(): Promise<UserAccessState> {
     if (this.state.isPremium) {
       return this.state;
     }
 
-    const freeCaptureLimit = getFreeCaptureLimit();
-    const nextCount = Math.min(this.state.freeCaptureCount + 1, freeCaptureLimit);
-    await EncryptedStorage.setItem(CAPTURE_COUNT_KEY, String(nextCount));
-    this.setState({ freeCaptureCount: nextCount, freeCaptureLimit });
+    this.syncPeriodsWithConfig();
+    const cfg = RemoteConfigService.getLockConfig();
+    const nextUsed = Math.min(this.aiStored.used + 1, cfg.ai.limit);
+    const periodKey = cfg.ai.resetPeriod === 'daily' ? getLocalDateKey() : null;
+    this.aiStored = { used: nextUsed, periodKey };
+
+    await EncryptedStorage.setItem(AI_CREDIT_STATE_KEY, JSON.stringify(this.aiStored));
+    this.setState(
+      this.buildAccessState(
+        {
+          isPremium: this.state.isPremium,
+          activePlanId: this.state.activePlanId,
+          subscriptionStatus: this.state.subscriptionStatus
+        },
+        cfg
+      )
+    );
     this.syncUserProperties();
     return this.state;
   }
 
-  async trackCaptureCompleted(): Promise<UserAccessState> {
-    return this.trackCaptureStarted();
+  canUseCoachDirection(suggestionIndex: number): boolean {
+    if (this.state.isPremium || suggestionIndex === FREE_SUGGESTION_INDEX) {
+      return true;
+    }
+    const cfg = RemoteConfigService.getLockConfig();
+    if (cfg.ai.lockExtraCoachDirections) {
+      return false;
+    }
+    return this.canUseAi();
   }
 
-  canUseSuggestion(suggestionIndex: number): boolean {
-    return this.state.isPremium || suggestionIndex === FREE_SUGGESTION_INDEX;
+  canUseAiRecipe(recipeId: string): boolean {
+    if (this.state.isPremium) {
+      return true;
+    }
+    if (isPremiumRecipe(recipeId)) {
+      return false;
+    }
+    return this.canUseAi();
   }
 
-  remainingFreeCaptures(): number {
+  // ---------------------------------------------------------------------------
+  // Non-AI Credits (Local Film Recipes & Live Pose Guides)
+  // ---------------------------------------------------------------------------
+
+  isNonAiFeatureCharged(
+    feature: NonAiFeature,
+    options?: { recipeId?: string; poseIndexInCollection?: number }
+  ): boolean {
+    const cfg = RemoteConfigService.getLockConfig();
+    if (feature === 'film') {
+      if (!cfg.nonAi.film.enabled || cfg.nonAi.film.mode === 'premium_locked') {
+        return false;
+      }
+      if (
+        cfg.nonAi.film.mode === 'premium_with_credit' &&
+        options?.recipeId &&
+        !isPremiumRecipe(options.recipeId)
+      ) {
+        return false;
+      }
+      return true;
+    }
+
+    if (!cfg.nonAi.pose.enabled || cfg.nonAi.pose.mode === 'free') {
+      return false;
+    }
+    if (
+      cfg.nonAi.pose.mode === 'premium_with_credit' &&
+      typeof options?.poseIndexInCollection === 'number' &&
+      options.poseIndexInCollection >= 0 &&
+      options.poseIndexInCollection < cfg.nonAi.pose.freePosesPerCollection
+    ) {
+      return false;
+    }
+    return true;
+  }
+
+  canUseNonAi(
+    feature: NonAiFeature,
+    options?: { recipeId?: string; poseIndexInCollection?: number }
+  ): boolean {
+    this.syncPeriodsWithConfig();
+    if (this.state.isPremium) {
+      return true;
+    }
+
+    const cfg = RemoteConfigService.getLockConfig();
+    if (
+      feature === 'film' &&
+      cfg.nonAi.film.mode === 'premium_locked' &&
+      options?.recipeId &&
+      isPremiumRecipe(options.recipeId)
+    ) {
+      return false;
+    }
+
+    if (!this.isNonAiFeatureCharged(feature, options)) {
+      return true;
+    }
+
+    if (cfg.nonAi.poolMode === 'separate') {
+      return feature === 'film'
+        ? this.state.nonAiFilmCreditsUsed < this.state.nonAiFilmCreditsLimit
+        : this.state.nonAiPoseCreditsUsed < this.state.nonAiPoseCreditsLimit;
+    }
+
+    return this.state.nonAiCreditsUsed < this.state.nonAiCreditsLimit;
+  }
+
+  remainingNonAiCredits(feature?: NonAiFeature): number {
+    this.syncPeriodsWithConfig();
     if (this.state.isPremium) {
       return Number.POSITIVE_INFINITY;
     }
-    const freeCaptureLimit = getFreeCaptureLimit();
-    return Math.max(0, freeCaptureLimit - this.state.freeCaptureCount);
-  }
-
-  canStartPoseMatch(): boolean {
-    const freePoseMatchLimit = getFreePoseMatchLimit();
-    return this.state.isPremium || this.state.freePoseMatchCount < freePoseMatchLimit;
-  }
-
-  remainingFreePoseMatches(): number {
-    if (this.state.isPremium) {
-      return Number.POSITIVE_INFINITY;
+    if (this.state.nonAiPoolMode === 'separate') {
+      if (feature === 'film') {
+        return Math.max(0, this.state.nonAiFilmCreditsLimit - this.state.nonAiFilmCreditsUsed);
+      }
+      if (feature === 'pose') {
+        return Math.max(0, this.state.nonAiPoseCreditsLimit - this.state.nonAiPoseCreditsUsed);
+      }
+      return (
+        Math.max(0, this.state.nonAiFilmCreditsLimit - this.state.nonAiFilmCreditsUsed) +
+        Math.max(0, this.state.nonAiPoseCreditsLimit - this.state.nonAiPoseCreditsUsed)
+      );
     }
-    const freePoseMatchLimit = getFreePoseMatchLimit();
-    return Math.max(0, freePoseMatchLimit - this.state.freePoseMatchCount);
+    return Math.max(0, this.state.nonAiCreditsLimit - this.state.nonAiCreditsUsed);
   }
 
-  async trackPoseMatchUsed(): Promise<UserAccessState> {
-    if (this.state.isPremium) {
+  async consumeNonAiCredit(
+    feature: NonAiFeature,
+    options?: { recipeId?: string; poseIndexInCollection?: number }
+  ): Promise<UserAccessState> {
+    if (this.state.isPremium || !this.isNonAiFeatureCharged(feature, options)) {
       return this.state;
     }
 
-    const freePoseMatchLimit = getFreePoseMatchLimit();
-    const nextCount = Math.min(this.state.freePoseMatchCount + 1, freePoseMatchLimit);
-    await EncryptedStorage.setItem(POSE_MATCH_COUNT_KEY, String(nextCount));
-    this.setState({ freePoseMatchCount: nextCount, freePoseMatchLimit });
+    this.syncPeriodsWithConfig();
+    const cfg = RemoteConfigService.getLockConfig();
+    const periodKey = cfg.nonAi.resetPeriod === 'daily' ? getLocalDateKey() : null;
+
+    this.nonAiStored = {
+      sharedUsed: Math.min(this.nonAiStored.sharedUsed + 1, cfg.nonAi.limit),
+      filmUsed:
+        feature === 'film'
+          ? Math.min(this.nonAiStored.filmUsed + 1, cfg.nonAi.film.limit)
+          : this.nonAiStored.filmUsed,
+      poseUsed:
+        feature === 'pose'
+          ? Math.min(this.nonAiStored.poseUsed + 1, cfg.nonAi.pose.limit)
+          : this.nonAiStored.poseUsed,
+      periodKey
+    };
+
+    await EncryptedStorage.setItem(NON_AI_CREDIT_STATE_KEY, JSON.stringify(this.nonAiStored));
+    this.setState(
+      this.buildAccessState(
+        {
+          isPremium: this.state.isPremium,
+          activePlanId: this.state.activePlanId,
+          subscriptionStatus: this.state.subscriptionStatus
+        },
+        cfg
+      )
+    );
     return this.state;
   }
+
+  isLocalFilmLockedForExport(recipeId: string): boolean {
+    if (this.state.isPremium) {
+      return false;
+    }
+    const cfg = RemoteConfigService.getLockConfig();
+    return cfg.nonAi.film.mode === 'premium_locked' && isPremiumRecipe(recipeId);
+  }
+
+  shouldShowRecipeProBadge(recipeId: string, isLocalEngine: boolean): boolean {
+    if (this.state.isPremium) {
+      return false;
+    }
+    if (isLocalEngine) {
+      const cfg = RemoteConfigService.getLockConfig();
+      return cfg.nonAi.film.mode !== 'all_with_credit' && isPremiumRecipe(recipeId);
+    }
+    return isPremiumRecipe(recipeId);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Entitlement & Reset
+  // ---------------------------------------------------------------------------
 
   async markPremiumActive(
     productId?: PurchaseProductId,
@@ -264,54 +575,38 @@ class ShotCoachUserManager {
     return this.state;
   }
 
-  canUseAiTool(toolId: string): boolean {
-    return this.state.isPremium || !this.state.usedAiTools.includes(toolId);
-  }
-
-  async trackAiToolUsed(toolId: string): Promise<UserAccessState> {
-    if (this.state.isPremium || this.state.usedAiTools.includes(toolId)) return this.state;
-    const nextTools = [...this.state.usedAiTools, toolId];
-    await EncryptedStorage.setItem(USED_AI_TOOLS_KEY, JSON.stringify(nextTools));
-    this.setState({ usedAiTools: nextTools });
-    return this.state;
-  }
-
-  canUseRecipe(recipeId: string): boolean {
-    if (this.state.isPremium) {
-      return true;
-    }
-
-    if (isPremiumRecipe(recipeId)) {
-      return false;
-    }
-
-    return !this.state.usedRecipes.includes(recipeId);
-  }
-
-  async trackRecipeUsed(recipeId: string): Promise<UserAccessState> {
-    if (isPremiumRecipe(recipeId) || this.state.isPremium || this.state.usedRecipes.includes(recipeId))
-      return this.state;
-    const nextRecipes = [...this.state.usedRecipes, recipeId];
-    await EncryptedStorage.setItem(USED_RECIPES_KEY, JSON.stringify(nextRecipes));
-    this.setState({ usedRecipes: nextRecipes });
-    return this.state;
-  }
-
   async resetCredits(): Promise<UserAccessState> {
+    const cfg = RemoteConfigService.getLockConfig();
+    this.aiStored = {
+      used: 0,
+      periodKey: cfg.ai.resetPeriod === 'daily' ? getLocalDateKey() : null
+    };
+    this.nonAiStored = {
+      sharedUsed: 0,
+      filmUsed: 0,
+      poseUsed: 0,
+      periodKey: cfg.nonAi.resetPeriod === 'daily' ? getLocalDateKey() : null
+    };
+
     await Promise.allSettled([
-      EncryptedStorage.removeItem(CAPTURE_COUNT_KEY),
-      EncryptedStorage.removeItem(POSE_MATCH_COUNT_KEY),
-      EncryptedStorage.removeItem(USED_AI_TOOLS_KEY),
-      EncryptedStorage.removeItem(USED_RECIPES_KEY)
+      EncryptedStorage.setItem(AI_CREDIT_STATE_KEY, JSON.stringify(this.aiStored)),
+      EncryptedStorage.setItem(NON_AI_CREDIT_STATE_KEY, JSON.stringify(this.nonAiStored)),
+      EncryptedStorage.removeItem(LEGACY_CAPTURE_COUNT_KEY),
+      EncryptedStorage.removeItem(LEGACY_POSE_MATCH_COUNT_KEY),
+      EncryptedStorage.removeItem(LEGACY_USED_AI_TOOLS_KEY),
+      EncryptedStorage.removeItem(LEGACY_USED_RECIPES_KEY)
     ]);
-    this.setState({
-      freeCaptureCount: 0,
-      freeCaptureLimit: getFreeCaptureLimit(),
-      freePoseMatchCount: 0,
-      freePoseMatchLimit: getFreePoseMatchLimit(),
-      usedAiTools: [],
-      usedRecipes: []
-    });
+
+    this.setState(
+      this.buildAccessState(
+        {
+          isPremium: this.state.isPremium,
+          activePlanId: this.state.activePlanId,
+          subscriptionStatus: this.state.subscriptionStatus
+        },
+        cfg
+      )
+    );
     this.syncUserProperties();
     return this.state;
   }
@@ -320,22 +615,67 @@ class ShotCoachUserManager {
     void TrackingManager.identity.setUserProperties({
       subscription_status: this.state.subscriptionStatus,
       active_plan_id: this.state.activePlanId,
-      free_captures_used: String(this.state.freeCaptureCount)
+      free_captures_used: String(this.state.aiCreditsUsed)
     });
   }
 
-  private async loadFreeCaptureCount(): Promise<number> {
-    const raw = await EncryptedStorage.getItem(CAPTURE_COUNT_KEY);
-    const value = Number(raw);
-    const freeCaptureLimit = getFreeCaptureLimit();
-    return Number.isFinite(value) ? Math.max(0, Math.min(value, freeCaptureLimit)) : 0;
+  private async loadAiCreditState(cfg: LockRemoteConfig): Promise<StoredAiCreditState> {
+    try {
+      const raw = await EncryptedStorage.getItem(AI_CREDIT_STATE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<StoredAiCreditState> | null;
+        return {
+          used: Math.min(clampNonNegativeInt(parsed?.used), cfg.ai.limit),
+          periodKey: typeof parsed?.periodKey === 'string' ? parsed.periodKey : null
+        };
+      }
+
+      // One-time migration from legacy free_capture_count
+      const legacyRaw = await EncryptedStorage.getItem(LEGACY_CAPTURE_COUNT_KEY);
+      const legacyCount = Number(legacyRaw);
+      const migratedUsed =
+        Number.isFinite(legacyCount) && legacyCount > 0
+          ? Math.min(Math.floor(legacyCount), cfg.ai.limit)
+          : 0;
+      const seeded: StoredAiCreditState = {
+        used: migratedUsed,
+        periodKey: cfg.ai.resetPeriod === 'daily' ? getLocalDateKey() : null
+      };
+
+      await Promise.allSettled([
+        EncryptedStorage.setItem(AI_CREDIT_STATE_KEY, JSON.stringify(seeded)),
+        EncryptedStorage.removeItem(LEGACY_CAPTURE_COUNT_KEY),
+        EncryptedStorage.removeItem(LEGACY_POSE_MATCH_COUNT_KEY),
+        EncryptedStorage.removeItem(LEGACY_USED_AI_TOOLS_KEY),
+        EncryptedStorage.removeItem(LEGACY_USED_RECIPES_KEY)
+      ]);
+
+      return seeded;
+    } catch {
+      return {
+        used: 0,
+        periodKey: cfg.ai.resetPeriod === 'daily' ? getLocalDateKey() : null
+      };
+    }
   }
 
-  private async loadFreePoseMatchCount(): Promise<number> {
-    const raw = await EncryptedStorage.getItem(POSE_MATCH_COUNT_KEY);
-    const value = Number(raw);
-    const freePoseMatchLimit = getFreePoseMatchLimit();
-    return Number.isFinite(value) ? Math.max(0, Math.min(value, freePoseMatchLimit)) : 0;
+  private async loadNonAiCreditState(cfg: LockRemoteConfig): Promise<StoredNonAiCreditState> {
+    const defaultPeriodKey = cfg.nonAi.resetPeriod === 'daily' ? getLocalDateKey() : null;
+    try {
+      const raw = await EncryptedStorage.getItem(NON_AI_CREDIT_STATE_KEY);
+      if (!raw) {
+        return { sharedUsed: 0, filmUsed: 0, poseUsed: 0, periodKey: defaultPeriodKey };
+      }
+      const parsed = JSON.parse(raw) as Partial<StoredNonAiCreditState> | null;
+      return {
+        sharedUsed: Math.min(clampNonNegativeInt(parsed?.sharedUsed), cfg.nonAi.limit),
+        filmUsed: Math.min(clampNonNegativeInt(parsed?.filmUsed), cfg.nonAi.film.limit),
+        poseUsed: Math.min(clampNonNegativeInt(parsed?.poseUsed), cfg.nonAi.pose.limit),
+        periodKey: typeof parsed?.periodKey === 'string' ? parsed.periodKey : defaultPeriodKey
+      };
+    } catch {
+      return { sharedUsed: 0, filmUsed: 0, poseUsed: 0, periodKey: defaultPeriodKey };
+    }
   }
 
   private async verifyEntitlements(): Promise<{
@@ -350,17 +690,6 @@ class ShotCoachUserManager {
       };
     } catch {
       return { isPremium: false, activeEntitlements: [] };
-    }
-  }
-
-  private async loadUsedItems(key: string): Promise<string[]> {
-    try {
-      const raw = await EncryptedStorage.getItem(key);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
     }
   }
 

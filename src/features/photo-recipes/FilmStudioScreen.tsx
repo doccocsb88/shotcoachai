@@ -47,11 +47,7 @@ import { PhotoRecipe } from '../../models/photoRecipe';
 import { AdsManager } from '../../services/ads/AdsManager';
 import { toSafeActionMessage } from '../../services/errors/appError';
 import { applyRecipeLocally } from '../../services/photo-recipes/localFilmRecipeService';
-import {
-  getPhotoRecipe,
-  isPremiumRecipe,
-  PHOTO_RECIPES
-} from '../../services/photo-recipes/photoRecipeLibrary';
+import { getPhotoRecipe, PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { RatingManager } from '../../services/rating/RatingManager';
 import { saveImageToLibrary, shareImage } from '../../services/share/shareGuide';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
@@ -76,7 +72,7 @@ interface Props {
   source?: 'gallery' | 'camera' | 'preview';
   onBack: () => void;
   onRetakeCamera: (activeRecipeId: string) => void;
-  onPickNewPhoto: () => Promise<PickedPhoto | null>;
+  onPickNewPhoto: (recipeId?: string) => Promise<PickedPhoto | null>;
   onOpenPaywall: (recipeId: string) => void;
 }
 
@@ -157,7 +153,7 @@ export function FilmStudioScreen({
   );
 
   const activeIntensity = intensityMap[activeRecipe.id] ?? 1;
-  const isLockedForExport = !accessState.isPremium && isPremiumRecipe(activeRecipe.id);
+  const isLockedForExport = UserManager.isLocalFilmLockedForExport(activeRecipe.id);
 
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
@@ -311,6 +307,9 @@ export function FilmStudioScreen({
   const handleSelectRecipe = useCallback((recipe: PhotoRecipe) => {
     setActiveRecipeId(recipe.id);
     setHoldingOriginal(false);
+    void AdsManager.showInterstitialIfAppropriate('film_studio_switch_recipe', {
+      recipe_id: recipe.id
+    });
   }, []);
 
   const handleToggleIntensity = useCallback(() => {
@@ -382,7 +381,7 @@ export function FilmStudioScreen({
 
   const handleSwapPhoto = useCallback(async () => {
     if (isExporting) return;
-    const picked = await onPickNewPhoto();
+    const picked = await onPickNewPhoto(activeRecipe.id);
     if (!picked || !isMountedRef.current) return;
 
     cleanupTempPreviews();
@@ -392,7 +391,7 @@ export function FilmStudioScreen({
     setHoldingOriginal(false);
     setDisplayUri(null);
     setSourcePhoto(picked);
-  }, [cleanupTempPreviews, isExporting, onPickNewPhoto]);
+  }, [activeRecipe.id, cleanupTempPreviews, isExporting, onPickNewPhoto]);
 
   const handleExport = useCallback(
     async (action: 'save' | 'share') => {

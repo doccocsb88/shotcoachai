@@ -41,7 +41,7 @@ import {
   PaywallSource,
   TrackingManager
 } from '../../services/tracking/TrackingManager';
-import { PRODUCTION_FREE_CAPTURE_LIMIT } from '../../services/user/usageLimits';
+import { getAiCreditLimit } from '../../services/user/usageLimits';
 import { UserManager } from '../../services/user/UserManager';
 import {
   OpticalApertureLoadingHud,
@@ -946,7 +946,7 @@ export function PaywallScreen({
                   { color: tokens.muted }
                 ]}
               >
-                {`Continue with ${PRODUCTION_FREE_CAPTURE_LIMIT} Free AI Scans`}
+                {`Continue with ${getAiCreditLimit()} Free AI Scans`}
               </Text>
             </Pressable>
           ) : null}

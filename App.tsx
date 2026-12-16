@@ -153,7 +153,7 @@ function AppRootShell() {
             onboardingDone: onboardingComplete,
             isPremium: accessState.isPremium,
             billingReady: PurchaseService.isAvailable,
-            freeCapturesUsed: accessState.freeCaptureCount
+            freeCapturesUsed: accessState.aiCreditsUsed
           });
           if (!accessState.isPremium && Platform.OS === 'android') {
             PurchaseService.prewarmProducts(RemoteConfigService.getPaywallProductIds());

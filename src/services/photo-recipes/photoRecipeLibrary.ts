@@ -1,8 +1,6 @@
 import { PhotoRecipe } from '../../models/photoRecipe';
 
-import { PRODUCTION_FREE_PHOTO_RECIPE_COUNT, getFreePhotoRecipeCount } from '../user/usageLimits';
-
-export { PRODUCTION_FREE_PHOTO_RECIPE_COUNT as FREE_PHOTO_RECIPE_COUNT };
+import { getFreeFilmRecipeCount } from '../user/usageLimits';
 
 export const PHOTO_RECIPES: PhotoRecipe[] = [
   {
@@ -2217,5 +2215,5 @@ export function isPremiumRecipe(recipeId: string): boolean {
     return false;
   }
 
-  return recipeIndex >= getFreePhotoRecipeCount();
+  return recipeIndex >= getFreeFilmRecipeCount();
 }

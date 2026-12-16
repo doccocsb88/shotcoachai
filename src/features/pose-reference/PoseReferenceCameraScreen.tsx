@@ -38,7 +38,7 @@ import {
 } from '../../services/storage/aiProcessingConsentStorage';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import {
-  getFreePoseMatchLimit,
+  getAiCreditLimit,
   isDebugUsageEnvironment
 } from '../../services/user/usageLimits';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
@@ -187,7 +187,7 @@ export function PoseReferenceCameraScreen({
           return;
         }
 
-        await UserManager.trackPoseMatchUsed();
+        await UserManager.consumeAiCredit();
         const evaluation = matchPosesForScene(analysis, getAllPoses(), {
           subjectOverride: hintOverride
         });
@@ -317,29 +317,29 @@ export function PoseReferenceCameraScreen({
       }
 
       await UserManager.ensureReady();
-      if (!UserManager.canStartPoseMatch()) {
-        const limit = getFreePoseMatchLimit();
+      if (!UserManager.canUseAi()) {
+        const limit = getAiCreditLimit();
         void TrackingManager.gate.hit(
-          'pose_match_limit',
+          'ai_credit_limit',
           'pose_reference_camera',
           undefined,
-          UserManager.getState().freePoseMatchCount
+          UserManager.getState().aiCreditsUsed
         );
         Alert.alert(
           'Unlock unlimited AI Pose Match',
-          `Free users get up to ${limit} AI scene scans. Upgrade to ShotCoach PRO for unlimited smart pose matching.`,
+          `Free users get ${limit} AI studio credits. Upgrade to ShotCoach PRO for unlimited smart pose matching.`,
           [
             {
               text: 'Not now',
               style: 'cancel',
               onPress: () => {
-                void TrackingManager.gate.action('pose_match_limit', 'dismiss');
+                void TrackingManager.gate.action('ai_credit_limit', 'dismiss');
               }
             },
             {
               text: 'Upgrade',
               onPress: () => {
-                void TrackingManager.gate.action('pose_match_limit', 'upgrade');
+                void TrackingManager.gate.action('ai_credit_limit', 'upgrade');
                 onOpenPaywall();
               }
             }
@@ -392,12 +392,12 @@ export function PoseReferenceCameraScreen({
   const handleOpenUnlockPaywall = useCallback(() => {
     triggerControlHaptic(prefHaptic);
     void TrackingManager.gate.hit(
-      'pose_match_limit',
+      'ai_credit_limit',
       'pose_reference_camera',
       undefined,
-      UserManager.getState().freePoseMatchCount
+      UserManager.getState().aiCreditsUsed
     );
-    void TrackingManager.gate.action('pose_match_limit', 'upgrade');
+    void TrackingManager.gate.action('ai_credit_limit', 'upgrade');
     onOpenPaywall();
   }, [onOpenPaywall, prefHaptic]);
 
@@ -410,7 +410,7 @@ export function PoseReferenceCameraScreen({
   const showTestImagePicker = isDebugUsageEnvironment();
   const remainingScans = accessState.isPremium
     ? Number.POSITIVE_INFINITY
-    : Math.max(0, accessState.freePoseMatchLimit - accessState.freePoseMatchCount);
+    : Math.max(0, accessState.aiCreditsLimit - accessState.aiCreditsUsed);
   const isQuotaLocked = !accessState.isPremium && remainingScans <= 0;
   const bottomPadding = Math.max(insets.bottom, 18);
   const gridBottomInset = bottomPadding + 166;
@@ -601,7 +601,7 @@ export function PoseReferenceCameraScreen({
               >
                 <Crown size={13} color={tokens.reticle} weight="fill" />
                 <Text style={styles.hintText} numberOfLines={1}>
-                  Free scans used ·{' '}
+                  AI credits used ·{' '}
                   <Text style={[styles.hintUnlockAccent, { color: tokens.reticle }]}>
                     Unlock PRO
                   </Text>
@@ -616,7 +616,7 @@ export function PoseReferenceCameraScreen({
                     ? 'Analyzing scene & matching poses…'
                     : accessState.isPremium
                       ? 'Snap your scene or subject to match poses'
-                      : `Snap scene to match · ${remainingScans} free scan${remainingScans === 1 ? '' : 's'} left`}
+                      : `Snap scene to match · ${remainingScans} AI credit${remainingScans === 1 ? '' : 's'} left`}
                 </Text>
               </View>
             )}

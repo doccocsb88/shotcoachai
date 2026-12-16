@@ -54,6 +54,10 @@ export type PaywallSource =
   | 'capture_limit_camera'
   | 'capture_limit_gallery'
   | 'pose_match_limit'
+  | 'ai_credit_limit'
+  | 'non_ai_credit_limit'
+  | 'film_capture_limit'
+  | 'pose_capture_limit'
   | 'locked_tool'
   | 'locked_recipe'
   | 'locked_direction'
@@ -71,6 +75,8 @@ export type PaywallDismissMethod =
 export type GateType =
   | 'capture_limit'
   | 'pose_match_limit'
+  | 'ai_credit_limit'
+  | 'non_ai_credit_limit'
   | 'locked_tool'
   | 'locked_recipe'
   | 'locked_direction';

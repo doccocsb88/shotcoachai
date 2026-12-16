@@ -29,10 +29,11 @@ import {
   FlowEntrySource,
   PaywallDismissMethod,
   PaywallSource,
-  TrackingManager
+  TrackingManager,
+  type TrackingScreenName
 } from '../../services/tracking/TrackingManager';
 import { startTrackedCameraFlow, toTrackingFlowType } from '../../services/tracking/trackingFlow';
-import { getFreeCaptureLimit } from '../../services/user/usageLimits';
+import { getAiCreditLimit } from '../../services/user/usageLimits';
 import { UserManager } from '../../services/user/UserManager';
 import { DEFAULT_COACH_MODE, useAnalysisStore } from '../store/analysisStore';
 import {
@@ -114,7 +115,7 @@ interface AppNavigationContextValue {
     source: 'camera' | 'gallery'
   ) => void;
   openFilmStudioWithCurrentPhoto: (recipeId?: string) => void;
-  pickGalleryPhotoForFilmStudio: () => Promise<PickedPhoto | null>;
+  pickGalleryPhotoForFilmStudio: (recipeId?: string) => Promise<PickedPhoto | null>;
   retakeCameraFromFilmStudio: (activeRecipeId: string) => void;
   openCurrentRecipeDetail: () => void;
   generateRecipe: (recipe: PhotoRecipe) => Promise<void>;
@@ -248,40 +249,93 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     []
   );
 
-  const ensureLibraryCaptureAllowed = useCallback(async (): Promise<boolean> => {
-    await UserManager.ensureReady();
-    if (!UserManager.canStartCapture()) {
-      const state = UserManager.getState();
-      const limit = getFreeCaptureLimit();
-      void TrackingManager.gate.hit('capture_limit', 'home', undefined, state.freeCaptureCount);
-      Alert.alert(
-        'Unlock unlimited captures',
-        `Free users can process up to ${limit} photos. Upgrade to ShotCoach PRO for unlimited studio access.`,
-        [
-          {
-            text: 'Not now',
-            style: 'cancel',
-            onPress: () => {
-              void TrackingManager.gate.action('capture_limit', 'dismiss');
+  const ensureAiCreditAllowed = useCallback(
+    async (
+      sourceScreen: TrackingScreenName = 'home',
+      itemId?: string,
+      paywallSourceArg: PaywallSource = 'ai_credit_limit'
+    ): Promise<boolean> => {
+      await UserManager.ensureReady();
+      if (!UserManager.canUseAi()) {
+        const state = UserManager.getState();
+        const limit = getAiCreditLimit();
+        void TrackingManager.gate.hit('ai_credit_limit', sourceScreen, itemId, state.aiCreditsUsed);
+        Alert.alert(
+          'Unlock unlimited AI studio',
+          `Free users get ${limit} AI studio credits. Upgrade to ShotCoach PRO for unlimited AI coaching & edits.`,
+          [
+            {
+              text: 'Not now',
+              style: 'cancel',
+              onPress: () => {
+                void TrackingManager.gate.action('ai_credit_limit', 'dismiss');
+              }
+            },
+            {
+              text: 'Upgrade',
+              onPress: () => {
+                void TrackingManager.gate.action('ai_credit_limit', 'upgrade');
+                openPaywall('DirectStore', paywallSourceArg, itemId);
+              }
             }
-          },
-          {
-            text: 'Upgrade',
-            onPress: () => {
-              void TrackingManager.gate.action('capture_limit', 'upgrade');
-              openPaywall('DirectStore', 'capture_limit_gallery');
+          ]
+        );
+        return false;
+      }
+      return true;
+    },
+    [openPaywall]
+  );
+
+  const ensureNonAiFilmAllowed = useCallback(
+    async (recipeId: string, sourceScreen: TrackingScreenName): Promise<boolean> => {
+      await UserManager.ensureReady();
+      if (!UserManager.canUseNonAi('film', { recipeId })) {
+        const state = UserManager.getState();
+        const isLockedMode = UserManager.isLocalFilmLockedForExport(recipeId);
+        const limit =
+          state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsLimit : state.nonAiCreditsLimit;
+        const used =
+          state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsUsed : state.nonAiCreditsUsed;
+        const gateType = isLockedMode ? 'locked_recipe' : 'non_ai_credit_limit';
+        const periodLabel = state.nonAiResetPeriod === 'daily' ? ' today' : '';
+        void TrackingManager.gate.hit(gateType, sourceScreen, recipeId, used);
+
+        if (isLockedMode) {
+          openPaywall('Store', 'locked_recipe', recipeId);
+          return false;
+        }
+
+        Alert.alert(
+          'Film credits used up',
+          `You've used all ${limit} free studio captures${periodLabel}. Upgrade to ShotCoach PRO for unlimited Film Studio captures.`,
+          [
+            {
+              text: 'Not now',
+              style: 'cancel',
+              onPress: () => {
+                void TrackingManager.gate.action(gateType, 'dismiss');
+              }
+            },
+            {
+              text: 'Upgrade',
+              onPress: () => {
+                void TrackingManager.gate.action(gateType, 'upgrade');
+                openPaywall('Store', 'film_capture_limit', recipeId);
+              }
             }
-          }
-        ]
-      );
-      return false;
-    }
-    return true;
-  }, [openPaywall]);
+          ]
+        );
+        return false;
+      }
+      return true;
+    },
+    [openPaywall]
+  );
 
   const pickGalleryPhoto = useCallback(
     async (options?: { skipCaptureLimitCheck?: boolean }): Promise<PickedPhoto | null> => {
-      if (!options?.skipCaptureLimitCheck && !(await ensureLibraryCaptureAllowed())) {
+      if (!options?.skipCaptureLimitCheck && !(await ensureAiCreditAllowed('home'))) {
         return null;
       }
 
@@ -324,7 +378,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     void TrackingManager.studio.photoAcquired('gallery');
     useAnalysisStore.getState().setCurrentPhoto(picked);
     return picked;
-  }, [ensureLibraryCaptureAllowed]);
+  }, [ensureAiCreditAllowed]);
 
   const goHome = useCallback(() => {
     TrackingManager.studio.clearFlow();
@@ -384,8 +438,12 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     const rawId = result.sourceAnalysisId ?? result.analysisId;
     const itemId = rawId.includes(':') ? rawId.split(':')[1] : undefined;
     void TrackingManager.history.itemOpen(toTrackingFlowType(getFlowType(result)), itemId);
-    setImageViewerResult(result);
-    navigate('ImageViewer');
+    void AdsManager.showInterstitialIfAppropriate('history_item_open', {
+      ...(itemId ? { item_id: itemId } : {})
+    }).finally(() => {
+      setImageViewerResult(result);
+      navigate('ImageViewer');
+    });
   }, []);
 
   const navigateToCamera = useCallback((params: RootStackParamList['Camera']) => {
@@ -434,6 +492,11 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
 
   const importPhotoToStudio = useCallback(
     async (initialToolId: PhotoAiToolId = 'ai_coach', entrySource?: FlowEntrySource) => {
+      if (initialToolId !== 'ai_coach') {
+        await AdsManager.showInterstitialIfAppropriate('select_darkroom_tool', {
+          tool_id: initialToolId
+        });
+      }
       void TrackingManager.studio.startFlow(
         initialToolId === 'ai_coach' ? 'ai_coach_critique' : 'darkroom_tool',
         entrySource ?? (initialToolId === 'ai_coach' ? 'home_import' : 'home_darkroom'),
@@ -578,14 +641,14 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       return;
     }
 
-    if (!UserManager.canStartCapture()) {
+    if (!UserManager.canUseAi()) {
       void TrackingManager.gate.hit(
-        'capture_limit',
+        'ai_credit_limit',
         'photo_preview',
         tool.id,
-        UserManager.getState().freeCaptureCount
+        UserManager.getState().aiCreditsUsed
       );
-      openPaywall('DirectStore', 'capture_limit_gallery', tool.id);
+      openPaywall('DirectStore', 'ai_credit_limit', tool.id);
       return;
     }
 
@@ -612,22 +675,50 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     navigate('RecipeDetail', { recipeId: recipe.id });
   }, []);
 
-  const openFilmStudioWithCurrentPhoto = useCallback((recipeId?: string) => {
-    const existingPhoto = useAnalysisStore.getState().currentPhoto;
-    if (!existingPhoto) {
-      openHome();
-      return;
-    }
-    const targetRecipe =
-      (recipeId ? getPhotoRecipe(recipeId) : undefined) ?? selectedRecipe ?? PHOTO_RECIPES[0];
-    setSelectedRecipe(targetRecipe);
-    void TrackingManager.studio.startFlow('photo_recipe', 'home_import', targetRecipe.id);
-    navigate('FilmStudio', { initialRecipeId: targetRecipe.id, source: 'preview' });
-  }, [openHome, selectedRecipe]);
+  const openFilmStudioWithCurrentPhoto = useCallback(
+    (recipeId?: string) => {
+      const existingPhoto = useAnalysisStore.getState().currentPhoto;
+      if (!existingPhoto) {
+        openHome();
+        return;
+      }
+      const targetRecipe =
+        (recipeId ? getPhotoRecipe(recipeId) : undefined) ?? selectedRecipe ?? PHOTO_RECIPES[0];
+
+      void (async () => {
+        const allowed = await ensureNonAiFilmAllowed(targetRecipe.id, 'photo_preview');
+        if (!allowed) {
+          return;
+        }
+        await UserManager.consumeNonAiCredit('film', { recipeId: targetRecipe.id });
+        setSelectedRecipe(targetRecipe);
+        void TrackingManager.studio.startFlow('photo_recipe', 'home_import', targetRecipe.id);
+        navigate('FilmStudio', { initialRecipeId: targetRecipe.id, source: 'preview' });
+      })();
+    },
+    [ensureNonAiFilmAllowed, openHome, selectedRecipe]
+  );
 
   const closeFilmSourceSheet = useCallback(() => {
     setFilmSourceSheetRecipe(null);
   }, []);
+
+  const pickGalleryPhotoForFilmStudio = useCallback(
+    async (recipeId?: string): Promise<PickedPhoto | null> => {
+      const targetRecipeId = recipeId ?? selectedRecipe?.id ?? PHOTO_RECIPES[0].id;
+      const allowed = await ensureNonAiFilmAllowed(targetRecipeId, 'film_studio');
+      if (!allowed) {
+        return null;
+      }
+      const picked = await pickGalleryPhoto({ skipCaptureLimitCheck: true });
+      if (!picked) {
+        return null;
+      }
+      await UserManager.consumeNonAiCredit('film', { recipeId: targetRecipeId });
+      return picked;
+    },
+    [ensureNonAiFilmAllowed, pickGalleryPhoto, selectedRecipe?.id]
+  );
 
   const openFilmStudioWithGallery = useCallback(
     async (recipe?: PhotoRecipe, entrySource?: FlowEntrySource) => {
@@ -637,7 +728,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       if (wasSheetOpen && Platform.OS === 'ios') {
         await new Promise<void>(resolve => setTimeout(resolve, 280));
       }
-      const picked = await pickGalleryPhoto({ skipCaptureLimitCheck: true });
+      const picked = await pickGalleryPhotoForFilmStudio(targetRecipe.id);
       if (!picked) {
         return;
       }
@@ -646,7 +737,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       void TrackingManager.studio.startFlow('photo_recipe', resolvedEntry, targetRecipe.id);
       navigate('FilmStudio', { initialRecipeId: targetRecipe.id, source: 'gallery' });
     },
-    [filmSourceSheetOrigin, filmSourceSheetRecipe, pickGalleryPhoto, selectedRecipe]
+    [filmSourceSheetOrigin, filmSourceSheetRecipe, pickGalleryPhotoForFilmStudio, selectedRecipe]
   );
 
   const openFilmStudioWithCamera = useCallback(
@@ -667,16 +758,21 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
 
   const openRecipeEntry = useCallback(
     (recipe: PhotoRecipe, source: 'home' | 'recipe_list' = 'recipe_list') => {
-      if (!shouldUseLocalFilmEngine()) {
-        openRecipeDetail(recipe, source);
-        return;
-      }
-      if (hasScreenInStack('Preview') && useAnalysisStore.getState().currentPhoto) {
-        openFilmStudioWithCurrentPhoto(recipe.id);
-        return;
-      }
-      void TrackingManager.studio.recipeDetailView(recipe.id, source);
-      openFilmStudioWithCamera(recipe, source === 'home' ? 'home_recipe' : 'recipe_list');
+      void AdsManager.showInterstitialIfAppropriate('select_film_recipe', {
+        recipe_id: recipe.id,
+        source
+      }).finally(() => {
+        if (!shouldUseLocalFilmEngine()) {
+          openRecipeDetail(recipe, source);
+          return;
+        }
+        if (hasScreenInStack('Preview') && useAnalysisStore.getState().currentPhoto) {
+          openFilmStudioWithCurrentPhoto(recipe.id);
+          return;
+        }
+        void TrackingManager.studio.recipeDetailView(recipe.id, source);
+        openFilmStudioWithCamera(recipe, source === 'home' ? 'home_recipe' : 'recipe_list');
+      });
     },
     [openFilmStudioWithCamera, openFilmStudioWithCurrentPhoto, openRecipeDetail]
   );
@@ -693,10 +789,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     },
     []
   );
-
-  const pickGalleryPhotoForFilmStudio = useCallback(async (): Promise<PickedPhoto | null> => {
-    return pickGalleryPhoto({ skipCaptureLimitCheck: true });
-  }, [pickGalleryPhoto]);
 
   const retakeCameraFromFilmStudio = useCallback(
     (activeRecipeId: string) => {
@@ -800,7 +892,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
 
   const importAndGenerateRecipe = useCallback(
     async (recipe: PhotoRecipe) => {
-      if (!UserManager.canUseRecipe(recipe.id)) {
+      if (!UserManager.canUseAiRecipe(recipe.id)) {
         void TrackingManager.gate.hit('locked_recipe', 'recipe_detail', recipe.id);
         openPaywall('Store', 'locked_recipe', recipe.id);
         return;
@@ -810,7 +902,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
         ? useAnalysisStore.getState().currentPhoto
         : undefined;
       if (existingPhoto) {
-        if (!(await ensureLibraryCaptureAllowed())) {
+        if (!(await ensureAiCreditAllowed('recipe_detail', recipe.id))) {
           TrackingManager.studio.clearFlow();
           return;
         }
@@ -824,12 +916,12 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       }
       await generateRecipe(recipe);
     },
-    [ensureLibraryCaptureAllowed, generateRecipe, openPaywall, pickGalleryPhoto]
+    [ensureAiCreditAllowed, generateRecipe, openPaywall, pickGalleryPhoto]
   );
 
   const handleSelectRecipeFromList = useCallback(
     (recipe: PhotoRecipe) => {
-      if (!UserManager.canUseRecipe(recipe.id)) {
+      if (!UserManager.canUseAiRecipe(recipe.id)) {
         void TrackingManager.gate.hit('locked_recipe', 'recipe_list', recipe.id);
         openPaywall('Store', 'locked_recipe', recipe.id);
         return;
@@ -961,17 +1053,27 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
         saved: 'SavedTab'
       };
       navigateToTab(tabToRoute[tab]);
+      if (fromTab !== tab) {
+        void AdsManager.showInterstitialIfAppropriate('tab_switch', {
+          from_tab: fromTab,
+          to_tab: tab
+        });
+      }
     },
     [clearCurrent]
   );
 
   const openPoseCollectionDetail = useCallback(
     (collectionId: string, initialPoseId?: string) => {
-      setInitialCollectionPoseId(initialPoseId ?? null);
-      navigate('PoseCollectionDetail', {
-        collectionId,
-        initialPoseId,
-        browseSource: poseBrowseSource
+      void AdsManager.showInterstitialIfAppropriate('open_pose_collection', {
+        collection_id: collectionId
+      }).finally(() => {
+        setInitialCollectionPoseId(initialPoseId ?? null);
+        navigate('PoseCollectionDetail', {
+          collectionId,
+          initialPoseId,
+          browseSource: poseBrowseSource
+        });
       });
     },
     [poseBrowseSource]

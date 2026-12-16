@@ -18,7 +18,8 @@ import {
 import { monoFont } from '../../../constants/theme';
 import { useV3Theme } from '../../../core/store/studioThemeStore';
 import { PhotoRecipe } from '../../../models/photoRecipe';
-import { isPremiumRecipe } from '../../../services/photo-recipes/photoRecipeLibrary';
+import { shouldUseLocalFilmEngine } from '../../../services/photo-recipes/localFilmRecipeService';
+import { UserManager } from '../../../services/user/UserManager';
 
 const ITEM_WIDTH = 74;
 const ITEM_GAP = 8;
@@ -157,7 +158,7 @@ export function FilmStudioStrip({
         }}
         renderItem={({ item }) => {
           const isActive = item.id === activeRecipeId;
-          const isPro = !isPremium && isPremiumRecipe(item.id);
+          const isPro = UserManager.shouldShowRecipeProBadge(item.id, shouldUseLocalFilmEngine());
           const title = getRecipeDisplayTitle(item);
 
           return (
