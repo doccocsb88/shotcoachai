@@ -9,8 +9,8 @@ Usage:
   python3 scripts/convert_lineart_to_outline.py \
     --photo /path/to/photo.jpeg \
     --lineart /path/to/lineart.jpeg \
-    --out-photo assets/pose-collection/collections/travel_paris/cleaned_photos/beauty__paris_01.webp \
-    --out-outline assets/pose-collection/collections/travel_paris/outlines/outline__paris_01.webp
+    --out-photo ../shotcoachai-r2-assets/pose-collection/collections/travel_paris/cleaned_photos/beauty__paris_01.webp \
+    --out-outline ../shotcoachai-r2-assets/pose-collection/collections/travel_paris/outlines/outline__paris_01.webp
 """
 
 from __future__ import annotations

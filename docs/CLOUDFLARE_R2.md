@@ -60,10 +60,10 @@ Zero-dependency Node.js ESM script (uses AWS Signature Version 4 with `node:cryp
 npm run upload:r2 -- --test
 
 # 2. Preview uploading a directory without modifying R2
-npm run upload:r2 -- assets/pose-collection --prefix pose-collection --dry-run
+npm run upload:r2 -- ../shotcoachai-r2-assets/pose-collection --prefix pose-collection --dry-run
 
 # 3. Upload a directory to shotcoachai-assets/pose-collection/...
-npm run upload:r2 -- assets/pose-collection --prefix pose-collection
+npm run upload:r2 -- ../shotcoachai-r2-assets/pose-collection --prefix pose-collection
 
 # 4. Upload a single file to shotcoachai-assets/recipes/v2_recipes.json
 npm run upload:r2 -- v2_recipes.json --prefix recipes

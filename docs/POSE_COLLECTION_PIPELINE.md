@@ -18,16 +18,16 @@ In [poseCollectionCatalog.ts](../src/features/pose-collection/poseCollectionCata
 - Bundled keys (`assets/pose-collection/collections/girl_01/...`) hit `poseAssetMap`.
 - Remote keys (`https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/...`) fall back cleanly to `{ uri: assetKey }`, which works in `<Image>`, `CollectionCard`, `PoseCard`, `OverlayGuide`, and `CameraScreen` (`PoseOverlay`) without changing UI code.
 
-> **Mandatory Rule:** **All new collections MUST be served from Cloudflare R2.** Do **NOT** add `require(...)` entries to `poseAssetMap.ts` or copy `travel_*` / `coffee_*` WebPs into `ios/AIPhotoCoach/assets/` via Metro `require`. Keep raw assets under `assets/pose-collection/collections/<collection_id>/` as the versioned source-of-truth for conversion and R2 uploads.
+> **Mandatory Rule:** **All new collections MUST be served from Cloudflare R2.** Do **NOT** add `require(...)` entries to `poseAssetMap.ts` or copy `travel_*` / `coffee_*` WebPs into `assets/pose-collection/collections/` or `ios/AIPhotoCoach/assets/`. Stage new R2 assets **outside the git repo** under `../shotcoachai-r2-assets/pose-collection/collections/<collection_id>/` (override via `POSE_R2_ASSETS_DIR`). After `npm run publish:poses` uploads and verifies HTTP 200 on R2, the script **automatically deletes the local staging folder and temporary `catalog.json`** (merging incrementally with the live R2 `catalog.json` so existing collections stay intact). Only legacy bundled packs (`girl_*`, `couple_*`) remain in `assets/pose-collection/collections/`.
 
 ### End-to-End Flow
 
 ```text
 1. Plan collection & poses (6+ varied poses per pack)
 2. Generate 1024x1024 Reference Photos + pixel-aligned Black-on-White Line-Art
-3. Convert via scripts/convert_lineart_to_outline.py -> WebP photos + RGBA outlines
+3. Convert via scripts/convert_lineart_to_outline.py -> WebP photos + RGBA outlines in ../shotcoachai-r2-assets/pose-collection/collections/<id>/
 4. Author _collection.json & collection_metadata.json
-5. Upload assets/pose-collection/collections/<id> to Cloudflare R2
+5. Upload ../shotcoachai-r2-assets/pose-collection/collections/<id> to Cloudflare R2
 6. Publish OTA manifest via `npm run publish:poses` (updates `pose-collection/catalog.json` on R2 so existing app installs update automatically without a rebuild)
 7. (Optional for next store build) Refresh build-time fallback snapshot in `src/features/pose-collection/generated/poseCollectionsData.ts` via `node scripts/merge-travel-poses.mjs`
 8. Verify URLs, TypeScript & AI Pose Match
@@ -58,21 +58,23 @@ npm run upload:r2 -- --test
 
 ## 3. Directory Layout & Naming Conventions
 
-Every new R2 collection lives in `assets/pose-collection/collections/<collection_id>/`:
+Every new R2 collection lives outside the repo in `../shotcoachai-r2-assets/pose-collection/collections/<collection_id>/` (override via `POSE_R2_ASSETS_DIR`):
 
 ```text
-assets/pose-collection/collections/
-└── coffee_minimal/
-    ├── _collection.json
-    ├── collection_metadata.json
-    ├── cleaned_photos/
-    │   ├── beauty__coffee_minimal_01.webp
-    │   ├── beauty__coffee_minimal_02.webp
-    │   └── ...
-    └── outlines/
-        ├── outline__coffee_minimal_01.webp
-        ├── outline__coffee_minimal_02.webp
-        └── ...
+../shotcoachai-r2-assets/pose-collection/
+├── catalog.json
+└── collections/
+    └── coffee_minimal/
+        ├── _collection.json
+        ├── collection_metadata.json
+        ├── cleaned_photos/
+        │   ├── beauty__coffee_minimal_01.webp
+        │   ├── beauty__coffee_minimal_02.webp
+        │   └── ...
+        └── outlines/
+            ├── outline__coffee_minimal_01.webp
+            ├── outline__coffee_minimal_02.webp
+            └── ...
 ```
 
 ### Naming Rules
@@ -129,8 +131,8 @@ Use [scripts/convert_lineart_to_outline.py](../scripts/convert_lineart_to_outlin
 python3 scripts/convert_lineart_to_outline.py \
   --photo /path/to/raw_photo_01.png \
   --lineart /path/to/raw_lineart_01.png \
-  --out-photo assets/pose-collection/collections/coffee_minimal/cleaned_photos/beauty__coffee_minimal_01.webp \
-  --out-outline assets/pose-collection/collections/coffee_minimal/outlines/outline__coffee_minimal_01.webp
+  --out-photo ../shotcoachai-r2-assets/pose-collection/collections/coffee_minimal/cleaned_photos/beauty__coffee_minimal_01.webp \
+  --out-outline ../shotcoachai-r2-assets/pose-collection/collections/coffee_minimal/outlines/outline__coffee_minimal_01.webp
 ```
 
 ### Option B: Batch-Convert an Entire Folder
@@ -146,13 +148,13 @@ for photo in /path/to/${COL_ID}_photos/*; do
   python3 scripts/convert_lineart_to_outline.py \
     --photo "$photo" \
     --lineart "$lineart" \
-    --out-photo "assets/pose-collection/collections/${COL_ID}/cleaned_photos/beauty__${pose_id}.webp" \
-    --out-outline "assets/pose-collection/collections/${COL_ID}/outlines/outline__${pose_id}.webp"
+    --out-photo "../shotcoachai-r2-assets/pose-collection/collections/${COL_ID}/cleaned_photos/beauty__${pose_id}.webp" \
+    --out-outline "../shotcoachai-r2-assets/pose-collection/collections/${COL_ID}/outlines/outline__${pose_id}.webp"
   i=$((i + 1))
 done
 ```
 
-> **Note on [scripts/batch_convert_city.py](../scripts/batch_convert_city.py):** This existing helper currently hardcodes `dest_root = ... / f"travel_{args.city}"` and `--count 6`. If you want to reuse it for non-travel packs (`coffee_*`), add an optional `--prefix` flag (default `"travel"`) and pass `--prefix coffee`.
+> **Note on [scripts/batch_convert_city.py](../scripts/batch_convert_city.py):** Writes directly to `../shotcoachai-r2-assets/pose-collection/collections/` (or `$POSE_R2_ASSETS_DIR/collections`, override with `--out-root`) and supports `--prefix` (default `"travel"`) and `--count` (default `6`).
 
 ### Outline Quality Check (`opaque_px`)
 Inspect the `opaque_px=...` output printed by `convert_lineart_to_outline.py`:
@@ -293,12 +295,12 @@ Upload **only** the new collection folder to keep uploads fast and avoid re-walk
 
 ```bash
 # 1. Dry-run preview (verify destination keys & public URLs)
-npm run upload:r2 -- assets/pose-collection/collections/coffee_minimal \
+npm run upload:r2 -- ../shotcoachai-r2-assets/pose-collection/collections/coffee_minimal \
   --prefix pose-collection/collections/coffee_minimal \
   --dry-run
 
 # 2. Upload to Cloudflare R2 (unchanged files with matching MD5 ETag are skipped automatically)
-npm run upload:r2 -- assets/pose-collection/collections/coffee_minimal \
+npm run upload:r2 -- ../shotcoachai-r2-assets/pose-collection/collections/coffee_minimal \
   --prefix pose-collection/collections/coffee_minimal
 ```
 
@@ -319,14 +321,19 @@ Both responses must return `HTTP/2 200` and `content-type: image/webp`.
 
 Installed apps automatically hydrate cached remote poses from `AsyncStorage` and refresh `https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/catalog.json` (handled by [remotePoseCatalog.ts](../src/features/pose-collection/remotePoseCatalog.ts) + [poseCollectionCatalog.ts](../src/features/pose-collection/poseCollectionCatalog.ts)) with `Cache-Control: public, max-age=60, must-revalidate` and ETag conditional requests. Pull-to-refresh on `PoseCollectionScreen` forces an immediate cache-busted refresh.
 
-Run [scripts/publish-pose-catalog.mjs](../scripts/publish-pose-catalog.mjs) to upload a new collection's assets AND publish the updated `catalog.json` manifest in one command:
+Run [scripts/publish-pose-catalog.mjs](../scripts/publish-pose-catalog.mjs) to upload new collection assets, merge with the live R2 `catalog.json`, verify HTTP 200 on R2, and automatically delete the local staging assets:
 
 ```bash
-# Upload new collection assets + publish updated pose-collection/catalog.json to R2
+# Upload new collection assets, merge & publish catalog.json, verify R2, then delete local staging assets
 npm run publish:poses -- --collection <collection_id>
 
-# Or publish only catalog.json if assets are already uploaded (supports --dry-run and --all-assets)
-npm run publish:poses
+# Or publish all staged collections in ../shotcoachai-r2-assets/pose-collection/collections/ and clean up local copies
+npm run publish:poses -- --all-assets
+
+# Keep local staging files after publish, preview with --dry-run, or unpublish an old pack:
+npm run publish:poses -- --collection <collection_id> --keep-local
+npm run publish:poses -- --dry-run
+npm run publish:poses -- --remove <old_collection_id>
 ```
 
 > **Dynamic Categories (`kind` & `kindLabel`):** `PoseCollectionScreen` and `PoseCatalogFiltersSheet` derive category filter pills and badge labels dynamically from active collections + `catalog.json`'s `kindLabels`. You can even ship a brand-new `kind` in `_collection.json` (plus optional `"kindLabel": "..."`) and already-installed builds will display it automatically.
@@ -335,7 +342,7 @@ npm run publish:poses
 
 Check how [scripts/merge-travel-poses.mjs](../scripts/merge-travel-poses.mjs) works (powered by shared [scripts/lib/pose-catalog-builder.mjs](../scripts/lib/pose-catalog-builder.mjs)):
 
-- It automatically discovers every folder under `assets/pose-collection/collections/` containing both `_collection.json` and `collection_metadata.json`, strips old R2-managed entries, preserves legacy bundled `girl_*` / `couple_*` entries in `poseAssetMap.ts`, and updates `poseCollectionsData.ts` so new app builds ship with an up-to-date offline fallback snapshot:
+- It fetches the live R2 `pose-collection/catalog.json` (so it works even when local staging folders have already been deleted after publish!) and merges any local staging folders under `../shotcoachai-r2-assets/pose-collection/collections/`, preserves legacy bundled `girl_*` / `couple_*` entries in `poseAssetMap.ts`, and updates `poseCollectionsData.ts` so new app builds ship with an up-to-date offline fallback snapshot:
 
 ```bash
 node scripts/merge-travel-poses.mjs
@@ -403,7 +410,7 @@ Run these checks after integrating a new collection:
 - [ ] Generated 6+ square `1024×1024` photo + aligned pure black-on-white person line-art pairs.
 - [ ] Converted all pairs via `scripts/convert_lineart_to_outline.py` (`opaque_px` checked, no background leaks).
 - [ ] Authored `_collection.json` (`id`, `title`, `kind`, `sceneLabel`, `sortOrder`) & `collection_metadata.json` (`environment`, `scene.category`, `people`, `pose`, `framing`, `mood`, `searchTags`, `semanticText`).
-- [ ] Uploaded `assets/pose-collection/collections/<id>` to R2 (`--prefix pose-collection/collections/<id>`) and verified `HTTP/2 200`.
+- [ ] Uploaded `../shotcoachai-r2-assets/pose-collection/collections/<id>` to R2 (`--prefix pose-collection/collections/<id>`) and verified `HTTP/2 200`.
 - [ ] Generalized & ran `node scripts/merge-travel-poses.mjs` so `poseCollectionsData.ts` contains the new collection with `r2.dev` URLs and `poseAssetMap.ts` remains unchanged.
 - [ ] Wired `PoseCollectionKind` / `PoseCollectionScreen` / `poseLibrary` (only if introducing a new top-level `kind` tab).
 - [ ] Ran scoped `npx tsc --noEmit` + AI Pose Match check + `npm run bundle:ios` (if testing via Xcode).

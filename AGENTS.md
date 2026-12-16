@@ -53,11 +53,7 @@ These skills are installed in both user skill locations: `~/.codex/skills/` for 
 
 ## Release Reminders (Next App Store & Google Play Version)
 
-Whenever preparing, building, or submitting an iOS or Android release for `co.q7labs.shotcoachai` (App Store ID `6773058480`), proactively remind the user of these pending store & migration items (previously locked on `doccocsb88.github.io` while v1.5 was in review / distribution):
+Whenever preparing, building, or submitting an iOS or Android release for `co.q7labs.shotcoachai` (App Store ID `6773058480`), proactively remind the user of these pending store & release items:
 
-1. **Migrate Store, Legal & AdMob `app-ads.txt` URLs to `https://shotcoachai.web.app`:**
-   - **App Store Connect:** Set **Marketing URL** and **Support URL** to `https://shotcoachai.web.app`, **Privacy Policy URL** to `https://shotcoachai.web.app/privacy-policy.html`, and **Terms of Use** to `https://shotcoachai.web.app/terms-of-use.html` so Google AdMob crawls `https://shotcoachai.web.app/app-ads.txt` and verifies iOS ad serving (`ca-app-pub-9552312736312538~6795108639`).
-   - **Google Play Console:** Update **Store Listing Website** to `https://shotcoachai.web.app` and **Privacy Policy** to `https://shotcoachai.web.app/privacy-policy-android.html` (AdMob `ca-app-pub-9552312736312538~6015617694`).
-   - **In-app legal links:** `LEGAL_URLS` in [src/constants/legal.ts](src/constants/legal.ts) already points to `https://shotcoachai.web.app` (with offline fallback to bundled `assets/legal/*.html` in [AppWebView.tsx](src/components/common/AppWebView.tsx)); re-sync `assets/legal/*.html` to `landing/public/` whenever legal docs change.
-2. **App Privacy disclosures:** Review App Store Connect **App Privacy** so it matches [ios/AIPhotoCoach/PrivacyInfo.xcprivacy](ios/AIPhotoCoach/PrivacyInfo.xcprivacy) (AdMob + ATT `IDFA`, Firebase Analytics & Crashlytics, StoreKit) and [assets/legal/privacy-policy.html](assets/legal/privacy-policy.html).
-3. **Version & build sync:** Keep `app.json` (`expo.version`, `expo.ios.buildNumber`) in sync with `ios/AIPhotoCoach/Info.plist` (`CFBundleShortVersionString`, `CFBundleVersion`).
+1. **App Privacy disclosures:** Review App Store Connect **App Privacy** so it matches [ios/AIPhotoCoach/PrivacyInfo.xcprivacy](ios/AIPhotoCoach/PrivacyInfo.xcprivacy) (AdMob + ATT `IDFA`, Firebase Analytics & Crashlytics, StoreKit) and [assets/legal/privacy-policy.html](assets/legal/privacy-policy.html).
+2. **Version & build sync:** Keep `app.json` (`expo.version`, `expo.ios.buildNumber`) in sync with `ios/AIPhotoCoach/Info.plist` (`CFBundleShortVersionString`, `CFBundleVersion`).

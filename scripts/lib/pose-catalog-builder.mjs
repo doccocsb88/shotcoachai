@@ -6,6 +6,33 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const MOBILE_ROOT = path.resolve(__dirname, '../..');
 export const ASSETS_COLLECTIONS_DIR = path.join(MOBILE_ROOT, 'assets/pose-collection/collections');
 
+function readDotEnvValue(key) {
+  const envPath = path.join(MOBILE_ROOT, '.env');
+  if (!fs.existsSync(envPath)) return null;
+  const raw = fs.readFileSync(envPath, 'utf8');
+  const pattern = new RegExp(`^\\s*${key}\\s*=\\s*(.+?)\\s*$`);
+  for (const line of raw.split(/\r?\n/)) {
+    const match = line.match(pattern);
+    if (match) {
+      return match[1].replace(/^["']|["']$/g, '').trim();
+    }
+  }
+  return null;
+}
+
+export function resolveR2PoseRoot() {
+  const configured =
+    process.env.POSE_R2_ASSETS_DIR?.trim() || readDotEnvValue('POSE_R2_ASSETS_DIR');
+  if (configured) {
+    return path.isAbsolute(configured) ? configured : path.resolve(MOBILE_ROOT, configured);
+  }
+  return path.resolve(MOBILE_ROOT, '../shotcoachai-r2-assets/pose-collection');
+}
+
+export const R2_POSE_ROOT = resolveR2PoseRoot();
+export const R2_COLLECTIONS_DIR = path.join(R2_POSE_ROOT, 'collections');
+export const R2_MANIFEST_PATH = path.join(R2_POSE_ROOT, 'catalog.json');
+
 export const DEFAULT_KIND_LABELS = {
   travel: 'Travel',
   cafe: 'Café',
@@ -22,15 +49,9 @@ export function loadR2PublicBaseUrl() {
   if (process.env.R2_PUBLIC_URL) {
     return process.env.R2_PUBLIC_URL.replace(/\/+$/, '');
   }
-  const envPath = path.join(MOBILE_ROOT, '.env');
-  if (fs.existsSync(envPath)) {
-    const raw = fs.readFileSync(envPath, 'utf8');
-    for (const line of raw.split(/\r?\n/)) {
-      const match = line.match(/^\s*R2_PUBLIC_URL\s*=\s*(.+?)\s*$/);
-      if (match) {
-        return match[1].replace(/^["']|["']$/g, '').replace(/\/+$/, '');
-      }
-    }
+  const fromEnv = readDotEnvValue('R2_PUBLIC_URL');
+  if (fromEnv) {
+    return fromEnv.replace(/\/+$/, '');
   }
   return 'https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev';
 }
@@ -175,21 +196,21 @@ function buildPoseTitle(metadata) {
 }
 
 export function getR2CollectionIds() {
-  if (!fs.existsSync(ASSETS_COLLECTIONS_DIR)) return [];
+  if (!fs.existsSync(R2_COLLECTIONS_DIR)) return [];
   return fs
-    .readdirSync(ASSETS_COLLECTIONS_DIR, { withFileTypes: true })
+    .readdirSync(R2_COLLECTIONS_DIR, { withFileTypes: true })
     .filter(entry => entry.isDirectory())
     .map(entry => entry.name)
     .filter(
       id =>
-        fs.existsSync(path.join(ASSETS_COLLECTIONS_DIR, id, '_collection.json')) &&
-        fs.existsSync(path.join(ASSETS_COLLECTIONS_DIR, id, 'collection_metadata.json'))
+        fs.existsSync(path.join(R2_COLLECTIONS_DIR, id, '_collection.json')) &&
+        fs.existsSync(path.join(R2_COLLECTIONS_DIR, id, 'collection_metadata.json'))
     )
     .sort((a, b) => a.localeCompare(b));
 }
 
 export function buildR2Collections(r2Ids = getR2CollectionIds()) {
-  if (!fs.existsSync(ASSETS_COLLECTIONS_DIR) || r2Ids.length === 0) {
+  if (!fs.existsSync(R2_COLLECTIONS_DIR) || r2Ids.length === 0) {
     return { collections: [], assetEntries: [], customKindLabels: {} };
   }
 
@@ -199,7 +220,7 @@ export function buildR2Collections(r2Ids = getR2CollectionIds()) {
   const customKindLabels = {};
 
   for (const [index, collectionId] of r2Ids.entries()) {
-    const dir = path.join(ASSETS_COLLECTIONS_DIR, collectionId);
+    const dir = path.join(R2_COLLECTIONS_DIR, collectionId);
     const metadataByPoseId = JSON.parse(
       fs.readFileSync(path.join(dir, 'collection_metadata.json'), 'utf8')
     );
@@ -223,15 +244,15 @@ export function buildR2Collections(r2Ids = getR2CollectionIds()) {
 
     const poses = [];
     for (const [poseIndex, [poseId, metadata]] of Object.entries(metadataByPoseId).entries()) {
-      const photoRel = `assets/pose-collection/collections/${collectionId}/cleaned_photos/beauty__${poseId}.webp`;
-      const outlineRel = `assets/pose-collection/collections/${collectionId}/outlines/outline__${poseId}.webp`;
+      const photoPath = path.join(dir, 'cleaned_photos', `beauty__${poseId}.webp`);
+      const outlinePath = path.join(dir, 'outlines', `outline__${poseId}.webp`);
 
-      if (!fs.existsSync(path.join(MOBILE_ROOT, photoRel))) {
-        console.warn(`Skipping ${collectionId}/${poseId}: missing ${photoRel}`);
+      if (!fs.existsSync(photoPath)) {
+        console.warn(`Skipping ${collectionId}/${poseId}: missing ${photoPath}`);
         continue;
       }
-      if (!fs.existsSync(path.join(MOBILE_ROOT, outlineRel))) {
-        console.warn(`Skipping ${collectionId}/${poseId}: missing ${outlineRel}`);
+      if (!fs.existsSync(outlinePath)) {
+        console.warn(`Skipping ${collectionId}/${poseId}: missing ${outlinePath}`);
         continue;
       }
 
@@ -288,6 +309,67 @@ export function buildR2Collections(r2Ids = getR2CollectionIds()) {
 export function buildRemoteCatalogManifest(r2Ids = getR2CollectionIds()) {
   const { collections, customKindLabels } = buildR2Collections(r2Ids);
   const kindLabels = { ...DEFAULT_KIND_LABELS, ...customKindLabels };
+
+  for (const collection of collections) {
+    if (!kindLabels[collection.kind]) {
+      kindLabels[collection.kind] = capitalize(String(collection.kind).replace(/[_-]+/g, ' '));
+    }
+  }
+
+  return {
+    schemaVersion: 1,
+    updatedAt: new Date().toISOString(),
+    kindLabels,
+    collections
+  };
+}
+
+export async function fetchRemoteCatalogManifest(r2PublicBaseUrl = loadR2PublicBaseUrl()) {
+  const url = `${r2PublicBaseUrl}/pose-collection/catalog.json?t=${Date.now()}`;
+  const response = await fetch(url, {
+    headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' }
+  });
+  if (response.status === 404) {
+    return { status: 'not_found', manifest: null };
+  }
+  if (!response.ok) {
+    throw new Error(`Failed to fetch remote catalog.json: HTTP ${response.status}`);
+  }
+  const payload = await response.json();
+  if (payload?.schemaVersion !== 1 || !Array.isArray(payload?.collections)) {
+    throw new Error('Remote catalog.json has an invalid payload schema');
+  }
+  return { status: 'ok', manifest: payload };
+}
+
+export function mergeRemoteAndLocalManifests(remoteManifest, localManifest, options = {}) {
+  const removeIds = new Set(options.removeIds ?? []);
+  const byId = new Map();
+
+  for (const col of remoteManifest?.collections ?? []) {
+    if (!col?.id || removeIds.has(col.id)) continue;
+    byId.set(col.id, col);
+  }
+
+  for (const col of localManifest?.collections ?? []) {
+    if (!col?.id || removeIds.has(col.id)) continue;
+    byId.set(col.id, col);
+  }
+
+  const collections = [...byId.values()].sort((a, b) => {
+    const orderDiff = (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
+    return orderDiff !== 0 ? orderDiff : String(a.id).localeCompare(String(b.id));
+  });
+
+  const kindLabels = {
+    ...DEFAULT_KIND_LABELS,
+    ...(remoteManifest?.kindLabels && typeof remoteManifest.kindLabels === 'object'
+      ? remoteManifest.kindLabels
+      : {}),
+    ...(localManifest?.kindLabels && typeof localManifest.kindLabels === 'object'
+      ? localManifest.kindLabels
+      : {})
+  };
 
   for (const collection of collections) {
     if (!kindLabels[collection.kind]) {

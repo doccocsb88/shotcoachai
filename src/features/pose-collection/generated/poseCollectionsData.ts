@@ -4116,6 +4116,1120 @@ export const POSE_COLLECTIONS: PoseCollection[] = [
     ]
   },
   {
+    "id": "travel_venice",
+    "title": "Venice · Grand Canal",
+    "kind": "travel",
+    "subtitle": "6 poses · Venice",
+    "poseCount": 6,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_venice/cleaned_photos/beauty__venice_01.webp",
+    "sortOrder": -85,
+    "poses": [
+      {
+        "id": "travel_venice__venice_01",
+        "collectionId": "travel_venice",
+        "poseId": "venice_01",
+        "title": "Leaning · Hair Brush",
+        "subtitle": "Lean one hip and forearm lightly against the stone bridge parapet while raising your other hand softly to brush hair off your cheek, turning three-quarters toward the lens with the canal and gondola framed behind.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "editorial",
+          "casual"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean one hip and forearm lightly against the stone bridge parapet while raising your other hand softly to brush hair off your cheek, turning three-quarters toward the lens with the canal and gondola framed behind.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_venice/cleaned_photos/beauty__venice_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_venice/outlines/outline__venice_01.webp",
+        "searchTerms": [
+          "venice",
+          "italy",
+          "canal",
+          "bridge",
+          "gondola",
+          "travel",
+          "leaning",
+          "outdoor"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "bridge",
+        "mood": [
+          "editorial",
+          "casual"
+        ],
+        "isFeatured": true,
+        "sortOrder": -850,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "bridge",
+            "landmark": "Venetian Canal Stone Bridge",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "hair_brush",
+              "bridge_rail"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "venice",
+            "italy",
+            "canal",
+            "bridge",
+            "gondola",
+            "travel",
+            "leaning",
+            "outdoor"
+          ],
+          "semanticText": "Lean one hip and forearm lightly against the stone bridge parapet while raising your other hand softly to brush hair off your cheek, turning three-quarters toward the lens with the canal and gondola framed behind."
+        }
+      },
+      {
+        "id": "travel_venice__venice_02",
+        "collectionId": "travel_venice",
+        "poseId": "venice_02",
+        "title": "Walking · Tote Bag",
+        "subtitle": "Walk diagonally toward the camera through the sunlit stone arches holding a woven tote at your side, keeping your shoulders relaxed and glancing warmly into the lens mid-stride.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "editorial",
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "low_angle",
+        "howToPose": "Walk diagonally toward the camera through the sunlit stone arches holding a woven tote at your side, keeping your shoulders relaxed and glancing warmly into the lens mid-stride.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_venice/cleaned_photos/beauty__venice_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_venice/outlines/outline__venice_02.webp",
+        "searchTerms": [
+          "venice",
+          "san_marco",
+          "colonnade",
+          "arches",
+          "italy",
+          "travel",
+          "walking",
+          "outdoor"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "editorial",
+          "cheerful"
+        ],
+        "isFeatured": true,
+        "sortOrder": -849,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Piazza San Marco Colonnade",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "tote_bag",
+              "stride"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "editorial",
+            "cheerful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "venice",
+            "san_marco",
+            "colonnade",
+            "arches",
+            "italy",
+            "travel",
+            "walking",
+            "outdoor"
+          ],
+          "semanticText": "Walk diagonally toward the camera through the sunlit stone arches holding a woven tote at your side, keeping your shoulders relaxed and glancing warmly into the lens mid-stride."
+        }
+      },
+      {
+        "id": "travel_venice__venice_03",
+        "collectionId": "travel_venice",
+        "poseId": "venice_03",
+        "title": "Sitting · Crossed Ankles",
+        "subtitle": "Sit sideways on the canal stone steps with ankles lightly crossed, one palm resting behind you for balance and the other hand resting on your knee while gazing calmly toward the water.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit sideways on the canal stone steps with ankles lightly crossed, one palm resting behind you for balance and the other hand resting on your knee while gazing calmly toward the water.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_venice/cleaned_photos/beauty__venice_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_venice/outlines/outline__venice_03.webp",
+        "searchTerms": [
+          "venice",
+          "canal",
+          "steps",
+          "gondola",
+          "italy",
+          "travel",
+          "sitting",
+          "outdoor"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -848,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Venetian Canal Steps",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "crossed_ankles",
+              "side_gaze"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "venice",
+            "canal",
+            "steps",
+            "gondola",
+            "italy",
+            "travel",
+            "sitting",
+            "outdoor"
+          ],
+          "semanticText": "Sit sideways on the canal stone steps with ankles lightly crossed, one palm resting behind you for balance and the other hand resting on your knee while gazing calmly toward the water."
+        }
+      },
+      {
+        "id": "travel_venice__venice_04",
+        "collectionId": "travel_venice",
+        "poseId": "venice_04",
+        "title": "Sitting · Chin Rest",
+        "subtitle": "Sit angled beside the small marble bistro table with one elbow resting lightly near your espresso cup and chin propped gently on your fingertips while smiling warmly at the camera.",
+        "primaryLocation": "cafe",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "candid"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit angled beside the small marble bistro table with one elbow resting lightly near your espresso cup and chin propped gently on your fingertips while smiling warmly at the camera.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_venice/cleaned_photos/beauty__venice_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_venice/outlines/outline__venice_04.webp",
+        "searchTerms": [
+          "venice",
+          "cafe",
+          "coffee",
+          "espresso",
+          "table",
+          "italy",
+          "travel",
+          "sitting",
+          "outdoor"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "cafe",
+        "mood": [
+          "casual",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -847,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "cafe",
+            "landmark": "Venetian Canal-Side Café",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "chin_rest",
+              "espresso_cup"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "venice",
+            "cafe",
+            "coffee",
+            "espresso",
+            "table",
+            "italy",
+            "travel",
+            "sitting",
+            "outdoor"
+          ],
+          "semanticText": "Sit angled beside the small marble bistro table with one elbow resting lightly near your espresso cup and chin propped gently on your fingertips while smiling warmly at the camera."
+        }
+      },
+      {
+        "id": "travel_venice__venice_05",
+        "collectionId": "travel_venice",
+        "poseId": "venice_05",
+        "title": "Walking · Hand In Hand",
+        "subtitle": "Walk hand in hand away along the wooden bridge toward the Grand Canal dome; one partner glances back over a shoulder toward the camera while the other turns warmly toward them.",
+        "primaryLocation": "street",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Walk hand in hand away along the wooden bridge toward the Grand Canal dome; one partner glances back over a shoulder toward the camera while the other turns warmly toward them.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_venice/cleaned_photos/beauty__venice_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_venice/outlines/outline__venice_05.webp",
+        "searchTerms": [
+          "venice",
+          "grand_canal",
+          "accademia",
+          "bridge",
+          "couple",
+          "italy",
+          "travel",
+          "walking",
+          "outdoor"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "bridge",
+        "mood": [
+          "romantic",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -846,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "bridge",
+            "landmark": "Ponte dell'Accademia & Grand Canal",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "hand_in_hand",
+              "over_shoulder"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "over_shoulder",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "venice",
+            "grand_canal",
+            "accademia",
+            "bridge",
+            "couple",
+            "italy",
+            "travel",
+            "walking",
+            "outdoor"
+          ],
+          "semanticText": "Walk hand in hand away along the wooden bridge toward the Grand Canal dome; one partner glances back over a shoulder toward the camera while the other turns warmly toward them."
+        }
+      },
+      {
+        "id": "travel_venice__venice_06",
+        "collectionId": "travel_venice",
+        "poseId": "venice_06",
+        "title": "Leaning · Arm Around Shoulder",
+        "subtitle": "Stand close together leaning lightly against the stone balustrade beside the Grand Canal, draping one arm comfortably around your partner's shoulders as you look at each other mid-laugh.",
+        "primaryLocation": "street",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand close together leaning lightly against the stone balustrade beside the Grand Canal, draping one arm comfortably around your partner's shoulders as you look at each other mid-laugh.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_venice/cleaned_photos/beauty__venice_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_venice/outlines/outline__venice_06.webp",
+        "searchTerms": [
+          "venice",
+          "grand_canal",
+          "balustrade",
+          "couple",
+          "italy",
+          "travel",
+          "leaning",
+          "sunset",
+          "outdoor"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "romantic",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -845,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Grand Canal Waterfront",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "arm_around_shoulder",
+              "partner_laugh"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "venice",
+            "grand_canal",
+            "balustrade",
+            "couple",
+            "italy",
+            "travel",
+            "leaning",
+            "sunset",
+            "outdoor"
+          ],
+          "semanticText": "Stand close together leaning lightly against the stone balustrade beside the Grand Canal, draping one arm comfortably around your partner's shoulders as you look at each other mid-laugh."
+        }
+      }
+    ]
+  },
+  {
+    "id": "travel_prague",
+    "title": "Prague · Old Town",
+    "kind": "travel",
+    "subtitle": "6 poses · Prague",
+    "poseCount": 6,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_prague/cleaned_photos/beauty__prague_01.webp",
+    "sortOrder": -82,
+    "poses": [
+      {
+        "id": "travel_prague__prague_01",
+        "collectionId": "travel_prague",
+        "poseId": "prague_01",
+        "title": "Walking · Coat Lapel",
+        "subtitle": "Walk forward along the right side of Charles Bridge at sunrise, resting one hand lightly on your coat lapel while glancing back toward the camera so the bridge tower rises clearly on your left.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "editorial",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "low_angle",
+        "howToPose": "Walk forward along the right side of Charles Bridge at sunrise, resting one hand lightly on your coat lapel while glancing back toward the camera so the bridge tower rises clearly on your left.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_prague/cleaned_photos/beauty__prague_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_prague/outlines/outline__prague_01.webp",
+        "searchTerms": [
+          "prague",
+          "charles_bridge",
+          "czech",
+          "europe",
+          "travel",
+          "walking",
+          "trench_coat",
+          "sunrise",
+          "outdoor"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "bridge",
+        "mood": [
+          "editorial",
+          "candid"
+        ],
+        "isFeatured": true,
+        "sortOrder": -820,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "bridge",
+            "landmark": "Charles Bridge",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "coat_lapel",
+              "over_shoulder"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "editorial",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "prague",
+            "charles_bridge",
+            "czech",
+            "europe",
+            "travel",
+            "walking",
+            "trench_coat",
+            "sunrise",
+            "outdoor"
+          ],
+          "semanticText": "Walk forward along the right side of Charles Bridge at sunrise, resting one hand lightly on your coat lapel while glancing back toward the camera so the bridge tower rises clearly on your left."
+        }
+      },
+      {
+        "id": "travel_prague__prague_02",
+        "collectionId": "travel_prague",
+        "poseId": "prague_02",
+        "title": "Leaning · Pocket Hand",
+        "subtitle": "Lean one forearm relaxed against the stone riverbank parapet with your other hand tucked into your coat pocket, turning calmly off-camera toward the river with Charles Bridge and Prague Castle behind.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "editorial",
+          "minimal"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean one forearm relaxed against the stone riverbank parapet with your other hand tucked into your coat pocket, turning calmly off-camera toward the river with Charles Bridge and Prague Castle behind.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_prague/cleaned_photos/beauty__prague_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_prague/outlines/outline__prague_02.webp",
+        "searchTerms": [
+          "prague",
+          "vltava",
+          "charles_bridge",
+          "prague_castle",
+          "czech",
+          "travel",
+          "leaning",
+          "outdoor"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "editorial",
+          "minimal"
+        ],
+        "isFeatured": true,
+        "sortOrder": -819,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Vltava Riverbank Promenade",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "pocket_hand",
+              "side_gaze"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "minimal"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "prague",
+            "vltava",
+            "charles_bridge",
+            "prague_castle",
+            "czech",
+            "travel",
+            "leaning",
+            "outdoor"
+          ],
+          "semanticText": "Lean one forearm relaxed against the stone riverbank parapet with your other hand tucked into your coat pocket, turning calmly off-camera toward the river with Charles Bridge and Prague Castle behind."
+        }
+      },
+      {
+        "id": "travel_prague__prague_03",
+        "collectionId": "travel_prague",
+        "poseId": "prague_03",
+        "title": "Standing · Bag Strap",
+        "subtitle": "Stand relaxed beside the warm plaster wall in a quiet cobblestone alley, shifting weight to your back leg and resting one hand lightly on your crossbody bag strap while smiling toward the lens.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Stand relaxed beside the warm plaster wall in a quiet cobblestone alley, shifting weight to your back leg and resting one hand lightly on your crossbody bag strap while smiling toward the lens.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_prague/cleaned_photos/beauty__prague_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_prague/outlines/outline__prague_03.webp",
+        "searchTerms": [
+          "prague",
+          "mala_strana",
+          "alley",
+          "cobblestone",
+          "czech",
+          "travel",
+          "standing",
+          "outdoor"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "cheerful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -818,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Malá Strana Cobblestone Alley",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "bag_strap",
+              "relaxed_stance"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "casual",
+            "cheerful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "prague",
+            "mala_strana",
+            "alley",
+            "cobblestone",
+            "czech",
+            "travel",
+            "standing",
+            "outdoor"
+          ],
+          "semanticText": "Stand relaxed beside the warm plaster wall in a quiet cobblestone alley, shifting weight to your back leg and resting one hand lightly on your crossbody bag strap while smiling toward the lens."
+        }
+      },
+      {
+        "id": "travel_prague__prague_04",
+        "collectionId": "travel_prague",
+        "poseId": "prague_04",
+        "title": "Standing · Coffee Cup",
+        "subtitle": "Stand slightly off-center cradling a warm paper coffee cup gently in both hands near chest height, angling your shoulders three-quarters while the twin Gothic spires frame cleanly behind you.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "casual"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand slightly off-center cradling a warm paper coffee cup gently in both hands near chest height, angling your shoulders three-quarters while the twin Gothic spires frame cleanly behind you.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_prague/cleaned_photos/beauty__prague_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_prague/outlines/outline__prague_04.webp",
+        "searchTerms": [
+          "prague",
+          "old_town_square",
+          "tyn_church",
+          "coffee",
+          "czech",
+          "travel",
+          "standing",
+          "outdoor"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "warm",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -817,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Old Town Square & Týn Church",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "coffee_cup",
+              "two_hands"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "warm",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "prague",
+            "old_town_square",
+            "tyn_church",
+            "coffee",
+            "czech",
+            "travel",
+            "standing",
+            "outdoor"
+          ],
+          "semanticText": "Stand slightly off-center cradling a warm paper coffee cup gently in both hands near chest height, angling your shoulders three-quarters while the twin Gothic spires frame cleanly behind you."
+        }
+      },
+      {
+        "id": "travel_prague__prague_05",
+        "collectionId": "travel_prague",
+        "poseId": "prague_05",
+        "title": "Walking · Arm In Arm",
+        "subtitle": "Walk arm in arm down the gently sloping cobblestone street in warm afternoon sunlight, turning toward each other mid-stride with natural relaxed laughter.",
+        "primaryLocation": "street",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "candid",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Walk arm in arm down the gently sloping cobblestone street in warm afternoon sunlight, turning toward each other mid-stride with natural relaxed laughter.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_prague/cleaned_photos/beauty__prague_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_prague/outlines/outline__prague_05.webp",
+        "searchTerms": [
+          "prague",
+          "nerudova",
+          "couple",
+          "czech",
+          "travel",
+          "walking",
+          "autumn",
+          "outdoor"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "romantic"
+        ],
+        "isFeatured": false,
+        "sortOrder": -816,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Nerudova Street",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "arm_in_arm",
+              "partner_laugh"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "romantic"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "prague",
+            "nerudova",
+            "couple",
+            "czech",
+            "travel",
+            "walking",
+            "autumn",
+            "outdoor"
+          ],
+          "semanticText": "Walk arm in arm down the gently sloping cobblestone street in warm afternoon sunlight, turning toward each other mid-stride with natural relaxed laughter."
+        }
+      },
+      {
+        "id": "travel_prague__prague_06",
+        "collectionId": "travel_prague",
+        "poseId": "prague_06",
+        "title": "Standing · Forehead Touch",
+        "subtitle": "Stand close in side profile beside the stone overlook terrace, gently touching foreheads with hands clasped between you as golden sunset light warms Prague's terracotta rooftops below.",
+        "primaryLocation": "street",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Stand close in side profile beside the stone overlook terrace, gently touching foreheads with hands clasped between you as golden sunset light warms Prague's terracotta rooftops below.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_prague/cleaned_photos/beauty__prague_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_prague/outlines/outline__prague_06.webp",
+        "searchTerms": [
+          "prague",
+          "prague_castle",
+          "rooftops",
+          "couple",
+          "czech",
+          "travel",
+          "embrace",
+          "sunset",
+          "outdoor"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "romantic",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -815,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Prague Castle Overlook",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "forehead_touch",
+              "clasped_hands"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "romantic",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "prague",
+            "prague_castle",
+            "rooftops",
+            "couple",
+            "czech",
+            "travel",
+            "embrace",
+            "sunset",
+            "outdoor"
+          ],
+          "semanticText": "Stand close in side profile beside the stone overlook terrace, gently touching foreheads with hands clasped between you as golden sunset light warms Prague's terracotta rooftops below."
+        }
+      }
+    ]
+  },
+  {
     "id": "travel_paris",
     "title": "Paris · Eiffel",
     "kind": "travel",

@@ -11,6 +11,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import os
 import re
 from pathlib import Path
 
@@ -34,12 +35,21 @@ def sorted_images(directory: Path) -> list[Path]:
     return sorted(files, key=sort_key)
 
 
+def default_out_root() -> Path:
+    env_dir = os.environ.get("POSE_R2_ASSETS_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir) / "collections"
+    return Path(__file__).resolve().parents[2] / "shotcoachai-r2-assets" / "pose-collection" / "collections"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--city", required=True)
     parser.add_argument("--photo-dir", required=True, type=Path)
     parser.add_argument("--lineart-dir", required=True, type=Path)
     parser.add_argument("--count", type=int, default=6)
+    parser.add_argument("--prefix", default="travel")
+    parser.add_argument("--out-root", type=Path, default=default_out_root())
     args = parser.parse_args()
 
     photos = sorted_images(args.photo_dir)
@@ -51,7 +61,7 @@ def main() -> None:
         )
 
     cwebp = find_cwebp()
-    dest_root = Path("assets/pose-collection/collections") / f"travel_{args.city}"
+    dest_root = args.out_root / f"{args.prefix}_{args.city}"
     for idx, (photo_path, lineart_path) in enumerate(zip(photos, linearts), start=1):
         pose_id = f"{args.city}_{idx:02d}"
         out_photo = dest_root / "cleaned_photos" / f"beauty__{pose_id}.webp"
