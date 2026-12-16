@@ -31,6 +31,26 @@ Expo 54 / React Native 0.81 mobile app (`co.q7labs.shotcoachai`) for AI photo co
 
 - Always create new HyperFrames, Flow, and video/creative projects inside `creative-assets/` (e.g., `creative-assets/<project-name>/`), never at the repository root.
 
+## Photo Review & Retouch Skill Rule (Codex + Antigravity)
+
+Whenever the user asks to **review, critique, evaluate, rate, compare, improve, retouch, edit, or judge a photo/image**, automatically activate all three project skills below before responding or generating an `after` image:
+
+- `$photographers-eye` — photographic diagnosis, crop/recomposition, lighting, color, masks, and edit direction.
+- `$photo-critique-panel` — evidence-based multi-perspective photo critique and comparison.
+- `$iterative-photo-retouch-critic` — Original/V1/V2/Final version tracking, self-review, rollback, and natural-retouch guardrails.
+
+Required order:
+
+1. Inspect the actual image or local file; do not infer image content from its filename alone.
+2. Use `photographers-eye` for the visual diagnosis and proposed edit direction.
+3. Use `photo-critique-panel` to critique the before/after or compare candidate images when an image is available.
+4. Use `iterative-photo-retouch-critic` to record versions and decide `continue`, `rollback`, or `final`.
+5. Only generate or edit an `after` image when the user asks to apply the proposed direction; otherwise return diagnosis and options first.
+
+Do not skip any of the three because the request uses a synonym such as “xem ảnh”, “ảnh này ổn không”, “review frame”, “đánh giá before/after”, “chọn bản đẹp hơn”, “làm ảnh after”, “chỉnh ảnh”, or “ảnh này có bị AI quá không”. For a video frame or social-media cover, treat the extracted frame as a photo and apply the same rule.
+
+These skills are installed in both user skill locations: `~/.codex/skills/` for Codex and `~/.agents/skills/` for Antigravity. New Codex/Antigravity turns should discover them by name; explicitly mention the three skill names in the working note when they are activated.
+
 ## Release Reminders (Next App Store & Google Play Version)
 
 Whenever preparing, building, or submitting an iOS or Android release for `co.q7labs.shotcoachai` (App Store ID `6773058480`), proactively remind the user of these pending store & migration items (previously locked on `doccocsb88.github.io` while v1.5 was in review / distribution):
