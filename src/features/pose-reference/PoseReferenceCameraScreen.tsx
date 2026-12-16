@@ -106,7 +106,7 @@ export function PoseReferenceCameraScreen({
   const analyzeAbortRef = useRef<AbortController | null>(null);
   const isMountedRef = useRef(true);
   const cameraPreviewEnabled = Boolean(cameraPermission?.granted && isCameraRuntimeActive);
-  const { iconRotateStyle } = useCameraIconRotation({ enabled: cameraPreviewEnabled });
+  const { iconRotateStyle } = useCameraIconRotation({ enabled: isCameraRuntimeActive });
 
   useEffect(() => {
     isMountedRef.current = true;

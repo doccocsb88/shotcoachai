@@ -1,5 +1,4 @@
 import AVFoundation
-import CoreMotion
 import CoreVideo
 import ImageIO
 import Metal
@@ -110,14 +109,7 @@ final class LiveFilmCameraView: UIView,
   private var pendingPhotoResolve: RCTPromiseResolveBlock?
   private var pendingPhotoReject: RCTPromiseRejectBlock?
 
-  private let motionManager = CMMotionManager()
-  private let motionQueue: OperationQueue = {
-    let queue = OperationQueue()
-    queue.name = "co.q7labs.shotcoachai.livefilm.motion"
-    queue.maxConcurrentOperationCount = 1
-    return queue
-  }()
-  private var physicalCaptureOrientation: AVCaptureVideoOrientation = .portrait
+  private var isTrackingPhysicalOrientation = false
 
   // MARK: - Init / Teardown
 
@@ -152,38 +144,15 @@ final class LiveFilmCameraView: UIView,
   }
 
   private func startPhysicalOrientationUpdates() {
-    guard motionManager.isAccelerometerAvailable, !motionManager.isAccelerometerActive else {
-      return
-    }
-    motionManager.accelerometerUpdateInterval = 0.25
-    motionManager.startAccelerometerUpdates(to: motionQueue) { [weak self] data, error in
-      guard error == nil, let data, let self else { return }
-      let ax = data.acceleration.x
-      let ay = data.acceleration.y
-      let nextOrientation: AVCaptureVideoOrientation?
-      if ax >= 0.75 {
-        nextOrientation = .landscapeLeft
-      } else if ax <= -0.75 {
-        nextOrientation = .landscapeRight
-      } else if ay <= -0.75 {
-        nextOrientation = .portrait
-      } else if ay >= 0.75 {
-        nextOrientation = .portraitUpsideDown
-      } else {
-        nextOrientation = nil
-      }
-      if let nextOrientation {
-        self.captureLock.lock()
-        self.physicalCaptureOrientation = nextOrientation
-        self.captureLock.unlock()
-      }
-    }
+    guard !isTrackingPhysicalOrientation else { return }
+    isTrackingPhysicalOrientation = true
+    PhysicalOrientationTracker.shared.beginTracking()
   }
 
   private func stopPhysicalOrientationUpdates() {
-    if motionManager.isAccelerometerActive {
-      motionManager.stopAccelerometerUpdates()
-    }
+    guard isTrackingPhysicalOrientation else { return }
+    isTrackingPhysicalOrientation = false
+    PhysicalOrientationTracker.shared.endTracking()
   }
 
   private func teardown() {
@@ -605,7 +574,7 @@ final class LiveFilmCameraView: UIView,
       }
       self.pendingPhotoResolve = resolve
       self.pendingPhotoReject = reject
-      let captureOrientation = self.physicalCaptureOrientation
+      let captureOrientation = PhysicalOrientationTracker.shared.videoOrientation
       self.captureLock.unlock()
 
       if let conn = photoOutput.connection(with: .video) {

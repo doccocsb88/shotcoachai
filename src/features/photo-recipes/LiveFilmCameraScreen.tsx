@@ -184,7 +184,9 @@ export function LiveFilmCameraScreen({
   const isCameraActive = Boolean(
     cameraPermission?.granted && isCameraRuntimeActive && !specSheetVisible
   );
-  const { iconRotateStyle } = useCameraIconRotation({ enabled: isCameraActive });
+  const { iconRotateStyle } = useCameraIconRotation({
+    enabled: isCameraRuntimeActive && !specSheetVisible
+  });
 
   const recipeParams = useMemo(
     () =>

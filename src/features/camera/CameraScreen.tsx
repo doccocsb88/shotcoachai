@@ -156,7 +156,7 @@ export function CameraScreen({
   const coachFlowAbortRef = useRef<AbortController | null>(null);
   const cameraPreviewEnabled = Boolean(cameraPermission?.granted && isCameraRuntimeActive);
   const { orientation: physicalOrientation, iconRotateStyle } = useCameraIconRotation({
-    enabled: cameraPreviewEnabled
+    enabled: isCameraRuntimeActive
   });
 
   const findLensByKeywords = useCallback(

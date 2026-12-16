@@ -1,5 +1,13 @@
 #import <React/RCTBridgeModule.h>
+#import <React/RCTEventEmitter.h>
 #import <React/RCTViewManager.h>
+
+@interface RCT_EXTERN_MODULE(CameraOrientationModule, RCTEventEmitter)
+
+RCT_EXTERN_METHOD(getCurrentOrientation:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject)
+
+@end
 
 @interface RCT_EXTERN_MODULE(LiveFilmCameraViewManager, RCTViewManager)
 

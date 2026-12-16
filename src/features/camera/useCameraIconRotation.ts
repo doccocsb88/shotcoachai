@@ -1,13 +1,34 @@
 import { useIsFocused } from '@react-navigation/native';
 import { Accelerometer } from 'expo-sensors';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Platform } from 'react-native';
+import {
+  Animated,
+  Easing,
+  NativeEventEmitter,
+  NativeModules,
+  Platform
+} from 'react-native';
 
 export type PhysicalDeviceOrientation =
   | 'portrait'
   | 'landscape-left'
   | 'landscape-right'
   | 'portrait-upside-down';
+
+type NativeCameraOrientationModule = {
+  getCurrentOrientation?: () => Promise<string>;
+  addListener?: (eventName: string) => void;
+  removeListeners?: (count: number) => void;
+};
+
+function isPhysicalDeviceOrientation(value: unknown): value is PhysicalDeviceOrientation {
+  return (
+    value === 'portrait' ||
+    value === 'landscape-left' ||
+    value === 'landscape-right' ||
+    value === 'portrait-upside-down'
+  );
+}
 
 export type IconRotateStyle = {
   transform: Array<{ rotate: Animated.AnimatedInterpolation<string> }>;
@@ -66,9 +87,12 @@ function classifyOrientationWithHysteresis(
 }
 
 /**
- * Tracks physical device orientation via the Accelerometer while the camera UI
- * remains portrait-locked, returning a smooth shortest-path animated rotation
- * transform (like iPhone Camera icons).
+ * Tracks physical device orientation while the camera UI remains portrait-locked,
+ * returning a smooth shortest-path animated rotation transform (like iPhone Camera icons).
+ *
+ * Uses the native iOS CameraOrientationModule (single shared CMMotionManager with
+ * UIDeviceOrientation simulator fallback) when available, and expo-sensors Accelerometer
+ * elsewhere.
  */
 export function useCameraIconRotation(options?: {
   enabled?: boolean;
@@ -82,6 +106,7 @@ export function useCameraIconRotation(options?: {
   const smoothedGravityRef = useRef<{ x: number; y: number } | null>(null);
   const rotationAnim = useRef(new Animated.Value(0)).current;
   const visualDegRef = useRef(0);
+  const hasAnimatedOnceRef = useRef(false);
 
   useEffect(() => {
     if (!active) {
@@ -90,6 +115,48 @@ export function useCameraIconRotation(options?: {
     }
 
     let mounted = true;
+
+    const commitOrientation = (next: PhysicalDeviceOrientation) => {
+      if (!mounted || next === orientationRef.current) return;
+      orientationRef.current = next;
+      setOrientation(next);
+    };
+
+    const nativeOrientationModule =
+      Platform.OS === 'ios'
+        ? (NativeModules.CameraOrientationModule as NativeCameraOrientationModule | undefined)
+        : undefined;
+
+    if (nativeOrientationModule) {
+      const emitter = new NativeEventEmitter(nativeOrientationModule as never);
+      const nativeSub = emitter.addListener(
+        'onPhysicalOrientationChange',
+        (event: { orientation?: unknown } | undefined) => {
+          if (isPhysicalDeviceOrientation(event?.orientation)) {
+            commitOrientation(event.orientation);
+          }
+        }
+      );
+
+      if (typeof nativeOrientationModule.getCurrentOrientation === 'function') {
+        void nativeOrientationModule
+          .getCurrentOrientation()
+          .then(current => {
+            if (isPhysicalDeviceOrientation(current)) {
+              commitOrientation(current);
+            }
+          })
+          .catch(() => {
+            // Ignore transient native bridge errors.
+          });
+      }
+
+      return () => {
+        mounted = false;
+        nativeSub.remove();
+      };
+    }
+
     let subscription: { remove: () => void } | null = null;
     const platformSign = Platform.OS === 'android' ? -1 : 1;
 
@@ -118,10 +185,7 @@ export function useCameraIconRotation(options?: {
             sy,
             orientationRef.current
           );
-          if (nextOrientation !== orientationRef.current) {
-            orientationRef.current = nextOrientation;
-            setOrientation(nextOrientation);
-          }
+          commitOrientation(nextOrientation);
         });
       })
       .catch(() => {
@@ -136,11 +200,14 @@ export function useCameraIconRotation(options?: {
 
   useEffect(() => {
     const targetDeg = targetDegreesForOrientation(orientation);
-    const base = (((visualDegRef.current + 180) % 360) + 360) % 360 - 180;
-    rotationAnim.stopAnimation();
-    rotationAnim.setValue(base);
-    const delta = ((targetDeg - base + 540) % 360) - 180;
-    const nextDeg = base + delta;
+    const current = visualDegRef.current;
+    const delta = ((targetDeg - current + 540) % 360) - 180;
+    if (!hasAnimatedOnceRef.current) {
+      hasAnimatedOnceRef.current = true;
+      if (delta === 0) return;
+    }
+
+    const nextDeg = current + delta;
     visualDegRef.current = nextDeg;
 
     Animated.timing(rotationAnim, {
@@ -148,13 +215,20 @@ export function useCameraIconRotation(options?: {
       duration: ANIMATION_DURATION_MS,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true
-    }).start();
+    }).start(({ finished }) => {
+      if (!finished) return;
+      if (Math.abs(visualDegRef.current) > 180) {
+        const normalized = (((visualDegRef.current + 180) % 360) + 360) % 360 - 180;
+        visualDegRef.current = normalized;
+        rotationAnim.setValue(normalized);
+      }
+    });
   }, [orientation, rotationAnim]);
 
   const iconRotateStyle = useMemo<IconRotateStyle>(() => {
     const rotate = rotationAnim.interpolate({
-      inputRange: [-360, 360],
-      outputRange: ['-360deg', '360deg']
+      inputRange: [-720, 720],
+      outputRange: ['-720deg', '720deg']
     });
     return { transform: [{ rotate }] };
   }, [rotationAnim]);
