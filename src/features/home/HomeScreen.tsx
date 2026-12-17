@@ -28,6 +28,7 @@ import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { RecipeCard } from '../photo-recipes/components/RecipeCard';
+import { useRecipeSavedStore } from '../photo-recipes/recipeSavedStore';
 import { PoseAssetImage } from '../pose-collection/components/PoseAssetImage';
 import { getFeaturedPoses, queryPoses } from '../pose-collection/poseLibrary';
 import { HomeCoachHeroCard } from './HomeCoachHeroCard';
@@ -88,6 +89,15 @@ export function HomeScreen({
 
   const [accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
   const [homePoseFilter, setHomePoseFilter] = useState<HomePoseFilterId>('all');
+
+  const savedRecipeIds = useRecipeSavedStore(state => state.savedIds);
+  const hydrateSavedRecipes = useRecipeSavedStore(state => state.hydrate);
+  const toggleSavedRecipe = useRecipeSavedStore(state => state.toggleSaved);
+  const savedRecipeIdSet = useMemo(() => new Set(savedRecipeIds), [savedRecipeIds]);
+
+  useEffect(() => {
+    void hydrateSavedRecipes();
+  }, [hydrateSavedRecipes]);
 
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
@@ -403,10 +413,12 @@ export function HomeScreen({
                 <RecipeCard
                   recipe={item}
                   isLocked={UserManager.shouldShowRecipeProBadge(item.id, shouldUseLocalFilmEngine())}
+                  isSaved={savedRecipeIdSet.has(item.id)}
                   onPress={() => {
                     void TrackingManager.home.click('recipe_card', { item_id: item.id });
                     onOpenRecipeDetail(item);
                   }}
+                  onToggleSave={toggleSavedRecipe}
                   style={styles.filmStripCard}
                 />
               )}

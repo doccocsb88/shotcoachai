@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import * as Haptics from 'expo-haptics';
+import { useCallback, useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Check, Crown, X } from 'phosphor-react-native';
+import { BookmarkSimple, Check, Crown, X } from 'phosphor-react-native';
 
 import { Screen } from '../../components/common/Screen';
 import { DoubleBezel } from '../../components/v3/DoubleBezel';
@@ -22,6 +23,7 @@ import { useV3Theme } from '../../core/store/studioThemeStore';
 import { PhotoRecipe } from '../../models/photoRecipe';
 import { shouldUseLocalFilmEngine } from '../../services/photo-recipes/localFilmRecipeService';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
+import { useRecipeSavedStore } from './recipeSavedStore';
 
 interface Props {
   recipe: PhotoRecipe;
@@ -49,14 +51,28 @@ export function RecipeDetailScreen({
   onClose
 }: Props) {
   const insets = useSafeAreaInsets();
-  const { tokens, cardShadow } = useV3Theme();
+  const { tokens, cardShadow, controlShadow } = useV3Theme();
   const [_accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
+  const savedIds = useRecipeSavedStore(state => state.savedIds);
+  const hydrateSaved = useRecipeSavedStore(state => state.hydrate);
+  const toggleSaved = useRecipeSavedStore(state => state.toggleSaved);
+
+  useEffect(() => {
+    void hydrateSaved();
+  }, [hydrateSaved]);
 
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
     void UserManager.refresh();
     return unsubscribe;
   }, []);
+
+  const isSaved = savedIds.includes(recipe.id);
+
+  const handleToggleSave = useCallback(() => {
+    void Haptics.selectionAsync().catch(() => undefined);
+    toggleSaved(recipe.id);
+  }, [recipe.id, toggleSaved]);
 
   const title = getRecipeDisplayTitle(recipe);
   const stock = getRecipeStockLabel(recipe);
@@ -123,22 +139,83 @@ export function RecipeDetailScreen({
               {stock.toUpperCase()}
             </Text>
           </View>
-          <Pressable
-            onPress={onClose ?? onBack}
-            style={({ pressed }) => [
-              styles.closeButton,
-              {
-                backgroundColor: tokens.card,
-                borderColor: tokens.cardBorder
-              },
-              pressed && styles.pressed
-            ]}
-          >
-            <X size={16} color={tokens.text} weight="bold" />
-          </Pressable>
+          <View style={styles.sheetHeaderActions}>
+            <Pressable
+              accessibilityLabel={isSaved ? `Remove ${title} from saved` : `Save ${title}`}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSaved }}
+              onPress={handleToggleSave}
+              style={({ pressed }) => [
+                styles.closeButton,
+                isSaved
+                  ? {
+                      backgroundColor: tokens.accentSoft,
+                      borderColor: tokens.accentBorder
+                    }
+                  : {
+                      backgroundColor: tokens.card,
+                      borderColor: tokens.cardBorder
+                    },
+                !isSaved && controlShadow,
+                pressed && styles.pressed
+              ]}
+            >
+              <BookmarkSimple
+                size={16}
+                color={isSaved ? tokens.accentText : tokens.text}
+                weight={isSaved ? 'fill' : 'bold'}
+              />
+            </Pressable>
+
+            <Pressable
+              onPress={onClose ?? onBack}
+              style={({ pressed }) => [
+                styles.closeButton,
+                {
+                  backgroundColor: tokens.card,
+                  borderColor: tokens.cardBorder
+                },
+                pressed && styles.pressed
+              ]}
+            >
+              <X size={16} color={tokens.text} weight="bold" />
+            </Pressable>
+          </View>
         </View>
       ) : (
-        <SubHeader title={title} subtitle={stock.toUpperCase()} onBack={onBack} />
+        <SubHeader
+          title={title}
+          subtitle={stock.toUpperCase()}
+          onBack={onBack}
+          rightSlot={
+            <Pressable
+              accessibilityLabel={isSaved ? `Remove ${title} from saved` : `Save ${title}`}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSaved }}
+              onPress={handleToggleSave}
+              style={({ pressed }) => [
+                styles.bookmarkBtn,
+                isSaved
+                  ? {
+                      backgroundColor: tokens.accentSoft,
+                      borderColor: tokens.accentBorder
+                    }
+                  : {
+                      backgroundColor: tokens.card,
+                      borderColor: tokens.cardBorder
+                    },
+                !isSaved && controlShadow,
+                pressed && styles.pressed
+              ]}
+            >
+              <BookmarkSimple
+                size={18}
+                color={isSaved ? tokens.accentText : tokens.text}
+                weight={isSaved ? 'fill' : 'bold'}
+              />
+            </Pressable>
+          }
+        />
       )}
 
       <ScrollView
@@ -312,6 +389,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 2
   },
+  sheetHeaderActions: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8
+  },
   closeButton: {
     alignItems: 'center',
     borderRadius: 18,
@@ -319,6 +401,14 @@ const styles = StyleSheet.create({
     height: 36,
     justifyContent: 'center',
     width: 36
+  },
+  bookmarkBtn: {
+    alignItems: 'center',
+    borderRadius: 22,
+    borderWidth: 1,
+    height: 44,
+    justifyContent: 'center',
+    width: 44
   },
   scroll: {
     flex: 1

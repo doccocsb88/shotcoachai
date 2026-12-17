@@ -1,6 +1,8 @@
+import * as Haptics from 'expo-haptics';
+import { useEffect } from 'react';
 import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Camera, Crown, Images, Sliders, X } from 'phosphor-react-native';
+import { BookmarkSimple, Camera, Crown, Images, Sliders, X } from 'phosphor-react-native';
 
 import { IslandButton } from '../../../components/v3/IslandButton';
 import {
@@ -15,6 +17,7 @@ import { PhotoRecipe } from '../../../models/photoRecipe';
 import { shouldUseLocalFilmEngine } from '../../../services/photo-recipes/localFilmRecipeService';
 import { PHOTO_RECIPES } from '../../../services/photo-recipes/photoRecipeLibrary';
 import { UserManager } from '../../../services/user/UserManager';
+import { useRecipeSavedStore } from '../recipeSavedStore';
 
 interface Props {
   recipe: PhotoRecipe | null;
@@ -39,10 +42,19 @@ export function FilmPhotoSourceSheet({
 }: Props) {
   const insets = useSafeAreaInsets();
   const { tokens, controlShadow } = useV3Theme();
+  const savedIds = useRecipeSavedStore(state => state.savedIds);
+  const hydrateSaved = useRecipeSavedStore(state => state.hydrate);
+  const toggleSaved = useRecipeSavedStore(state => state.toggleSaved);
+
+  useEffect(() => {
+    void hydrateSaved();
+  }, [hydrateSaved]);
 
   if (!recipe) {
     return null;
   }
+
+  const isSaved = savedIds.includes(recipe.id);
 
   const title = getRecipeDisplayTitle(recipe);
   const stock = getRecipeStockLabel(recipe).toUpperCase();
@@ -118,23 +130,56 @@ export function FilmPhotoSourceSheet({
               </View>
             </View>
 
-            <Pressable
-              accessibilityLabel="Close sheet"
-              accessibilityRole="button"
-              hitSlop={8}
-              onPress={onClose}
-              style={({ pressed }) => [
-                styles.closeButton,
-                {
-                  backgroundColor: tokens.card,
-                  borderColor: tokens.cardBorder
-                },
-                controlShadow,
-                pressed && styles.pressed
-              ]}
-            >
-              <X size={16} color={tokens.text} weight="bold" />
-            </Pressable>
+            <View style={styles.headerActions}>
+              <Pressable
+                accessibilityLabel={isSaved ? `Remove ${title} from saved` : `Save ${title}`}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSaved }}
+                hitSlop={6}
+                onPress={() => {
+                  void Haptics.selectionAsync().catch(() => undefined);
+                  toggleSaved(recipe.id);
+                }}
+                style={({ pressed }) => [
+                  styles.closeButton,
+                  isSaved
+                    ? {
+                        backgroundColor: tokens.accentSoft,
+                        borderColor: tokens.accentBorder
+                      }
+                    : {
+                        backgroundColor: tokens.card,
+                        borderColor: tokens.cardBorder
+                      },
+                  !isSaved && controlShadow,
+                  pressed && styles.pressed
+                ]}
+              >
+                <BookmarkSimple
+                  size={16}
+                  color={isSaved ? tokens.accentText : tokens.text}
+                  weight={isSaved ? 'fill' : 'bold'}
+                />
+              </Pressable>
+
+              <Pressable
+                accessibilityLabel="Close sheet"
+                accessibilityRole="button"
+                hitSlop={8}
+                onPress={onClose}
+                style={({ pressed }) => [
+                  styles.closeButton,
+                  {
+                    backgroundColor: tokens.card,
+                    borderColor: tokens.cardBorder
+                  },
+                  controlShadow,
+                  pressed && styles.pressed
+                ]}
+              >
+                <X size={16} color={tokens.text} weight="bold" />
+              </Pressable>
+            </View>
           </View>
 
           {isProPreview ? (
@@ -272,6 +317,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     height: 10,
     width: 10
+  },
+  headerActions: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8
   },
   closeButton: {
     alignItems: 'center',

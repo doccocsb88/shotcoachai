@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useScrollToTop } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BookmarkSimple } from 'phosphor-react-native';
 
 import { Screen } from '../../components/common/Screen';
 import {
@@ -16,6 +17,7 @@ import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { RecipeCard } from './components/RecipeCard';
+import { useRecipeSavedStore } from './recipeSavedStore';
 
 interface Props {
   onBack?: () => void;
@@ -23,15 +25,6 @@ interface Props {
   onSelectRecipe: (recipe: PhotoRecipe) => void;
   onOpenPaywall: () => void;
 }
-
-const FILTER_TABS: Array<{ id: RecipeFilterTab; label: string }> = [
-  { id: 'all', label: `All ${PHOTO_RECIPES.length}` },
-  { id: 'daylight', label: 'Daylight' },
-  { id: 'portrait', label: 'Portrait' },
-  { id: 'street', label: 'Street' },
-  { id: 'night', label: 'Night' },
-  { id: 'mono', label: 'B&W' }
-];
 
 export function RecipeListScreen({
   onBack,
@@ -41,10 +34,18 @@ export function RecipeListScreen({
   const listRef = useRef<FlatList<PhotoRecipe>>(null);
   useScrollToTop(listRef);
   const insets = useSafeAreaInsets();
-  const { tokens } = useV3Theme();
-  const [accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
+  const { tokens, cardShadow } = useV3Theme();
+  const [_accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
   const [activeCat, setActiveCat] = useState<RecipeFilterTab>('all');
   const isLocalEngine = shouldUseLocalFilmEngine();
+
+  const savedIds = useRecipeSavedStore(state => state.savedIds);
+  const hydrateSaved = useRecipeSavedStore(state => state.hydrate);
+  const toggleSaved = useRecipeSavedStore(state => state.toggleSaved);
+
+  useEffect(() => {
+    void hydrateSaved();
+  }, [hydrateSaved]);
 
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
@@ -52,9 +53,28 @@ export function RecipeListScreen({
     return unsubscribe;
   }, []);
 
+  const savedIdSet = useMemo(() => new Set(savedIds), [savedIds]);
+  const savedCount = useMemo(
+    () => PHOTO_RECIPES.filter(r => savedIdSet.has(r.id)).length,
+    [savedIdSet]
+  );
+
+  const filterTabs = useMemo<Array<{ id: RecipeFilterTab; label: string }>>(
+    () => [
+      { id: 'all', label: `All ${PHOTO_RECIPES.length}` },
+      { id: 'saved', label: savedCount > 0 ? `Saved ${savedCount}` : 'Saved' },
+      { id: 'daylight', label: 'Daylight' },
+      { id: 'portrait', label: 'Portrait' },
+      { id: 'street', label: 'Street' },
+      { id: 'night', label: 'Night' },
+      { id: 'mono', label: 'B&W' }
+    ],
+    [savedCount]
+  );
+
   const filteredRecipes = useMemo(
-    () => PHOTO_RECIPES.filter(r => matchesRecipeFilterTab(r, activeCat)),
-    [activeCat]
+    () => PHOTO_RECIPES.filter(r => matchesRecipeFilterTab(r, activeCat, savedIdSet)),
+    [activeCat, savedIdSet]
   );
 
   const bottomPad = hasBottomDock
@@ -77,7 +97,7 @@ export function RecipeListScreen({
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.filterRow}
           >
-            {FILTER_TABS.map(tab => {
+            {filterTabs.map(tab => {
               const active = activeCat === tab.id;
               return (
                 <Pressable
@@ -102,6 +122,19 @@ export function RecipeListScreen({
                     pressed && styles.pressed
                   ]}
                 >
+                  {tab.id === 'saved' ? (
+                    <BookmarkSimple
+                      size={12}
+                      color={
+                        active
+                          ? tokens.onAccent
+                          : savedCount > 0
+                            ? tokens.accentText
+                            : tokens.muted
+                      }
+                      weight={active || savedCount > 0 ? 'fill' : 'bold'}
+                    />
+                  ) : null}
                   <Text
                     style={[
                       styles.filterPillText,
@@ -125,11 +158,48 @@ export function RecipeListScreen({
           keyExtractor={item => item.id}
           numColumns={2}
           columnWrapperStyle={styles.recipeGridRow}
+          ListEmptyComponent={
+            activeCat === 'saved' ? (
+              <View
+                style={[
+                  styles.emptyCard,
+                  {
+                    backgroundColor: tokens.card,
+                    borderColor: tokens.cardBorder
+                  },
+                  cardShadow
+                ]}
+              >
+                <BookmarkSimple size={28} color={tokens.muted} weight="bold" />
+                <Text style={[styles.emptyTitle, { color: tokens.text }]}>
+                  No saved films yet
+                </Text>
+                <Text style={[styles.emptyBody, { color: tokens.muted }]}>
+                  Tap the bookmark icon on any film simulation to save it for quick access here and in the camera.
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setActiveCat('all')}
+                  style={({ pressed }) => [
+                    styles.emptyButton,
+                    { backgroundColor: tokens.accent },
+                    pressed && styles.pressed
+                  ]}
+                >
+                  <Text style={[styles.emptyButtonText, { color: tokens.onAccent }]}>
+                    Browse All Films
+                  </Text>
+                </Pressable>
+              </View>
+            ) : null
+          }
           renderItem={({ item }) => (
             <RecipeCard
               recipe={item}
               isLocked={UserManager.shouldShowRecipeProBadge(item.id, isLocalEngine)}
+              isSaved={savedIdSet.has(item.id)}
               onPress={() => onSelectRecipe(item)}
+              onToggleSave={toggleSaved}
               style={styles.gridItem}
             />
           )}
@@ -159,6 +229,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 999,
     borderWidth: 1,
+    flexDirection: 'row',
+    gap: 5,
     justifyContent: 'center',
     minHeight: 34,
     paddingHorizontal: 13,
@@ -182,6 +254,38 @@ const styles = StyleSheet.create({
   gridItem: {
     flex: 1,
     maxWidth: '48.6%'
+  },
+  emptyCard: {
+    alignItems: 'center',
+    borderCurve: 'continuous',
+    borderRadius: 20,
+    borderWidth: 1,
+    gap: 8,
+    marginTop: 12,
+    padding: 24
+  },
+  emptyTitle: {
+    fontSize: 15.5,
+    fontWeight: '800',
+    marginTop: 4,
+    textAlign: 'center'
+  },
+  emptyBody: {
+    fontSize: 13,
+    lineHeight: 19,
+    textAlign: 'center'
+  },
+  emptyButton: {
+    alignItems: 'center',
+    borderRadius: 999,
+    justifyContent: 'center',
+    marginTop: 8,
+    minHeight: 40,
+    paddingHorizontal: 18
+  },
+  emptyButtonText: {
+    fontSize: 13,
+    fontWeight: '800'
   },
   pressed: {
     opacity: 0.75,

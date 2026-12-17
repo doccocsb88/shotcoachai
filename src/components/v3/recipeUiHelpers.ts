@@ -90,10 +90,24 @@ export function getRecipeSwatches(recipe: PhotoRecipe): [string, string, string]
   }
 }
 
-export type RecipeFilterTab = 'all' | 'daylight' | 'portrait' | 'street' | 'night' | 'mono';
+export type RecipeFilterTab =
+  | 'all'
+  | 'saved'
+  | 'daylight'
+  | 'portrait'
+  | 'street'
+  | 'night'
+  | 'mono';
 
-export function matchesRecipeFilterTab(recipe: PhotoRecipe, tab: RecipeFilterTab): boolean {
+export function matchesRecipeFilterTab(
+  recipe: PhotoRecipe,
+  tab: RecipeFilterTab,
+  savedIds?: ReadonlySet<string>
+): boolean {
   if (tab === 'all') return true;
+  if (tab === 'saved') {
+    return Boolean(savedIds?.has(recipe.id));
+  }
   if (tab === 'daylight') {
     return ['beach', 'coastal', 'ocean', 'summer', 'nature', 'travel'].includes(recipe.category);
   }

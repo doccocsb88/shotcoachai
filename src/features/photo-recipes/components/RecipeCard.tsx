@@ -1,4 +1,15 @@
-import { Image, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import {
+  GestureResponderEvent,
+  Image,
+  Pressable,
+  StyleProp,
+  StyleSheet,
+  Text,
+  View,
+  ViewStyle
+} from 'react-native';
+import { BookmarkSimple } from 'phosphor-react-native';
 
 import {
   getRecipeDisplayTitle,
@@ -14,7 +25,9 @@ import { PhotoRecipe } from '../../../models/photoRecipe';
 interface Props {
   recipe: PhotoRecipe;
   isLocked?: boolean;
+  isSaved?: boolean;
   onPress: () => void;
+  onToggleSave?: (recipeId: string) => void;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -22,13 +35,26 @@ interface Props {
  * Version 3 35mm Film Card:
  * Monospace stock header + PRO/emerald dot + sample frame with 3 swatches + DR/Tone footer.
  */
-export function RecipeCard({ recipe, isLocked = false, onPress, style }: Props) {
+export function RecipeCard({
+  recipe,
+  isLocked = false,
+  isSaved = false,
+  onPress,
+  onToggleSave,
+  style
+}: Props) {
   const { tokens, cardShadow } = useV3Theme();
   const title = getRecipeDisplayTitle(recipe);
   const stock = getRecipeStockLabel(recipe).toUpperCase();
   const dr = getRecipeDynamicRange(recipe);
   const tone = getRecipeToneSummary(recipe);
   const swatches = getRecipeSwatches(recipe);
+
+  const handleBookmarkPress = (event: GestureResponderEvent) => {
+    event.stopPropagation();
+    void Haptics.selectionAsync().catch(() => undefined);
+    onToggleSave?.(recipe.id);
+  };
 
   return (
     <Pressable
@@ -89,6 +115,33 @@ export function RecipeCard({ recipe, isLocked = false, onPress, style }: Props) 
             style={styles.photo}
             resizeMode="cover"
           />
+        ) : null}
+
+        {onToggleSave ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={isSaved ? `Remove ${title} from saved` : `Save ${title}`}
+            accessibilityState={{ selected: Boolean(isSaved) }}
+            hitSlop={4}
+            onPress={handleBookmarkPress}
+            style={({ pressed }) => [styles.bookmarkHit, pressed && styles.pressedBookmark]}
+          >
+            <View
+              style={[
+                styles.bookmarkCircle,
+                isSaved && {
+                  backgroundColor: tokens.accent,
+                  borderColor: tokens.accent
+                }
+              ]}
+            >
+              <BookmarkSimple
+                size={14}
+                color={isSaved ? tokens.onAccent : '#FFFFFF'}
+                weight={isSaved ? 'fill' : 'bold'}
+              />
+            </View>
+          </Pressable>
         ) : null}
 
         <View style={styles.swatchRow}>
@@ -162,6 +215,29 @@ const styles = StyleSheet.create({
   photo: {
     height: '100%',
     width: '100%'
+  },
+  bookmarkHit: {
+    alignItems: 'center',
+    height: 38,
+    justifyContent: 'center',
+    position: 'absolute',
+    right: 2,
+    top: 2,
+    width: 38,
+    zIndex: 3
+  },
+  bookmarkCircle: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(10, 15, 24, 0.62)',
+    borderColor: 'rgba(255, 255, 255, 0.24)',
+    borderRadius: 14,
+    borderWidth: 1,
+    height: 28,
+    justifyContent: 'center',
+    width: 28
+  },
+  pressedBookmark: {
+    opacity: 0.78
   },
   swatchRow: {
     bottom: 8,
