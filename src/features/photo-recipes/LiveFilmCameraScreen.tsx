@@ -85,10 +85,10 @@ function deleteFileQuietly(uri: string | null | undefined): void {
 }
 
 interface Props {
-  initialRecipeId: string;
+  initialRecipeId: string | null;
   onBack: () => void;
   onPhotoCaptured: (
-    recipeId: string,
+    recipeId: string | null,
     intensity: number,
     source: 'camera' | 'gallery'
   ) => void;
@@ -123,8 +123,10 @@ export function LiveFilmCameraScreen({
   const [cameraPermission, requestCameraPermission, getCameraPermission] =
     useCameraPermissions();
 
-  const [activeRecipeId, setActiveRecipeId] = useState<string>(
-    () => getPhotoRecipe(initialRecipeId)?.id ?? PHOTO_RECIPES[0].id
+  const [activeRecipeId, setActiveRecipeId] = useState<string | null>(() =>
+    initialRecipeId === null
+      ? null
+      : (getPhotoRecipe(initialRecipeId)?.id ?? PHOTO_RECIPES[0].id)
   );
   const [activeCategory, setActiveCategory] = useState<RecipeFilterTab>('all');
   const [intensityMap, setIntensityMap] = useState<Record<string, number>>({});
@@ -179,6 +181,10 @@ export function LiveFilmCameraScreen({
   }, []);
 
   useEffect(() => {
+    if (initialRecipeId === null) {
+      setActiveRecipeId(null);
+      return;
+    }
     const resolved = getPhotoRecipe(initialRecipeId)?.id;
     if (resolved) {
       setActiveRecipeId(resolved);
@@ -197,18 +203,20 @@ export function LiveFilmCameraScreen({
     }
   }, [cameraPermission, requestCameraPermission]);
 
-  const activeRecipe = useMemo(
-    () => getPhotoRecipe(activeRecipeId) ?? PHOTO_RECIPES[0],
+  const activeRecipe = useMemo<PhotoRecipe | null>(
+    () => (activeRecipeId ? (getPhotoRecipe(activeRecipeId) ?? null) : null),
     [activeRecipeId]
   );
 
-  const activeIntensity = intensityMap[activeRecipe.id] ?? 1;
-  const isProPreview = UserManager.shouldShowRecipeProBadge(activeRecipe.id, true);
+  const activeIntensity = activeRecipe ? (intensityMap[activeRecipe.id] ?? 1) : 0;
+  const isProPreview = activeRecipe
+    ? UserManager.shouldShowRecipeProBadge(activeRecipe.id, true)
+    : false;
 
   const { isCameraRuntimeActive } = useCameraAppLifecycle({
     scope: 'live_film',
     intentType: 'recipe',
-    recipeId: activeRecipe.id
+    recipeId: activeRecipe?.id
   });
 
   const isCameraActive = Boolean(
@@ -220,8 +228,8 @@ export function LiveFilmCameraScreen({
 
   const recipeParams = useMemo(
     () =>
-      normalizeRecipeForLocalEngine(activeRecipe, {
-        intensity: activeIntensity,
+      normalizeRecipeForLocalEngine(activeRecipe ?? PHOTO_RECIPES[0], {
+        intensity: activeRecipe ? activeIntensity : 0,
         seed: 0.37
       }),
     [activeIntensity, activeRecipe]
@@ -330,19 +338,27 @@ export function LiveFilmCameraScreen({
     });
   }, []);
 
+  const handleClearRecipe = useCallback(() => {
+    setActiveRecipeId(null);
+    setShowIntensitySlider(false);
+    setSpecSheetVisible(false);
+  }, []);
+
   const handleToggleIntensity = useCallback(() => {
+    if (!activeRecipe) return;
     triggerControlHaptic(prefHaptic);
     setShowIntensitySlider(prev => !prev);
-  }, [prefHaptic]);
+  }, [activeRecipe, prefHaptic]);
 
   const handleIntensityChange = useCallback(
     (value: number) => {
+      if (!activeRecipe) return;
       setIntensityMap(prev => ({
         ...prev,
         [activeRecipe.id]: value
       }));
     },
-    [activeRecipe.id]
+    [activeRecipe]
   );
 
   const handleOpenSettings = useCallback(async () => {
@@ -357,9 +373,13 @@ export function LiveFilmCameraScreen({
     triggerControlHaptic(prefHaptic);
     setIsPickingGallery(true);
     try {
-      const picked = await onPickGalleryPhoto(activeRecipe.id);
+      const picked = await onPickGalleryPhoto(activeRecipe?.id);
       if (!picked || !isMountedRef.current) return;
-      onPhotoCaptured(activeRecipe.id, activeIntensity, 'gallery');
+      onPhotoCaptured(
+        activeRecipe?.id ?? null,
+        activeRecipe ? activeIntensity : 0,
+        'gallery'
+      );
     } finally {
       if (isMountedRef.current) {
         setIsPickingGallery(false);
@@ -367,7 +387,7 @@ export function LiveFilmCameraScreen({
     }
   }, [
     activeIntensity,
-    activeRecipe.id,
+    activeRecipe,
     isCapturing,
     isPickingGallery,
     onPickGalleryPhoto,
@@ -394,48 +414,52 @@ export function LiveFilmCameraScreen({
     let rawUri: string | null = null;
     let exportedUri: string | null = null;
     let savedOk = false;
-    let recipeAtCapture = activeRecipe;
-    let recipeTitleAtCapture = getRecipeDisplayTitle(activeRecipe);
+    const recipeAtCapture = activeRecipe;
+    const recipeTitleAtCapture = recipeAtCapture
+      ? getRecipeDisplayTitle(recipeAtCapture)
+      : 'Original';
 
     try {
-      await UserManager.ensureReady();
-      if (!UserManager.canUseNonAi('film', { recipeId: activeRecipe.id })) {
-        const state = UserManager.getState();
-        const isLockedMode = UserManager.isLocalFilmLockedForExport(activeRecipe.id);
-        const limit =
-          state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsLimit : state.nonAiCreditsLimit;
-        const used =
-          state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsUsed : state.nonAiCreditsUsed;
-        const gateType = isLockedMode ? 'locked_recipe' : 'non_ai_credit_limit';
-        const periodLabel = state.nonAiResetPeriod === 'daily' ? ' today' : '';
-        void TrackingManager.gate.hit(gateType, 'live_film_camera', activeRecipe.id, used);
+      if (recipeAtCapture) {
+        await UserManager.ensureReady();
+        if (!UserManager.canUseNonAi('film', { recipeId: recipeAtCapture.id })) {
+          const state = UserManager.getState();
+          const isLockedMode = UserManager.isLocalFilmLockedForExport(recipeAtCapture.id);
+          const limit =
+            state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsLimit : state.nonAiCreditsLimit;
+          const used =
+            state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsUsed : state.nonAiCreditsUsed;
+          const gateType = isLockedMode ? 'locked_recipe' : 'non_ai_credit_limit';
+          const periodLabel = state.nonAiResetPeriod === 'daily' ? ' today' : '';
+          void TrackingManager.gate.hit(gateType, 'live_film_camera', recipeAtCapture.id, used);
 
-        if (isLockedMode) {
-          onOpenPaywall(activeRecipe.id);
+          if (isLockedMode) {
+            onOpenPaywall(recipeAtCapture.id);
+            return;
+          }
+
+          Alert.alert(
+            'Film credits used up',
+            `You've used all ${limit} free studio captures${periodLabel}. Upgrade to ShotCoach PRO for unlimited Film Studio captures.`,
+            [
+              {
+                text: 'Not now',
+                style: 'cancel',
+                onPress: () => {
+                  void TrackingManager.gate.action(gateType, 'dismiss');
+                }
+              },
+              {
+                text: 'Upgrade',
+                onPress: () => {
+                  void TrackingManager.gate.action(gateType, 'upgrade');
+                  onOpenPaywall(recipeAtCapture.id);
+                }
+              }
+            ]
+          );
           return;
         }
-
-        Alert.alert(
-          'Film credits used up',
-          `You've used all ${limit} free studio captures${periodLabel}. Upgrade to ShotCoach PRO for unlimited Film Studio captures.`,
-          [
-            {
-              text: 'Not now',
-              style: 'cancel',
-              onPress: () => {
-                void TrackingManager.gate.action(gateType, 'dismiss');
-              }
-            },
-            {
-              text: 'Upgrade',
-              onPress: () => {
-                void TrackingManager.gate.action(gateType, 'upgrade');
-                onOpenPaywall(activeRecipe.id);
-              }
-            }
-          ]
-        );
-        return;
       }
 
       const libraryPermission = await MediaLibrary.requestPermissionsAsync(true);
@@ -457,9 +481,7 @@ export function LiveFilmCameraScreen({
 
       if (!isMountedRef.current || !cameraRef.current) return;
 
-      recipeAtCapture = activeRecipe;
-      const intensityAtCapture = activeIntensity;
-      recipeTitleAtCapture = getRecipeDisplayTitle(recipeAtCapture);
+      const intensityAtCapture = recipeAtCapture ? activeIntensity : 0;
       const startMs = Date.now();
 
       triggerShutterHaptic(prefHaptic);
@@ -472,7 +494,7 @@ export function LiveFilmCameraScreen({
       rawUri = captured.uri;
       exportedUri = captured.uri;
 
-      if (intensityAtCapture > 0.005) {
+      if (recipeAtCapture && intensityAtCapture > 0.005) {
         const rendered = await applyRecipeLocally({
           recipe: recipeAtCapture,
           originalImageUri: captured.uri,
@@ -485,38 +507,46 @@ export function LiveFilmCameraScreen({
       await saveImageToLibrary(exportedUri);
       savedOk = true;
 
-      await UserManager.consumeNonAiCredit('film', { recipeId: recipeAtCapture.id });
+      if (recipeAtCapture) {
+        await UserManager.consumeNonAiCredit('film', { recipeId: recipeAtCapture.id });
 
-      const picked: PickedPhoto = {
-        uri: captured.uri,
-        width: Math.max(512, captured.width || 1080),
-        height: Math.max(512, captured.height || 1440),
-        mimeType: 'image/jpeg'
-      };
-      try {
-        const baseResult = createPhotoRecipeResult(picked, recipeAtCapture);
-        const merged = mergeSuggestionGeneration(baseResult, 0, exportedUri);
-        const historyResult = createGeneratedHistoryResult(merged, 0, exportedUri);
-        await addRecentResult(historyResult);
-      } catch (historyError) {
-        logCameraLifecycleError('live_film', 'history-save-failed', {
-          message: historyError instanceof Error ? historyError.message : String(historyError)
+        const picked: PickedPhoto = {
+          uri: captured.uri,
+          width: Math.max(512, captured.width || 1080),
+          height: Math.max(512, captured.height || 1440),
+          mimeType: 'image/jpeg'
+        };
+        try {
+          const baseResult = createPhotoRecipeResult(picked, recipeAtCapture);
+          const merged = mergeSuggestionGeneration(baseResult, 0, exportedUri);
+          const historyResult = createGeneratedHistoryResult(merged, 0, exportedUri);
+          await addRecentResult(historyResult);
+        } catch (historyError) {
+          logCameraLifecycleError('live_film', 'history-save-failed', {
+            message: historyError instanceof Error ? historyError.message : String(historyError)
+          });
+        }
+
+        void TrackingManager.studio.photoAcquired('camera', {
+          facing
+        });
+        void TrackingManager.studio.genSuccess(
+          'photo_recipe',
+          recipeAtCapture.id,
+          Date.now() - startMs,
+          false
+        );
+        void TrackingManager.studio.resultAction('save', 'photo_recipe', recipeAtCapture.id, false);
+      } else {
+        void TrackingManager.studio.photoAcquired('camera', {
+          facing
         });
       }
 
-      void TrackingManager.studio.photoAcquired('camera', {
-        facing
-      });
-      void TrackingManager.studio.genSuccess(
-        'photo_recipe',
-        recipeAtCapture.id,
-        Date.now() - startMs,
-        false
-      );
-      void TrackingManager.studio.resultAction('save', 'photo_recipe', recipeAtCapture.id, false);
-
       if (isMountedRef.current) {
-        showToast('Saved photo to Library ✓');
+        showToast(
+          recipeAtCapture ? 'Saved photo to Library ✓' : 'Saved original photo to Library ✓'
+        );
       }
     } catch (error) {
       if (!savedOk) {
@@ -545,7 +575,7 @@ export function LiveFilmCameraScreen({
       }
     }
 
-    if (savedOk && exportedUri && isMountedRef.current) {
+    if (savedOk && exportedUri && recipeAtCapture && isMountedRef.current) {
       const showedRating = await RatingManager.tryPromptAfterDelight({
         trigger: 'result_save',
         photoUri: exportedUri,
@@ -581,8 +611,10 @@ export function LiveFilmCameraScreen({
     triggerShutterFlash
   ]);
 
-  const recipeTitle = getRecipeDisplayTitle(activeRecipe);
-  const stockLabel = getRecipeStockLabel(activeRecipe).toUpperCase();
+  const recipeTitle = activeRecipe ? getRecipeDisplayTitle(activeRecipe) : 'Original';
+  const stockLabel = activeRecipe
+    ? getRecipeStockLabel(activeRecipe).toUpperCase()
+    : 'STANDARD CAMERA';
   const intensityPercent = Math.round(activeIntensity * 100);
   const zoomOptions = useMemo(() => {
     if (facing === 'front') return [];
@@ -604,13 +636,14 @@ export function LiveFilmCameraScreen({
   const vfBottom = bottomDeckHeight > 0 ? bottomDeckHeight + 4 : bottomPadding + 290;
 
   const handleOpenProPaywall = useCallback(() => {
+    if (!activeRecipe) return;
     void TrackingManager.gate.hit(
       'locked_recipe',
       'live_film_camera',
       activeRecipe.id
     );
     onOpenPaywall(activeRecipe.id);
-  }, [activeRecipe.id, onOpenPaywall]);
+  }, [activeRecipe, onOpenPaywall]);
 
   const renderViewfinderCore = () => {
     if (!cameraPermission) {
@@ -843,12 +876,17 @@ export function LiveFilmCameraScreen({
           </Pressable>
 
           <Pressable
-            accessibilityLabel="Inspect recipe optical specifications"
+            accessibilityLabel={
+              activeRecipe
+                ? 'Inspect recipe optical specifications'
+                : 'Original camera, no film look'
+            }
             accessibilityRole="button"
+            disabled={!activeRecipe}
             onPress={() => setSpecSheetVisible(true)}
             style={({ pressed }) => [
               styles.recipePill,
-              pressed && styles.pressed
+              pressed && Boolean(activeRecipe) && styles.pressed
             ]}
           >
             <View style={styles.recipePillTextCol}>
@@ -859,7 +897,7 @@ export function LiveFilmCameraScreen({
                 {stockLabel}
               </Text>
             </View>
-            <Info size={13} color="#93C5FD" weight="bold" />
+            {activeRecipe ? <Info size={13} color="#93C5FD" weight="bold" /> : null}
           </Pressable>
 
           <View style={styles.topRightRow}>
@@ -962,7 +1000,7 @@ export function LiveFilmCameraScreen({
             </View>
           ) : null}
 
-          {showIntensitySlider ? (
+          {showIntensitySlider && activeRecipe !== null ? (
             <View style={styles.sliderWrap}>
               <FilmIntensitySlider
                 darkSurface
@@ -978,9 +1016,10 @@ export function LiveFilmCameraScreen({
             recipes={PHOTO_RECIPES}
             activeCategory={activeCategory}
             onSelectCategory={setActiveCategory}
-            activeRecipeId={activeRecipe.id}
+            activeRecipeId={activeRecipe?.id ?? null}
             isPremium={accessState.isPremium}
             onSelectRecipe={handleSelectRecipe}
+            onClearRecipe={handleClearRecipe}
           />
 
           {/* Shutter Row */}
@@ -1035,21 +1074,24 @@ export function LiveFilmCameraScreen({
             <Pressable
               accessibilityLabel="Toggle film strength slider"
               accessibilityRole="button"
+              disabled={!activeRecipe}
               onPress={handleToggleIntensity}
               style={({ pressed }) => [
                 styles.deckSideBtn,
-                (showIntensitySlider || activeIntensity < 0.995) && {
-                  backgroundColor: tokens.accentSoft,
-                  borderColor: tokens.accent
-                },
-                pressed && styles.pressed
+                !activeRecipe && styles.disabled,
+                Boolean(activeRecipe) &&
+                  (showIntensitySlider || activeIntensity < 0.995) && {
+                    backgroundColor: tokens.accentSoft,
+                    borderColor: tokens.accent
+                  },
+                pressed && Boolean(activeRecipe) && styles.pressed
               ]}
             >
               <Animated.View style={[styles.deckSideInner, iconRotateStyle]}>
                 <SlidersHorizontal
                   size={20}
                   color={
-                    showIntensitySlider || activeIntensity < 0.995
+                    Boolean(activeRecipe) && (showIntensitySlider || activeIntensity < 0.995)
                       ? tokens.accent
                       : '#FFFFFF'
                   }
@@ -1058,12 +1100,13 @@ export function LiveFilmCameraScreen({
                 <Text
                   style={[
                     styles.deckSideLabel,
-                    (showIntensitySlider || activeIntensity < 0.995) && {
-                      color: tokens.accent
-                    }
+                    Boolean(activeRecipe) &&
+                      (showIntensitySlider || activeIntensity < 0.995) && {
+                        color: tokens.accent
+                      }
                   ]}
                 >
-                  {intensityPercent}%
+                  {activeRecipe ? `${intensityPercent}%` : 'Off'}
                 </Text>
               </Animated.View>
             </Pressable>
@@ -1074,17 +1117,19 @@ export function LiveFilmCameraScreen({
         <Modal
           animationType="slide"
           presentationStyle="pageSheet"
-          visible={specSheetVisible}
+          visible={specSheetVisible && Boolean(activeRecipe)}
           onRequestClose={() => setSpecSheetVisible(false)}
         >
-          <RecipeDetailScreen
-            asSheet
-            recipe={activeRecipe}
-            showGenerateAction={false}
-            onBack={() => setSpecSheetVisible(false)}
-            onClose={() => setSpecSheetVisible(false)}
-            onGenerate={() => undefined}
-          />
+          {activeRecipe ? (
+            <RecipeDetailScreen
+              asSheet
+              recipe={activeRecipe}
+              showGenerateAction={false}
+              onBack={() => setSpecSheetVisible(false)}
+              onClose={() => setSpecSheetVisible(false)}
+              onGenerate={() => undefined}
+            />
+          ) : null}
         </Modal>
       </View>
     </Screen>

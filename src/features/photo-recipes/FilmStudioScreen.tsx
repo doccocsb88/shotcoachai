@@ -67,11 +67,11 @@ const SAFE_MEDIA_ERROR_MESSAGES = [
 ] as const;
 
 interface Props {
-  initialRecipeId: string;
+  initialRecipeId: string | null;
   initialIntensity?: number;
   source?: 'gallery' | 'camera' | 'preview';
   onBack: () => void;
-  onRetakeCamera: (activeRecipeId: string) => void;
+  onRetakeCamera: (activeRecipeId: string | null) => void;
   onPickNewPhoto: (recipeId?: string) => Promise<PickedPhoto | null>;
   onOpenPaywall: (recipeId: string) => void;
 }
@@ -108,11 +108,14 @@ export function FilmStudioScreen({
   const [sourcePhoto, setSourcePhoto] = useState<PickedPhoto | undefined>(
     () => useAnalysisStore.getState().currentPhoto
   );
-  const [activeRecipeId, setActiveRecipeId] = useState<string>(
-    () => getPhotoRecipe(initialRecipeId)?.id ?? PHOTO_RECIPES[0].id
+  const [activeRecipeId, setActiveRecipeId] = useState<string | null>(() =>
+    initialRecipeId === null
+      ? null
+      : (getPhotoRecipe(initialRecipeId)?.id ?? PHOTO_RECIPES[0].id)
   );
   const [activeCategory, setActiveCategory] = useState<RecipeFilterTab>('all');
   const [intensityMap, setIntensityMap] = useState<Record<string, number>>(() => {
+    if (initialRecipeId === null) return {};
     const startId = getPhotoRecipe(initialRecipeId)?.id ?? PHOTO_RECIPES[0].id;
     return clampedInitialIntensity !== undefined
       ? { [startId]: clampedInitialIntensity }
@@ -134,7 +137,7 @@ export function FilmStudioScreen({
   const slowSpinnerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const intensityDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const intensityMapRef = useRef<Record<string, number>>(
-    clampedInitialIntensity !== undefined
+    initialRecipeId !== null && clampedInitialIntensity !== undefined
       ? { [getPhotoRecipe(initialRecipeId)?.id ?? PHOTO_RECIPES[0].id]: clampedInitialIntensity }
       : {}
   );
@@ -147,13 +150,15 @@ export function FilmStudioScreen({
 
   displayUriRef.current = displayUri;
 
-  const activeRecipe = useMemo(
-    () => getPhotoRecipe(activeRecipeId) ?? PHOTO_RECIPES[0],
+  const activeRecipe = useMemo<PhotoRecipe | null>(
+    () => (activeRecipeId ? (getPhotoRecipe(activeRecipeId) ?? null) : null),
     [activeRecipeId]
   );
 
-  const activeIntensity = intensityMap[activeRecipe.id] ?? 1;
-  const isLockedForExport = UserManager.isLocalFilmLockedForExport(activeRecipe.id);
+  const activeIntensity = activeRecipe ? (intensityMap[activeRecipe.id] ?? 1) : 0;
+  const isLockedForExport = activeRecipe
+    ? UserManager.isLocalFilmLockedForExport(activeRecipe.id)
+    : false;
 
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
@@ -300,9 +305,15 @@ export function FilmStudioScreen({
       clearTimeout(intensityDebounceRef.current);
       intensityDebounceRef.current = null;
     }
+    if (!activeRecipe) {
+      renderSeqRef.current += 1;
+      clearSlowSpinner();
+      setDisplayUri(sourcePhoto.uri);
+      return;
+    }
     const targetIntensity = intensityMapRef.current[activeRecipe.id] ?? 1;
     void renderPreview(activeRecipe, targetIntensity);
-  }, [activeRecipe, renderPreview, sourcePhoto]);
+  }, [activeRecipe, clearSlowSpinner, renderPreview, sourcePhoto]);
 
   const handleSelectRecipe = useCallback((recipe: PhotoRecipe) => {
     setActiveRecipeId(recipe.id);
@@ -312,13 +323,22 @@ export function FilmStudioScreen({
     });
   }, []);
 
-  const handleToggleIntensity = useCallback(() => {
-    setShowIntensitySlider(prev => !prev);
+  const handleClearRecipe = useCallback(() => {
+    setActiveRecipeId(null);
+    setHoldingOriginal(false);
+    setShowIntensitySlider(false);
+    setSpecSheetVisible(false);
+    setCompareMode('hold');
   }, []);
+
+  const handleToggleIntensity = useCallback(() => {
+    if (!activeRecipe) return;
+    setShowIntensitySlider(prev => !prev);
+  }, [activeRecipe]);
 
   const handleIntensityChange = useCallback(
     (nextValue: number) => {
-      if (!sourcePhoto) return;
+      if (!sourcePhoto || !activeRecipe) return;
       intensityMapRef.current = {
         ...intensityMapRef.current,
         [activeRecipe.id]: nextValue
@@ -360,6 +380,7 @@ export function FilmStudioScreen({
 
   const handleIntensityComplete = useCallback(
     (finalValue: number) => {
+      if (!activeRecipe) return;
       if (intensityDebounceRef.current) {
         clearTimeout(intensityDebounceRef.current);
         intensityDebounceRef.current = null;
@@ -374,14 +395,15 @@ export function FilmStudioScreen({
   );
 
   const handleToggleCompareMode = useCallback(() => {
+    if (!activeRecipe) return;
     void Haptics.selectionAsync().catch(() => undefined);
     setHoldingOriginal(false);
     setCompareMode(prev => (prev === 'hold' ? 'split' : 'hold'));
-  }, []);
+  }, [activeRecipe]);
 
   const handleSwapPhoto = useCallback(async () => {
     if (isExporting) return;
-    const picked = await onPickNewPhoto(activeRecipe.id);
+    const picked = await onPickNewPhoto(activeRecipe?.id);
     if (!picked || !isMountedRef.current) return;
 
     cleanupTempPreviews();
@@ -391,13 +413,13 @@ export function FilmStudioScreen({
     setHoldingOriginal(false);
     setDisplayUri(null);
     setSourcePhoto(picked);
-  }, [activeRecipe.id, cleanupTempPreviews, isExporting, onPickNewPhoto]);
+  }, [activeRecipe?.id, cleanupTempPreviews, isExporting, onPickNewPhoto]);
 
   const handleExport = useCallback(
     async (action: 'save' | 'share') => {
       if (!sourcePhoto || isExporting) return;
 
-      if (isLockedForExport) {
+      if (activeRecipe && isLockedForExport) {
         pendingProActionRef.current = action;
         void TrackingManager.gate.hit('locked_recipe', 'film_studio', activeRecipe.id);
         onOpenPaywall(activeRecipe.id);
@@ -407,14 +429,15 @@ export function FilmStudioScreen({
       const startMs = Date.now();
       let exportedOk = false;
       let exportedUri = sourcePhoto.uri;
-      const caption = getRecipeDisplayTitle(activeRecipe);
+      const recipeAtExport = activeRecipe;
+      const caption = recipeAtExport ? getRecipeDisplayTitle(recipeAtExport) : 'Original';
 
       try {
         setIsExporting(true);
 
-        if (activeIntensity > 0.005) {
+        if (recipeAtExport && activeIntensity > 0.005) {
           const fullRes = await applyRecipeLocally({
-            recipe: activeRecipe,
+            recipe: recipeAtExport,
             originalImageUri: sourcePhoto.uri,
             intensity: activeIntensity,
             maxOutputEdge: EXPORT_MAX_EDGE
@@ -430,25 +453,36 @@ export function FilmStudioScreen({
 
         exportedOk = true;
 
-        const commitKey = buildCacheKey(sourcePhoto.uri, activeRecipe.id, activeIntensity);
-        if (lastCommittedKeyRef.current !== commitKey) {
-          const baseResult = createPhotoRecipeResult(sourcePhoto, activeRecipe);
-          const merged = mergeSuggestionGeneration(baseResult, 0, exportedUri);
-          const historyResult = createGeneratedHistoryResult(merged, 0, exportedUri);
-          await addRecentResult(historyResult);
-          lastCommittedKeyRef.current = commitKey;
+        if (recipeAtExport) {
+          const commitKey = buildCacheKey(sourcePhoto.uri, recipeAtExport.id, activeIntensity);
+          if (lastCommittedKeyRef.current !== commitKey) {
+            const baseResult = createPhotoRecipeResult(sourcePhoto, recipeAtExport);
+            const merged = mergeSuggestionGeneration(baseResult, 0, exportedUri);
+            const historyResult = createGeneratedHistoryResult(merged, 0, exportedUri);
+            await addRecentResult(historyResult);
+            lastCommittedKeyRef.current = commitKey;
+          }
+
+          void TrackingManager.studio.genSuccess(
+            'photo_recipe',
+            recipeAtExport.id,
+            Date.now() - startMs,
+            false
+          );
+          void TrackingManager.studio.resultAction(
+            action,
+            'photo_recipe',
+            recipeAtExport.id,
+            false
+          );
         }
 
-        void TrackingManager.studio.genSuccess(
-          'photo_recipe',
-          activeRecipe.id,
-          Date.now() - startMs,
-          false
-        );
-        void TrackingManager.studio.resultAction(action, 'photo_recipe', activeRecipe.id, false);
-
         if (action === 'save') {
-          showToast('Saved high-res photo to Library ✓');
+          showToast(
+            recipeAtExport
+              ? 'Saved high-res photo to Library ✓'
+              : 'Saved original photo to Library ✓'
+          );
         }
       } catch (error) {
         Alert.alert(
@@ -465,14 +499,14 @@ export function FilmStudioScreen({
         }
       }
 
-      if (exportedOk) {
+      if (exportedOk && recipeAtExport) {
         const trigger = action === 'save' ? 'result_save' : 'result_share';
         const showedRating = await RatingManager.tryPromptAfterDelight({
           trigger,
           photoUri: exportedUri,
           caption,
           flowType: 'photo_recipe',
-          itemId: activeRecipe.id,
+          itemId: recipeAtExport.id,
           isRetry: false,
           hadGenerationError: false,
           openedFromHistory: false
@@ -480,7 +514,7 @@ export function FilmStudioScreen({
         if (!showedRating) {
           await AdsManager.showInterstitialIfAppropriate(trigger, {
             flow_type: 'photo_recipe',
-            item_id: activeRecipe.id
+            item_id: recipeAtExport.id
           });
         }
       }
@@ -506,11 +540,13 @@ export function FilmStudioScreen({
     );
   }
 
-  const recipeTitle = getRecipeDisplayTitle(activeRecipe);
-  const stockLabel = getRecipeStockLabel(activeRecipe).toUpperCase();
-  const drLabel = getRecipeDynamicRange(activeRecipe);
+  const recipeTitle = activeRecipe ? getRecipeDisplayTitle(activeRecipe) : 'Original';
+  const headerSubText = activeRecipe
+    ? `${getRecipeStockLabel(activeRecipe).toUpperCase()} · ${getRecipeDynamicRange(activeRecipe)}`
+    : 'NO FILM LOOK';
   const resolvedPreviewUri = displayUri ?? sourcePhoto.uri;
-  const intensityActive = showIntensitySlider || activeIntensity < 0.995;
+  const intensityActive = Boolean(activeRecipe) && (showIntensitySlider || activeIntensity < 0.995);
+  const splitActive = Boolean(activeRecipe) && compareMode === 'split';
 
   return (
     <Screen scroll={false}>
@@ -538,34 +574,43 @@ export function FilmStudioScreen({
           </Pressable>
 
           <Pressable
-            accessibilityLabel="Inspect recipe optical specifications"
+            accessibilityLabel={
+              activeRecipe
+                ? 'Inspect recipe optical specifications'
+                : 'Original photo, no film look'
+            }
             accessibilityRole="button"
+            disabled={!activeRecipe}
             onPress={() => setSpecSheetVisible(true)}
-            style={({ pressed }) => [styles.headerTitleArea, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.headerTitleArea,
+              pressed && Boolean(activeRecipe) && styles.pressed
+            ]}
           >
             <Text numberOfLines={1} style={[styles.headerTitle, { color: tokens.text }]}>
               {recipeTitle}
             </Text>
             <View style={styles.headerSubRow}>
               <Text numberOfLines={1} style={[styles.headerSub, { color: tokens.muted }]}>
-                {stockLabel} · {drLabel}
+                {headerSubText}
               </Text>
-              <Info size={12} color={tokens.accentText} weight="bold" />
+              {activeRecipe ? <Info size={12} color={tokens.accentText} weight="bold" /> : null}
             </View>
           </Pressable>
 
           <View style={styles.headerActions}>
             <Pressable
               accessibilityLabel={
-                compareMode === 'split'
+                splitActive
                   ? 'Switch to hold-to-compare mode'
                   : 'Switch to split before and after mode'
               }
               accessibilityRole="button"
+              disabled={!activeRecipe}
               onPress={handleToggleCompareMode}
               style={({ pressed }) => [
                 styles.headerToolBtn,
-                compareMode === 'split'
+                splitActive
                   ? {
                       backgroundColor: tokens.accentSoft,
                       borderColor: tokens.accentBorder
@@ -575,12 +620,13 @@ export function FilmStudioScreen({
                       borderColor: tokens.cardBorder
                     },
                 controlShadow,
-                pressed && styles.pressed
+                !activeRecipe && styles.disabled,
+                pressed && Boolean(activeRecipe) && styles.pressed
               ]}
             >
               <SplitHorizontal
                 size={17}
-                color={compareMode === 'split' ? tokens.accentText : tokens.text}
+                color={splitActive ? tokens.accentText : tokens.text}
                 weight="bold"
               />
             </Pressable>
@@ -588,6 +634,7 @@ export function FilmStudioScreen({
             <Pressable
               accessibilityLabel="Toggle film strength slider"
               accessibilityRole="button"
+              disabled={!activeRecipe}
               onPress={handleToggleIntensity}
               style={({ pressed }) => [
                 styles.headerToolBtn,
@@ -601,7 +648,8 @@ export function FilmStudioScreen({
                       borderColor: tokens.cardBorder
                     },
                 controlShadow,
-                pressed && styles.pressed
+                !activeRecipe && styles.disabled,
+                pressed && Boolean(activeRecipe) && styles.pressed
               ]}
             >
               <SlidersHorizontal
@@ -617,7 +665,7 @@ export function FilmStudioScreen({
         <View style={styles.stageSection}>
           <DoubleBezel style={styles.stageBezel} coreStyle={styles.stageCore}>
             <View style={styles.imageClip}>
-              {compareMode === 'split' ? (
+              {splitActive ? (
                 <BeforeAfterSlider
                   beforeUri={sourcePhoto.uri}
                   afterUri={resolvedPreviewUri}
@@ -626,9 +674,16 @@ export function FilmStudioScreen({
                 />
               ) : (
                 <Pressable
-                  accessibilityLabel="Press and hold to view original photo"
+                  accessibilityLabel={
+                    activeRecipe
+                      ? 'Press and hold to view original photo'
+                      : 'Original photo'
+                  }
                   accessibilityRole="image"
-                  onPressIn={() => setHoldingOriginal(true)}
+                  disabled={!activeRecipe}
+                  onPressIn={() => {
+                    if (activeRecipe) setHoldingOriginal(true);
+                  }}
                   onPressOut={() => setHoldingOriginal(false)}
                   style={StyleSheet.absoluteFill}
                 >
@@ -641,13 +696,13 @@ export function FilmStudioScreen({
                 </Pressable>
               )}
 
-              {compareMode === 'hold' && holdingOriginal ? (
+              {activeRecipe && compareMode === 'hold' && holdingOriginal ? (
                 <View pointerEvents="none" style={styles.originalBadge}>
                   <Text style={styles.originalBadgeText}>ORIGINAL</Text>
                 </View>
               ) : null}
 
-              {isLockedForExport ? (
+              {activeRecipe && isLockedForExport ? (
                 <Pressable
                   accessibilityLabel="Unlock PRO to save this film look"
                   accessibilityRole="button"
@@ -680,7 +735,7 @@ export function FilmStudioScreen({
         </View>
 
         {/* Collapsible Strength Slider */}
-        {showIntensitySlider ? (
+        {showIntensitySlider && activeRecipe !== null ? (
           <View style={styles.sliderSection}>
             <FilmIntensitySlider
               value={activeIntensity}
@@ -695,9 +750,10 @@ export function FilmStudioScreen({
           recipes={PHOTO_RECIPES}
           activeCategory={activeCategory}
           onSelectCategory={setActiveCategory}
-          activeRecipeId={activeRecipe.id}
+          activeRecipeId={activeRecipe?.id ?? null}
           isPremium={accessState.isPremium}
           onSelectRecipe={handleSelectRecipe}
+          onClearRecipe={handleClearRecipe}
         />
 
         {/* Compact Bottom Action Dock */}
@@ -713,7 +769,7 @@ export function FilmStudioScreen({
             disabled={isExporting}
             onPress={() => {
               if (source === 'camera') {
-                onRetakeCamera(activeRecipe.id);
+                onRetakeCamera(activeRecipe?.id ?? null);
               } else {
                 void handleSwapPhoto();
               }
@@ -805,7 +861,7 @@ export function FilmStudioScreen({
         <Modal
           animationType="slide"
           transparent
-          visible={specSheetVisible}
+          visible={specSheetVisible && Boolean(activeRecipe)}
           onRequestClose={() => setSpecSheetVisible(false)}
         >
           <View style={styles.sheetOverlay}>
@@ -814,14 +870,16 @@ export function FilmStudioScreen({
               onPress={() => setSpecSheetVisible(false)}
             />
             <View style={[styles.sheetContentWrap, { backgroundColor: tokens.bg }]}>
-              <RecipeDetailScreen
-                recipe={activeRecipe}
-                onBack={() => setSpecSheetVisible(false)}
-                onGenerate={() => undefined}
-                showGenerateAction={false}
-                asSheet
-                onClose={() => setSpecSheetVisible(false)}
-              />
+              {activeRecipe ? (
+                <RecipeDetailScreen
+                  recipe={activeRecipe}
+                  onBack={() => setSpecSheetVisible(false)}
+                  onGenerate={() => undefined}
+                  showGenerateAction={false}
+                  asSheet
+                  onClose={() => setSpecSheetVisible(false)}
+                />
+              ) : null}
             </View>
           </View>
         </Modal>

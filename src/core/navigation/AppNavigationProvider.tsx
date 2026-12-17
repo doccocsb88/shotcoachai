@@ -111,13 +111,13 @@ interface AppNavigationContextValue {
   openFilmStudioWithGallery: (recipe?: PhotoRecipe, entrySource?: FlowEntrySource) => Promise<void>;
   openFilmStudioWithCamera: (recipe: PhotoRecipe, entrySource?: FlowEntrySource) => void;
   openFilmStudioFromLiveCamera: (
-    recipeId: string,
+    recipeId: string | null,
     intensity: number,
     source: 'camera' | 'gallery'
   ) => void;
   openFilmStudioWithCurrentPhoto: (recipeId?: string) => void;
   pickGalleryPhotoForFilmStudio: (recipeId?: string) => Promise<PickedPhoto | null>;
-  retakeCameraFromFilmStudio: (activeRecipeId: string) => void;
+  retakeCameraFromFilmStudio: (activeRecipeId: string | null) => void;
   openCurrentRecipeDetail: () => void;
   generateRecipe: (recipe: PhotoRecipe) => Promise<void>;
   handleSelectRecipeFromList: (recipe: PhotoRecipe) => void;
@@ -793,7 +793,15 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
   );
 
   const openFilmStudioFromLiveCamera = useCallback(
-    (recipeId: string, intensity: number, source: 'camera' | 'gallery') => {
+    (recipeId: string | null, intensity: number, source: 'camera' | 'gallery') => {
+      if (recipeId === null) {
+        navigate('FilmStudio', {
+          initialRecipeId: null,
+          initialIntensity: 0,
+          source
+        });
+        return;
+      }
       const targetRecipe = getPhotoRecipe(recipeId) ?? PHOTO_RECIPES[0];
       setSelectedRecipe(targetRecipe);
       navigate('FilmStudio', {
@@ -806,22 +814,34 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
   );
 
   const retakeCameraFromFilmStudio = useCallback(
-    (activeRecipeId: string) => {
-      const targetRecipe = getPhotoRecipe(activeRecipeId) ?? PHOTO_RECIPES[0];
-      setSelectedRecipe(targetRecipe);
+    (activeRecipeId: string | null) => {
       if (
         hasScreenInStack('LiveFilmCamera') ||
         (shouldUseLocalFilmEngine() && isLiveFilmCameraAvailable())
       ) {
-        if (!popToScreen('LiveFilmCamera', { initialRecipeId: targetRecipe.id }, { merge: true })) {
-          replace('LiveFilmCamera', { initialRecipeId: targetRecipe.id });
+        const targetRecipe = activeRecipeId
+          ? (getPhotoRecipe(activeRecipeId) ?? PHOTO_RECIPES[0])
+          : null;
+        if (targetRecipe) {
+          setSelectedRecipe(targetRecipe);
+        }
+        const nextRecipeId = targetRecipe?.id ?? null;
+        if (!popToScreen('LiveFilmCamera', { initialRecipeId: nextRecipeId }, { merge: true })) {
+          replace('LiveFilmCamera', { initialRecipeId: nextRecipeId });
         }
         clearCurrent();
-        void TrackingManager.studio.startFlow('photo_recipe', 'retake', targetRecipe.id);
+        void TrackingManager.studio.startFlow('photo_recipe', 'retake', nextRecipeId ?? 'original');
         return;
       }
 
-      const nextIntent: CameraIntent = { type: 'recipe', recipeId: activeRecipeId };
+      const fallbackRecipeId =
+        (activeRecipeId ? getPhotoRecipe(activeRecipeId)?.id : undefined) ??
+        selectedRecipe?.id ??
+        PHOTO_RECIPES[0].id;
+      const targetRecipe = getPhotoRecipe(fallbackRecipeId) ?? PHOTO_RECIPES[0];
+      setSelectedRecipe(targetRecipe);
+
+      const nextIntent: CameraIntent = { type: 'recipe', recipeId: fallbackRecipeId };
       setCoachReferenceUri(null);
       setCameraIntent(nextIntent);
       setCameraSource('recipeList');

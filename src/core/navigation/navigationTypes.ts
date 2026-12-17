@@ -44,12 +44,12 @@ export type RootStackParamList = {
     canReturnToAnalysis?: boolean;
   };
   FilmStudio: {
-    initialRecipeId: string;
+    initialRecipeId: string | null;
     initialIntensity?: number;
     source?: 'gallery' | 'camera' | 'preview';
   };
   LiveFilmCamera: {
-    initialRecipeId: string;
+    initialRecipeId: string | null;
   };
   RecipeList: {
     source?: 'home';

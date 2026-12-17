@@ -9,7 +9,7 @@ import {
   Text,
   View
 } from 'react-native';
-import { BookmarkSimple } from 'phosphor-react-native';
+import { BookmarkSimple, Prohibit } from 'phosphor-react-native';
 
 import {
   getRecipeDisplayTitle,
@@ -31,9 +31,10 @@ interface Props {
   recipes: PhotoRecipe[];
   activeCategory: RecipeFilterTab;
   onSelectCategory: (cat: RecipeFilterTab) => void;
-  activeRecipeId: string;
+  activeRecipeId: string | null;
   isPremium: boolean;
   onSelectRecipe: (recipe: PhotoRecipe) => void;
+  onClearRecipe?: () => void;
   darkSurface?: boolean;
 }
 
@@ -47,6 +48,7 @@ export function FilmStudioStrip({
   activeRecipeId,
   isPremium: _isPremium,
   onSelectRecipe,
+  onClearRecipe,
   darkSurface = false
 }: Props) {
   const { tokens, showToast } = useV3Theme();
@@ -95,6 +97,10 @@ export function FilmStudioStrip({
 
   useEffect(() => {
     if (didInitialScrollRef.current) return;
+    if (!activeRecipeId) {
+      didInitialScrollRef.current = true;
+      return;
+    }
     const index = filteredRecipes.findIndex(r => r.id === activeRecipeId);
     if (index < 0) return;
     didInitialScrollRef.current = true;
@@ -107,6 +113,9 @@ export function FilmStudioStrip({
     }, 60);
     return () => clearTimeout(timer);
   }, [activeRecipeId, filteredRecipes]);
+
+  const isOriginal = activeRecipeId === null;
+  const dividerColor = darkSurface ? 'rgba(255, 255, 255, 0.16)' : tokens.cardBorder;
 
   return (
     <View style={styles.root}>
@@ -189,68 +198,44 @@ export function FilmStudioStrip({
                 No saved films yet
               </Text>
               <Text numberOfLines={1} style={[styles.emptyStripSub, { color: mutedColor }]}>
-                Tap Save Current or bookmark in Films
+                {activeRecipeId
+                  ? 'Tap Save Current or bookmark in Films'
+                  : 'Bookmark films in Films or long-press any card'}
               </Text>
             </View>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              void Haptics.selectionAsync().catch(() => undefined);
-              toggleSaved(activeRecipeId);
-              showToast('Saved current film');
-            }}
-            style={({ pressed }) => [
-              styles.saveCurrentBtn,
-              { backgroundColor: tokens.accent },
-              pressed && styles.pressed
-            ]}
-          >
-            <Text style={[styles.saveCurrentText, { color: tokens.onAccent }]}>
-              Save Current
-            </Text>
-          </Pressable>
+          {activeRecipeId ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                void Haptics.selectionAsync().catch(() => undefined);
+                toggleSaved(activeRecipeId);
+                showToast('Saved current film');
+              }}
+              style={({ pressed }) => [
+                styles.saveCurrentBtn,
+                { backgroundColor: tokens.accent },
+                pressed && styles.pressed
+              ]}
+            >
+              <Text style={[styles.saveCurrentText, { color: tokens.onAccent }]}>
+                Save Current
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : (
-        <FlatList
-          ref={listRef}
-          horizontal
-          data={filteredRecipes}
-          keyExtractor={item => item.id}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.stripContent}
-          getItemLayout={(_, index) => ({
-            length: itemStride,
-            offset: itemStride * index,
-            index
-          })}
-          onScrollToIndexFailed={({ index }) => {
-            listRef.current?.scrollToOffset({
-              offset: Math.max(0, index * itemStride),
-              animated: false
-            });
-          }}
-          renderItem={({ item }) => {
-            const isActive = item.id === activeRecipeId;
-            const isPro = UserManager.shouldShowRecipeProBadge(item.id, shouldUseLocalFilmEngine());
-            const isSaved = savedIdSet.has(item.id);
-            const title = getRecipeDisplayTitle(item);
-
-            return (
+        <View style={styles.stripRow}>
+          {onClearRecipe ? (
+            <View style={styles.originalSlotWrap}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ selected: isActive }}
+                accessibilityLabel="Original, no film look"
+                accessibilityState={{ selected: isOriginal }}
                 onPress={() => {
-                  if (isActive) return;
+                  if (isOriginal) return;
                   void Haptics.selectionAsync().catch(() => undefined);
-                  onSelectRecipe(item);
-                }}
-                onLongPress={() => {
-                  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(
-                    () => undefined
-                  );
-                  const nextSaved = toggleSaved(item.id);
-                  showToast(nextSaved ? `Saved "${title}"` : `Removed "${title}" from Saved`);
+                  onClearRecipe();
                 }}
                 style={({ pressed }) => [
                   styles.cardWrap,
@@ -260,40 +245,25 @@ export function FilmStudioStrip({
                 <View
                   style={[
                     styles.thumbBox,
+                    styles.originalThumbBox,
                     {
-                      backgroundColor: cardBg,
-                      borderColor: isActive ? tokens.accent : cardBorder,
-                      borderWidth: isActive ? 2 : 1
+                      backgroundColor: isOriginal ? tokens.accentSoft : cardBg,
+                      borderColor: isOriginal ? tokens.accent : cardBorder,
+                      borderWidth: isOriginal ? 2 : 1
                     }
                   ]}
                 >
-                  {item.thumbnail ? (
-                    <Image
-                      source={item.thumbnail}
-                      style={styles.thumbImage}
-                      resizeMode="cover"
-                    />
-                  ) : null}
-
-                  {isSaved ? (
-                    <View style={styles.savedDot}>
-                      <BookmarkSimple size={10} color={tokens.accent} weight="fill" />
-                    </View>
-                  ) : null}
-
-                  {isPro ? (
-                    <View
-                      style={[
-                        styles.proPill,
-                        {
-                          backgroundColor: 'rgba(12, 16, 24, 0.78)',
-                          borderColor: tokens.accentBorder
-                        }
-                      ]}
-                    >
-                      <Text style={styles.proPillText}>PRO</Text>
-                    </View>
-                  ) : null}
+                  <Prohibit
+                    size={24}
+                    color={
+                      isOriginal
+                        ? darkSurface
+                          ? '#FFFFFF'
+                          : tokens.accentText
+                        : mutedColor
+                    }
+                    weight="bold"
+                  />
                 </View>
 
                 <Text
@@ -301,17 +271,130 @@ export function FilmStudioStrip({
                   style={[
                     styles.cardTitle,
                     {
-                      color: isActive ? activeTextColor : textColor,
-                      fontWeight: isActive ? '800' : '600'
+                      color: isOriginal ? activeTextColor : textColor,
+                      fontWeight: isOriginal ? '800' : '600'
                     }
                   ]}
                 >
-                  {title}
+                  Original
                 </Text>
               </Pressable>
-            );
-          }}
-        />
+
+              <View style={[styles.originalDivider, { backgroundColor: dividerColor }]} />
+            </View>
+          ) : null}
+
+          <FlatList
+            ref={listRef}
+            horizontal
+            style={styles.stripList}
+            data={filteredRecipes}
+            keyExtractor={item => item.id}
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={[
+              styles.stripContent,
+              onClearRecipe && styles.stripContentWithOriginal
+            ]}
+            getItemLayout={(_, index) => ({
+              length: itemStride,
+              offset: itemStride * index,
+              index
+            })}
+            onScrollToIndexFailed={({ index }) => {
+              listRef.current?.scrollToOffset({
+                offset: Math.max(0, index * itemStride),
+                animated: false
+              });
+            }}
+            renderItem={({ item }) => {
+              const isActive = item.id === activeRecipeId;
+              const isPro = UserManager.shouldShowRecipeProBadge(item.id, shouldUseLocalFilmEngine());
+              const isSaved = savedIdSet.has(item.id);
+              const title = getRecipeDisplayTitle(item);
+
+              return (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isActive }}
+                  onPress={() => {
+                    if (isActive) {
+                      if (onClearRecipe) {
+                        void Haptics.selectionAsync().catch(() => undefined);
+                        onClearRecipe();
+                      }
+                      return;
+                    }
+                    void Haptics.selectionAsync().catch(() => undefined);
+                    onSelectRecipe(item);
+                  }}
+                  onLongPress={() => {
+                    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(
+                      () => undefined
+                    );
+                    const nextSaved = toggleSaved(item.id);
+                    showToast(nextSaved ? `Saved "${title}"` : `Removed "${title}" from Saved`);
+                  }}
+                  style={({ pressed }) => [
+                    styles.cardWrap,
+                    pressed && styles.cardPressed
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.thumbBox,
+                      {
+                        backgroundColor: cardBg,
+                        borderColor: isActive ? tokens.accent : cardBorder,
+                        borderWidth: isActive ? 2 : 1
+                      }
+                    ]}
+                  >
+                    {item.thumbnail ? (
+                      <Image
+                        source={item.thumbnail}
+                        style={styles.thumbImage}
+                        resizeMode="cover"
+                      />
+                    ) : null}
+
+                    {isSaved ? (
+                      <View style={styles.savedDot}>
+                        <BookmarkSimple size={10} color={tokens.accent} weight="fill" />
+                      </View>
+                    ) : null}
+
+                    {isPro ? (
+                      <View
+                        style={[
+                          styles.proPill,
+                          {
+                            backgroundColor: 'rgba(12, 16, 24, 0.78)',
+                            borderColor: tokens.accentBorder
+                          }
+                        ]}
+                      >
+                        <Text style={styles.proPillText}>PRO</Text>
+                      </View>
+                    ) : null}
+                  </View>
+
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      styles.cardTitle,
+                      {
+                        color: isActive ? activeTextColor : textColor,
+                        fontWeight: isActive ? '800' : '600'
+                      }
+                    ]}
+                  >
+                    {title}
+                  </Text>
+                </Pressable>
+              );
+            }}
+          />
+        </View>
       )}
     </View>
   );
@@ -386,10 +469,36 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     fontWeight: '800'
   },
+  stripRow: {
+    alignItems: 'flex-start',
+    flexDirection: 'row'
+  },
+  stripList: {
+    flex: 1
+  },
+  originalSlotWrap: {
+    alignItems: 'flex-start',
+    flexDirection: 'row',
+    gap: 8,
+    paddingLeft: 16
+  },
+  originalThumbBox: {
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  originalDivider: {
+    height: 52,
+    marginTop: 10,
+    width: 1
+  },
   stripContent: {
     gap: ITEM_GAP,
     paddingHorizontal: 16,
     paddingBottom: 2
+  },
+  stripContentWithOriginal: {
+    paddingLeft: 8,
+    paddingRight: 16
   },
   cardWrap: {
     alignItems: 'center',
