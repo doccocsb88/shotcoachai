@@ -413,7 +413,6 @@ export function PoseReferenceCameraScreen({
     : Math.max(0, accessState.aiCreditsLimit - accessState.aiCreditsUsed);
   const isQuotaLocked = !accessState.isPremium && remainingScans <= 0;
   const bottomPadding = Math.max(insets.bottom, 18);
-  const gridBottomInset = bottomPadding + 166;
 
   return (
     <Screen scroll={false} darkSurface>
@@ -484,22 +483,13 @@ export function PoseReferenceCameraScreen({
             style={StyleSheet.absoluteFill}
           />
 
-          {/* Framing Box + Corner Reticles */}
+          {/* Fullscreen 3x3 Rule-of-thirds grid */}
           {prefGrid ? (
-            <View
-              pointerEvents="none"
-              style={[
-                styles.gridBox,
-                {
-                  top: topInset + 92,
-                  bottom: gridBottomInset
-                }
-              ]}
-            >
-              <View style={[styles.cornerMark, styles.cornerTL, { borderColor: tokens.accent }]} />
-              <View style={[styles.cornerMark, styles.cornerTR, { borderColor: tokens.accent }]} />
-              <View style={[styles.cornerMark, styles.cornerBL, { borderColor: tokens.accent }]} />
-              <View style={[styles.cornerMark, styles.cornerBR, { borderColor: tokens.accent }]} />
+            <View pointerEvents="none" style={styles.gridOverlay}>
+              <View style={[styles.gridVLine, { left: '33.33%' }]} />
+              <View style={[styles.gridVLine, { left: '66.66%' }]} />
+              <View style={[styles.gridHLine, { top: '33.33%' }]} />
+              <View style={[styles.gridHLine, { top: '66.66%' }]} />
             </View>
           ) : null}
 
@@ -810,47 +800,22 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     fontWeight: '800'
   },
-  gridBox: {
-    borderColor: 'rgba(255,255,255,0.14)',
-    borderCurve: 'continuous',
-    borderRadius: 20,
-    borderWidth: 1,
-    left: 16,
+  gridOverlay: {
+    ...StyleSheet.absoluteFillObject
+  },
+  gridVLine: {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    bottom: 0,
     position: 'absolute',
-    right: 16
+    top: 0,
+    width: 1
   },
-  cornerMark: {
-    height: 18,
+  gridHLine: {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    height: 1,
+    left: 0,
     position: 'absolute',
-    width: 18
-  },
-  cornerTL: {
-    borderLeftWidth: 2,
-    borderTopLeftRadius: 6,
-    borderTopWidth: 2,
-    left: 10,
-    top: 10
-  },
-  cornerTR: {
-    borderRightWidth: 2,
-    borderTopRightRadius: 6,
-    borderTopWidth: 2,
-    right: 10,
-    top: 10
-  },
-  cornerBL: {
-    borderBottomLeftRadius: 6,
-    borderBottomWidth: 2,
-    borderLeftWidth: 2,
-    bottom: 10,
-    left: 10
-  },
-  cornerBR: {
-    borderBottomRightRadius: 6,
-    borderBottomWidth: 2,
-    borderRightWidth: 2,
-    bottom: 10,
-    right: 10
+    right: 0
   },
   topControlsWrap: {
     gap: 10,

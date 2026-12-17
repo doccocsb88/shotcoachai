@@ -1088,51 +1088,13 @@ export function CameraScreen({
             style={StyleSheet.absoluteFill}
           />
 
-          {/* Rule-of-Thirds Optical Grid + V3 Accent Reticles */}
+          {/* Fullscreen 3x3 Rule-of-thirds grid */}
           {prefGrid ? (
-            <View
-              pointerEvents="none"
-              style={[
-                styles.gridBox,
-                {
-                  top: vfTop,
-                  bottom: vfBottom
-                }
-              ]}
-            >
+            <View pointerEvents="none" style={styles.gridOverlay}>
               <View style={[styles.gridVLine, { left: '33.33%' }]} />
               <View style={[styles.gridVLine, { left: '66.66%' }]} />
               <View style={[styles.gridHLine, { top: '33.33%' }]} />
               <View style={[styles.gridHLine, { top: '66.66%' }]} />
-
-              <View
-                style={[
-                  styles.cornerMark,
-                  styles.cornerTL,
-                  { borderColor: tokens.accent }
-                ]}
-              />
-              <View
-                style={[
-                  styles.cornerMark,
-                  styles.cornerTR,
-                  { borderColor: tokens.accent }
-                ]}
-              />
-              <View
-                style={[
-                  styles.cornerMark,
-                  styles.cornerBL,
-                  { borderColor: tokens.accent }
-                ]}
-              />
-              <View
-                style={[
-                  styles.cornerMark,
-                  styles.cornerBR,
-                  { borderColor: tokens.accent }
-                ]}
-              />
             </View>
           ) : null}
 
@@ -1486,14 +1448,8 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     fontWeight: '800'
   },
-  gridBox: {
-    borderColor: 'rgba(255,255,255,0.16)',
-    borderCurve: 'continuous',
-    borderRadius: 20,
-    borderWidth: 1,
-    left: 16,
-    position: 'absolute',
-    right: 16
+  gridOverlay: {
+    ...StyleSheet.absoluteFillObject
   },
   gridVLine: {
     backgroundColor: 'rgba(255,255,255,0.2)',
@@ -1508,39 +1464,6 @@ const styles = StyleSheet.create({
     left: 0,
     position: 'absolute',
     right: 0
-  },
-  cornerMark: {
-    height: 16,
-    position: 'absolute',
-    width: 16
-  },
-  cornerTL: {
-    borderLeftWidth: 2,
-    borderTopLeftRadius: 4,
-    borderTopWidth: 2,
-    left: 10,
-    top: 10
-  },
-  cornerTR: {
-    borderRightWidth: 2,
-    borderTopRightRadius: 4,
-    borderTopWidth: 2,
-    right: 10,
-    top: 10
-  },
-  cornerBL: {
-    borderBottomLeftRadius: 4,
-    borderBottomWidth: 2,
-    borderLeftWidth: 2,
-    bottom: 10,
-    left: 10
-  },
-  cornerBR: {
-    borderBottomRightRadius: 4,
-    borderBottomWidth: 2,
-    borderRightWidth: 2,
-    bottom: 10,
-    right: 10
   },
   referencePreview: {
     aspectRatio: 0.76,

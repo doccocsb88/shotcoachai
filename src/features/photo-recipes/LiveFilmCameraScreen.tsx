@@ -727,51 +727,13 @@ export function LiveFilmCameraScreen({
           style={StyleSheet.absoluteFill}
         />
 
-        {/* 3x3 Rule-of-thirds overlay + V3 accent reticles */}
+        {/* Fullscreen 3x3 Rule-of-thirds grid */}
         {showGrid ? (
-          <View
-            pointerEvents="none"
-            style={[
-              styles.gridBox,
-              {
-                top: vfTop,
-                bottom: vfBottom
-              }
-            ]}
-          >
+          <View pointerEvents="none" style={styles.gridOverlay}>
             <View style={[styles.gridLineV, { left: '33.33%' }]} />
             <View style={[styles.gridLineV, { left: '66.66%' }]} />
             <View style={[styles.gridLineH, { top: '33.33%' }]} />
             <View style={[styles.gridLineH, { top: '66.66%' }]} />
-
-            <View
-              style={[
-                styles.cornerMark,
-                styles.cornerTL,
-                { borderColor: tokens.accent }
-              ]}
-            />
-            <View
-              style={[
-                styles.cornerMark,
-                styles.cornerTR,
-                { borderColor: tokens.accent }
-              ]}
-            />
-            <View
-              style={[
-                styles.cornerMark,
-                styles.cornerBL,
-                { borderColor: tokens.accent }
-              ]}
-            />
-            <View
-              style={[
-                styles.cornerMark,
-                styles.cornerBR,
-                { borderColor: tokens.accent }
-              ]}
-            />
           </View>
         ) : null}
 
@@ -1273,14 +1235,8 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700'
   },
-  gridBox: {
-    borderColor: 'rgba(255, 255, 255, 0.16)',
-    borderCurve: 'continuous',
-    borderRadius: 20,
-    borderWidth: 1,
-    left: 16,
-    position: 'absolute',
-    right: 16
+  gridOverlay: {
+    ...StyleSheet.absoluteFillObject
   },
   gridLineV: {
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
@@ -1295,39 +1251,6 @@ const styles = StyleSheet.create({
     left: 0,
     position: 'absolute',
     right: 0
-  },
-  cornerMark: {
-    height: 16,
-    position: 'absolute',
-    width: 16
-  },
-  cornerTL: {
-    borderLeftWidth: 2,
-    borderTopLeftRadius: 4,
-    borderTopWidth: 2,
-    left: 10,
-    top: 10
-  },
-  cornerTR: {
-    borderRightWidth: 2,
-    borderTopRightRadius: 4,
-    borderTopWidth: 2,
-    right: 10,
-    top: 10
-  },
-  cornerBL: {
-    borderBottomLeftRadius: 4,
-    borderBottomWidth: 2,
-    borderLeftWidth: 2,
-    bottom: 10,
-    left: 10
-  },
-  cornerBR: {
-    borderBottomRightRadius: 4,
-    borderBottomWidth: 2,
-    borderRightWidth: 2,
-    bottom: 10,
-    right: 10
   },
   focusReticle: {
     borderColor: '#FBBF24',
