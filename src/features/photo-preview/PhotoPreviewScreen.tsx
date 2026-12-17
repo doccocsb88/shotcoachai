@@ -11,19 +11,36 @@ import {
   TextInput,
   View
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Crown } from 'phosphor-react-native';
+import {
+  ArrowRight,
+  ArrowsOutSimple,
+  CaretLeft,
+  Crop,
+  Crown,
+  Eraser,
+  FrameCorners,
+  type IconProps,
+  ImageSquare,
+  Images,
+  MagicWand,
+  Palette,
+  Shield,
+  SlidersHorizontal,
+  Sun,
+  UserFocus
+} from 'phosphor-react-native';
 
 import { PrimaryButton } from '../../components/common/PrimaryButton';
 import { Screen } from '../../components/common/Screen';
-import { DoubleBezel } from '../../components/v3/DoubleBezel';
-import { IslandButton } from '../../components/v3/IslandButton';
-import { SubHeader } from '../../components/v3/SubHeader';
-import { monoFont } from '../../constants/theme';
+import { useNavBarTopInset } from '../../constants/layout';
+import { getAccentButtonShadow, monoFont } from '../../constants/theme';
 import { useAnalysisStore } from '../../core/store/analysisStore';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import {
   getPhotoAiTool,
+  getQuickSuggestionLabel,
   PHOTO_AI_TOOLS,
   PhotoAiTool,
   PhotoAiToolId
@@ -54,6 +71,32 @@ export type { PreviewStep };
 
 const directTools = PHOTO_AI_TOOLS.filter(tool => tool.id !== 'ai_coach');
 
+const TOOL_ICON_MAP: Partial<Record<PhotoAiToolId, React.ComponentType<IconProps>>> = {
+  enhance_photo: MagicWand,
+  better_composition: Crop,
+  light_color: Sun,
+  restore_color: Palette,
+  upscale: ArrowsOutSimple,
+  background_boost: ImageSquare,
+  replace_background: Images,
+  remove_object: Eraser,
+  expand_frame: FrameCorners,
+  smooth_skin: UserFocus
+};
+
+function withHexAlpha(hexColor: string, alpha: number): string {
+  const match = /^#([0-9a-fA-F]{6})$/.exec(hexColor.trim());
+  if (!match) {
+    return 'transparent';
+  }
+  const clamped = Math.max(0, Math.min(1, alpha));
+  const intVal = parseInt(match[1], 16);
+  const r = (intVal >> 16) & 255;
+  const g = (intVal >> 8) & 255;
+  const b = intVal & 255;
+  return `rgba(${r}, ${g}, ${b}, ${clamped})`;
+}
+
 export function PhotoPreviewScreen({
   onBack,
   onChangePhoto,
@@ -62,7 +105,8 @@ export function PhotoPreviewScreen({
   onOpenPaywall
 }: Props) {
   const insets = useSafeAreaInsets();
-  const { tokens, cardShadow } = useV3Theme();
+  const topInset = useNavBarTopInset();
+  const { tokens, cardShadow, controlShadow } = useV3Theme();
 
   const photo = useAnalysisStore(state => state.currentPhoto);
   const selectedToolId = useAnalysisStore(state => state.selectedPhotoAiTool);
@@ -124,7 +168,7 @@ export function PhotoPreviewScreen({
   useEffect(() => {
     const firstPreset = activeDirectTool.quickSuggestions?.[0] ?? null;
     setSelectedQuickSuggestion(firstPreset);
-    setInstruction(firstPreset ?? '');
+    setInstruction('');
   }, [activeDirectTool.id]);
 
   useEffect(() => {
@@ -183,14 +227,16 @@ export function PhotoPreviewScreen({
 
   const handleSelectQuickSuggestion = (preset: string) => {
     setSelectedQuickSuggestion(preset);
-    setInstruction(preset);
+    setInstruction('');
     void TrackingManager.studio.toolSelect(activeDirectTool.id, 'preset_chip', { preset });
   };
 
   const handleInstructionChange = (value: string) => {
     setInstruction(value);
-    if (value.trim() !== selectedQuickSuggestion) {
+    if (value.trim().length > 0) {
       setSelectedQuickSuggestion(null);
+    } else {
+      setSelectedQuickSuggestion(activeDirectTool.quickSuggestions?.[0] ?? null);
     }
   };
 
@@ -254,15 +300,62 @@ export function PhotoPreviewScreen({
     void runWithConsent();
   };
 
+  const renderTopBar = (showChange: boolean) => (
+    <View style={[styles.topBar, { paddingTop: topInset + 4 }]}>
+      <Pressable
+        accessibilityLabel="Go back"
+        accessibilityRole="button"
+        hitSlop={8}
+        onPress={onBack}
+        style={({ pressed }) => [
+          styles.backButton,
+          {
+            backgroundColor: tokens.card,
+            borderColor: tokens.cardBorder
+          },
+          controlShadow,
+          pressed && styles.pressed
+        ]}
+      >
+        <CaretLeft size={18} color={tokens.text} weight="bold" />
+      </Pressable>
+
+      <View pointerEvents="none" style={[styles.topBarTitleWrap, { top: topInset + 4 }]}>
+        <Text numberOfLines={1} style={[styles.topBarTitle, { color: tokens.text }]}>
+          Studio
+        </Text>
+      </View>
+
+      {showChange ? (
+        <Pressable
+          accessibilityRole="button"
+          disabled={isChangingPhoto}
+          hitSlop={8}
+          onPress={() => void handleChangePhoto()}
+          style={({ pressed }) => [
+            styles.changePill,
+            {
+              backgroundColor: tokens.chipBg,
+              borderColor: tokens.chipBorder
+            },
+            (pressed || isChangingPhoto) && styles.pressed
+          ]}
+        >
+          <Text style={[styles.changePillText, { color: tokens.text }]}>
+            Change
+          </Text>
+        </Pressable>
+      ) : (
+        <View style={styles.topBarSpacer} />
+      )}
+    </View>
+  );
+
   if (!photo) {
     return (
       <Screen scroll={false}>
         <View style={[styles.root, { backgroundColor: tokens.bg }]}>
-          <SubHeader
-            title="Studio Preview"
-            subtitle="IDENTITY-SAFE RAW PIPELINE"
-            onBack={onBack}
-          />
+          {renderTopBar(false)}
           <View style={styles.emptyState}>
             <Text style={[styles.emptyStateText, { color: tokens.muted }]}>
               No photo selected
@@ -275,6 +368,41 @@ export function PhotoPreviewScreen({
   }
 
   const isAiLocked = !UserManager.canUseAi();
+  const presets = activeDirectTool.quickSuggestions ?? [];
+  const useEqualPresetRow =
+    presets.length > 0 &&
+    presets.length <= 3 &&
+    presets.every(preset => getQuickSuggestionLabel(activeDirectTool, preset).length <= 14);
+  const primaryTitle = isAiLocked
+    ? flowMode === 'coach'
+      ? 'Unlock AI Coach'
+      : `Unlock ${activeDirectTool.title}`
+    : flowMode === 'coach'
+      ? 'Analyze with AI Coach'
+      : activeDirectTool.cta;
+
+  const renderPrimaryCta = () => (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => void handlePrimaryRun()}
+      style={({ pressed }) => [
+        styles.primaryCta,
+        { backgroundColor: tokens.accent },
+        getAccentButtonShadow(tokens.accent),
+        pressed && styles.ctaPressed
+      ]}
+    >
+      <View style={styles.primaryCtaLabelRow}>
+        {isAiLocked ? (
+          <Crown size={16} color={tokens.onAccent} weight="fill" />
+        ) : null}
+        <Text numberOfLines={1} style={[styles.primaryCtaText, { color: tokens.onAccent }]}>
+          {primaryTitle}
+        </Text>
+      </View>
+      <ArrowRight size={18} color={tokens.onAccent} weight="bold" />
+    </Pressable>
+  );
 
   return (
     <Screen scroll={false}>
@@ -282,109 +410,96 @@ export function PhotoPreviewScreen({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={[styles.root, { backgroundColor: tokens.bg }]}
       >
-        <SubHeader
-          title="Studio Preview"
-          subtitle="IDENTITY-SAFE RAW PIPELINE"
-          onBack={onBack}
-          rightSlot={
-            <Pressable
-              accessibilityRole="button"
-              disabled={isChangingPhoto}
-              onPress={() => void handleChangePhoto()}
-              style={({ pressed }) => [
-                styles.changePill,
-                {
-                  backgroundColor: tokens.chipBg,
-                  borderColor: tokens.chipBorder
-                },
-                (pressed || isChangingPhoto) && styles.pressed
-              ]}
-            >
-              <Text style={[styles.changePillText, { color: tokens.text }]}>
-                Change
+        {renderTopBar(true)}
+
+        {/* Upper Hero Photo Stage + Monochrome Telemetry */}
+        <View style={styles.heroCanvas}>
+          <View
+            style={[
+              styles.photoFrame,
+              {
+                backgroundColor: tokens.darkSensor,
+                borderColor: tokens.cardBorder
+              }
+            ]}
+          >
+            <Image
+              key={photo.uri}
+              source={{ uri: photo.uri }}
+              style={styles.image}
+              resizeMode="cover"
+            />
+          </View>
+
+          <View style={styles.telemetryRow}>
+            <Text style={[styles.telemetryRaw, { color: tokens.muted }]}>
+              RAW · {photo.width}×{photo.height}
+            </Text>
+            <View style={styles.identityRow}>
+              <Shield size={14} color={tokens.muted} weight="regular" />
+              <Text style={[styles.identityText, { color: tokens.muted }]}>
+                Identity Safe
               </Text>
-            </Pressable>
-          }
-        />
-
-        <ScrollView
-          contentContainerStyle={[
-            styles.scrollContent,
-            { paddingBottom: Math.max(insets.bottom, 20) + 12 }
-          ]}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Double-Bezel Photo Stage */}
-          <DoubleBezel coreStyle={styles.stageBezelCore}>
-            <View style={styles.photoStage}>
-              <Image
-                key={photo.uri}
-                source={{ uri: photo.uri }}
-                style={styles.image}
-                resizeMode="cover"
-              />
-
-              <View style={styles.rawBadge}>
-                <Text style={styles.rawBadgeText}>
-                  RAW · {photo.width}×{photo.height}
-                </Text>
-              </View>
-
-              <View style={styles.identityLockPill}>
-                <Text style={styles.identityLockText}>Face &amp; Pose Locked</Text>
-              </View>
             </View>
-          </DoubleBezel>
+          </View>
+        </View>
 
+        {/* Docked Bottom Workbench Sheet */}
+        <View
+          style={[
+            styles.workbenchSheet,
+            {
+              backgroundColor: tokens.card,
+              borderTopColor: tokens.cardBorder,
+              paddingBottom: Math.max(insets.bottom, 16) + 8
+            },
+            cardShadow
+          ]}
+        >
           {flowMode === 'coach' ? (
-            <View
-              style={[
-                styles.machinedCard,
-                {
-                  backgroundColor: tokens.card,
-                  borderColor: tokens.cardBorder
-                },
-                cardShadow
-              ]}
-            >
-              <View style={styles.coachCardHeader}>
-                <Text style={[styles.cardTitle, { color: tokens.text }]}>
+            <View style={styles.coachWorkbenchBody}>
+              <View style={styles.workbenchHeaderRow}>
+                <Text style={[styles.coachTitle, { color: tokens.text }]}>
                   Comprehensive Shot Analysis
                 </Text>
                 <View
                   style={[
-                    styles.previewsPill,
+                    styles.statusPill,
                     {
                       backgroundColor: tokens.accentSoft,
                       borderColor: tokens.accentBorder
                     }
                   ]}
                 >
-                  <Text style={[styles.previewsPillText, { color: tokens.accentText }]}>
+                  <Text style={[styles.statusPillText, { color: tokens.accentText }]}>
                     3 PREVIEWS
                   </Text>
                 </View>
               </View>
 
-              <Text style={[styles.cardDesc, { color: tokens.muted }]}>
+              <Text style={[styles.coachDesc, { color: tokens.muted }]}>
                 Scores your framing, lighting, and posture, then generates 3 practical re-shoot or
                 retouch directions while keeping your exact identity.
               </Text>
 
-              <View style={styles.tagWrap}>
+              <View style={styles.coachTagsRow}>
                 {['Framing Score', 'Pose Balance', 'Light Direction'].map(tag => (
                   <View
                     key={tag}
                     style={[
-                      styles.telemetryChip,
+                      styles.coachTagChip,
                       {
                         backgroundColor: tokens.chipBg,
                         borderColor: tokens.chipBorder
                       }
                     ]}
                   >
-                    <Text style={[styles.telemetryChipText, { color: tokens.text }]}>
+                    <Text
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.85}
+                      numberOfLines={1}
+                      style={[styles.coachTagText, { color: tokens.text }]}
+                    >
                       {tag}
                     </Text>
                   </View>
@@ -393,35 +508,60 @@ export function PhotoPreviewScreen({
 
               <Pressable
                 accessibilityRole="button"
-                hitSlop={6}
+                hitSlop={8}
                 onPress={onOpenRecipes}
-                style={styles.recipeLinkWrap}
+                style={({ pressed }) => [styles.recipesLinkBtn, pressed && styles.pressed]}
               >
-                <Text style={[styles.recipeLinkText, { color: tokens.accentText }]}>
-                  Or Try Optical Film Recipe →
+                <Text style={[styles.recipesLinkText, { color: tokens.accentText }]}>
+                  Or Try Optical Film Recipe
                 </Text>
+                <ArrowRight size={13} color={tokens.accentText} weight="bold" />
               </Pressable>
+
+              {renderPrimaryCta()}
             </View>
           ) : (
             <>
-              {/* 10-Tool Strip */}
-              <View style={styles.toolStripSection}>
-                <View style={styles.toolStripHeader}>
-                  <Text style={[styles.sectionKicker, { color: tokens.muted }]}>
-                    SELECT STUDIO TOOL
-                  </Text>
-                  <Pressable hitSlop={8} onPress={onOpenRecipes}>
-                    <Text style={[styles.recipeLinkText, { color: tokens.accentText }]}>
-                      Or Try Film Recipe →
+              {/* Workbench Header Row */}
+              <View style={styles.workbenchHeader}>
+                {isAiLocked ? (
+                  <View
+                    style={[
+                      styles.statusPill,
+                      {
+                        backgroundColor: tokens.accentSoft,
+                        borderColor: tokens.accentBorder
+                      }
+                    ]}
+                  >
+                    <Text style={[styles.statusPillText, { color: tokens.accentText }]}>
+                      PRO
                     </Text>
-                  </Pressable>
-                </View>
+                  </View>
+                ) : (
+                  <View />
+                )}
 
+                <Pressable
+                  accessibilityRole="button"
+                  hitSlop={10}
+                  onPress={onOpenRecipes}
+                  style={({ pressed }) => [styles.recipesLinkBtn, pressed && styles.pressed]}
+                >
+                  <Text style={[styles.recipesLinkText, { color: tokens.accentText }]}>
+                    Film Recipes
+                  </Text>
+                  <ArrowRight size={13} color={tokens.accentText} weight="bold" />
+                </Pressable>
+              </View>
+
+              {/* Optical Icon + Label Tool Rail */}
+              <View style={[styles.toolRailWrap, { borderBottomColor: tokens.cardBorder }]}>
                 <ScrollView
                   ref={toolStripRef}
                   horizontal
                   showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.toolPillsRow}
+                  contentContainerStyle={styles.toolRailContent}
                   onLayout={event => {
                     toolStripWidthRef.current = event.nativeEvent.layout.width;
                     scrollActiveToolIntoView(activeDirectTool.id, false);
@@ -429,6 +569,9 @@ export function PhotoPreviewScreen({
                 >
                   {directTools.map(tool => {
                     const active = activeDirectTool.id === tool.id;
+                    const ToolIcon = TOOL_ICON_MAP[tool.id] ?? MagicWand;
+                    const iconColor = active ? tokens.accentText : tokens.muted;
+
                     return (
                       <Pressable
                         key={tool.id}
@@ -444,78 +587,47 @@ export function PhotoPreviewScreen({
                         }}
                         onPress={() => handleSelectToolPill(tool)}
                         style={({ pressed }) => [
-                          styles.toolPill,
-                          active
-                            ? {
-                                backgroundColor: tokens.accentSoft,
-                                borderColor: tokens.accentBorder
-                              }
-                            : {
-                                backgroundColor: tokens.chipBg,
-                                borderColor: tokens.chipBorder
-                              },
+                          styles.toolTab,
                           pressed && styles.pressed
                         ]}
                       >
+                        <ToolIcon size={22} color={iconColor} weight="regular" />
                         <Text
+                          numberOfLines={1}
                           style={[
-                            styles.toolPillText,
+                            styles.toolTabLabel,
                             {
                               color: active ? tokens.accentText : tokens.muted,
-                              fontWeight: active ? '800' : '600'
+                              fontWeight: active ? '700' : '500'
                             }
                           ]}
                         >
                           {tool.shortTitle}
                         </Text>
+                        {active ? (
+                          <View
+                            style={[styles.toolActiveBar, { backgroundColor: tokens.accent }]}
+                          />
+                        ) : null}
                       </Pressable>
                     );
                   })}
                 </ScrollView>
+
+                <LinearGradient
+                  colors={[withHexAlpha(tokens.card, 0), tokens.card]}
+                  end={{ x: 1, y: 0 }}
+                  pointerEvents="none"
+                  start={{ x: 0, y: 0 }}
+                  style={styles.toolRailFade}
+                />
               </View>
 
-              {/* Selected Tool Card + 1-Tap Presets + Fine-tune Input */}
-              <View
-                style={[
-                  styles.machinedCard,
-                  {
-                    backgroundColor: tokens.card,
-                    borderColor: tokens.cardBorder
-                  },
-                  cardShadow
-                ]}
-              >
-                <View style={styles.coachCardHeader}>
-                  <Text style={[styles.cardTitle, { color: tokens.text }]}>
-                    {activeDirectTool.title}
-                  </Text>
-                  {isAiLocked ? (
-                    <View
-                      style={[
-                        styles.previewsPill,
-                        {
-                          backgroundColor: tokens.accentSoft,
-                          borderColor: tokens.accentBorder
-                        }
-                      ]}
-                    >
-                      <Text
-                        style={[styles.previewsPillText, { color: tokens.accentText }]}
-                      >
-                        PRO
-                      </Text>
-                    </View>
-                  ) : null}
-                </View>
-
-                <Text style={[styles.cardDesc, { color: tokens.muted }]}>
-                  {activeDirectTool.detail}
-                </Text>
-
-                {/* 1-Tap Quick Suggestion Chips */}
-                {(activeDirectTool.quickSuggestions ?? []).length > 0 ? (
-                  <View style={styles.presetsWrap}>
-                    {(activeDirectTool.quickSuggestions ?? []).map(preset => {
+              {/* Single-Row Preset Selector */}
+              {presets.length > 0 ? (
+                useEqualPresetRow ? (
+                  <View style={styles.presetsEqualRow}>
+                    {presets.map(preset => {
                       const selected = selectedQuickSuggestion === preset;
                       return (
                         <Pressable
@@ -523,82 +635,124 @@ export function PhotoPreviewScreen({
                           accessibilityRole="button"
                           onPress={() => handleSelectQuickSuggestion(preset)}
                           style={({ pressed }) => [
-                            styles.presetChip,
+                            styles.presetPill,
+                            styles.presetPillEqual,
                             selected
                               ? {
-                                  backgroundColor: tokens.accent,
-                                  borderColor: tokens.accent
+                                  backgroundColor: tokens.accentSoft,
+                                  borderColor: tokens.accent,
+                                  borderWidth: 1.5
                                 }
                               : {
                                   backgroundColor: tokens.chipBg,
-                                  borderColor: tokens.chipBorder
+                                  borderColor: tokens.chipBorder,
+                                  borderWidth: 1
                                 },
                             pressed && styles.pressed
                           ]}
                         >
                           <Text
+                            adjustsFontSizeToFit
+                            minimumFontScale={0.85}
+                            numberOfLines={1}
                             style={[
-                              styles.presetChipText,
+                              styles.presetPillText,
                               {
-                                color: selected ? tokens.onAccent : tokens.text
+                                color: selected
+                                  ? tokens.isDark
+                                    ? tokens.text
+                                    : tokens.accentText
+                                  : tokens.muted,
+                                fontWeight: selected ? '700' : '600'
                               }
                             ]}
                           >
-                            {preset}
+                            {getQuickSuggestionLabel(activeDirectTool, preset)}
                           </Text>
                         </Pressable>
                       );
                     })}
                   </View>
-                ) : null}
+                ) : (
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.presetsScrollRow}
+                  >
+                    {presets.map(preset => {
+                      const selected = selectedQuickSuggestion === preset;
+                      return (
+                        <Pressable
+                          key={preset}
+                          accessibilityRole="button"
+                          onPress={() => handleSelectQuickSuggestion(preset)}
+                          style={({ pressed }) => [
+                            styles.presetPill,
+                            styles.presetPillScroll,
+                            selected
+                              ? {
+                                  backgroundColor: tokens.accentSoft,
+                                  borderColor: tokens.accent,
+                                  borderWidth: 1.5
+                                }
+                              : {
+                                  backgroundColor: tokens.chipBg,
+                                  borderColor: tokens.chipBorder,
+                                  borderWidth: 1
+                                },
+                            pressed && styles.pressed
+                          ]}
+                        >
+                          <Text
+                            numberOfLines={1}
+                            style={[
+                              styles.presetPillText,
+                              {
+                                color: selected
+                                  ? tokens.isDark
+                                    ? tokens.text
+                                    : tokens.accentText
+                                  : tokens.muted,
+                                fontWeight: selected ? '700' : '600'
+                              }
+                            ]}
+                          >
+                            {getQuickSuggestionLabel(activeDirectTool, preset)}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </ScrollView>
+                )
+              ) : null}
 
-                {/* Fine-tune Note Input */}
-                <View style={styles.inputSection}>
-                  <Text style={[styles.inputLabel, { color: tokens.muted }]}>
-                    Fine-tune note (optional)
-                  </Text>
-                  <TextInput
-                    maxLength={200}
-                    onChangeText={handleInstructionChange}
-                    placeholder={
-                      activeDirectTool.instructionPlaceholder ??
-                      'e.g. Keep warm afternoon light, subtle cleanup...'
-                    }
-                    placeholderTextColor={tokens.tertiary}
-                    style={[
-                      styles.inputBox,
-                      {
-                        backgroundColor: tokens.chipBg,
-                        borderColor: tokens.chipBorder,
-                        color: tokens.text
-                      }
-                    ]}
-                    value={instruction}
-                  />
-                </View>
+              {/* Compact Fine-tune Note Input */}
+              <View
+                style={[
+                  styles.noteInputWrap,
+                  {
+                    backgroundColor: tokens.isDark ? tokens.bg : tokens.chipBg,
+                    borderColor: tokens.chipBorder
+                  }
+                ]}
+              >
+                <SlidersHorizontal size={16} color={tokens.tertiary} weight="regular" />
+                <TextInput
+                  maxLength={200}
+                  onChangeText={handleInstructionChange}
+                  placeholder="Add fine-tune note (optional)..."
+                  placeholderTextColor={tokens.tertiary}
+                  returnKeyType="done"
+                  style={[styles.noteInput, { color: tokens.text }]}
+                  value={instruction}
+                />
               </View>
+
+              {/* Primary CTA */}
+              <View style={styles.ctaWrap}>{renderPrimaryCta()}</View>
             </>
           )}
-
-          {/* Primary Run CTA */}
-          <IslandButton
-            title={
-              isAiLocked
-                ? flowMode === 'coach'
-                  ? 'Unlock AI Coach'
-                  : `Unlock ${activeDirectTool.title}`
-                : flowMode === 'coach'
-                  ? 'Analyze with AI Coach'
-                  : `Run ${activeDirectTool.title}`
-            }
-            leadingIcon={
-              isAiLocked ? (
-                <Crown size={15} color={tokens.onAccent} weight="fill" />
-              ) : undefined
-            }
-            onPress={() => void handlePrimaryRun()}
-          />
-        </ScrollView>
+        </View>
 
         <AiProcessingConsentModal
           visible={isConsentVisible}
@@ -620,191 +774,278 @@ const styles = StyleSheet.create({
   root: {
     flex: 1
   },
-  changePill: {
-    borderRadius: 999,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 6
-  },
-  changePillText: {
-    fontSize: 12,
-    fontWeight: '700'
-  },
-  scrollContent: {
-    gap: 14,
+  topBar: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    minHeight: 44,
+    paddingBottom: 10,
     paddingHorizontal: 16,
-    paddingTop: 4
+    position: 'relative',
+    zIndex: 20
   },
-  stageBezelCore: {
-    padding: 8
-  },
-  photoStage: {
-    backgroundColor: '#000000',
-    borderCurve: 'continuous',
-    borderRadius: 16,
-    height: 212,
-    overflow: 'hidden',
-    position: 'relative'
-  },
-  image: {
-    height: '100%',
-    width: '100%'
-  },
-  rawBadge: {
-    backgroundColor: 'rgba(0, 0, 0, 0.66)',
-    borderColor: 'rgba(255, 255, 255, 0.16)',
-    borderRadius: 999,
-    borderWidth: 1,
-    left: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    position: 'absolute',
-    top: 10
-  },
-  rawBadgeText: {
-    color: '#FFFFFF',
-    fontFamily: monoFont,
-    fontSize: 11,
-    fontVariant: ['tabular-nums'],
-    fontWeight: '700'
-  },
-  identityLockPill: {
-    backgroundColor: 'rgba(16, 185, 129, 0.92)',
-    borderRadius: 999,
-    bottom: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    position: 'absolute',
-    right: 10
-  },
-  identityLockText: {
-    color: '#04120B',
-    fontFamily: monoFont,
-    fontSize: 11,
-    fontWeight: '800'
-  },
-  machinedCard: {
-    borderCurve: 'continuous',
+  backButton: {
+    alignItems: 'center',
     borderRadius: 22,
     borderWidth: 1,
-    gap: 11,
-    padding: 15
+    height: 44,
+    justifyContent: 'center',
+    width: 44
   },
-  coachCardHeader: {
+  topBarTitleWrap: {
     alignItems: 'center',
-    flexDirection: 'row',
-    gap: 8,
-    justifyContent: 'space-between'
+    bottom: 10,
+    justifyContent: 'center',
+    left: 72,
+    position: 'absolute',
+    right: 72
   },
-  cardTitle: {
-    flex: 1,
-    fontSize: 15,
+  topBarTitle: {
+    fontSize: 17,
     fontWeight: '800',
-    letterSpacing: -0.2
+    letterSpacing: -0.3
   },
-  previewsPill: {
-    borderRadius: 999,
-    borderWidth: 1,
-    paddingHorizontal: 9,
-    paddingVertical: 3
+  topBarSpacer: {
+    width: 44
   },
-  previewsPillText: {
-    fontFamily: monoFont,
-    fontSize: 10.5,
-    fontWeight: '800'
-  },
-  cardDesc: {
-    fontSize: 12.5,
-    lineHeight: 18
-  },
-  tagWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    paddingTop: 2
-  },
-  telemetryChip: {
-    borderRadius: 10,
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 5
-  },
-  telemetryChipText: {
-    fontSize: 12,
-    fontWeight: '600'
-  },
-  recipeLinkWrap: {
-    alignSelf: 'flex-start',
-    paddingTop: 2
-  },
-  recipeLinkText: {
-    fontSize: 12,
-    fontWeight: '800'
-  },
-  toolStripSection: {
-    gap: 8
-  },
-  toolStripHeader: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between'
-  },
-  sectionKicker: {
-    fontFamily: monoFont,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.4
-  },
-  toolPillsRow: {
-    gap: 6
-  },
-  toolPill: {
+  changePill: {
     alignItems: 'center',
     borderRadius: 999,
     borderWidth: 1,
     justifyContent: 'center',
     minHeight: 36,
-    paddingHorizontal: 13,
-    paddingVertical: 6
+    paddingHorizontal: 14
   },
-  toolPillText: {
-    fontSize: 12
+  changePillText: {
+    fontSize: 13,
+    fontWeight: '700'
   },
-  presetsWrap: {
+  heroCanvas: {
+    flex: 1,
+    paddingHorizontal: 16,
+    paddingTop: 2
+  },
+  photoFrame: {
+    borderCurve: 'continuous',
+    borderRadius: 18,
+    borderWidth: 1,
+    flex: 1,
+    minHeight: 150,
+    overflow: 'hidden'
+  },
+  image: {
+    height: '100%',
+    width: '100%'
+  },
+  telemetryRow: {
+    alignItems: 'center',
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 7
+    justifyContent: 'space-between',
+    paddingBottom: 12,
+    paddingHorizontal: 2,
+    paddingTop: 10
   },
-  presetChip: {
+  telemetryRaw: {
+    fontFamily: monoFont,
+    fontSize: 11.5,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '600'
+  },
+  identityRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 5
+  },
+  identityText: {
+    fontSize: 12,
+    fontWeight: '600'
+  },
+  workbenchSheet: {
+    borderCurve: 'continuous',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderTopWidth: 1
+  },
+  workbenchHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingBottom: 4,
+    paddingHorizontal: 16,
+    paddingTop: 12
+  },
+  statusPill: {
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 9,
+    paddingVertical: 3
+  },
+  statusPillText: {
+    fontFamily: monoFont,
+    fontSize: 10.5,
+    fontWeight: '800'
+  },
+  recipesLinkBtn: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 4,
+    paddingVertical: 2
+  },
+  recipesLinkText: {
+    fontSize: 13,
+    fontWeight: '700'
+  },
+  toolRailWrap: {
+    borderBottomWidth: 1,
+    position: 'relative'
+  },
+  toolRailContent: {
+    gap: 4,
+    paddingHorizontal: 12,
+    paddingRight: 28
+  },
+  toolTab: {
+    alignItems: 'center',
+    gap: 6,
+    minWidth: 68,
+    paddingBottom: 11,
+    paddingHorizontal: 8,
+    paddingTop: 8,
+    position: 'relative'
+  },
+  toolTabLabel: {
+    fontSize: 11.5
+  },
+  toolActiveBar: {
+    borderRadius: 2,
+    bottom: 0,
+    height: 2.5,
+    position: 'absolute',
+    width: '72%'
+  },
+  toolRailFade: {
+    bottom: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    width: 28
+  },
+  presetsEqualRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 14,
+    paddingHorizontal: 16
+  },
+  presetsScrollRow: {
+    gap: 8,
+    marginTop: 14,
+    paddingHorizontal: 16,
+    paddingRight: 28
+  },
+  presetPill: {
+    alignItems: 'center',
+    borderCurve: 'continuous',
+    borderRadius: 12,
+    justifyContent: 'center',
+    minHeight: 40,
+    paddingHorizontal: 10
+  },
+  presetPillEqual: {
+    flex: 1
+  },
+  presetPillScroll: {
+    paddingHorizontal: 14
+  },
+  presetPillText: {
+    fontSize: 12.5
+  },
+  noteInputWrap: {
     alignItems: 'center',
     borderCurve: 'continuous',
     borderRadius: 12,
     borderWidth: 1,
-    justifyContent: 'center',
-    minHeight: 34,
-    paddingHorizontal: 12,
+    flexDirection: 'row',
+    gap: 9,
+    marginHorizontal: 16,
+    marginTop: 12,
+    minHeight: 44,
+    paddingHorizontal: 12
+  },
+  noteInput: {
+    flex: 1,
+    fontSize: 13.5,
+    fontWeight: '500',
+    minHeight: 40,
     paddingVertical: 6
   },
-  presetChipText: {
-    fontSize: 12,
-    fontWeight: '700'
+  ctaWrap: {
+    marginHorizontal: 16,
+    marginTop: 14
   },
-  inputSection: {
-    gap: 6
-  },
-  inputLabel: {
-    fontSize: 12,
-    fontWeight: '700'
-  },
-  inputBox: {
+  primaryCta: {
+    alignItems: 'center',
     borderCurve: 'continuous',
-    borderRadius: 13,
-    borderWidth: 1,
+    borderRadius: 16,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    minHeight: 50,
+    paddingHorizontal: 18
+  },
+  primaryCtaLabelRow: {
+    alignItems: 'center',
+    flex: 1,
+    flexDirection: 'row',
+    gap: 7,
+    marginRight: 10,
+    minWidth: 0
+  },
+  primaryCtaText: {
+    fontSize: 15,
+    fontWeight: '800',
+    letterSpacing: -0.2
+  },
+  ctaPressed: {
+    opacity: 0.9,
+    transform: [{ scale: 0.985 }]
+  },
+  coachWorkbenchBody: {
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingTop: 14
+  },
+  workbenchHeaderRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'space-between'
+  },
+  coachTitle: {
+    flex: 1,
+    fontSize: 16,
+    fontWeight: '800',
+    letterSpacing: -0.25
+  },
+  coachDesc: {
     fontSize: 13,
-    fontWeight: '600',
-    minHeight: 42,
-    paddingHorizontal: 12,
-    paddingVertical: 9
+    lineHeight: 19
+  },
+  coachTagsRow: {
+    flexDirection: 'row',
+    gap: 8
+  },
+  coachTagChip: {
+    alignItems: 'center',
+    borderCurve: 'continuous',
+    borderRadius: 10,
+    borderWidth: 1,
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: 34,
+    paddingHorizontal: 8
+  },
+  coachTagText: {
+    fontSize: 12,
+    fontWeight: '600'
   },
   emptyState: {
     alignItems: 'center',

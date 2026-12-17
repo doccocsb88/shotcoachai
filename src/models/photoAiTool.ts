@@ -25,6 +25,7 @@ export interface PhotoAiTool {
   badge?: string;
   promptFocus: string;
   quickSuggestions?: string[];
+  quickSuggestionLabels?: Record<string, string>;
   quickSuggestionInstructions?: Record<string, string>;
   instructionPlaceholder?: string;
 }
@@ -54,6 +55,11 @@ export const PHOTO_AI_TOOLS: PhotoAiTool[] = [
     cta: 'Enhance Photo',
     promptFocus: 'Preserve the exact same photograph while applying only minimal quality improvements: very minor exposure, shadow, highlight, noise, cleanup, and overall quality correction without changing crop, pose, face, skin, background, lighting style, color grading, or depth of field.',
     quickSuggestions: ['Professional look', 'Natural detail', 'Sharper photo'],
+    quickSuggestionLabels: {
+      'Professional look': 'Pro Look',
+      'Natural detail': 'Natural',
+      'Sharper photo': 'Sharper'
+    },
     quickSuggestionInstructions: {
       'Professional look': 'Apply only minimal professional cleanup. Preserve the exact same photograph, crop, identity, pose, background, lighting direction, white balance, and color temperature.',
       'Natural detail': 'Apply mild overall quality improvement and minor cleanup only. Do not retouch skin, beautify, recompose, recolor, relight, or change depth of field.',
@@ -102,6 +108,11 @@ export const PHOTO_AI_TOOLS: PhotoAiTool[] = [
     cta: 'Fix Light & Color',
     promptFocus: 'Improve exposure, tonal balance, white balance, and color accuracy while preserving the same photograph, identity, pose, framing, crop, composition, camera angle, clothing, background, weather, and scene.',
     quickSuggestions: ['Brighten shadows', 'Fix white balance', 'Warmer tone'],
+    quickSuggestionLabels: {
+      'Brighten shadows': 'Lift Shadows',
+      'Fix white balance': 'White Balance',
+      'Warmer tone': 'Warm Tone'
+    },
     quickSuggestionInstructions: {
       'Brighten shadows': 'Recover shadows naturally while preserving the same photograph, pose, framing, crop, camera angle, background, lighting direction, and color accuracy.',
       'Fix white balance': 'Correct white balance and natural color balance only. Preserve identity, skin tone accuracy, clothing, background, scene composition, and camera perspective.',
@@ -119,6 +130,11 @@ export const PHOTO_AI_TOOLS: PhotoAiTool[] = [
     cta: 'Restore Color',
     promptFocus: 'Restore faded color in a natural way: improve saturation, color separation, and skin tone realism without heavy grading or fantasy colors.',
     quickSuggestions: ['More vibrant', 'Natural skin tone', 'Restore faded color'],
+    quickSuggestionLabels: {
+      'More vibrant': 'Vibrant',
+      'Natural skin tone': 'Natural Skin',
+      'Restore faded color': 'Revive Fade'
+    },
     instructionPlaceholder: 'Describe which colors should feel fresher or more natural...'
   },
   {
@@ -148,6 +164,11 @@ export const PHOTO_AI_TOOLS: PhotoAiTool[] = [
     cta: 'Boost Background',
     promptFocus: 'Improve the existing background subtly with mild cleanup, clarity, noise reduction, shadow/highlight balance, color harmony, and subject-background separation. Do not replace the background, change location, add objects, remove important objects, change crop, pose, camera angle, subject, lighting, weather, or scene mood.',
     quickSuggestions: ['Cleaner background', 'Background balance', 'Subtle separation'],
+    quickSuggestionLabels: {
+      'Cleaner background': 'Cleaner',
+      'Background balance': 'Balanced',
+      'Subtle separation': 'Soft Depth'
+    },
     quickSuggestionInstructions: {
       'Cleaner background': 'Apply mild background cleanup only. Preserve the same background location, objects, scene, crop, camera angle, subject, lighting direction, weather, and color temperature.',
       'Background balance': 'Balance background shadows, highlights, noise, and color harmony subtly. Do not replace the background, add objects, remove important objects, or change the environment.',
@@ -165,6 +186,11 @@ export const PHOTO_AI_TOOLS: PhotoAiTool[] = [
     cta: 'Replace Background',
     promptFocus: 'Replace only the background with a realistic natural new setting. Preserve the exact same subject, identity, face, facial structure, expression, skin tone identity, hairstyle, body shape, pose, clothing, accessories, hair edges, and realistic anatomy.',
     quickSuggestions: ['Studio background', 'Beach sunset', 'City street'],
+    quickSuggestionLabels: {
+      'Studio background': 'Studio',
+      'Beach sunset': 'Beach Sunset',
+      'City street': 'City Street'
+    },
     quickSuggestionInstructions: {
       'Studio background': 'Replace only the background with a realistic simple studio setting. Preserve the same subject, face, pose, outfit, proportions, skin tone, hair, lighting logic, and edge realism.',
       'Beach sunset': 'Replace only the background with a realistic beach sunset scene. Keep the subject unchanged and match perspective, depth of field, shadow logic, white balance, and image grain naturally.',
@@ -201,6 +227,11 @@ export const PHOTO_AI_TOOLS: PhotoAiTool[] = [
     cta: 'Expand Frame',
     promptFocus: 'Expand the frame naturally around the original photo while preserving the same captured moment. Only extend the surrounding environment beyond the current image boundaries. Do not change pose, face, outfit, subject position, lighting, perspective, crop center, or original image content.',
     quickSuggestions: ['Expand left and right', 'More sky', 'More room around subject'],
+    quickSuggestionLabels: {
+      'Expand left and right': 'Left & Right',
+      'More sky': 'More Sky',
+      'More room around subject': 'More Room'
+    },
     quickSuggestionInstructions: {
       'Expand left and right': 'Extend only the left and right outer areas naturally. Keep the original subject, pose, face, crop center, perspective, lighting, and scene unchanged.',
       'More sky': 'Extend the frame with more matching sky only where it naturally continues from the original. Do not change the location, lighting, subject, camera angle, or scene mood.',
@@ -218,6 +249,11 @@ export const PHOTO_AI_TOOLS: PhotoAiTool[] = [
     cta: 'Smooth Skin',
     promptFocus: 'Improve only temporary skin imperfections while preserving the exact same person, facial structure, expression, age appearance, skin tone identity, hairstyle, clothing, background, lighting, pores, moles, freckles, and realistic skin texture.',
     quickSuggestions: ['Light Touch', 'Natural Skin', 'Under-eye Softening'],
+    quickSuggestionLabels: {
+      'Light Touch': 'Light Touch',
+      'Natural Skin': 'Natural',
+      'Under-eye Softening': 'Under-Eye'
+    },
     quickSuggestionInstructions: {
       'Light Touch': 'Reduce only small temporary blemishes and redness. Preserve nearly all pores, freckles, moles, facial structure, lighting, and natural skin texture.',
       'Natural Skin': 'Gently reduce temporary blemishes and uneven skin texture only. Do not beautify, reshape, relight, recolor, change skin tone, or smooth skin unnaturally.',
@@ -237,4 +273,8 @@ export const PHOTO_AI_TOOL_CATEGORIES: Array<{ id: PhotoAiToolCategory; title: s
 
 export function getPhotoAiTool(id: PhotoAiToolId): PhotoAiTool {
   return PHOTO_AI_TOOLS.find(tool => tool.id === id) ?? PHOTO_AI_TOOLS[0];
+}
+
+export function getQuickSuggestionLabel(tool: PhotoAiTool, suggestion: string): string {
+  return tool.quickSuggestionLabels?.[suggestion] ?? suggestion;
 }
