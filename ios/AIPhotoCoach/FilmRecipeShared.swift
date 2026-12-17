@@ -18,6 +18,8 @@ struct FilmRecipeParsedParams {
   let grainEnabled: Bool
   let grainSize: Double
   let grainStrength: Double
+  let exposureBias: Double
+  let vignette: Double
   let intensity: Double
   let maxOutputEdge: Double
   let seed: Double
@@ -39,6 +41,8 @@ struct FilmRecipeParsedParams {
     grainEnabled: false,
     grainSize: 1.0,
     grainStrength: 0,
+    exposureBias: 0,
+    vignette: 0,
     intensity: 1.0,
     maxOutputEdge: 3840,
     seed: 0.37
@@ -67,6 +71,8 @@ struct FilmRecipeParsedParams {
       grainEnabled: grainEnabled,
       grainSize: numberValue(params["grainSize"], default: 1.0),
       grainStrength: grainEnabled ? rawGrainStrength : 0.0,
+      exposureBias: max(-2.0, min(2.0, numberValue(params["exposureBias"], default: 0))),
+      vignette: max(0.0, min(1.0, numberValue(params["vignette"], default: 0))),
       intensity: numberValue(params["intensity"], default: 1.0),
       maxOutputEdge: max(512, numberValue(params["maxOutputEdge"], default: 3840)),
       seed: numberValue(params["seed"], default: 0.37)

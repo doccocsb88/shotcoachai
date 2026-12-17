@@ -52,7 +52,10 @@ import {
 import { PhotoRecipe } from '../../models/photoRecipe';
 import { AdsManager } from '../../services/ads/AdsManager';
 import { toSafeActionMessage } from '../../services/errors/appError';
-import { normalizeRecipeForLocalEngine } from '../../services/photo-recipes/localFilmRecipeParams';
+import {
+  normalizeRecipeForLocalEngine,
+  parseExposureCompensation
+} from '../../services/photo-recipes/localFilmRecipeParams';
 import { applyRecipeLocally } from '../../services/photo-recipes/localFilmRecipeService';
 import { getPhotoRecipe, PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { RatingManager } from '../../services/rating/RatingManager';
@@ -136,6 +139,7 @@ export function LiveFilmCameraScreen({
   const [flash, setFlash] = useState<LiveFilmFlashMode>('off');
   const [zoom, setZoom] = useState<number>(1);
   const [hasUltrawide, setHasUltrawide] = useState(false);
+  const [supportsSensorEv, setSupportsSensorEv] = useState(false);
   const [showGrid, setShowGrid] = useState<boolean>(prefGrid);
   const [specSheetVisible, setSpecSheetVisible] = useState(false);
   const [isCapturing, setIsCapturing] = useState(false);
@@ -226,13 +230,21 @@ export function LiveFilmCameraScreen({
     enabled: isCameraRuntimeActive && !specSheetVisible
   });
 
+  const baseRecipeExposureBias = useMemo(
+    () => (activeRecipe ? parseExposureCompensation(activeRecipe.exposureCompensation) : 0),
+    [activeRecipe]
+  );
+  const sensorExposureBias =
+    supportsSensorEv && activeRecipe ? baseRecipeExposureBias * activeIntensity : 0;
+
   const recipeParams = useMemo(
     () =>
       normalizeRecipeForLocalEngine(activeRecipe ?? PHOTO_RECIPES[0], {
         intensity: activeRecipe ? activeIntensity : 0,
-        seed: 0.37
+        seed: 0.37,
+        exposureBias: supportsSensorEv ? 0 : undefined
       }),
-    [activeIntensity, activeRecipe]
+    [activeIntensity, activeRecipe, supportsSensorEv]
   );
 
   const handleStageLayout = useCallback((event: LayoutChangeEvent) => {
@@ -248,15 +260,22 @@ export function LiveFilmCameraScreen({
 
   const handleCameraReady = useCallback(
     (event: { nativeEvent: LiveFilmCameraReadyEvent }) => {
-      const { available, simulated, hasUltrawide: ultrawide } = event.nativeEvent;
+      const {
+        available,
+        simulated,
+        hasUltrawide: ultrawide,
+        supportsExposureCompensation
+      } = event.nativeEvent;
       logCameraLifecycle('live_film', 'camera-ready', {
         available,
         simulated: Boolean(simulated),
         hasUltrawide: Boolean(ultrawide),
+        supportsExposureCompensation: Boolean(supportsExposureCompensation),
         facing
       });
       setCameraSimulated(Boolean(simulated || !available));
       setHasUltrawide(Boolean(ultrawide));
+      setSupportsSensorEv(Boolean(available && !simulated && supportsExposureCompensation));
       setCameraError(null);
     },
     [facing]
@@ -482,6 +501,7 @@ export function LiveFilmCameraScreen({
       if (!isMountedRef.current || !cameraRef.current) return;
 
       const intensityAtCapture = recipeAtCapture ? activeIntensity : 0;
+      const sensorAppliedEvAtCapture = supportsSensorEv;
       const startMs = Date.now();
 
       triggerShutterHaptic(prefHaptic);
@@ -499,7 +519,8 @@ export function LiveFilmCameraScreen({
           recipe: recipeAtCapture,
           originalImageUri: captured.uri,
           intensity: intensityAtCapture,
-          maxOutputEdge: EXPORT_MAX_EDGE
+          maxOutputEdge: EXPORT_MAX_EDGE,
+          exposureBias: sensorAppliedEvAtCapture ? 0 : undefined
         });
         exportedUri = rendered.generatedImageUri;
       }
@@ -608,6 +629,7 @@ export function LiveFilmCameraScreen({
     onOpenPaywall,
     prefHaptic,
     showToast,
+    supportsSensorEv,
     triggerShutterFlash
   ]);
 
@@ -707,6 +729,7 @@ export function LiveFilmCameraScreen({
           facing={facing}
           flash={facing === 'front' ? 'off' : flash}
           zoom={zoom}
+          exposureBias={sensorExposureBias}
           active={isCameraActive}
           onCameraReady={handleCameraReady}
           onCameraError={handleCameraError}

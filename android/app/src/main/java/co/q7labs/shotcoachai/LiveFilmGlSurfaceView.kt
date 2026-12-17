@@ -214,6 +214,30 @@ float angularDistance(float a, float b) {
   return d;
 }
 
+vec3 applyExposureBias(vec3 lin, float ev) {
+  if (abs(ev) <= 0.001) {
+    return lin;
+  }
+  float gain = exp2(clamp(ev, -2.0, 2.0));
+  vec3 outLin = lin * gain;
+  if (ev > 0.0) {
+    vec3 excess = max(outLin - vec3(0.85), vec3(0.0));
+    outLin = min(outLin, vec3(0.85)) + excess / (1.0 + excess * 1.4);
+  }
+  return outLin;
+}
+
+vec3 applyOpticalVignette(vec3 lin, vec2 uv, float vignetteVal) {
+  if (vignetteVal <= 0.001) {
+    return lin;
+  }
+  vec2 d = (uv - 0.5) * 2.0;
+  float r2 = dot(d, d) * 0.5;
+  float falloff = smoothstep(0.18, 1.05, r2);
+  float vigFactor = 1.0 - clamp(vignetteVal, 0.0, 1.0) * 0.62 * falloff;
+  return lin * max(0.25, vigFactor);
+}
+
 void main() {
   vec3 origSrgb = clamp(texture(uCameraTex, vCamUv).rgb, 0.0, 1.0);
   float intensity = clamp(uToneAndColor.w, 0.0, 1.0);
@@ -223,6 +247,7 @@ void main() {
   }
 
   vec3 lin = srgbToLinear(origSrgb);
+  lin = applyExposureBias(lin, uChromeParams.z);
   lin = clamp(lin * uWbAndDr.rgb, 0.0, 1.25);
 
   float drStrength = uWbAndDr.a;
@@ -286,6 +311,9 @@ void main() {
 
     lin = clamp(oklabToLinearRgb(lab), 0.0, 1.0);
   }
+
+  vec2 screenUv = clamp(gl_FragCoord.xy / max(uViewportParams.xy, vec2(1.0)), 0.0, 1.0);
+  lin = applyOpticalVignette(lin, screenUv, uChromeParams.w);
 
   vec3 gradedSrgb = linearToSrgb(lin);
 
@@ -547,8 +575,8 @@ void main() {
       GLES30.glGetUniformLocation(program, "uChromeParams"),
       params.colorChrome,
       params.colorChromeBlue,
-      0f,
-      0f
+      params.exposureBias,
+      params.vignette
     )
     GLES30.glUniform4f(
       GLES30.glGetUniformLocation(program, "uGrainParams"),

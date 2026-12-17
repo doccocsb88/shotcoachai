@@ -66,7 +66,8 @@ export interface RecipeParametersV2 {
   sharpness: number;
   noiseReduction: number;
   clarity: number;
-  exposureCompensation?: string;
+  exposureCompensation?: string | number;
+  vignette?: number; // 0..1 optical corner falloff (0 = off, 0.25 = subtle, 0.5 = Leica Authentic, 1.0 = max)
 }
 
 export interface PhotoRecipe {
@@ -96,7 +97,8 @@ export interface PhotoRecipe {
   sharpness?: number;
   noiseReduction?: number;
   clarity?: number;
-  exposureCompensation?: string;
+  exposureCompensation?: string | number;
+  vignette?: number; // 0..1 optical corner falloff (0 = off, 0.25 = subtle, 0.5 = Leica Authentic, 1.0 = max)
   mood?: string;
   recommendedFor?: string[];
 }

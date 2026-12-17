@@ -23,6 +23,8 @@ data class FilmRecipeRenderParams(
   val grainEnabled: Boolean,
   val grainSize: Float,
   val grainStrength: Float,
+  val exposureBias: Float,
+  val vignette: Float,
   val intensity: Float,
   val maxOutputEdge: Int,
   val seed: Float
@@ -45,6 +47,8 @@ data class FilmRecipeRenderParams(
       grainEnabled = false,
       grainSize = 1.0f,
       grainStrength = 0f,
+      exposureBias = 0f,
+      vignette = 0f,
       intensity = 1.0f,
       maxOutputEdge = 3840,
       seed = 0.37f
@@ -163,6 +167,8 @@ object FilmAssetStore {
       grainEnabled = grainEnabled,
       grainSize = params.getFloatOrDefault("grainSize", 1.0f),
       grainStrength = if (grainEnabled) params.getFloatOrDefault("grainStrength", 0f) else 0f,
+      exposureBias = params.getFloatOrDefault("exposureBias", 0f).coerceIn(-2.0f, 2.0f),
+      vignette = params.getFloatOrDefault("vignette", 0f).coerceIn(0f, 1.0f),
       intensity = params.getFloatOrDefault("intensity", 1.0f),
       maxOutputEdge = params.getIntOrDefault("maxOutputEdge", 3840),
       seed = params.getFloatOrDefault("seed", 0.37f)

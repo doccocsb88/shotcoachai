@@ -148,6 +148,30 @@ static inline float angularDistance(float a, float b) {
   return d;
 }
 
+static inline float3 applyExposureBias(float3 lin, float ev) {
+  if (abs(ev) <= 0.001) {
+    return lin;
+  }
+  float gain = exp2(clamp(ev, -2.0, 2.0));
+  float3 outLin = lin * gain;
+  if (ev > 0.0) {
+    float3 excess = max(outLin - float3(0.85), float3(0.0));
+    outLin = min(outLin, float3(0.85)) + excess / (1.0 + excess * 1.4);
+  }
+  return outLin;
+}
+
+static inline float3 applyOpticalVignette(float3 lin, float2 uv, float vignetteVal) {
+  if (vignetteVal <= 0.001) {
+    return lin;
+  }
+  float2 d = (uv - 0.5) * 2.0;
+  float r2 = dot(d, d) * 0.5;
+  float falloff = smoothstep(0.18, 1.05, r2);
+  float vigFactor = 1.0 - clamp(vignetteVal, 0.0, 1.0) * 0.62 * falloff;
+  return lin * max(0.25, vigFactor);
+}
+
 extern "C" float4 filmGradeCore(
   coreimage::sampler src,
   coreimage::sampler lut2D,
@@ -155,6 +179,7 @@ extern "C" float4 filmGradeCore(
   float4 wbAndDr,
   float4 toneAndColor,
   float4 chromeAndClarity,
+  float4 imageMetrics,
   destination dest
 ) {
   float3 origSrgb = clamp(src.sample(src.coord()).rgb, 0.0, 1.0);
@@ -162,6 +187,12 @@ extern "C" float4 filmGradeCore(
 
   float3 lin = srgbToLinear(origSrgb);
   float3 blurLin = srgbToLinear(blurSrgb);
+
+  // 0. Exposure Compensation (EV) in Linear RGB before WB/DR/LUT
+  float exposureBias = toneAndColor.w;
+  lin = applyExposureBias(lin, exposureBias);
+  blurLin = applyExposureBias(blurLin, exposureBias);
+  float3 exposedLin = lin;
 
   // 1. White Balance gains in Linear RGB
   lin = clamp(lin * wbAndDr.rgb, 0.0, 1.25);
@@ -240,7 +271,7 @@ extern "C" float4 filmGradeCore(
   // 6. Clarity (-4..+4): positive = midtone local contrast, negative = halation / Pro-Mist bloom
   float clarityVal = chromeAndClarity.z;
   if (abs(clarityVal) > 0.001) {
-    float origLum = dot(srgbToLinear(origSrgb), float3(0.2126, 0.7152, 0.0722));
+    float origLum = dot(exposedLin, float3(0.2126, 0.7152, 0.0722));
     float blurLum = dot(blurLin, float3(0.2126, 0.7152, 0.0722));
     float gradLum = dot(lin, float3(0.2126, 0.7152, 0.0722));
 
@@ -258,6 +289,10 @@ extern "C" float4 filmGradeCore(
       lin = clamp(lin + bloomColor * bloomAmt * (1.0 - lin * 0.65), 0.0, 1.0);
     }
   }
+
+  // 7. Optical Radial Vignette (0..1)
+  float2 uv = clamp(dest.coord() / max(imageMetrics.xy, float2(1.0)), 0.0, 1.0);
+  lin = applyOpticalVignette(lin, uv, chromeAndClarity.w);
 
   return float4(linearToSrgb(lin), 1.0);
 }

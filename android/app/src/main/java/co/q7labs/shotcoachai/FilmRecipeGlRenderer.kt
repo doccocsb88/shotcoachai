@@ -238,12 +238,41 @@ float angularDistance(float a, float b) {
   return d;
 }
 
+vec3 applyExposureBias(vec3 lin, float ev) {
+  if (abs(ev) <= 0.001) {
+    return lin;
+  }
+  float gain = exp2(clamp(ev, -2.0, 2.0));
+  vec3 outLin = lin * gain;
+  if (ev > 0.0) {
+    vec3 excess = max(outLin - vec3(0.85), vec3(0.0));
+    outLin = min(outLin, vec3(0.85)) + excess / (1.0 + excess * 1.4);
+  }
+  return outLin;
+}
+
+vec3 applyOpticalVignette(vec3 lin, vec2 uv, float vignetteVal) {
+  if (vignetteVal <= 0.001) {
+    return lin;
+  }
+  vec2 d = (uv - 0.5) * 2.0;
+  float r2 = dot(d, d) * 0.5;
+  float falloff = smoothstep(0.18, 1.05, r2);
+  float vigFactor = 1.0 - clamp(vignetteVal, 0.0, 1.0) * 0.62 * falloff;
+  return lin * max(0.25, vigFactor);
+}
+
 void main() {
   vec3 origSrgb = clamp(texture(uSrc, vUv).rgb, 0.0, 1.0);
   vec3 blurSrgb = clamp(texture(uBlurred, vUv).rgb, 0.0, 1.0);
 
   vec3 lin = srgbToLinear(origSrgb);
   vec3 blurLin = srgbToLinear(blurSrgb);
+
+  float exposureBias = uToneAndColor.w;
+  lin = applyExposureBias(lin, exposureBias);
+  blurLin = applyExposureBias(blurLin, exposureBias);
+  vec3 exposedLin = lin;
 
   lin = clamp(lin * uWbAndDr.rgb, 0.0, 1.25);
 
@@ -312,7 +341,7 @@ void main() {
 
   float clarityVal = uChromeAndClarity.z;
   if (abs(clarityVal) > 0.001) {
-    float origLum = dot(srgbToLinear(origSrgb), vec3(0.2126, 0.7152, 0.0722));
+    float origLum = dot(exposedLin, vec3(0.2126, 0.7152, 0.0722));
     float blurLum = dot(blurLin, vec3(0.2126, 0.7152, 0.0722));
     float gradLum = dot(lin, vec3(0.2126, 0.7152, 0.0722));
 
@@ -330,6 +359,8 @@ void main() {
       lin = clamp(lin + bloomColor * bloomAmt * (1.0 - lin * 0.65), 0.0, 1.0);
     }
   }
+
+  lin = applyOpticalVignette(lin, vUv, uChromeAndClarity.w);
 
   fragColor = vec4(linearToSrgb(lin), 1.0);
 }
@@ -739,14 +770,14 @@ void main() {
       params.highlight,
       params.shadow,
       params.color,
-      0f
+      params.exposureBias
     )
     GLES30.glUniform4f(
       GLES30.glGetUniformLocation(gradeProgram, "uChromeAndClarity"),
       params.colorChrome,
       params.colorChromeBlue,
       params.clarity,
-      0f
+      params.vignette
     )
 
     GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4)

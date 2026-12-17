@@ -139,6 +139,8 @@ final class FilmRecipeModule: NSObject {
     let noiseReduction = parsed.noiseReduction
     let grainSize = parsed.grainSize
     let grainStrength = parsed.grainStrength
+    let exposureBias = parsed.exposureBias
+    let vignette = parsed.vignette
     let intensity = parsed.intensity
     let seed = parsed.seed
 
@@ -159,11 +161,22 @@ final class FilmRecipeModule: NSObject {
       z: CGFloat(wbGains.z),
       w: CGFloat(dynamicRange)
     )
-    let toneAndColor = CIVector(x: CGFloat(highlight), y: CGFloat(shadow), z: CGFloat(color), w: 0)
+    let toneAndColor = CIVector(
+      x: CGFloat(highlight),
+      y: CGFloat(shadow),
+      z: CGFloat(color),
+      w: CGFloat(exposureBias)
+    )
     let chromeAndClarity = CIVector(
       x: CGFloat(colorChrome),
       y: CGFloat(colorChromeBlue),
       z: CGFloat(clarity),
+      w: CGFloat(vignette)
+    )
+    let imageMetrics = CIVector(
+      x: imageExtent.width,
+      y: imageExtent.height,
+      z: 0,
       w: 0
     )
 
@@ -177,7 +190,7 @@ final class FilmRecipeModule: NSObject {
       roiCallback: { index, rect in
         index == 1 ? lutExtent : rect
       },
-      arguments: [inputImage, lutSampler, clarityBlur, wbAndDr, toneAndColor, chromeAndClarity]
+      arguments: [inputImage, lutSampler, clarityBlur, wbAndDr, toneAndColor, chromeAndClarity, imageMetrics]
     ) else {
       throw NSError(
         domain: "FilmRecipeModule",

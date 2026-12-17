@@ -33,6 +33,11 @@ class LiveFilmCameraViewManager : SimpleViewManager<LiveFilmCameraView>() {
     view.setZoomRatio(zoom)
   }
 
+  @ReactProp(name = "exposureBias", defaultFloat = 0f)
+  fun setExposureBias(view: LiveFilmCameraView, exposureBias: Float) {
+    view.setExposureBias(exposureBias)
+  }
+
   @ReactProp(name = "active", defaultBoolean = false)
   fun setActive(view: LiveFilmCameraView, active: Boolean) {
     view.setActiveState(active)

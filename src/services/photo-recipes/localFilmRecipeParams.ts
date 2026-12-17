@@ -71,6 +71,8 @@ export interface LocalFilmRecipeParams {
   grainEnabled: boolean;
   grainSize: number;       // 0.65 (Small), 1.0 (Medium), 1.45 (Large)
   grainStrength: number;   // 0.0 (Off), 0.45 (Weak), 0.85 (Strong)
+  exposureBias: number;    // EV stops, -2.0..+2.0 (0.0 = neutral)
+  vignette: number;        // 0.0..1.0 optical radial vignette (0.0 = off)
   intensity: number;       // 0.0..1.0
   maxOutputEdge: number;   // default 3840
   seed: number;            // UV offset for grain
@@ -214,9 +216,64 @@ function parseGrain(recipe: PhotoRecipe): {
   return { grainEnabled: true, grainSize, grainStrength };
 }
 
+function parseSingleExposureToken(token: string): number | null {
+  const cleaned = token.trim();
+  if (!cleaned) return null;
+  const fracMatch = cleaned.match(/^([+-]?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  if (fracMatch) {
+    const num = Number(fracMatch[1]);
+    const den = Number(fracMatch[2]);
+    if (Number.isFinite(num) && Number.isFinite(den) && den > 0) {
+      return num / den;
+    }
+    return null;
+  }
+  if (/^[+-]?\d+(?:\.\d+)?$/.test(cleaned)) {
+    const val = Number(cleaned);
+    return Number.isFinite(val) ? val : null;
+  }
+  return null;
+}
+
+export function parseExposureCompensation(raw?: string | number): number {
+  if (typeof raw === 'number') {
+    return clamp(raw, -2.0, 2.0);
+  }
+  if (typeof raw !== 'string') {
+    return 0;
+  }
+  const trimmed = raw.replace(/ev/gi, '').trim();
+  if (!trimmed) {
+    return 0;
+  }
+  const parts = trimmed.split(/\bto\b/i);
+  if (parts.length > 1) {
+    const values = parts
+      .map(part => parseSingleExposureToken(part))
+      .filter((val): val is number => val !== null);
+    if (values.length === 0) {
+      return 0;
+    }
+    const avg = values.reduce((acc, v) => acc + v, 0) / values.length;
+    return clamp(avg, -2.0, 2.0);
+  }
+  const single = parseSingleExposureToken(trimmed);
+  return single !== null ? clamp(single, -2.0, 2.0) : 0;
+}
+
+export function parseVignette(raw?: number): number {
+  return raw === undefined ? 0 : clamp(raw, 0.0, 1.0);
+}
+
 export function normalizeRecipeForLocalEngine(
   recipe: PhotoRecipe,
-  options?: { intensity?: number; maxOutputEdge?: number; seed?: number }
+  options?: {
+    intensity?: number;
+    maxOutputEdge?: number;
+    seed?: number;
+    exposureBias?: number;
+    vignette?: number;
+  }
 ): LocalFilmRecipeParams {
   const lutId = resolveFilmStockLutId(
     recipe.filmSimulation ?? recipe.recipeParameters?.filmSimulation
@@ -254,6 +311,14 @@ export function normalizeRecipeForLocalEngine(
   const colorChrome = parseChromeStrength(recipe.colorChromeEffect);
   const colorChromeBlue = parseChromeStrength(recipe.colorChromeFXBlue);
   const { grainEnabled, grainSize, grainStrength } = parseGrain(recipe);
+  const exposureBias =
+    options?.exposureBias !== undefined
+      ? clamp(options.exposureBias, -2.0, 2.0)
+      : parseExposureCompensation(recipe.exposureCompensation);
+  const vignette =
+    options?.vignette !== undefined
+      ? clamp(options.vignette, 0.0, 1.0)
+      : parseVignette(recipe.vignette);
 
   return {
     lutId,
@@ -272,6 +337,8 @@ export function normalizeRecipeForLocalEngine(
     grainEnabled,
     grainSize,
     grainStrength,
+    exposureBias,
+    vignette,
     intensity: clamp(options?.intensity ?? 1.0, 0.0, 1.0),
     maxOutputEdge: Math.max(512, Math.round(options?.maxOutputEdge ?? 3840)),
     seed: options?.seed ?? Math.random()

@@ -28,6 +28,7 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 @SuppressLint("ViewConstructor")
 class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
@@ -46,6 +47,7 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
   private var facing: String = "back"
   private var flash: String = "off"
   private var zoomRatio: Float = 1.0f
+  private var exposureBiasEv: Float = 0f
   private var isActiveProp: Boolean = false
   private var isHostResumed: Boolean = true
   private var isTornDown: Boolean = false
@@ -155,6 +157,11 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
   fun setZoomRatio(nextZoom: Float) {
     zoomRatio = nextZoom
     applyZoomToBoundCamera()
+  }
+
+  fun setExposureBias(nextEv: Float) {
+    exposureBiasEv = if (nextEv.isFinite()) nextEv.coerceIn(-2.0f, 2.0f) else 0f
+    applyExposureToBoundCamera()
   }
 
   fun setActiveState(active: Boolean) {
@@ -293,7 +300,15 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
     val selector = CameraSelector.Builder().requireLensFacing(lensFacing).build()
 
     if (!provider.hasCamera(selector)) {
-      emitCameraReady(available = false, hasUltrawide = false, minZoom = 1.0, maxZoom = 1.0)
+      emitCameraReady(
+        available = false,
+        hasUltrawide = false,
+        minZoom = 1.0,
+        maxZoom = 1.0,
+        supportsExposureCompensation = false,
+        minEv = 0.0,
+        maxEv = 0.0
+      )
       return
     }
 
@@ -334,17 +349,30 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
     val camera = provider.bindToLifecycle(lifecycleOwner, selector, preview, capture)
     boundCamera = camera
     applyZoomToBoundCamera()
+    applyExposureToBoundCamera()
 
     val zoomState = camera.cameraInfo.zoomState.value
     val minZoom = zoomState?.minZoomRatio?.toDouble() ?: 1.0
     val maxZoom = min(6.0, zoomState?.maxZoomRatio?.toDouble() ?: 1.0)
     val hasUltrawide = minZoom < 0.95
 
+    val exposureState = camera.cameraInfo.exposureState
+    val stepEv = exposureState.exposureCompensationStep.toDouble()
+    val rangeEv = exposureState.exposureCompensationRange
+    val supportsEv = exposureState.isExposureCompensationSupported &&
+      stepEv > 0.0 &&
+      rangeEv.upper > rangeEv.lower
+    val minEv = if (supportsEv) rangeEv.lower * stepEv else 0.0
+    val maxEv = if (supportsEv) rangeEv.upper * stepEv else 0.0
+
     emitCameraReady(
       available = true,
       hasUltrawide = hasUltrawide,
       minZoom = minZoom,
-      maxZoom = maxZoom
+      maxZoom = maxZoom,
+      supportsExposureCompensation = supportsEv,
+      minEv = minEv,
+      maxEv = maxEv
     )
   }
 
@@ -355,6 +383,20 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
     val maxZ = min(6.0f, zoomState?.maxZoomRatio ?: 1.0f)
     val clamped = zoomRatio.coerceIn(minZ, max(minZ, maxZ))
     cam.cameraControl.setZoomRatio(clamped)
+  }
+
+  private fun applyExposureToBoundCamera() {
+    val cam = boundCamera ?: return
+    val state = cam.cameraInfo.exposureState
+    val step = state.exposureCompensationStep.toFloat()
+    val range = state.exposureCompensationRange
+    if (!state.isExposureCompensationSupported || step <= 0f || range.upper <= range.lower) {
+      return
+    }
+    val targetIndex = (exposureBiasEv / step).roundToInt().coerceIn(range.lower, range.upper)
+    if (state.exposureCompensationIndex != targetIndex) {
+      cam.cameraControl.setExposureCompensationIndex(targetIndex)
+    }
   }
 
   private fun toImageCaptureFlashMode(mode: String): Int {
@@ -391,7 +433,10 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
     available: Boolean,
     hasUltrawide: Boolean,
     minZoom: Double,
-    maxZoom: Double
+    maxZoom: Double,
+    supportsExposureCompensation: Boolean,
+    minEv: Double,
+    maxEv: Double
   ) {
     val event = Arguments.createMap().apply {
       putBoolean("available", available)
@@ -399,6 +444,9 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
       putBoolean("hasUltrawide", hasUltrawide)
       putDouble("minZoom", minZoom)
       putDouble("maxZoom", maxZoom)
+      putBoolean("supportsExposureCompensation", supportsExposureCompensation)
+      putDouble("minEv", minEv)
+      putDouble("maxEv", maxEv)
     }
     reactContext
       .getJSModule(RCTEventEmitter::class.java)

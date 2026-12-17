@@ -42,6 +42,8 @@ export async function applyRecipeLocally(input: {
   originalImageUri: string;
   intensity?: number;
   maxOutputEdge?: number;
+  exposureBias?: number;
+  vignette?: number;
   signal?: AbortSignal;
 }): Promise<{ generatedImageUri: string; elapsedMs: number; engine: string }> {
   const applyFn = nativeFilmRecipeModule?.applyRecipe;
@@ -57,7 +59,9 @@ export async function applyRecipeLocally(input: {
   const sourceUri = normalizeFileUri(resolvedUri);
   const params = normalizeRecipeForLocalEngine(input.recipe, {
     intensity: input.intensity,
-    maxOutputEdge: input.maxOutputEdge
+    maxOutputEdge: input.maxOutputEdge,
+    exposureBias: input.exposureBias,
+    vignette: input.vignette
   });
 
   const startMs = Date.now();

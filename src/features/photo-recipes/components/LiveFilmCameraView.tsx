@@ -25,6 +25,9 @@ export interface LiveFilmCameraReadyEvent {
   hasUltrawide?: boolean;
   minZoom?: number;
   maxZoom?: number;
+  supportsExposureCompensation?: boolean;
+  minEv?: number;
+  maxEv?: number;
 }
 
 export interface LiveFilmCameraErrorEvent {
@@ -47,6 +50,7 @@ interface NativeLiveFilmCameraProps extends ViewProps {
   facing: LiveFilmFacing;
   flash: LiveFilmFlashMode;
   zoom: number;
+  exposureBias?: number;
   active: boolean;
   onCameraReady?: (event: NativeSyntheticEvent<LiveFilmCameraReadyEvent>) => void;
   onCameraError?: (event: NativeSyntheticEvent<LiveFilmCameraErrorEvent>) => void;

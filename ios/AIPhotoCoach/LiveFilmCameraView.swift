@@ -54,6 +54,12 @@ final class LiveFilmCameraView: UIView,
     }
   }
 
+  @objc var exposureBias: NSNumber = 0.0 {
+    didSet {
+      applyExposureBias(exposureBias.doubleValue)
+    }
+  }
+
   @objc var active: Bool = false {
     didSet {
       if active != isActive {
@@ -99,6 +105,7 @@ final class LiveFilmCameraView: UIView,
   private var currentFacing: String = "back"
   private var currentFlash: String = "off"
   private var currentZoom: Double = 1.0
+  private var currentExposureBias: Double = 0.0
   private var wideZoomFactor: CGFloat = 1.0
   private var isActive: Bool = false
   private var isSessionConfigured = false
@@ -176,6 +183,9 @@ final class LiveFilmCameraView: UIView,
 
     sessionQueue.async { [weak self] in
       guard let self else { return }
+      if let dev = self.activeDevice {
+        self.applyExposureBiasOnDevice(0.0, device: dev)
+      }
       if let session = self.captureSession, session.isRunning {
         session.stopRunning()
       }
@@ -397,7 +407,10 @@ final class LiveFilmCameraView: UIView,
           "simulated": true,
           "hasUltrawide": false,
           "minZoom": 1.0,
-          "maxZoom": 1.0
+          "maxZoom": 1.0,
+          "supportsExposureCompensation": false,
+          "minEv": 0.0,
+          "maxEv": 0.0
         ])
       }
       return
@@ -470,10 +483,14 @@ final class LiveFilmCameraView: UIView,
     self.isSessionConfigured = true
 
     applyZoomOnDevice(currentZoom, device: device, wideFactor: selection.wideFactor)
+    applyExposureBiasOnDevice(currentExposureBias, device: device)
 
     let hasUltrawide = selection.wideFactor > 1.01
     let minLogicalZoom = Double(device.minAvailableVideoZoomFactor / selection.wideFactor)
     let maxLogicalZoom = min(6.0, Double(device.maxAvailableVideoZoomFactor / selection.wideFactor))
+    let minEv = Double(device.minExposureTargetBias)
+    let maxEv = Double(device.maxExposureTargetBias)
+    let supportsEv = maxEv > minEv
 
     DispatchQueue.main.async { [weak self] in
       self?.onCameraReady?([
@@ -481,7 +498,10 @@ final class LiveFilmCameraView: UIView,
         "simulated": false,
         "hasUltrawide": hasUltrawide,
         "minZoom": minLogicalZoom,
-        "maxZoom": maxLogicalZoom
+        "maxZoom": maxLogicalZoom,
+        "supportsExposureCompensation": supportsEv,
+        "minEv": minEv,
+        "maxEv": maxEv
       ])
     }
   }
@@ -508,6 +528,35 @@ final class LiveFilmCameraView: UIView,
       device.unlockForConfiguration()
     } catch {
       // Non-fatal zoom lock failure
+    }
+  }
+
+  private func applyExposureBias(_ evValue: Double) {
+    let sanitized = evValue.isFinite ? max(-2.0, min(2.0, evValue)) : 0.0
+    currentExposureBias = sanitized
+    sessionQueue.async { [weak self] in
+      guard let self, let device = self.activeDevice else { return }
+      self.applyExposureBiasOnDevice(sanitized, device: device)
+    }
+  }
+
+  private func applyExposureBiasOnDevice(_ evValue: Double, device: AVCaptureDevice) {
+    guard evValue.isFinite, device.maxExposureTargetBias > device.minExposureTargetBias else {
+      return
+    }
+    let clamped = max(
+      device.minExposureTargetBias,
+      min(device.maxExposureTargetBias, Float(evValue))
+    )
+    if abs(device.exposureTargetBias - clamped) < 0.005 {
+      return
+    }
+    do {
+      try device.lockForConfiguration()
+      device.setExposureTargetBias(clamped, completionHandler: nil)
+      device.unlockForConfiguration()
+    } catch {
+      // Non-fatal exposure bias lock failure
     }
   }
 
@@ -772,8 +821,8 @@ final class LiveFilmCameraView: UIView,
       chromeParams: SIMD4<Float>(
         Float(params.colorChrome),
         Float(params.colorChromeBlue),
-        0,
-        0
+        Float(params.exposureBias),
+        Float(params.vignette)
       ),
       grainParams: SIMD4<Float>(
         Float(params.grainStrength),

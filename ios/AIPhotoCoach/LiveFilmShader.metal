@@ -5,7 +5,7 @@ struct LiveFilmUniforms {
   float4 cropScaleOffset; // xy = uvScale, zw = uvOffset
   float4 wbAndDr;         // rgb = wbGains, a = dynamicRange
   float4 toneAndColor;    // x = highlight, y = shadow, z = color, w = intensity
-  float4 chromeParams;    // x = colorChrome, y = colorChromeBlue, z = 0, w = 0
+  float4 chromeParams;    // x = colorChrome, y = colorChromeBlue, z = exposureBias, w = vignette
   float4 grainParams;     // x = grainStrength, y = grainSize, z = seedFracX, w = seedFracY
   float4 viewportParams;  // x = drawableWidth, y = drawableHeight, z = shortEdge, w = 0
 };
@@ -173,6 +173,30 @@ static inline float angularDistance(float a, float b) {
   return d;
 }
 
+static inline float3 applyExposureBias(float3 lin, float ev) {
+  if (abs(ev) <= 0.001) {
+    return lin;
+  }
+  float gain = exp2(clamp(ev, -2.0, 2.0));
+  float3 outLin = lin * gain;
+  if (ev > 0.0) {
+    float3 excess = max(outLin - float3(0.85), float3(0.0));
+    outLin = min(outLin, float3(0.85)) + excess / (1.0 + excess * 1.4);
+  }
+  return outLin;
+}
+
+static inline float3 applyOpticalVignette(float3 lin, float2 uv, float vignetteVal) {
+  if (vignetteVal <= 0.001) {
+    return lin;
+  }
+  float2 d = (uv - 0.5) * 2.0;
+  float r2 = dot(d, d) * 0.5;
+  float falloff = smoothstep(0.18, 1.05, r2);
+  float vigFactor = 1.0 - clamp(vignetteVal, 0.0, 1.0) * 0.62 * falloff;
+  return lin * max(0.25, vigFactor);
+}
+
 fragment float4 liveFilmFragment(
   LiveFilmVertexOut in [[stage_in]],
   texture2d<float> cameraTex [[texture(0)]],
@@ -190,6 +214,9 @@ fragment float4 liveFilmFragment(
   }
 
   float3 lin = srgbToLinear(origSrgb);
+
+  // 0. Exposure Compensation fallback in Linear RGB (0 when sensor EV handles it)
+  lin = applyExposureBias(lin, u.chromeParams.z);
 
   // 1. White Balance gains in Linear RGB
   lin = clamp(lin * u.wbAndDr.rgb, 0.0, 1.25);
@@ -259,6 +286,10 @@ fragment float4 liveFilmFragment(
 
     lin = clamp(oklabToLinearRgb(lab), 0.0, 1.0);
   }
+
+  // 5.5 Optical Radial Vignette (0..1)
+  float2 screenUv = clamp(in.position.xy / max(u.viewportParams.xy, float2(1.0)), 0.0, 1.0);
+  lin = applyOpticalVignette(lin, screenUv, u.chromeParams.w);
 
   float3 gradedSrgb = linearToSrgb(lin);
 
