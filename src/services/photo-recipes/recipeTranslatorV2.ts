@@ -1,4 +1,5 @@
 import { PhotoRecipe, WhiteBalanceV2, GrainV2 } from '../../models/photoRecipe';
+import { parseExposureCompensation, parseVignette } from './localFilmRecipeParams';
 
 export function getFilmSimulationTranslation(simulation: string): string[] {
   const lower = simulation.toLowerCase();
@@ -199,6 +200,26 @@ export function getGrainTranslation(grain: GrainV2 | undefined): string[] {
   return [`Add \${grain.size.toLowerCase()}, \${grain.strength.toLowerCase()} film grain`, 'Organic texture'];
 }
 
+export function getExposureTranslation(ev: number): string[] {
+  if (ev > 0.001) {
+    return ['Slightly brighter airy exposure', 'Keep highlights smooth without clipping'];
+  }
+  if (ev < -0.001) {
+    return ['Slightly darker moody exposure', 'Preserve rich highlight and sky color saturation'];
+  }
+  return ['Balanced exposure'];
+}
+
+export function getVignetteTranslation(vignette: number): string[] {
+  if (vignette >= 0.3) {
+    return ['Noticeable optical corner falloff', 'Draw focus naturally toward the center subject'];
+  }
+  if (vignette > 0.001) {
+    return ['Subtle optical lens corner falloff', 'Gentle depth framing without heavy dark borders'];
+  }
+  return ['No added vignette'];
+}
+
 export function buildParameterTranslation(recipe: PhotoRecipe): string {
   let output = '';
 
@@ -271,6 +292,21 @@ export function buildParameterTranslation(recipe: PhotoRecipe): string {
   if (recipe.grain) {
     output += `Grain ${!recipe.grain.enabled ? 'Off' : recipe.grain.strength + ' ' + recipe.grain.size}:\\n`;
     getGrainTranslation(recipe.grain).forEach(t => output += `- ${t}\\n`);
+    output += '\\n';
+  }
+
+  const ev = parseExposureCompensation(recipe.exposureCompensation);
+  if (Math.abs(ev) > 0.001) {
+    const roundedEv = Math.round(ev * 10) / 10;
+    output += `Exposure Compensation ${roundedEv > 0 ? '+' : ''}${roundedEv} EV:\\n`;
+    getExposureTranslation(ev).forEach(t => output += `- ${t}\\n`);
+    output += '\\n';
+  }
+
+  const vignette = parseVignette(recipe.vignette);
+  if (vignette > 0.001) {
+    output += `Optical Vignette ${Math.round(vignette * 100)}%:\\n`;
+    getVignetteTranslation(vignette).forEach(t => output += `- ${t}\\n`);
     output += '\\n';
   }
 

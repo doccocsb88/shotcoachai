@@ -1,6 +1,6 @@
-# Film Recipes Research & 40-Profile Catalog Reference
+# Film Recipes Research & 73-Profile Catalog Reference
 
-This document summarizes the cross-brand film simulation and computational color-science research used to curate ShotCoach AI's 40 local + AI film recipes, along with the mapping between real-world inspirations and the app's **trademark-clean** public titles and engine parameters.
+This document summarizes the cross-brand film simulation and computational color-science research used to curate ShotCoach AI's 73 local + AI film recipes (up from the original 40), along with the mapping between real-world inspirations and the app's **trademark-clean** public titles and engine parameters.
 
 > **Store Compliance Note:** All UI titles, recipe IDs, descriptions, and shaders inside `src/` avoid third-party trademarks (Fujifilm, Kodak, CineStill, Sony, Ricoh, Leica, Hasselblad, Zeiss, Xiaomi, Oppo, Vivo, Huawei, Apple, and trademarked film stock names). This doc is an internal engineering and color-grading reference only.
 
@@ -103,3 +103,21 @@ Key parameter mechanics: Base **Film Simulation** curve & 3D color matrix + **Dy
 - **Street** (`street`, `urban`, `city`, `film`, `anime`): 12
 - **Night** (`night`): 3 (`blue-hour`, `tungsten_800`, `textured_street`)
 - **B&W** (`mono`): 3 (`silver_400_bw`, `noir_grit_bw`, `selenium_mono`)
+
+---
+
+## 4. Optical EV + Vignette Presets (Recipes #65–#73)
+
+Added after introducing sensor/shader `exposureCompensation` (`exposureBias`) and optical radial `vignette` into the Film Recipe pipeline. Deduplicated against existing 64 recipes (skipping Xiaomi `C1 Kodak Gold 200`, already covered by `honey_gold_200` / `golden_summer_200`, and merging identical parameter twins `C11 Chụp biển xanh đậm` + `C13 Leica tông lạnh` into `cobalt_shadow`).
+
+| # | Recipe ID | App Title | Reference Inspiration | `lutId` | WB Mode & Shift | DR | Tone (`H`/`S`) | Color | Clarity | Sharpness | Grain | EV | Vignette | Category |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 65 | `teal_chrome_street` | Teal Chrome Street | C1 Fuji CC (Classic Chrome) | `muted_chrome` | Auto `R-1 B+1` | DR200 | `+1 / +1.5` | `-1` | `-1` | `-1` | Small Weak | `+0.3 EV` | `0.25` | `street` |
+| 66 | `anime_crisp_sky` | Anime Crisp Sky | C16 Phong cách anime | `bright_cinema` | Auto `R-2 B+2` | DR400 | `-2 / -2` | `+1` | `+2` | `+1.5` | Off | `+0.7 EV` | `0.15` | `anime` |
+| 67 | `tyndall_sunbeam` | Tyndall Sunbeam | C1 Hiệu ứng Tyndall (Sunbeam) | `nordic_natural` | Auto `R+1 B-1` | DR200 | `+1.5 / +2` | `-1` | `+1` | `+1.5` | Off | `+0.7 EV` | `0.15` | `nature` |
+| 68 | `emerald_negative` | Emerald Negative | C2 Fuji NC (Classic Negative) | `retro_negative` | 5200K `R-2 B+3` | DR200 | `+0.5 / +1.5` | `-1.5` | `-1` | `-1` | Small Weak | `+0.3 EV` | `0.30` | `street` |
+| 69 | `ember_sunset` | Ember Sunset | C10 Chụp hoàng hôn | `positive_street` | 5800K `R+6 B-6` | DR200 | `+1.5 / +3` | `-1` | `+1.5` | `+2.5` | Off | `0 EV` | `0.25` | `travel` |
+| 70 | `cobalt_shadow` | Cobalt Shadow | C11 Biển xanh đậm + C13 Leica tông lạnh | `positive_street` | Auto `R-3 B+3` | DR200 | `+0.5 / +2` | `-1` | `+1` | `+1` | Off | `-0.7 EV` | `0.35` | `coastal` |
+| 71 | `golden_autumn` | Golden Autumn | C18 Mùa thu | `amber_negative` | 6500K `R+6 B-7` | DR400 | `-1.5 / -1.5` | `-1` | `-1` | `-1.5` | Small Weak | `+0.3 EV` | `0.30` | `nature` |
+| 72 | `tyndall_mist` | Tyndall Mist | C1 Hiệu ứng Tyndall (Mist) | `nordic_natural` | 5200K `R-3 B+3` | DR200 | `+1 / +1.5` | `-1` | `+1.5` | `+2` | Off | `0 EV` | `0.00` | `nature` |
+| 73 | `sunny_day_film` | Sunny Day Film | C11 Màu phim ngày nắng | `vivid_slide` | Daylight `R+2 B-2` | DR400 | `-1.5 / -1.5` | `+3` | `+1` | `+1.5` | Off | `-0.3 EV` | `0.00` | `summer` |

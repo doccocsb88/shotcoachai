@@ -11,16 +11,22 @@ import {
   getRecipeClaritySummary,
   getRecipeDisplayTitle,
   getRecipeDynamicRange,
+  getRecipeExposureSummary,
   getRecipeGrainSummary,
   getRecipeStockLabel,
   getRecipeSwatches,
   getRecipeToneSummary,
+  getRecipeVignetteSummary,
   getRecipeWhiteBalanceSummary
 } from '../../components/v3/recipeUiHelpers';
 import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont, radius } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { PhotoRecipe } from '../../models/photoRecipe';
+import {
+  parseExposureCompensation,
+  parseVignette
+} from '../../services/photo-recipes/localFilmRecipeParams';
 import { shouldUseLocalFilmEngine } from '../../services/photo-recipes/localFilmRecipeService';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { useRecipeSavedStore } from './recipeSavedStore';
@@ -101,6 +107,14 @@ export function RecipeDetailScreen({
     ['GRAIN', grain],
     ['CLARITY', clarity]
   ];
+  const evVal = parseExposureCompensation(recipe.exposureCompensation);
+  const vigVal = parseVignette(recipe.vignette);
+  if (Math.abs(evVal) > 0.001 || vigVal > 0.001) {
+    dials.push(
+      ['EXPOSURE', getRecipeExposureSummary(recipe)],
+      ['VIGNETTE', getRecipeVignetteSummary(recipe)]
+    );
+  }
 
   const handleApplyPress = () => {
     if (isLocked && onOpenPaywall) {

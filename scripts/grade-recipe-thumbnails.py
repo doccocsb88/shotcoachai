@@ -825,6 +825,195 @@ RECIPES = [
         "grainSize": 0.65,
         "grainStrength": 0.45,
     },
+    {
+        "id": "teal_chrome_street",
+        "lutId": "muted_chrome",
+        "wbMode": "auto",
+        "redShift": -1,
+        "blueShift": 1,
+        "dynamicRange": 0.55,
+        "highlight": 1.0,
+        "shadow": 1.5,
+        "color": -1.0,
+        "colorChrome": 1.0,
+        "colorChromeBlue": 1.0,
+        "clarity": -1.0,
+        "sharpness": -1.0,
+        "noiseReduction": -2.0,
+        "grainEnabled": True,
+        "grainSize": 0.65,
+        "grainStrength": 0.45,
+        "exposureBias": 0.3,
+        "vignette": 0.25,
+    },
+    {
+        "id": "anime_crisp_sky",
+        "lutId": "bright_cinema",
+        "wbMode": "auto",
+        "redShift": -2,
+        "blueShift": 2,
+        "dynamicRange": 1.0,
+        "highlight": -2.0,
+        "shadow": -2.0,
+        "color": 1.0,
+        "colorChrome": 0.5,
+        "colorChromeBlue": 1.0,
+        "clarity": 2.0,
+        "sharpness": 1.5,
+        "noiseReduction": -2.0,
+        "grainEnabled": False,
+        "grainSize": 0.65,
+        "grainStrength": 0.0,
+        "exposureBias": 0.7,
+        "vignette": 0.15,
+    },
+    {
+        "id": "tyndall_sunbeam",
+        "lutId": "nordic_natural",
+        "wbMode": "auto",
+        "redShift": 1,
+        "blueShift": -1,
+        "dynamicRange": 0.55,
+        "highlight": 1.5,
+        "shadow": 2.0,
+        "color": -1.0,
+        "colorChrome": 1.0,
+        "colorChromeBlue": 0.5,
+        "clarity": 1.0,
+        "sharpness": 1.5,
+        "noiseReduction": -2.0,
+        "grainEnabled": False,
+        "grainSize": 0.65,
+        "grainStrength": 0.0,
+        "exposureBias": 0.7,
+        "vignette": 0.15,
+    },
+    {
+        "id": "emerald_negative",
+        "lutId": "retro_negative",
+        "wbMode": "5200k",
+        "redShift": -2,
+        "blueShift": 3,
+        "dynamicRange": 0.55,
+        "highlight": 0.5,
+        "shadow": 1.5,
+        "color": -1.5,
+        "colorChrome": 1.0,
+        "colorChromeBlue": 0.5,
+        "clarity": -1.0,
+        "sharpness": -1.0,
+        "noiseReduction": -2.0,
+        "grainEnabled": True,
+        "grainSize": 0.65,
+        "grainStrength": 0.45,
+        "exposureBias": 0.3,
+        "vignette": 0.30,
+    },
+    {
+        "id": "ember_sunset",
+        "lutId": "positive_street",
+        "wbMode": "5800k",
+        "redShift": 6,
+        "blueShift": -6,
+        "dynamicRange": 0.55,
+        "highlight": 1.5,
+        "shadow": 3.0,
+        "color": -1.0,
+        "colorChrome": 1.0,
+        "colorChromeBlue": 0.0,
+        "clarity": 1.5,
+        "sharpness": 2.5,
+        "noiseReduction": -2.0,
+        "grainEnabled": False,
+        "grainSize": 0.65,
+        "grainStrength": 0.0,
+        "exposureBias": 0.0,
+        "vignette": 0.25,
+    },
+    {
+        "id": "cobalt_shadow",
+        "lutId": "positive_street",
+        "wbMode": "auto",
+        "redShift": -3,
+        "blueShift": 3,
+        "dynamicRange": 0.55,
+        "highlight": 0.5,
+        "shadow": 2.0,
+        "color": -1.0,
+        "colorChrome": 1.0,
+        "colorChromeBlue": 1.0,
+        "clarity": 1.0,
+        "sharpness": 1.0,
+        "noiseReduction": -2.0,
+        "grainEnabled": False,
+        "grainSize": 0.65,
+        "grainStrength": 0.0,
+        "exposureBias": -0.7,
+        "vignette": 0.35,
+    },
+    {
+        "id": "golden_autumn",
+        "lutId": "amber_negative",
+        "wbMode": "6500k",
+        "redShift": 6,
+        "blueShift": -7,
+        "dynamicRange": 1.0,
+        "highlight": -1.5,
+        "shadow": -1.5,
+        "color": -1.0,
+        "colorChrome": 1.0,
+        "colorChromeBlue": 0.0,
+        "clarity": -1.0,
+        "sharpness": -1.5,
+        "noiseReduction": -2.0,
+        "grainEnabled": True,
+        "grainSize": 0.65,
+        "grainStrength": 0.45,
+        "exposureBias": 0.3,
+        "vignette": 0.30,
+    },
+    {
+        "id": "tyndall_mist",
+        "lutId": "nordic_natural",
+        "wbMode": "5200k",
+        "redShift": -3,
+        "blueShift": 3,
+        "dynamicRange": 0.55,
+        "highlight": 1.0,
+        "shadow": 1.5,
+        "color": -1.0,
+        "colorChrome": 0.5,
+        "colorChromeBlue": 1.0,
+        "clarity": 1.5,
+        "sharpness": 2.0,
+        "noiseReduction": -2.0,
+        "grainEnabled": False,
+        "grainSize": 0.65,
+        "grainStrength": 0.0,
+        "exposureBias": 0.0,
+        "vignette": 0.0,
+    },
+    {
+        "id": "sunny_day_film",
+        "lutId": "vivid_slide",
+        "wbMode": "daylight",
+        "redShift": 2,
+        "blueShift": -2,
+        "dynamicRange": 1.0,
+        "highlight": -1.5,
+        "shadow": -1.5,
+        "color": 3.0,
+        "colorChrome": 0.5,
+        "colorChromeBlue": 1.0,
+        "clarity": 1.0,
+        "sharpness": 1.5,
+        "noiseReduction": -2.0,
+        "grainEnabled": False,
+        "grainSize": 0.65,
+        "grainStrength": 0.0,
+        "exposureBias": -0.3,
+        "vignette": 0.0,
+    },
 ]
 
 
@@ -958,6 +1147,32 @@ def apply_filmic_tone_curve(lin: np.ndarray, h_val: float, s_val: float) -> np.n
     return np.clip(lin * ratio * 0.30 + lin_curved * 0.70, 0.0, 1.0)
 
 
+def apply_exposure_bias(lin: np.ndarray, ev: float) -> np.ndarray:
+    if abs(ev) <= 0.001:
+        return lin
+    gain = math.pow(2.0, max(-2.0, min(2.0, ev)))
+    out = lin * gain
+    if ev > 0.0:
+        excess = np.maximum(out - 0.85, 0.0)
+        out = np.minimum(out, 0.85) + excess / (1.0 + excess * 1.4)
+    return out
+
+
+def apply_optical_vignette(lin: np.ndarray, vignette_val: float) -> np.ndarray:
+    if vignette_val <= 0.001:
+        return lin
+    h, w = lin.shape[:2]
+    u = (np.arange(w, dtype=np.float32) + 0.5) / float(w)
+    v = (np.arange(h, dtype=np.float32) + 0.5) / float(h)
+    dx = (u - 0.5) * 2.0
+    dy = (v - 0.5) * 2.0
+    r2 = (dx[None, :] ** 2 + dy[:, None] ** 2) * 0.5
+    falloff = smoothstep(0.18, 1.05, r2)
+    vig_clamped = max(0.0, min(1.0, vignette_val))
+    vig_factor = np.maximum(0.25, 1.0 - vig_clamped * 0.62 * falloff)[..., None]
+    return lin * vig_factor
+
+
 def grade_recipe(recipe: dict, grain_tile: np.ndarray) -> None:
     raw_path = RAW_DIR / f"{recipe['id']}.png"
     if not raw_path.exists():
@@ -976,6 +1191,11 @@ def grade_recipe(recipe: dict, grain_tile: np.ndarray) -> None:
     blur_srgb = np.asarray(blur_img, dtype=np.float32) / 255.0
     orig_lin = srgb_to_linear(orig_srgb)
     blur_lin = srgb_to_linear(blur_srgb)
+
+    # 0. Exposure Compensation (EV) in Linear RGB before WB/DR/LUT
+    ev = float(recipe.get("exposureBias", 0.0))
+    orig_lin = apply_exposure_bias(orig_lin, ev)
+    blur_lin = apply_exposure_bias(blur_lin, ev)
 
     # 1. White balance gains
     wb_gains = compute_wb_gains(recipe["wbMode"], recipe["redShift"], recipe["blueShift"])
@@ -1065,6 +1285,10 @@ def grade_recipe(recipe: dict, grain_tile: np.ndarray) -> None:
             hi_gate = smoothstep(0.28, 0.90, blur_lum)[..., None]
             bloom_color = blur_lin * hi_gate
             lin = np.clip(lin + bloom_color * bloom_amt * (1.0 - lin * 0.65), 0.0, 1.0)
+
+    # 6.5 Optical Radial Vignette
+    vig = float(recipe.get("vignette", 0.0))
+    lin = apply_optical_vignette(lin, vig)
 
     # 7. Detail (NR, Sharpness) & Film Grain
     rgb = linear_to_srgb(lin)

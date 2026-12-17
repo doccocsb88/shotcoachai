@@ -1,4 +1,8 @@
 import { PhotoRecipe } from '../../models/photoRecipe';
+import {
+  parseExposureCompensation,
+  parseVignette
+} from '../../services/photo-recipes/localFilmRecipeParams';
 
 export function getRecipeDisplayTitle(recipe: PhotoRecipe): string {
   return recipe.title ?? recipe.name ?? 'Film Profile';
@@ -57,6 +61,23 @@ export function getRecipeClaritySummary(recipe: PhotoRecipe): string {
   if (c < 0) return `${cStr} · Soft`;
   if (c > 0) return `${cStr} · Crisp`;
   return '0 · Natural';
+}
+
+export function getRecipeExposureSummary(recipe: PhotoRecipe): string {
+  const ev = parseExposureCompensation(recipe.exposureCompensation);
+  if (Math.abs(ev) <= 0.001) {
+    return '0 EV · Auto';
+  }
+  const rounded = Math.round(ev * 10) / 10;
+  return `${rounded > 0 ? `+${rounded}` : `${rounded}`} EV`;
+}
+
+export function getRecipeVignetteSummary(recipe: PhotoRecipe): string {
+  const vig = parseVignette(recipe.vignette);
+  if (vig <= 0.001) {
+    return 'Off';
+  }
+  return `${Math.round(vig * 100)}% · Optical`;
 }
 
 export function getRecipeSwatches(recipe: PhotoRecipe): [string, string, string] {
