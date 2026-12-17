@@ -1,4 +1,5 @@
 import { useCameraPermissions } from 'expo-camera';
+import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -123,6 +124,7 @@ export function LiveFilmCameraScreen({
   const [accessState, setAccessState] = useState<UserAccessState>(() =>
     UserManager.getState()
   );
+  const [bottomDeckHeight, setBottomDeckHeight] = useState(0);
   const [focusIndicator, setFocusIndicator] = useState<FocusIndicatorState>({
     x: 0,
     y: 0,
@@ -197,6 +199,12 @@ export function LiveFilmCameraScreen({
   const handleStageLayout = useCallback((event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
     stageSizeRef.current = { width, height };
+  }, []);
+
+  const handleBottomDeckLayout = useCallback((event: LayoutChangeEvent) => {
+    const { height } = event.nativeEvent.layout;
+    if (height <= 0) return;
+    setBottomDeckHeight(prev => (Math.abs(prev - height) >= 1 ? height : prev));
   }, []);
 
   const handleCameraReady = useCallback(
@@ -455,13 +463,17 @@ export function LiveFilmCameraScreen({
 
   const renderFlashIcon = () => {
     if (facing === 'front' || flash === 'off') {
-      return <LightningSlash size={17} color="#FFFFFF" weight="bold" />;
+      return <LightningSlash size={16} color="#FFFFFF" weight="bold" />;
     }
     if (flash === 'auto') {
-      return <LightningA size={17} color="#FBBF24" weight="bold" />;
+      return <LightningA size={16} color="#FBBF24" weight="bold" />;
     }
-    return <Lightning size={17} color="#FBBF24" weight="fill" />;
+    return <Lightning size={16} color="#FBBF24" weight="fill" />;
   };
+
+  const bottomPadding = Math.max(insets.bottom, 14);
+  const vfTop = topInset + 60;
+  const vfBottom = bottomDeckHeight > 0 ? bottomDeckHeight + 4 : bottomPadding + 290;
 
   const handleOpenProPaywall = useCallback(() => {
     void TrackingManager.gate.hit(
@@ -475,7 +487,7 @@ export function LiveFilmCameraScreen({
   const renderViewfinderCore = () => {
     if (!cameraPermission) {
       return (
-        <View style={styles.permissionBox}>
+        <View style={[styles.permissionBox, { paddingTop: vfTop, paddingBottom: vfBottom }]}>
           <OpticalApertureSpinner size={24} color="#FFFFFF" showOuterRing={false} />
           <Text style={styles.permissionSub}>Preparing optical viewfinder…</Text>
         </View>
@@ -484,7 +496,7 @@ export function LiveFilmCameraScreen({
 
     if (!cameraPermission.granted) {
       return (
-        <View style={styles.permissionBox}>
+        <View style={[styles.permissionBox, { paddingTop: vfTop, paddingBottom: vfBottom }]}>
           <View style={styles.permissionIcon}>
             <CameraSlash size={28} color="#93C5FD" weight="bold" />
           </View>
@@ -546,13 +558,59 @@ export function LiveFilmCameraScreen({
           style={StyleSheet.absoluteFill}
         />
 
-        {/* 3x3 Rule-of-thirds overlay */}
+        {/* Fullscreen optical vignette scrim */}
+        <LinearGradient
+          colors={['rgba(6,8,12,0.62)', 'transparent', 'rgba(6,8,12,0.88)']}
+          locations={[0, 0.45, 1]}
+          pointerEvents="none"
+          style={StyleSheet.absoluteFill}
+        />
+
+        {/* 3x3 Rule-of-thirds overlay + V3 accent reticles */}
         {showGrid ? (
-          <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <View
+            pointerEvents="none"
+            style={[
+              styles.gridBox,
+              {
+                top: vfTop,
+                bottom: vfBottom
+              }
+            ]}
+          >
             <View style={[styles.gridLineV, { left: '33.33%' }]} />
             <View style={[styles.gridLineV, { left: '66.66%' }]} />
             <View style={[styles.gridLineH, { top: '33.33%' }]} />
             <View style={[styles.gridLineH, { top: '66.66%' }]} />
+
+            <View
+              style={[
+                styles.cornerMark,
+                styles.cornerTL,
+                { borderColor: tokens.accent }
+              ]}
+            />
+            <View
+              style={[
+                styles.cornerMark,
+                styles.cornerTR,
+                { borderColor: tokens.accent }
+              ]}
+            />
+            <View
+              style={[
+                styles.cornerMark,
+                styles.cornerBL,
+                { borderColor: tokens.accent }
+              ]}
+            />
+            <View
+              style={[
+                styles.cornerMark,
+                styles.cornerBR,
+                { borderColor: tokens.accent }
+              ]}
+            />
           </View>
         ) : null}
 
@@ -571,26 +629,54 @@ export function LiveFilmCameraScreen({
           />
         ) : null}
 
+        {/* PRO PREVIEW Badge */}
+        {isProPreview ? (
+          <Pressable
+            accessibilityLabel="Unlock PRO to save this film look"
+            accessibilityRole="button"
+            onPress={handleOpenProPaywall}
+            style={({ pressed }) => [
+              styles.proBadge,
+              { top: vfTop + 8 },
+              pressed && styles.pressed
+            ]}
+          >
+            <Crown size={11} color="#FBBF24" weight="fill" />
+            <Text style={styles.proBadgeText}>PRO PREVIEW</Text>
+          </Pressable>
+        ) : null}
+
         {/* Simulator / Camera error fallback banner */}
         {cameraSimulated || cameraError ? (
-          <View style={styles.simulatedBanner}>
-            <Text style={styles.simulatedTitle}>
-              {cameraError ? 'Camera Sensor Issue' : 'Simulator Viewfinder'}
-            </Text>
-            <Text style={styles.simulatedText}>
-              {cameraError ??
-                'No live camera sensor detected. Switch recipes freely or import a photo to grade in Film Studio.'}
-            </Text>
-            <Pressable
-              onPress={() => void handleQuickGallery()}
-              style={({ pressed }) => [
-                styles.simulatedBtn,
-                pressed && styles.pressed
-              ]}
-            >
-              <Images size={15} color="#FFFFFF" weight="bold" />
-              <Text style={styles.simulatedBtnText}>Choose from Library</Text>
-            </Pressable>
+          <View
+            pointerEvents="box-none"
+            style={[
+              styles.simulatedOverlay,
+              {
+                top: vfTop,
+                bottom: vfBottom
+              }
+            ]}
+          >
+            <View style={styles.simulatedBanner}>
+              <Text style={styles.simulatedTitle}>
+                {cameraError ? 'Camera Sensor Issue' : 'Simulator Viewfinder'}
+              </Text>
+              <Text style={styles.simulatedText}>
+                {cameraError ??
+                  'No live camera sensor detected. Switch recipes freely or import a photo to grade in Film Studio.'}
+              </Text>
+              <Pressable
+                onPress={() => void handleQuickGallery()}
+                style={({ pressed }) => [
+                  styles.simulatedBtn,
+                  pressed && styles.pressed
+                ]}
+              >
+                <Images size={15} color="#FFFFFF" weight="bold" />
+                <Text style={styles.simulatedBtnText}>Choose from Library</Text>
+              </Pressable>
+            </View>
           </View>
         ) : null}
       </>
@@ -598,9 +684,14 @@ export function LiveFilmCameraScreen({
   };
 
   return (
-    <Screen scroll={false}>
+    <Screen scroll={false} darkSurface>
       <StatusBar style="light" />
       <View style={styles.root}>
+        {/* Fullscreen Live Sensor Canvas */}
+        <View style={styles.previewLayer} onLayout={handleStageLayout}>
+          {renderViewfinderCore()}
+        </View>
+
         {/* Top HUD */}
         <View style={[styles.topHud, { paddingTop: topInset + 4 }]}>
           <Pressable
@@ -609,12 +700,12 @@ export function LiveFilmCameraScreen({
             hitSlop={8}
             onPress={onBack}
             style={({ pressed }) => [
-              styles.hudCircleBtn,
+              styles.backCircleBtn,
               pressed && styles.pressed
             ]}
           >
             <Animated.View style={iconRotateStyle}>
-              <CaretLeft size={18} color="#FFFFFF" weight="bold" />
+              <CaretLeft size={20} color="#FFFFFF" weight="bold" />
             </Animated.View>
           </Pressable>
 
@@ -662,16 +753,16 @@ export function LiveFilmCameraScreen({
               style={({ pressed }) => [
                 styles.hudCircleBtn,
                 showGrid && {
-                  backgroundColor: 'rgba(59, 130, 246, 0.28)',
-                  borderColor: 'rgba(147, 197, 253, 0.65)'
+                  backgroundColor: tokens.accentSoft,
+                  borderColor: tokens.accent
                 },
                 pressed && styles.pressed
               ]}
             >
               <Animated.View style={iconRotateStyle}>
                 <GridFour
-                  size={17}
-                  color={showGrid ? '#93C5FD' : '#FFFFFF'}
+                  size={16}
+                  color={showGrid ? tokens.accent : '#FFFFFF'}
                   weight="bold"
                 />
               </Animated.View>
@@ -687,80 +778,57 @@ export function LiveFilmCameraScreen({
               ]}
             >
               <Animated.View style={iconRotateStyle}>
-                <CameraRotate size={17} color="#FFFFFF" weight="bold" />
+                <CameraRotate size={16} color="#FFFFFF" weight="bold" />
               </Animated.View>
             </Pressable>
           </View>
         </View>
 
-        {/* Viewfinder Canvas */}
-        <View style={styles.stageWrap} onLayout={handleStageLayout}>
-          {renderViewfinderCore()}
+        <View style={styles.spacer} pointerEvents="none" />
 
-          {cameraPermission?.granted ? (
-            <>
-              {/* PRO PREVIEW Badge */}
-              {isProPreview ? (
-                <Pressable
-                  accessibilityLabel="Unlock PRO to save this film look"
-                  accessibilityRole="button"
-                  onPress={handleOpenProPaywall}
-                  style={({ pressed }) => [
-                    styles.proBadge,
-                    pressed && styles.pressed
-                  ]}
-                >
-                  <Crown size={11} color="#FBBF24" weight="fill" />
-                  <Text style={styles.proBadgeText}>PRO PREVIEW</Text>
-                </Pressable>
-              ) : null}
-
-              {/* Zoom Pills */}
-              {zoomOptions.length > 0 && !cameraSimulated ? (
-                <View style={styles.zoomBar}>
-                  {zoomOptions.map(option => {
-                    const selected = Math.abs(zoom - option) < 0.05;
-                    return (
-                      <Pressable
-                        key={option}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected }}
-                        onPress={() => handleSelectZoom(option)}
-                        style={({ pressed }) => [
-                          styles.zoomPill,
-                          selected && {
-                            backgroundColor: tokens.accent,
-                            borderColor: tokens.accent
-                          },
-                          pressed && styles.pressed
+        {/* Floating Bottom Control Deck */}
+        <LinearGradient
+          colors={['transparent', 'rgba(6,8,12,0.78)', 'rgba(6,8,12,0.94)', '#06080C']}
+          locations={[0, 0.28, 0.68, 1]}
+          onLayout={handleBottomDeckLayout}
+          style={[styles.bottomDeck, { paddingBottom: bottomPadding }]}
+        >
+          {/* Zoom Pills */}
+          {cameraPermission?.granted && zoomOptions.length > 0 && !cameraSimulated ? (
+            <View style={styles.zoomBar}>
+              {zoomOptions.map(option => {
+                const selected = Math.abs(zoom - option) < 0.05;
+                return (
+                  <Pressable
+                    key={option}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    onPress={() => handleSelectZoom(option)}
+                    style={({ pressed }) => [
+                      styles.zoomPill,
+                      selected && {
+                        backgroundColor: tokens.accent,
+                        borderColor: tokens.accent
+                      },
+                      pressed && styles.pressed
+                    ]}
+                  >
+                    <Animated.View style={iconRotateStyle}>
+                      <Text
+                        style={[
+                          styles.zoomText,
+                          selected && { color: tokens.onAccent }
                         ]}
                       >
-                        <Animated.View style={iconRotateStyle}>
-                          <Text
-                            style={[
-                              styles.zoomText,
-                              selected && { color: tokens.onAccent }
-                            ]}
-                          >
-                            {option === 0.5 ? '.5×' : `${option}×`}
-                          </Text>
-                        </Animated.View>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              ) : null}
-            </>
+                        {option === 0.5 ? '0.5×' : `${option}×`}
+                      </Text>
+                    </Animated.View>
+                  </Pressable>
+                );
+              })}
+            </View>
           ) : null}
-        </View>
 
-        {/* Bottom Control Deck */}
-        <View
-          style={[
-            styles.bottomDeck,
-            { paddingBottom: Math.max(insets.bottom, 12) }
-          ]}
-        >
           {showIntensitySlider ? (
             <View style={styles.sliderWrap}>
               <FilmIntensitySlider
@@ -830,8 +898,8 @@ export function LiveFilmCameraScreen({
               style={({ pressed }) => [
                 styles.deckSideBtn,
                 (showIntensitySlider || activeIntensity < 0.995) && {
-                  backgroundColor: 'rgba(59, 130, 246, 0.24)',
-                  borderColor: 'rgba(147, 197, 253, 0.55)'
+                  backgroundColor: tokens.accentSoft,
+                  borderColor: tokens.accent
                 },
                 pressed && styles.pressed
               ]}
@@ -841,7 +909,7 @@ export function LiveFilmCameraScreen({
                   size={20}
                   color={
                     showIntensitySlider || activeIntensity < 0.995
-                      ? '#93C5FD'
+                      ? tokens.accent
                       : '#FFFFFF'
                   }
                   weight="bold"
@@ -850,7 +918,7 @@ export function LiveFilmCameraScreen({
                   style={[
                     styles.deckSideLabel,
                     (showIntensitySlider || activeIntensity < 0.995) && {
-                      color: '#93C5FD'
+                      color: tokens.accent
                     }
                   ]}
                 >
@@ -859,7 +927,7 @@ export function LiveFilmCameraScreen({
               </Animated.View>
             </Pressable>
           </View>
-        </View>
+        </LinearGradient>
 
         {/* EXIF Optical Specs Sheet Modal */}
         <Modal
@@ -885,31 +953,46 @@ export function LiveFilmCameraScreen({
 const styles = StyleSheet.create({
   root: {
     backgroundColor: CAMERA_BG,
-    flex: 1
+    flex: 1,
+    justifyContent: 'space-between'
+  },
+  previewLayer: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: CAMERA_BG
   },
   topHud: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: 8,
     justifyContent: 'space-between',
-    paddingBottom: 10,
-    paddingHorizontal: 14,
-    zIndex: 4
+    paddingBottom: 6,
+    paddingHorizontal: 16,
+    zIndex: 20
+  },
+  backCircleBtn: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.56)',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: 22,
+    borderWidth: 1,
+    height: 44,
+    justifyContent: 'center',
+    width: 44
   },
   hudCircleBtn: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
-    borderColor: 'rgba(255, 255, 255, 0.18)',
-    borderRadius: 19,
+    backgroundColor: 'rgba(0, 0, 0, 0.56)',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: 18,
     borderWidth: 1,
-    height: 38,
+    height: 36,
     justifyContent: 'center',
-    width: 38
+    width: 36
   },
   recipePill: {
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    backgroundColor: 'rgba(0, 0, 0, 0.62)',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
     borderRadius: 999,
     borderWidth: 1,
     flex: 1,
@@ -937,17 +1020,12 @@ const styles = StyleSheet.create({
     fontWeight: '700'
   },
   topRightRow: {
+    alignItems: 'center',
     flexDirection: 'row',
     gap: 6
   },
-  stageWrap: {
-    backgroundColor: '#000000',
-    borderCurve: 'continuous',
-    borderRadius: 22,
-    flex: 1,
-    marginHorizontal: 8,
-    overflow: 'hidden',
-    position: 'relative'
+  spacer: {
+    flex: 1
   },
   permissionBox: {
     alignItems: 'center',
@@ -1009,19 +1087,61 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700'
   },
+  gridBox: {
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderCurve: 'continuous',
+    borderRadius: 20,
+    borderWidth: 1,
+    left: 16,
+    position: 'absolute',
+    right: 16
+  },
   gridLineV: {
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
     bottom: 0,
     position: 'absolute',
     top: 0,
-    width: StyleSheet.hairlineWidth
+    width: 1
   },
   gridLineH: {
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
-    height: StyleSheet.hairlineWidth,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    height: 1,
     left: 0,
     position: 'absolute',
     right: 0
+  },
+  cornerMark: {
+    height: 16,
+    position: 'absolute',
+    width: 16
+  },
+  cornerTL: {
+    borderLeftWidth: 2,
+    borderTopLeftRadius: 4,
+    borderTopWidth: 2,
+    left: 10,
+    top: 10
+  },
+  cornerTR: {
+    borderRightWidth: 2,
+    borderTopRightRadius: 4,
+    borderTopWidth: 2,
+    right: 10,
+    top: 10
+  },
+  cornerBL: {
+    borderBottomLeftRadius: 4,
+    borderBottomWidth: 2,
+    borderLeftWidth: 2,
+    bottom: 10,
+    left: 10
+  },
+  cornerBR: {
+    borderBottomRightRadius: 4,
+    borderBottomWidth: 2,
+    borderRightWidth: 2,
+    bottom: 10,
+    right: 10
   },
   focusReticle: {
     borderColor: '#FBBF24',
@@ -1030,6 +1150,13 @@ const styles = StyleSheet.create({
     height: 56,
     position: 'absolute',
     width: 56
+  },
+  simulatedOverlay: {
+    justifyContent: 'center',
+    left: 24,
+    position: 'absolute',
+    right: 24,
+    zIndex: 15
   },
   simulatedBanner: {
     alignItems: 'center',
@@ -1040,11 +1167,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     gap: 8,
-    left: 24,
     padding: 18,
-    position: 'absolute',
-    right: 24,
-    top: '34%'
+    width: '100%'
   },
   simulatedTitle: {
     color: '#FFFFFF',
@@ -1085,8 +1209,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     position: 'absolute',
-    right: 12,
-    top: 12
+    right: 16,
+    zIndex: 15
   },
   proBadgeText: {
     color: '#FFFFFF',
@@ -1098,15 +1222,13 @@ const styles = StyleSheet.create({
   zoomBar: {
     alignItems: 'center',
     alignSelf: 'center',
-    backgroundColor: 'rgba(12, 16, 24, 0.68)',
-    borderColor: 'rgba(255, 255, 255, 0.14)',
+    backgroundColor: 'rgba(12, 16, 24, 0.62)',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
     borderRadius: 999,
     borderWidth: 1,
-    bottom: 14,
     flexDirection: 'row',
     gap: 4,
-    padding: 3,
-    position: 'absolute'
+    padding: 4
   },
   zoomPill: {
     alignItems: 'center',
@@ -1121,14 +1243,16 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontFamily: monoFont,
     fontSize: 10.5,
+    fontVariant: ['tabular-nums'],
     fontWeight: '800'
   },
   bottomDeck: {
     gap: 10,
-    paddingTop: 10
+    paddingTop: 18,
+    zIndex: 20
   },
   sliderWrap: {
-    paddingHorizontal: 14
+    paddingHorizontal: 16
   },
   shutterRow: {
     alignItems: 'center',
@@ -1140,7 +1264,7 @@ const styles = StyleSheet.create({
   deckSideBtn: {
     alignItems: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: 'rgba(255, 255, 255, 0.22)',
     borderCurve: 'continuous',
     borderRadius: 16,
     borderWidth: 1,
