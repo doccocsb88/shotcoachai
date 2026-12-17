@@ -239,14 +239,6 @@ export function HomeScreen({
           <View style={styles.sectionBlock}>
             <View style={styles.sectionHeader}>
               <Text style={[styles.sectionTitle, { color: tokens.text }]}>AI Darkroom</Text>
-              <Pressable
-                hitSlop={8}
-                onPress={() => openDarkroomTool('enhance_photo')}
-              >
-                <Text style={[styles.sectionLinkMono, { color: tokens.accentText }]}>
-                  Open Editor →
-                </Text>
-              </Pressable>
             </View>
 
             <View style={styles.bentoRow}>
@@ -668,11 +660,6 @@ const styles = StyleSheet.create({
   },
   sectionLink: {
     fontSize: 12.5,
-    fontWeight: '700'
-  },
-  sectionLinkMono: {
-    fontFamily: monoFont,
-    fontSize: 12,
     fontWeight: '700'
   },
   bentoRow: {

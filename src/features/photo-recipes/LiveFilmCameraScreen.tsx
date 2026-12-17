@@ -880,14 +880,22 @@ export function LiveFilmCameraScreen({
               onPress={() => void handleCapture()}
               style={({ pressed }) => [
                 styles.shutterOuter,
-                (!cameraPermission?.granted || isCapturing) && styles.disabled,
-                pressed && styles.shutterPressed
+                { borderColor: tokens.accent },
+                !cameraPermission?.granted && styles.disabled,
+                (pressed || isCapturing) && styles.shutterPressed
               ]}
             >
               <View style={styles.shutterInner}>
                 {isCapturing ? (
-                  <OpticalApertureSpinner size={24} color="#06080C" showOuterRing={false} />
-                ) : null}
+                  <OpticalApertureSpinner size={24} color={tokens.accent} showOuterRing={false} />
+                ) : (
+                  <View
+                    style={[
+                      styles.shutterCenterDot,
+                      { backgroundColor: tokens.accent }
+                    ]}
+                  />
+                )}
               </View>
             </Pressable>
 
@@ -1285,13 +1293,12 @@ const styles = StyleSheet.create({
   },
   shutterOuter: {
     alignItems: 'center',
-    borderColor: '#FFFFFF',
-    borderRadius: 37,
-    borderWidth: 3.5,
-    height: 74,
+    borderRadius: 36,
+    borderWidth: 3,
+    height: 72,
     justifyContent: 'center',
     padding: 4,
-    width: 74
+    width: 72
   },
   shutterInner: {
     alignItems: 'center',
@@ -1301,9 +1308,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: '100%'
   },
+  shutterCenterDot: {
+    borderRadius: 10,
+    height: 20,
+    width: 20
+  },
   shutterPressed: {
-    opacity: 0.86,
-    transform: [{ scale: 0.94 }]
+    opacity: 0.85,
+    transform: [{ scale: 0.95 }]
   },
   pressed: {
     opacity: 0.78,

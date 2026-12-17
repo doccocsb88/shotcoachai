@@ -98,6 +98,7 @@ interface AppNavigationContextValue {
   openResultFromHistory: (result: AnalysisResult) => void;
   openCamera: (intent?: CameraIntent, source?: CameraSource, entrySource?: FlowEntrySource) => void;
   importPhotoToStudio: (initialToolId?: PhotoAiToolId, entrySource?: FlowEntrySource) => Promise<void>;
+  changePreviewPhoto: () => Promise<PickedPhoto | null>;
   importAndGenerateRecipe: (recipe: PhotoRecipe) => Promise<void>;
   switchCameraToPose: () => void;
   switchPoseToCoachCamera: () => void;
@@ -334,7 +335,10 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
   );
 
   const pickGalleryPhoto = useCallback(
-    async (options?: { skipCaptureLimitCheck?: boolean }): Promise<PickedPhoto | null> => {
+    async (options?: {
+      skipCaptureLimitCheck?: boolean;
+      preserveToolSelection?: boolean;
+    }): Promise<PickedPhoto | null> => {
       if (!options?.skipCaptureLimitCheck && !(await ensureAiCreditAllowed('home'))) {
         return null;
       }
@@ -376,7 +380,11 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     };
 
     void TrackingManager.studio.photoAcquired('gallery');
-    useAnalysisStore.getState().setCurrentPhoto(picked);
+    if (options?.preserveToolSelection) {
+      useAnalysisStore.getState().replaceCurrentPhoto(picked);
+    } else {
+      useAnalysisStore.getState().setCurrentPhoto(picked);
+    }
     return picked;
   }, [ensureAiCreditAllowed]);
 
@@ -516,6 +524,13 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     },
     [pickGalleryPhoto]
   );
+
+  const changePreviewPhoto = useCallback(async (): Promise<PickedPhoto | null> => {
+    return pickGalleryPhoto({
+      skipCaptureLimitCheck: true,
+      preserveToolSelection: true
+    });
+  }, [pickGalleryPhoto]);
 
   const handleCoachReferenceCreated = useCallback((uri: string) => {
     setCoachReferenceUri(uri);
@@ -1320,6 +1335,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       openResultFromHistory,
       openCamera,
       importPhotoToStudio,
+      changePreviewPhoto,
       importAndGenerateRecipe,
       switchCameraToPose,
       switchPoseToCoachCamera,
@@ -1393,6 +1409,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       openResultFromHistory,
       openCamera,
       importPhotoToStudio,
+      changePreviewPhoto,
       importAndGenerateRecipe,
       switchCameraToPose,
       switchPoseToCoachCamera,

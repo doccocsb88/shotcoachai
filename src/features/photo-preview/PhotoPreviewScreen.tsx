@@ -15,7 +15,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Crown } from 'phosphor-react-native';
 
 import { PrimaryButton } from '../../components/common/PrimaryButton';
-import { SegmentedSwitch } from '../../components/common/SegmentedSwitch';
 import { Screen } from '../../components/common/Screen';
 import { DoubleBezel } from '../../components/v3/DoubleBezel';
 import { IslandButton } from '../../components/v3/IslandButton';
@@ -41,6 +40,7 @@ import { AiProcessingConsentModal } from './components/AiProcessingConsentModal'
 
 interface Props {
   onBack: () => void;
+  onChangePhoto: () => Promise<unknown>;
   onAnalyze: () => void;
   onOpenRecipes: () => void;
   onOpenPaywall: (toolId?: string) => void;
@@ -56,6 +56,7 @@ const directTools = PHOTO_AI_TOOLS.filter(tool => tool.id !== 'ai_coach');
 
 export function PhotoPreviewScreen({
   onBack,
+  onChangePhoto,
   onAnalyze,
   onOpenRecipes,
   onOpenPaywall
@@ -76,6 +77,7 @@ export function PhotoPreviewScreen({
   const [selectedQuickSuggestion, setSelectedQuickSuggestion] = useState<string | null>(null);
   const [hasAiProcessingConsent, setHasAiProcessingConsent] = useState<boolean | null>(null);
   const [isConsentVisible, setConsentVisible] = useState(false);
+  const [isChangingPhoto, setIsChangingPhoto] = useState(false);
   const [_accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
 
   useEffect(() => {
@@ -173,17 +175,6 @@ export function PhotoPreviewScreen({
     onAnalyze();
   };
 
-  const handleFlowSwitch = (nextFlow: PreviewFlowMode) => {
-    if (nextFlow === 'coach') {
-      setSelectedTool('ai_coach');
-      setSelectedInstruction(undefined);
-      void TrackingManager.studio.toolSelect('ai_coach', 'switch_mode');
-    } else {
-      setSelectedTool(lastDirectToolId);
-      void TrackingManager.studio.toolSelect(lastDirectToolId, 'switch_mode');
-    }
-  };
-
   const handleSelectToolPill = (tool: PhotoAiTool) => {
     setLastDirectToolId(tool.id);
     setSelectedTool(tool.id);
@@ -200,6 +191,16 @@ export function PhotoPreviewScreen({
     setInstruction(value);
     if (value.trim() !== selectedQuickSuggestion) {
       setSelectedQuickSuggestion(null);
+    }
+  };
+
+  const handleChangePhoto = async () => {
+    if (isChangingPhoto) return;
+    setIsChangingPhoto(true);
+    try {
+      await onChangePhoto();
+    } finally {
+      setIsChangingPhoto(false);
     }
   };
 
@@ -288,14 +289,15 @@ export function PhotoPreviewScreen({
           rightSlot={
             <Pressable
               accessibilityRole="button"
-              onPress={onBack}
+              disabled={isChangingPhoto}
+              onPress={() => void handleChangePhoto()}
               style={({ pressed }) => [
                 styles.changePill,
                 {
                   backgroundColor: tokens.chipBg,
                   borderColor: tokens.chipBorder
                 },
-                pressed && styles.pressed
+                (pressed || isChangingPhoto) && styles.pressed
               ]}
             >
               <Text style={[styles.changePillText, { color: tokens.text }]}>
@@ -316,7 +318,12 @@ export function PhotoPreviewScreen({
           {/* Double-Bezel Photo Stage */}
           <DoubleBezel coreStyle={styles.stageBezelCore}>
             <View style={styles.photoStage}>
-              <Image source={{ uri: photo.uri }} style={styles.image} resizeMode="cover" />
+              <Image
+                key={photo.uri}
+                source={{ uri: photo.uri }}
+                style={styles.image}
+                resizeMode="cover"
+              />
 
               <View style={styles.rawBadge}>
                 <Text style={styles.rawBadgeText}>
@@ -329,16 +336,6 @@ export function PhotoPreviewScreen({
               </View>
             </View>
           </DoubleBezel>
-
-          {/* Flow Segmented Switcher (AI Coach Critique vs AI Darkroom Tool) */}
-          <SegmentedSwitch<PreviewFlowMode>
-            value={flowMode}
-            options={[
-              { value: 'coach', label: 'AI Coach Critique' },
-              { value: 'tool', label: 'AI Darkroom Tool' }
-            ]}
-            onChange={handleFlowSwitch}
-          />
 
           {flowMode === 'coach' ? (
             <View

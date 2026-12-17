@@ -23,6 +23,7 @@ interface AnalysisStore {
   coachPreferences: CoachPreferences;
 
   setCurrentPhoto: (photo: PickedPhoto) => void;
+  replaceCurrentPhoto: (photo: PickedPhoto) => void;
   setAnalyzing: (value: boolean) => void;
   setCurrentResult: (result: AnalysisResult) => void;
   addRecentResult: (result: AnalysisResult) => Promise<void>;
@@ -53,6 +54,11 @@ export const useAnalysisStore = create<AnalysisStore>((set, get) => ({
       error: undefined,
       selectedPhotoAiTool: DEFAULT_PHOTO_AI_TOOL_ID,
       selectedPhotoAiInstruction: undefined
+    }),
+  replaceCurrentPhoto: photo =>
+    set({
+      currentPhoto: photo,
+      error: undefined
     }),
   setAnalyzing: value => set({ isAnalyzing: value }),
   setCurrentResult: result => set({ currentResult: result }),

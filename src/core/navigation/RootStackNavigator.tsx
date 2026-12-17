@@ -92,6 +92,7 @@ function PreviewRouteScreen() {
   return (
     <PhotoPreviewScreen
       onBack={goBack}
+      onChangePhoto={navigation.changePreviewPhoto}
       onAnalyze={navigation.openSelectedPreviewFlow}
       onOpenRecipes={() => {
         if (shouldUseLocalFilmEngine() && useAnalysisStore.getState().currentPhoto) {
