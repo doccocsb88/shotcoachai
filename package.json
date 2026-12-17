@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "generate:poses": "node scripts/generate-pose-catalog.mjs",
     "generate:film-assets": "node scripts/generate-film-engine-assets.mjs",
+    "convert:cube": "python3 scripts/convert-cube-to-lut3d.py",
     "convert:poses:webp": "node scripts/convert-pose-assets-to-webp.mjs",
     "upload:r2": "node scripts/upload-r2-assets.mjs",
     "publish:poses": "node scripts/publish-pose-catalog.mjs",

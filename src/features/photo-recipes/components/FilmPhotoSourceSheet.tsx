@@ -13,6 +13,7 @@ import { monoFont, radius } from '../../../constants/theme';
 import { useV3Theme } from '../../../core/store/studioThemeStore';
 import { PhotoRecipe } from '../../../models/photoRecipe';
 import { shouldUseLocalFilmEngine } from '../../../services/photo-recipes/localFilmRecipeService';
+import { PHOTO_RECIPES } from '../../../services/photo-recipes/photoRecipeLibrary';
 import { UserManager } from '../../../services/user/UserManager';
 
 interface Props {
@@ -52,7 +53,7 @@ export function FilmPhotoSourceSheet({
     recipe.description ??
     recipe.mood ??
     recipe.subtitle ??
-    'Curated analog color profile — switch freely across all 40 looks in Film Studio.';
+    `Curated analog color profile — switch freely across all ${PHOTO_RECIPES.length} looks in Film Studio.`;
 
   return (
     <Modal

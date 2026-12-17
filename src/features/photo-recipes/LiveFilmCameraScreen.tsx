@@ -502,7 +502,7 @@ export function LiveFilmCameraScreen({
           </View>
           <Text style={styles.permissionTitle}>Camera Permission Required</Text>
           <Text style={styles.permissionSub}>
-            Allow camera access to preview all 40 analog film looks in real time.
+            Allow camera access to preview all {PHOTO_RECIPES.length} analog film looks in real time.
           </Text>
           <View style={styles.permissionActions}>
             <Pressable

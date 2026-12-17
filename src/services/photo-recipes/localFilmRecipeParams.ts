@@ -25,7 +25,21 @@ export type FilmStockLutId =
   | 'pastel_airy'
   | 'teal_orange'
   | 'faded_matte'
-  | 'flash_snap';
+  | 'flash_snap'
+  | 'seoul_cafe_bright'
+  | 'warm_latte_matte'
+  | 'caramel_aqua'
+  | 'porcelain_skin'
+  | 'peach_editorial'
+  | 'ivory_bridal'
+  | 'romantic_haze'
+  | 'rose_blush_film'
+  | 'terracotta_lookbook'
+  | 'nordic_editorial'
+  | 'winter_frost'
+  | 'odyssey_vintage'
+  | 'odyssey_bluehour'
+  | 'cinema_250d_day';
 
 export type LocalWbMode =
   | 'auto'
@@ -94,6 +108,20 @@ export function resolveFilmStockLutId(filmSimulation?: string): FilmStockLutId {
   if (lower.includes('teal orange')) return 'teal_orange';
   if (lower.includes('faded matte')) return 'faded_matte';
   if (lower.includes('flash snap')) return 'flash_snap';
+  if (lower.includes('seoul cafe')) return 'seoul_cafe_bright';
+  if (lower.includes('warm latte')) return 'warm_latte_matte';
+  if (lower.includes('caramel aqua')) return 'caramel_aqua';
+  if (lower.includes('porcelain skin')) return 'porcelain_skin';
+  if (lower.includes('peach editorial')) return 'peach_editorial';
+  if (lower.includes('ivory bridal')) return 'ivory_bridal';
+  if (lower.includes('romantic haze')) return 'romantic_haze';
+  if (lower.includes('rose blush')) return 'rose_blush_film';
+  if (lower.includes('terracotta lookbook')) return 'terracotta_lookbook';
+  if (lower.includes('nordic editorial')) return 'nordic_editorial';
+  if (lower.includes('winter frost')) return 'winter_frost';
+  if (lower.includes('odyssey vintage')) return 'odyssey_vintage';
+  if (lower.includes('odyssey blue')) return 'odyssey_bluehour';
+  if (lower.includes('cinema 250d')) return 'cinema_250d_day';
   return 'studio_neutral';
 }
 
