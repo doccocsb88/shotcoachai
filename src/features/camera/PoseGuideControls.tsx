@@ -134,8 +134,8 @@ export function PoseGuideBottomDeck({
 
   return (
     <LinearGradient
-      colors={['transparent', 'rgba(6,8,12,0.88)', '#06080C']}
-      locations={[0, 0.35, 1]}
+      colors={['transparent', 'rgba(6,8,12,0.34)', 'rgba(6,8,12,0.58)']}
+      locations={[0, 0.42, 1]}
       style={[styles.bottomDeck, { paddingBottom: bottomPadding }]}
     >
       {/* Guide Opacity Slider + Mirror & Hide Overlay Buttons */}

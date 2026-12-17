@@ -688,8 +688,8 @@ export function LiveFilmCameraScreen({
 
         {/* Fullscreen optical vignette scrim */}
         <LinearGradient
-          colors={['rgba(6,8,12,0.62)', 'transparent', 'rgba(6,8,12,0.88)']}
-          locations={[0, 0.45, 1]}
+          colors={['rgba(6,8,12,0.48)', 'transparent', 'transparent', 'rgba(6,8,12,0.32)']}
+          locations={[0, 0.24, 0.72, 1]}
           pointerEvents="none"
           style={StyleSheet.absoluteFill}
         />
@@ -921,8 +921,8 @@ export function LiveFilmCameraScreen({
 
         {/* Floating Bottom Control Deck */}
         <LinearGradient
-          colors={['transparent', 'rgba(6,8,12,0.78)', 'rgba(6,8,12,0.94)', '#06080C']}
-          locations={[0, 0.28, 0.68, 1]}
+          colors={['transparent', 'rgba(6,8,12,0.28)', 'rgba(6,8,12,0.48)', 'rgba(6,8,12,0.62)']}
+          locations={[0, 0.32, 0.68, 1]}
           onLayout={handleBottomDeckLayout}
           style={[styles.bottomDeck, { paddingBottom: bottomPadding }]}
         >

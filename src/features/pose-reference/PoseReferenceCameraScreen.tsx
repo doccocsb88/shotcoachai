@@ -478,8 +478,8 @@ export function PoseReferenceCameraScreen({
           )}
 
           <LinearGradient
-            colors={['rgba(6,8,12,0.68)', 'transparent', 'rgba(6,8,12,0.90)']}
-            locations={[0, 0.45, 1]}
+            colors={['rgba(6,8,12,0.48)', 'transparent', 'transparent', 'rgba(6,8,12,0.32)']}
+            locations={[0, 0.24, 0.72, 1]}
             pointerEvents="none"
             style={StyleSheet.absoluteFill}
           />
@@ -627,8 +627,8 @@ export function PoseReferenceCameraScreen({
 
         {/* Bottom Deck (Camera-Only Shutter + Subject Count Selector) */}
         <LinearGradient
-          colors={['transparent', 'rgba(6,8,12,0.88)', CAMERA_SENSOR_BG]}
-          locations={[0, 0.35, 1]}
+          colors={['transparent', 'rgba(6,8,12,0.34)', 'rgba(6,8,12,0.58)']}
+          locations={[0, 0.42, 1]}
           style={[styles.bottomDeck, { paddingBottom: bottomPadding }]}
         >
           <View

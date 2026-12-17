@@ -1082,12 +1082,8 @@ export function CameraScreen({
           {renderCameraPreview()}
 
           <LinearGradient
-            colors={[
-              'rgba(6,8,12,0.62)',
-              'transparent',
-              isPoseMode ? 'rgba(6,8,12,0.90)' : 'rgba(6,8,12,0.88)'
-            ]}
-            locations={[0, 0.45, 1]}
+            colors={['rgba(6,8,12,0.48)', 'transparent', 'transparent', 'rgba(6,8,12,0.32)']}
+            locations={[0, 0.24, 0.72, 1]}
             pointerEvents="none"
             style={StyleSheet.absoluteFill}
           />
@@ -1319,8 +1315,8 @@ export function CameraScreen({
           />
         ) : (
           <LinearGradient
-            colors={['transparent', 'rgba(6,8,12,0.88)', '#06080C']}
-            locations={[0, 0.42, 1]}
+            colors={['transparent', 'rgba(6,8,12,0.34)', 'rgba(6,8,12,0.58)']}
+            locations={[0, 0.45, 1]}
             style={[styles.bottomDeck, { paddingBottom: bottomPadding }]}
           >
             {/* Focal Zoom Dial */}
