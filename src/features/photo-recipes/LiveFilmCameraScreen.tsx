@@ -1,5 +1,7 @@
 import { useCameraPermissions } from 'expo-camera';
+import * as FileSystem from 'expo-file-system/legacy';
 import { LinearGradient } from 'expo-linear-gradient';
+import * as MediaLibrary from 'expo-media-library';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -39,13 +41,22 @@ import {
 } from '../../components/v3/recipeUiHelpers';
 import { useNavBarTopInset } from '../../constants/layout';
 import { monoFont, radius } from '../../constants/theme';
+import { createPhotoRecipeResult } from '../../core/navigation/createFlowResult';
 import { useAnalysisStore } from '../../core/store/analysisStore';
 import { useV3Theme } from '../../core/store/studioThemeStore';
-import { PickedPhoto } from '../../models/analysis';
+import {
+  createGeneratedHistoryResult,
+  mergeSuggestionGeneration,
+  PickedPhoto
+} from '../../models/analysis';
 import { PhotoRecipe } from '../../models/photoRecipe';
 import { AdsManager } from '../../services/ads/AdsManager';
+import { toSafeActionMessage } from '../../services/errors/appError';
 import { normalizeRecipeForLocalEngine } from '../../services/photo-recipes/localFilmRecipeParams';
+import { applyRecipeLocally } from '../../services/photo-recipes/localFilmRecipeService';
 import { getPhotoRecipe, PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
+import { RatingManager } from '../../services/rating/RatingManager';
+import { saveImageToLibrary } from '../../services/share/shareGuide';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { triggerControlHaptic, triggerShutterHaptic } from '../camera/cameraHaptics';
@@ -65,6 +76,13 @@ import {
 } from './components/LiveFilmCameraView';
 
 const CAMERA_BG = '#06080C';
+const EXPORT_MAX_EDGE = 3840;
+const SAFE_MEDIA_ERROR_MESSAGES = ['Photo library permission was denied.'] as const;
+
+function deleteFileQuietly(uri: string | null | undefined): void {
+  if (!uri || !uri.startsWith('file://')) return;
+  void FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => undefined);
+}
 
 interface Props {
   initialRecipeId: string;
@@ -86,8 +104,9 @@ interface FocusIndicatorState {
 
 /**
  * Real-time GPU Film Simulation Camera:
- * Applies all 40 film recipes directly on the live viewfinder (Metal / GLES 3.0)
- * and captures an ungraded full-resolution photo into FilmStudioScreen.
+ * Applies all film recipes directly on the live viewfinder (Metal / GLES 3.0),
+ * renders the active film look at full resolution on shutter capture,
+ * and saves directly to the Photo Library.
  */
 export function LiveFilmCameraScreen({
   initialRecipeId,
@@ -98,8 +117,8 @@ export function LiveFilmCameraScreen({
 }: Props) {
   const insets = useSafeAreaInsets();
   const topInset = useNavBarTopInset();
-  const { tokens, prefGrid, prefHaptic } = useV3Theme();
-  const setCurrentPhoto = useAnalysisStore(state => state.setCurrentPhoto);
+  const { tokens, prefGrid, prefHaptic, showToast } = useV3Theme();
+  const addRecentResult = useAnalysisStore(state => state.addRecentResult);
 
   const [cameraPermission, requestCameraPermission, getCameraPermission] =
     useCameraPermissions();
@@ -134,8 +153,20 @@ export function LiveFilmCameraScreen({
   const cameraRef = useRef<LiveFilmCameraViewHandle>(null);
   const stageSizeRef = useRef({ width: 0, height: 0 });
   const focusAnim = useRef(new Animated.Value(0)).current;
+  const shutterFlashAnim = useRef(new Animated.Value(0)).current;
   const focusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const captureLockRef = useRef(false);
   const isMountedRef = useRef(true);
+
+  const triggerShutterFlash = useCallback(() => {
+    shutterFlashAnim.stopAnimation();
+    shutterFlashAnim.setValue(0.55);
+    Animated.timing(shutterFlashAnim, {
+      toValue: 0,
+      duration: 220,
+      useNativeDriver: true
+    }).start();
+  }, [shutterFlashAnim]);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -345,7 +376,7 @@ export function LiveFilmCameraScreen({
   ]);
 
   const handleCapture = useCallback(async () => {
-    if (isCapturing || isPickingGallery || !isCameraActive) return;
+    if (captureLockRef.current || isCapturing || isPickingGallery || !isCameraActive) return;
 
     if (cameraSimulated || !cameraRef.current) {
       Alert.alert(
@@ -359,56 +390,102 @@ export function LiveFilmCameraScreen({
       return;
     }
 
-    await UserManager.ensureReady();
-    if (!UserManager.canUseNonAi('film', { recipeId: activeRecipe.id })) {
-      const state = UserManager.getState();
-      const isLockedMode = UserManager.isLocalFilmLockedForExport(activeRecipe.id);
-      const limit =
-        state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsLimit : state.nonAiCreditsLimit;
-      const used =
-        state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsUsed : state.nonAiCreditsUsed;
-      const gateType = isLockedMode ? 'locked_recipe' : 'non_ai_credit_limit';
-      const periodLabel = state.nonAiResetPeriod === 'daily' ? ' today' : '';
-      void TrackingManager.gate.hit(gateType, 'live_film_camera', activeRecipe.id, used);
+    captureLockRef.current = true;
+    let rawUri: string | null = null;
+    let exportedUri: string | null = null;
+    let savedOk = false;
+    let recipeAtCapture = activeRecipe;
+    let recipeTitleAtCapture = getRecipeDisplayTitle(activeRecipe);
 
-      if (isLockedMode) {
-        onOpenPaywall(activeRecipe.id);
+    try {
+      await UserManager.ensureReady();
+      if (!UserManager.canUseNonAi('film', { recipeId: activeRecipe.id })) {
+        const state = UserManager.getState();
+        const isLockedMode = UserManager.isLocalFilmLockedForExport(activeRecipe.id);
+        const limit =
+          state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsLimit : state.nonAiCreditsLimit;
+        const used =
+          state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsUsed : state.nonAiCreditsUsed;
+        const gateType = isLockedMode ? 'locked_recipe' : 'non_ai_credit_limit';
+        const periodLabel = state.nonAiResetPeriod === 'daily' ? ' today' : '';
+        void TrackingManager.gate.hit(gateType, 'live_film_camera', activeRecipe.id, used);
+
+        if (isLockedMode) {
+          onOpenPaywall(activeRecipe.id);
+          return;
+        }
+
+        Alert.alert(
+          'Film credits used up',
+          `You've used all ${limit} free studio captures${periodLabel}. Upgrade to ShotCoach PRO for unlimited Film Studio captures.`,
+          [
+            {
+              text: 'Not now',
+              style: 'cancel',
+              onPress: () => {
+                void TrackingManager.gate.action(gateType, 'dismiss');
+              }
+            },
+            {
+              text: 'Upgrade',
+              onPress: () => {
+                void TrackingManager.gate.action(gateType, 'upgrade');
+                onOpenPaywall(activeRecipe.id);
+              }
+            }
+          ]
+        );
         return;
       }
 
-      Alert.alert(
-        'Film credits used up',
-        `You've used all ${limit} free studio captures${periodLabel}. Upgrade to ShotCoach PRO for unlimited Film Studio captures.`,
-        [
-          {
-            text: 'Not now',
-            style: 'cancel',
-            onPress: () => {
-              void TrackingManager.gate.action(gateType, 'dismiss');
-            }
-          },
-          {
-            text: 'Upgrade',
-            onPress: () => {
-              void TrackingManager.gate.action(gateType, 'upgrade');
-              onOpenPaywall(activeRecipe.id);
-            }
-          }
-        ]
-      );
-      return;
-    }
+      const libraryPermission = await MediaLibrary.requestPermissionsAsync(true);
+      if (!libraryPermission.granted) {
+        if (isMountedRef.current) {
+          Alert.alert(
+            'Photo Library Access Needed',
+            'Allow photo library access so Film Camera can save photos directly to your library.',
+            libraryPermission.canAskAgain
+              ? [{ text: 'OK', style: 'cancel' }]
+              : [
+                  { text: 'Cancel', style: 'cancel' },
+                  { text: 'Open Settings', onPress: () => void handleOpenSettings() }
+                ]
+          );
+        }
+        return;
+      }
 
-    triggerShutterHaptic(prefHaptic);
-    setIsCapturing(true);
+      if (!isMountedRef.current || !cameraRef.current) return;
 
-    try {
+      recipeAtCapture = activeRecipe;
+      const intensityAtCapture = activeIntensity;
+      recipeTitleAtCapture = getRecipeDisplayTitle(recipeAtCapture);
+      const startMs = Date.now();
+
+      triggerShutterHaptic(prefHaptic);
+      triggerShutterFlash();
+      setIsCapturing(true);
+
       const captured = await cameraRef.current.capturePhoto(
         facing === 'front' ? 'off' : flash
       );
-      if (!isMountedRef.current) return;
+      rawUri = captured.uri;
+      exportedUri = captured.uri;
 
-      await UserManager.consumeNonAiCredit('film', { recipeId: activeRecipe.id });
+      if (intensityAtCapture > 0.005) {
+        const rendered = await applyRecipeLocally({
+          recipe: recipeAtCapture,
+          originalImageUri: captured.uri,
+          intensity: intensityAtCapture,
+          maxOutputEdge: EXPORT_MAX_EDGE
+        });
+        exportedUri = rendered.generatedImageUri;
+      }
+
+      await saveImageToLibrary(exportedUri);
+      savedOk = true;
+
+      await UserManager.consumeNonAiCredit('film', { recipeId: recipeAtCapture.id });
 
       const picked: PickedPhoto = {
         uri: captured.uri,
@@ -416,41 +493,92 @@ export function LiveFilmCameraScreen({
         height: Math.max(512, captured.height || 1440),
         mimeType: 'image/jpeg'
       };
+      try {
+        const baseResult = createPhotoRecipeResult(picked, recipeAtCapture);
+        const merged = mergeSuggestionGeneration(baseResult, 0, exportedUri);
+        const historyResult = createGeneratedHistoryResult(merged, 0, exportedUri);
+        await addRecentResult(historyResult);
+      } catch (historyError) {
+        logCameraLifecycleError('live_film', 'history-save-failed', {
+          message: historyError instanceof Error ? historyError.message : String(historyError)
+        });
+      }
 
       void TrackingManager.studio.photoAcquired('camera', {
         facing
       });
-      setCurrentPhoto(picked);
-      onPhotoCaptured(activeRecipe.id, activeIntensity, 'camera');
+      void TrackingManager.studio.genSuccess(
+        'photo_recipe',
+        recipeAtCapture.id,
+        Date.now() - startMs,
+        false
+      );
+      void TrackingManager.studio.resultAction('save', 'photo_recipe', recipeAtCapture.id, false);
+
+      if (isMountedRef.current) {
+        showToast('Saved photo to Library ✓');
+      }
     } catch (error) {
+      if (!savedOk) {
+        deleteFileQuietly(rawUri);
+        if (exportedUri && exportedUri !== rawUri) {
+          deleteFileQuietly(exportedUri);
+        }
+      }
       logCameraLifecycleError('live_film', 'capture-failed', {
         message: error instanceof Error ? error.message : String(error)
       });
       if (isMountedRef.current) {
         Alert.alert(
-          'Capture failed',
-          error instanceof Error ? error.message : 'Unable to capture photo.'
+          'Save failed',
+          toSafeActionMessage(
+            error,
+            'Unable to capture and save photo.',
+            SAFE_MEDIA_ERROR_MESSAGES
+          )
         );
       }
     } finally {
+      captureLockRef.current = false;
       if (isMountedRef.current) {
         setIsCapturing(false);
       }
     }
+
+    if (savedOk && exportedUri && isMountedRef.current) {
+      const showedRating = await RatingManager.tryPromptAfterDelight({
+        trigger: 'result_save',
+        photoUri: exportedUri,
+        caption: recipeTitleAtCapture,
+        flowType: 'photo_recipe',
+        itemId: recipeAtCapture.id,
+        isRetry: false,
+        hadGenerationError: false,
+        openedFromHistory: false
+      });
+      if (!showedRating && isMountedRef.current) {
+        await AdsManager.showInterstitialIfAppropriate('result_save', {
+          flow_type: 'photo_recipe',
+          item_id: recipeAtCapture.id
+        });
+      }
+    }
   }, [
     activeIntensity,
-    activeRecipe.id,
+    activeRecipe,
+    addRecentResult,
     cameraSimulated,
     facing,
     flash,
+    handleOpenSettings,
     handleQuickGallery,
     isCameraActive,
     isCapturing,
     isPickingGallery,
     onOpenPaywall,
-    onPhotoCaptured,
     prefHaptic,
-    setCurrentPhoto
+    showToast,
+    triggerShutterFlash
   ]);
 
   const recipeTitle = getRecipeDisplayTitle(activeRecipe);
@@ -628,6 +756,11 @@ export function LiveFilmCameraScreen({
             ]}
           />
         ) : null}
+
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.shutterFlash, { opacity: shutterFlashAnim }]}
+        />
 
         {/* PRO PREVIEW Badge */}
         {isProPreview ? (
@@ -1158,6 +1291,11 @@ const styles = StyleSheet.create({
     height: 56,
     position: 'absolute',
     width: 56
+  },
+  shutterFlash: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: '#FFFFFF',
+    zIndex: 18
   },
   simulatedOverlay: {
     justifyContent: 'center',
