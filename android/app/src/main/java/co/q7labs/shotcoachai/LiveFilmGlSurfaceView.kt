@@ -28,7 +28,7 @@ class LiveFilmGlSurfaceView(context: Context) : GLSurfaceView(context), GLSurfac
       1f, 1f, 1f, 1f
     )
 
-    private const val VERTEX_SHADER = """#version 300 es
+    internal const val VERTEX_SHADER = """#version 300 es
 layout(location = 0) in vec2 aPos;
 layout(location = 1) in vec2 aUv;
 
@@ -58,7 +58,7 @@ void main() {
 }
 """
 
-    private const val FRAGMENT_SHADER = """#version 300 es
+    internal const val FRAGMENT_SHADER = """#version 300 es
 #extension GL_OES_EGL_image_external_essl3 : require
 precision highp float;
 precision highp sampler3D;
