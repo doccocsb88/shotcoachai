@@ -5,7 +5,10 @@ export const PRODUCT_ID_PREFIX = 'co.q7labs.shotcoachai.';
 export type DefaultPurchaseProductId =
   | 'co.q7labs.shotcoachai.weekly1'
   | 'co.q7labs.shotcoachai.monthlytrial1'
-  | 'co.q7labs.shotcoachai.lifetime1';
+  | 'co.q7labs.shotcoachai.lifetime1'
+  | 'co.q7labs.shotcoachai.weekly2'
+  | 'co.q7labs.shotcoachai.monthly2'
+  | 'co.q7labs.shotcoachai.yearly1';
 
 export type PurchaseProductId = DefaultPurchaseProductId | (string & {});
 
@@ -164,9 +167,9 @@ export function parseBillingError(error: unknown): {
 }
 
 export const purchaseProductIds: PurchaseProductId[] = [
-  'co.q7labs.shotcoachai.weekly1',
-  'co.q7labs.shotcoachai.monthlytrial1',
-  'co.q7labs.shotcoachai.lifetime1'
+  'co.q7labs.shotcoachai.yearly1',
+  'co.q7labs.shotcoachai.monthly2',
+  'co.q7labs.shotcoachai.weekly2'
 ];
 
 let prewarmInFlight: Promise<void> | null = null;

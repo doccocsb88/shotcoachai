@@ -5,7 +5,7 @@
 ### User-Scoped Custom Dimensions (6 / 25 limit)
 Register in **GA4 Admin → Data display → Custom definitions → User properties**:
 1. `subscription_status` (`free` | `trial` | `pro_sub` | `pro_lifetime`)
-2. `active_plan_id` (`none` | `weekly` | `monthly_trial` | `lifetime`)
+2. `active_plan_id` (`none` | `weekly` | `monthly` | `monthly_trial` | `yearly` | `lifetime`)
 3. `onboarding_status` (`not_started` | `completed` | `skipped`)
 4. `free_captures_used` (`0`..`10`)
 5. `app_theme` (`silver_cobalt` | `pewter_crimson` | `gunmetal_cyan` | `carbon_emerald`)
@@ -23,7 +23,7 @@ Register in **GA4 Admin → Data display → Custom definitions → Event parame
 - `paywall_source` (`onboarding` | `app_open` | `home_pro_pill` | `capture_limit_camera` | `capture_limit_gallery` | `pose_match_limit` | `ai_credit_limit` | `non_ai_credit_limit` | `film_capture_limit` | `pose_capture_limit` | `locked_tool` | `locked_recipe` | `locked_direction` | `settings_banner` | `settings_row` | `deferred`)
 - `paywall_type` (`DirectStore` | `Store`)
 - `trigger_item_id`
-- `plan_variant` (`weekly` | `monthly_trial` | `lifetime`)
+- `plan_variant` (`weekly` | `monthly` | `monthly_trial` | `yearly` | `lifetime`)
 - `billing_stage` (`connect` | `query_subs` | `query_inapp` | `launch` | `purchase` | `verify` | `restore` | `ack` | `manage`)
 - `billing_code` (`OK` | `USER_CANCELED` | `BILLING_UNAVAILABLE` | `SERVICE_UNAVAILABLE` | `ITEM_ALREADY_OWNED` | `DEVELOPER_ERROR` | `NETWORK_ERROR` | ...)
 - `dismiss_method` (`close_x` | `continue_free` | `back_gesture` | `system_back`)

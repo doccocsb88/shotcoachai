@@ -7,9 +7,9 @@ import React
 final class PurchaseModule: NSObject {
   private let productIdPrefix = "co.q7labs.shotcoachai."
   private let defaultProductIds = [
-    "co.q7labs.shotcoachai.weekly1",
-    "co.q7labs.shotcoachai.monthlytrial1",
-    "co.q7labs.shotcoachai.lifetime1"
+    "co.q7labs.shotcoachai.yearly1",
+    "co.q7labs.shotcoachai.monthly2",
+    "co.q7labs.shotcoachai.weekly2"
   ]
 
   @objc
@@ -39,7 +39,11 @@ final class PurchaseModule: NSObject {
         let sortedProducts = products.sorted { lhs, rhs in
           targetIds.firstIndex(of: lhs.id) ?? .max < targetIds.firstIndex(of: rhs.id) ?? .max
         }
-        resolve(sortedProducts.map(makeProductPayload))
+        var payloads: [[String: Any]] = []
+        for product in sortedProducts {
+          payloads.append(await makeProductPayload(product))
+        }
+        resolve(payloads)
       } catch {
         reject("purchase_products_failed", error.localizedDescription, error)
       }
@@ -172,10 +176,11 @@ final class PurchaseModule: NSObject {
     return entitlements
   }
 
-  private func makeProductPayload(_ product: Product) -> [String: Any] {
+  private func makeProductPayload(_ product: Product) async -> [String: Any] {
     let isSubscription = product.type == .autoRenewable || product.subscription != nil
     let introOffer = product.subscription?.introductoryOffer
-    let hasFreeTrial = introOffer?.paymentMode == .freeTrial
+    let isEligibleForIntro = await product.subscription?.isEligibleForIntroOffer ?? false
+    let hasFreeTrial = isEligibleForIntro && introOffer?.paymentMode == .freeTrial
     let trialDays = hasFreeTrial ? periodDays(introOffer?.period) : 0
 
     var payload: [String: Any] = [

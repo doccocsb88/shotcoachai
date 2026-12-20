@@ -37,16 +37,17 @@ class PurchaseModule(private val reactContext: ReactApplicationContext) :
   companion object {
     private const val PRODUCT_ID_PREFIX = "co.q7labs.shotcoachai."
     private val SUBS_PRODUCT_IDS = listOf(
-      "co.q7labs.shotcoachai.weekly1",
-      "co.q7labs.shotcoachai.monthlytrial1"
+      "co.q7labs.shotcoachai.yearly1",
+      "co.q7labs.shotcoachai.monthly2",
+      "co.q7labs.shotcoachai.weekly2"
     )
     private val INAPP_PRODUCT_IDS = listOf(
       "co.q7labs.shotcoachai.lifetime1"
     )
     private val ALL_PRODUCT_IDS = listOf(
-      "co.q7labs.shotcoachai.weekly1",
-      "co.q7labs.shotcoachai.monthlytrial1",
-      "co.q7labs.shotcoachai.lifetime1"
+      "co.q7labs.shotcoachai.yearly1",
+      "co.q7labs.shotcoachai.monthly2",
+      "co.q7labs.shotcoachai.weekly2"
     )
     private const val PURCHASE_UPDATED_EVENT = "ShotCoachPurchaseUpdated"
     private const val MAX_CONNECT_RETRIES = 3

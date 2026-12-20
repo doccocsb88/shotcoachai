@@ -90,11 +90,11 @@ export type RatingTrigger =
   | 'settings_manual'
   | 'debug_preview';
 
-export type PlanVariant = 'weekly' | 'monthly_trial' | 'lifetime' | 'unknown';
+export type PlanVariant = 'weekly' | 'monthly' | 'monthly_trial' | 'yearly' | 'lifetime' | 'unknown';
 
 export type SubscriptionStatus = 'free' | 'trial' | 'pro_sub' | 'pro_lifetime';
 
-export type ActivePlanId = 'none' | 'weekly' | 'monthly_trial' | 'lifetime';
+export type ActivePlanId = 'none' | 'weekly' | 'monthly' | 'monthly_trial' | 'yearly' | 'lifetime';
 
 export type OnboardingStatus = 'not_started' | 'completed' | 'skipped';
 

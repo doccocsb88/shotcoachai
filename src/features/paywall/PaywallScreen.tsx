@@ -41,7 +41,6 @@ import {
   PaywallSource,
   TrackingManager
 } from '../../services/tracking/TrackingManager';
-import { getAiCreditLimit } from '../../services/user/usageLimits';
 import { UserManager } from '../../services/user/UserManager';
 import {
   OpticalApertureLoadingHud,
@@ -86,7 +85,14 @@ export type PaywallType = 'Store' | 'DirectStore';
 type DisplayPlan = {
   product: PurchaseProduct;
   badge?: string;
+  savingsBadge?: string;
   description: string;
+  subPriceLabel?: string;
+};
+
+type WeeklyPriceReference = {
+  amount: number;
+  currencyCode: string;
 };
 
 const proBenefits = [
@@ -96,11 +102,15 @@ const proBenefits = [
   '100% ad-free studio experience'
 ];
 
-const FALLBACK_DEFAULT_PRODUCT_ID: PurchaseProductId = 'co.q7labs.shotcoachai.monthlytrial1';
+const FALLBACK_DEFAULT_PRODUCT_ID: PurchaseProductId = 'co.q7labs.shotcoachai.yearly1';
 
 function pickPreferredProductId(ids: PurchaseProductId[]): PurchaseProductId {
   return (
     ids.find(id => id === FALLBACK_DEFAULT_PRODUCT_ID) ??
+    ids.find(id => {
+      const lower = id.toLowerCase();
+      return lower.includes('yearly') || lower.includes('annual') || lower.includes('year');
+    }) ??
     ids.find(id => id.toLowerCase().includes('trial')) ??
     ids[0] ??
     FALLBACK_DEFAULT_PRODUCT_ID
@@ -122,29 +132,27 @@ function resolveBillingPeriodUnit(product: PurchaseProduct): 'week' | 'month' | 
   return null;
 }
 
-function buildDisplayPlan(product: PurchaseProduct): DisplayPlan {
-  if (product.id === 'co.q7labs.shotcoachai.weekly1') {
-    return {
-      product,
-      description: 'Renews every week · Cancel anytime'
-    };
+function formatCurrencyAmount(amount: number, currencyCode: string): string | null {
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency: currencyCode,
+      minimumFractionDigits: amount < 10 ? 2 : undefined,
+      maximumFractionDigits: amount < 10 ? 2 : undefined
+    }).format(amount);
+  } catch {
+    return null;
   }
-  if (product.id === 'co.q7labs.shotcoachai.monthlytrial1') {
-    return {
-      product,
-      badge: '3-DAY FREE TRIAL',
-      description: `Renews at ${product.displayPrice}/month after trial`
-    };
-  }
-  if (product.id === 'co.q7labs.shotcoachai.lifetime1') {
-    return {
-      product,
-      description: 'One-time payment · Full access forever'
-    };
-  }
+}
 
+function buildDisplayPlan(
+  product: PurchaseProduct,
+  weeklyRefPrice: WeeklyPriceReference | null
+): DisplayPlan {
   const isLifetime =
-    product.productType === 'inapp' || product.id.toLowerCase().includes('lifetime');
+    product.id === 'co.q7labs.shotcoachai.lifetime1' ||
+    product.productType === 'inapp' ||
+    product.id.toLowerCase().includes('lifetime');
   if (isLifetime) {
     return {
       product,
@@ -154,13 +162,59 @@ function buildDisplayPlan(product: PurchaseProduct): DisplayPlan {
 
   const hasTrial = isTrialProduct(product);
   const trialDays = getTrialDays(product);
-  const badge = hasTrial && trialDays > 0 ? `${trialDays}-DAY FREE TRIAL` : undefined;
   const periodUnit = resolveBillingPeriodUnit(product);
 
-  if (hasTrial && periodUnit) {
+  let savePercent: number | null = null;
+  if (
+    weeklyRefPrice &&
+    typeof product.priceAmount === 'number' &&
+    Number.isFinite(product.priceAmount) &&
+    product.priceAmount > 0 &&
+    product.currencyCode &&
+    product.currencyCode === weeklyRefPrice.currencyCode &&
+    (periodUnit === 'year' || periodUnit === 'month')
+  ) {
+    const weeklyEquivalent =
+      periodUnit === 'year' ? product.priceAmount / 52 : product.priceAmount / (52 / 12);
+    const pct = Math.round((1 - weeklyEquivalent / weeklyRefPrice.amount) * 100);
+    if (pct >= 15 && pct < 100) {
+      savePercent = pct;
+    }
+  }
+
+  let subPriceLabel: string | undefined;
+  if (
+    periodUnit === 'year' &&
+    typeof product.priceAmount === 'number' &&
+    Number.isFinite(product.priceAmount) &&
+    product.priceAmount > 0 &&
+    product.currencyCode
+  ) {
+    const formattedMonthly = formatCurrencyAmount(product.priceAmount / 12, product.currencyCode);
+    if (formattedMonthly) {
+      subPriceLabel = `${formattedMonthly}/mo`;
+    }
+  }
+
+  let badge: string | undefined;
+  let savingsBadge: string | undefined;
+  if (hasTrial && trialDays > 0) {
+    badge = `${trialDays}-DAY FREE TRIAL`;
+    if (periodUnit === 'year' && savePercent) {
+      savingsBadge = `SAVE ${savePercent}%`;
+    }
+  } else if (periodUnit === 'year') {
+    badge = savePercent ? `SAVE ${savePercent}%` : 'BEST VALUE';
+  } else if (periodUnit === 'month' && savePercent) {
+    badge = `SAVE ${savePercent}%`;
+  }
+
+  if (hasTrial && trialDays > 0 && periodUnit) {
     return {
       product,
       badge,
+      savingsBadge,
+      subPriceLabel,
       description: `Renews at ${product.displayPrice}/${periodUnit} after trial`
     };
   }
@@ -168,12 +222,16 @@ function buildDisplayPlan(product: PurchaseProduct): DisplayPlan {
     return {
       product,
       badge,
+      savingsBadge,
+      subPriceLabel,
       description: `Renews every ${periodUnit} · Cancel anytime`
     };
   }
   return {
     product,
     badge,
+    savingsBadge,
+    subPriceLabel,
     description: product.description || `Renews at ${product.displayPrice}`
   };
 }
@@ -384,11 +442,26 @@ export function PaywallScreen({
   }, [products]);
 
   const displayPlans = useMemo<DisplayPlan[]>(() => {
-    return activeProductIds.flatMap(id => {
+    const orderedProducts = activeProductIds.flatMap(id => {
       const product = productById[id];
-      if (!product) return [];
-      return [buildDisplayPlan(product)];
+      return product ? [product] : [];
     });
+    const weeklyProduct = orderedProducts.find(
+      product =>
+        resolveBillingPeriodUnit(product) === 'week' &&
+        typeof product.priceAmount === 'number' &&
+        Number.isFinite(product.priceAmount) &&
+        product.priceAmount > 0 &&
+        Boolean(product.currencyCode)
+    );
+    const weeklyRefPrice: WeeklyPriceReference | null =
+      weeklyProduct &&
+      typeof weeklyProduct.priceAmount === 'number' &&
+      weeklyProduct.currencyCode
+        ? { amount: weeklyProduct.priceAmount, currencyCode: weeklyProduct.currencyCode }
+        : null;
+
+    return orderedProducts.map(product => buildDisplayPlan(product, weeklyRefPrice));
   }, [activeProductIds, productById]);
 
   useEffect(() => {
@@ -398,6 +471,7 @@ export function PaywallScreen({
     ) {
       const preferred =
         displayPlans.find(plan => plan.product.id === FALLBACK_DEFAULT_PRODUCT_ID) ??
+        displayPlans.find(plan => resolveBillingPeriodUnit(plan.product) === 'year') ??
         displayPlans.find(plan => isTrialProduct(plan.product)) ??
         displayPlans[0];
       setSelectedProductId(preferred.product.id);
@@ -418,7 +492,9 @@ export function PaywallScreen({
 
       if (result.status === 'purchased') {
         await TrackingManager.paywall.purchaseCompleted(plan.product, result);
-        await UserManager.markPremiumActive(plan.product.id, result.transaction);
+        await UserManager.markPremiumActive(plan.product.id, result.transaction, {
+          isFreeTrial: isTrialProduct(plan.product)
+        });
         showToast('ShotCoach PRO Unlocked ✓');
         if (paywallType === 'DirectStore') {
           onBack();
@@ -502,6 +578,14 @@ export function PaywallScreen({
       setRestoring(false);
     }
   };
+
+  const remainingAi = UserManager.remainingAiCredits();
+  const freeDismissLabel =
+    Number.isFinite(remainingAi) && remainingAi > 0
+      ? source === 'onboarding'
+        ? `Continue with ${remainingAi} Free AI ${remainingAi === 1 ? 'Scan' : 'Scans'}`
+        : `Continue with ${remainingAi} Free AI ${remainingAi === 1 ? 'Scan' : 'Scans'} Left`
+      : 'Maybe Later';
 
   const selectedHasTrial = selectedPlan ? isTrialProduct(selectedPlan.product) : false;
   const selectedTrialDays = selectedPlan ? getTrialDays(selectedPlan.product) : 0;
@@ -884,6 +968,26 @@ export function PaywallScreen({
                           </Text>
                         </View>
                       ) : null}
+                      {plan.savingsBadge ? (
+                        <View
+                          style={[
+                            styles.savingsBadge,
+                            {
+                              backgroundColor: tokens.chipBg,
+                              borderColor: tokens.accentBorder
+                            }
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.savingsBadgeText,
+                              { color: tokens.accentText }
+                            ]}
+                          >
+                            {plan.savingsBadge}
+                          </Text>
+                        </View>
+                      ) : null}
                     </View>
                     <Text
                       numberOfLines={2}
@@ -897,15 +1001,28 @@ export function PaywallScreen({
                     </Text>
                   </View>
 
-                  <Text
-                    style={[
-                      styles.planPrice,
-                      isCompact && styles.planPriceCompact,
-                      { color: tokens.text }
-                    ]}
-                  >
-                    {plan.product.displayPrice}
-                  </Text>
+                  <View style={styles.planPriceCol}>
+                    <Text
+                      style={[
+                        styles.planPrice,
+                        isCompact && styles.planPriceCompact,
+                        { color: tokens.text }
+                      ]}
+                    >
+                      {plan.product.displayPrice}
+                    </Text>
+                    {plan.subPriceLabel ? (
+                      <Text
+                        style={[
+                          styles.planSubPrice,
+                          isCompact && styles.planSubPriceCompact,
+                          { color: tokens.muted }
+                        ]}
+                      >
+                        {plan.subPriceLabel}
+                      </Text>
+                    ) : null}
+                  </View>
                 </Pressable>
               );
             })
@@ -946,7 +1063,7 @@ export function PaywallScreen({
                   { color: tokens.muted }
                 ]}
               >
-                {`Continue with ${getAiCreditLimit()} Free AI Scans`}
+                {freeDismissLabel}
               </Text>
             </Pressable>
           ) : null}
@@ -1320,7 +1437,8 @@ const styles = StyleSheet.create({
   planTitleRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 6
+    flexWrap: 'wrap',
+    gap: 5
   },
   planTitle: {
     flexShrink: 1,
@@ -1341,6 +1459,17 @@ const styles = StyleSheet.create({
     fontSize: 9,
     fontWeight: '800'
   },
+  savingsBadge: {
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 6,
+    paddingVertical: 1.5
+  },
+  savingsBadgeText: {
+    fontFamily: monoFont,
+    fontSize: 8.5,
+    fontWeight: '800'
+  },
   planSubtitle: {
     fontSize: 11,
     marginTop: 2
@@ -1350,6 +1479,10 @@ const styles = StyleSheet.create({
     lineHeight: 14,
     marginTop: 1
   },
+  planPriceCol: {
+    alignItems: 'flex-end',
+    flexShrink: 0
+  },
   planPrice: {
     fontFamily: monoFont,
     fontSize: 12.5,
@@ -1358,6 +1491,16 @@ const styles = StyleSheet.create({
   },
   planPriceCompact: {
     fontSize: 12
+  },
+  planSubPrice: {
+    fontFamily: monoFont,
+    fontSize: 10,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '600',
+    marginTop: 1
+  },
+  planSubPriceCompact: {
+    fontSize: 9.5
   },
   ctaGroup: {
     gap: 6,

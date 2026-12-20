@@ -90,11 +90,21 @@ function derivePlanAndStatus(
     return { activePlanId: 'lifetime', subscriptionStatus: 'pro_lifetime' };
   }
 
+  const yearly = entitlements.find(item => productPlanVariant(item.productId) === 'yearly');
+  if (yearly) {
+    return { activePlanId: 'yearly', subscriptionStatus: 'pro_sub' };
+  }
+
   const monthlyTrial = entitlements.find(
     item => productPlanVariant(item.productId) === 'monthly_trial'
   );
   if (monthlyTrial) {
     return { activePlanId: 'monthly_trial', subscriptionStatus: 'pro_sub' };
+  }
+
+  const monthly = entitlements.find(item => productPlanVariant(item.productId) === 'monthly');
+  if (monthly) {
+    return { activePlanId: 'monthly', subscriptionStatus: 'pro_sub' };
   }
 
   const weekly = entitlements.find(item => productPlanVariant(item.productId) === 'weekly');
@@ -555,18 +565,23 @@ class ShotCoachUserManager {
 
   async markPremiumActive(
     productId?: PurchaseProductId,
-    transaction?: PurchaseTransaction
+    transaction?: PurchaseTransaction,
+    options?: { isFreeTrial?: boolean }
   ): Promise<UserAccessState> {
     const targetId = productId ?? transaction?.productId;
     const planVariant = targetId ? productPlanVariant(targetId) : 'unknown';
     const activePlanId: ActivePlanId =
-      planVariant === 'weekly' || planVariant === 'monthly_trial' || planVariant === 'lifetime'
+      planVariant === 'weekly' ||
+      planVariant === 'monthly' ||
+      planVariant === 'monthly_trial' ||
+      planVariant === 'yearly' ||
+      planVariant === 'lifetime'
         ? planVariant
         : this.state.activePlanId;
     const subscriptionStatus: SubscriptionStatus =
       activePlanId === 'lifetime'
         ? 'pro_lifetime'
-        : activePlanId === 'monthly_trial'
+        : options?.isFreeTrial === true
           ? 'trial'
           : 'pro_sub';
 

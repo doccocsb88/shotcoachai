@@ -49,7 +49,7 @@ export interface PaywallRemoteConfig {
 export const DEFAULT_PAYWALL_CONFIG: PaywallRemoteConfig = {
   name: 'default',
   trackingName: 'default',
-  items: ['weekly1', 'monthlytrial1', 'lifetime1'],
+  items: ['yearly1', 'monthly2', 'weekly2'],
   type: 'direct',
   enabled: true
 };

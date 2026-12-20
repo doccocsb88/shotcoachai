@@ -20,9 +20,15 @@ export function storeAffiliation(): PurchaseStore {
 }
 
 export function productPlanVariant(productId: PurchaseProductId | string): PlanVariant {
-  if (productId.includes('weekly')) return 'weekly';
-  if (productId.includes('monthly')) return 'monthly_trial';
-  if (productId.includes('lifetime')) return 'lifetime';
+  const lower = productId.toLowerCase();
+  if (lower.includes('yearly') || lower.includes('annual') || lower.includes('year')) {
+    return 'yearly';
+  }
+  if (lower.includes('weekly') || lower.includes('week')) return 'weekly';
+  if (lower.includes('monthly') || lower.includes('month')) {
+    return lower.includes('trial') ? 'monthly_trial' : 'monthly';
+  }
+  if (lower.includes('lifetime')) return 'lifetime';
   return 'unknown';
 }
 
@@ -163,10 +169,17 @@ export function fallbackProductFromTransaction(
   const id = transaction.productId;
   const variant = productPlanVariant(id);
   const isLifetime = variant === 'lifetime';
-  const isTrial = id.toLowerCase().includes('trial');
+  const isTrial = id.toLowerCase().includes('trial') || variant === 'yearly';
+  const displayName = isLifetime
+    ? 'Lifetime Pro'
+    : variant === 'yearly'
+      ? 'Yearly Pro'
+      : variant === 'monthly' || variant === 'monthly_trial'
+        ? 'Monthly Pro'
+        : 'Weekly Pro';
   return {
     id,
-    displayName: isLifetime ? 'Lifetime Pro' : isTrial ? 'Monthly Pro' : 'Weekly Pro',
+    displayName,
     description: '',
     displayPrice: '',
     type: isLifetime ? 'nonConsumable' : 'autoRenewable',
