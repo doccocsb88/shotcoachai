@@ -22,7 +22,7 @@ import { type OnboardingVariant } from '../storage/onboardingStorage';
 
 export const REMOTE_CONFIG_KEYS = {
   ONBOARDING_VERSION: 'onboarding_version',
-  PAYWALL_CONFIG: 'paywall_config',
+  PAYWALL_CONFIG: 'paywall_configV2',
   FILM_RECIPE_ENGINE: 'film_recipe_engine',
   ADS_CONFIG: 'ads_config',
   LOCK_CONFIG: 'lock_config'

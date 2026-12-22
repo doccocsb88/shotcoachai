@@ -183,15 +183,10 @@
           "familyShareable" : false,
           "groupNumber" : 5,
           "internalID" : "6849746279",
-          "introductoryOffer" : {
-            "internalID" : "3A7C9D12",
-            "numberOfPeriods" : 1,
-            "paymentMode" : "free",
-            "subscriptionPeriod" : "P3D"
-          },
+          "introductoryOffer" : null,
           "localizations" : [
             {
-              "description" : "Start 3-day free trial, then yearly.",
+              "description" : "Full access, billed yearly.",
               "displayName" : "Yearly Pro",
               "locale" : "en_US"
             }

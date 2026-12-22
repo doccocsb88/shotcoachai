@@ -1094,7 +1094,7 @@ export function SettingView({
                     Paywall Plans
                   </Text>
                   <Text style={[styles.rowSubtitle, { color: tokens.muted }]}>
-                    {`Remote paywall_config = ${remotePaywallConfig.name} (${remotePaywallConfig.items.join(', ')})`}
+                    {`Remote paywall_configV2 = ${remotePaywallConfig.name} (${remotePaywallConfig.items.join(', ')})`}
                   </Text>
                 </View>
               </View>
