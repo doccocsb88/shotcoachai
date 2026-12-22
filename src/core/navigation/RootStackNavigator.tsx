@@ -53,6 +53,7 @@ function CameraRouteScreen() {
       }}
       onPhotoSelected={navigation.handlePhotoSelected}
       onCoachReferenceCreated={navigation.handleCoachReferenceCreated}
+      onClearCoachReference={navigation.clearCoachReference}
       onCoachGalleryResultReady={navigation.openCoachDirectResult}
       onOpenPaywall={(source, itemId) =>
         navigation.openPaywall('DirectStore', source ?? 'capture_limit_camera', itemId)

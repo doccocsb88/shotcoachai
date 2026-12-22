@@ -80,6 +80,7 @@ function SavedTabScreen() {
       hasBottomDock
       onOpenResult={navigation.openResultFromHistory}
       onOpenCoachCamera={() => navigation.openCamera({ type: 'coach' }, 'home', 'history')}
+      onOpenPoses={() => navigation.selectDockTab('poses', 'cta')}
       onOpenDarkroom={() => {
         void navigation.importPhotoToStudio('enhance_photo', 'history');
       }}

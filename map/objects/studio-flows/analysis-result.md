@@ -11,7 +11,7 @@ entity: src/models/analysis.ts
 
 # AnalysisResult
 
-Core result record for all three studio flows (`aiCoach`, `photoRecipe`, `editingTool`), persisted to the **Saved** tab (`HistoryScreen`).
+Core result record for all four studio flows (`aiCoach`, `poseGuide`, `photoRecipe`, `editingTool`), persisted to the **Saved** tab (`HistoryScreen`).
 
 ## Why this shape
 
@@ -19,9 +19,9 @@ One unified shape lets `GeneratedResultScreen`, `ImageResultView`, and `historyS
 
 ## Shape
 
-- Discriminated at runtime by `getFlowType(result)`: explicit `flowType` wins, else `analysisId` / `sourceAnalysisId` prefix (`recipe:` -> `'photoRecipe'`, `direct:` -> `'editingTool'`, default `'aiCoach'`).
+- Discriminated at runtime by `getFlowType(result)`: explicit `flowType` wins, else `analysisId` / `sourceAnalysisId` prefix (`recipe:` -> `'photoRecipe'`, `pose:` -> `'poseGuide'`, `direct:` -> `'editingTool'`, default `'aiCoach'`).
 - Multi-edit storage: `suggestionGenerations` (`SuggestionGenerationEntry[]`) is preferred over legacy single-edit `generatedImageUri` + `selectedSuggestionIndex` (`getStoredGenerationUri`, `mergeSuggestionGeneration`).
-- Persistence (`historyStorage`): stores up to `HISTORY_LIMIT = 20` items under AsyncStorage key `@shotcoach/history`, splits multi-generation records on load, and re-resolves iOS container UUID image paths via `resolveLocalImageUri`.
+- Persistence (`historyStorage`): stores up to `HISTORY_LIMIT = 60` items under AsyncStorage key `@shotcoach/history`, splits multi-generation records on load, and re-resolves iOS container UUID image paths via `resolveLocalImageUri`.
 
 Citations: `src/models/analysis.ts:197-324`, `src/services/storage/historyStorage.ts:6-172`
 
@@ -35,13 +35,13 @@ Citations: `src/models/analysis.ts:197-324`, `src/services/storage/historyStorag
 ## If you change this
 
 - **Hits:** `src/services/storage/historyStorage.ts` (`normalizeHistoryShape`, `persistHistoryResultImages`), `src/core/navigation/createFlowResult.ts`, `src/features/result/AnalysisResultScreen.tsx`, `src/features/result/GeneratedResultScreen.tsx`, `src/features/history/HistoryScreen.tsx`
-- **Does not hit:** `Pose` or `PoseCapturePreviewScreen` (pose captures are not stored as `AnalysisResult` records)
+- **Does not hit:** `Pose` catalog definitions (captured pose shots are saved as `AnalysisResult` records with `flowType: 'poseGuide'`)
 
 ## Surfaces
 
 | Surface | Role |
 |---|---|
-| `useAnalysisStore` | holds `currentResult` and `recentResults` (max 20) |
+| `useAnalysisStore` | holds `currentResult` and `recentResults` (max `HISTORY_LIMIT = 60`) |
 | `historyStorage.ts` | reads/writes `@shotcoach/history` in AsyncStorage |
 | `AnalysisResultScreen`, `GeneratedResultScreen`, `HistoryScreen` | renders suggestions, before/after edits, and saved items |
 

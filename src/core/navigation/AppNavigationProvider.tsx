@@ -87,6 +87,7 @@ interface AppNavigationContextValue {
   selectDockTab: (tab: V3DockTab, trigger?: 'dock' | 'cta') => void;
   coachReferenceUri: string | null;
   handleCoachReferenceCreated: (uri: string) => void;
+  clearCoachReference: () => void;
   openRetakeCapture: (referenceUri: string) => void;
   openAnalysisResult: (result?: AnalysisResult, openedFromHistory?: boolean) => void;
   openGeneratedResult: (
@@ -534,6 +535,10 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
 
   const handleCoachReferenceCreated = useCallback((uri: string) => {
     setCoachReferenceUri(uri);
+  }, []);
+
+  const clearCoachReference = useCallback(() => {
+    setCoachReferenceUri(null);
   }, []);
 
   const openRetakeCapture = useCallback(
@@ -1348,6 +1353,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       selectDockTab,
       coachReferenceUri,
       handleCoachReferenceCreated,
+      clearCoachReference,
       openRetakeCapture,
       openAnalysisResult,
       openGeneratedResult,
@@ -1422,6 +1428,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       selectDockTab,
       coachReferenceUri,
       handleCoachReferenceCreated,
+      clearCoachReference,
       openRetakeCapture,
       openAnalysisResult,
       openGeneratedResult,

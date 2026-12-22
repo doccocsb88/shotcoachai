@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { AnalysisResult, PickedPhoto } from '../../models/analysis';
 import { CoachPreferences, DEFAULT_COACH_PREFERENCES } from '../../models/coachPreferences';
 import { DEFAULT_PHOTO_AI_TOOL_ID, PhotoAiToolId } from '../../models/photoAiTool';
-import { loadHistory, persistHistory } from '../../services/storage/historyStorage';
+import { HISTORY_LIMIT, loadHistory, persistHistory } from '../../services/storage/historyStorage';
 
 export type CameraMode = 'classic' | 'pose_ai';
 export type CoachMode = 'composition' | 'frame' | 'angle' | 'pose' | 'comprehensive';
@@ -65,7 +65,7 @@ export const useAnalysisStore = create<AnalysisStore>((set, get) => ({
   setRecentResults: results => set({ recentResults: results, historyLoaded: true }),
   addRecentResult: async result => {
     const existing = get().recentResults.filter(item => item.analysisId !== result.analysisId);
-    const next = [result, ...existing].slice(0, 20);
+    const next = [result, ...existing].slice(0, HISTORY_LIMIT);
     set({ recentResults: next });
     await persistHistory(next);
   },

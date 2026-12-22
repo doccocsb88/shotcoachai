@@ -24,11 +24,13 @@ import {
   CameraSlash,
   CaretLeft,
   Compass,
+  CornersIn,
+  CornersOut,
   Images,
   Lightning,
   LightningSlash,
-  UserFocus,
-  X
+  Trash,
+  UserFocus
 } from 'phosphor-react-native';
 
 import { Screen } from '../../components/common/Screen';
@@ -47,6 +49,7 @@ import { Pose } from '../../models/pose';
 import { AdsManager } from '../../services/ads/AdsManager';
 import { DirectCoachService } from '../../services/coach/DirectCoachService';
 import { toGuideImageMessage, toSafeActionMessage } from '../../services/errors/appError';
+import { persistImageFile } from '../../services/image/persistentImage';
 import { generateEditedImage } from '../../services/openai/generateImage';
 import { shouldUseLocalFilmEngine } from '../../services/photo-recipes/localFilmRecipeService';
 import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary';
@@ -56,6 +59,7 @@ import { type PaywallSource, TrackingManager } from '../../services/tracking/Tra
 import { getAiCreditLimit } from '../../services/user/usageLimits';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { useAnalyzePhoto } from '../analysis/useAnalyzePhoto';
+import { OverlayOpacitySlider } from '../pose-collection/components/OverlayOpacitySlider';
 import { getPosesForCollection } from '../pose-collection/poseCollectionCatalog';
 import { prefetchCollectionPoses } from '../pose-collection/poseImageCache';
 import { logCameraLifecycle, logCameraLifecycleError } from './cameraLifecycleLog';
@@ -73,6 +77,7 @@ import { useCameraReadyWatchdog } from './useCameraReadyWatchdog';
 
 const USE_DIRECT_COACH_FLOW = true;
 const DEFAULT_OVERLAY_OPACITY = 0.8;
+const DEFAULT_COACH_GHOST_OPACITY = 0.4;
 const CAMERA_SENSOR_BG = '#06080C';
 const SAFE_MEDIA_ERROR_MESSAGES = ['Photo library permission was denied.'] as const;
 const supportsNativeLensSelection = Platform.OS === 'android';
@@ -86,6 +91,7 @@ interface Props {
   onBack: () => void;
   onPhotoSelected: () => void;
   onCoachReferenceCreated?: (uri: string) => void;
+  onClearCoachReference?: () => void;
   onCoachGalleryResultReady?: (result: AnalysisResult) => void;
   onOpenPaywall: (source?: PaywallSource, itemId?: string) => void;
   viewMode?: CameraViewMode;
@@ -106,6 +112,7 @@ export function CameraScreen({
   onBack,
   onPhotoSelected,
   onCoachReferenceCreated,
+  onClearCoachReference,
   onCoachGalleryResultReady,
   onOpenPaywall,
   viewMode = 'coach',
@@ -158,11 +165,14 @@ export function CameraScreen({
   const [isOverlayHidden, setIsOverlayHidden] = useState(false);
   const [isOverlayMirrored, setIsOverlayMirrored] = useState(false);
   const [isAngleCoachEnabled, setIsAngleCoachEnabled] = useState(true);
+  const [isCoachGhostOverlay, setIsCoachGhostOverlay] = useState(false);
+  const [coachGhostOpacity, setCoachGhostOpacity] = useState(DEFAULT_COACH_GHOST_OPACITY);
 
   const referenceWidth = Math.min(220, Math.round((Math.min(width, height) * 2) / 5));
   const mountErrorRetryCountRef = useRef(0);
   const coachFlowRunIdRef = useRef(0);
   const coachFlowAbortRef = useRef<AbortController | null>(null);
+  const coachCaptureLockRef = useRef(false);
   const poseCaptureLockRef = useRef(false);
   const isMountedRef = useRef(true);
   const shutterFlashAnim = useRef(new Animated.Value(0)).current;
@@ -299,6 +309,14 @@ export function CameraScreen({
   const isCoachIntent = !intent || intent.type === 'coach';
   const hasCoachReference = Boolean(coachReferencePreviewUri);
   const isPoseMode = isCoachIntent && viewMode === 'pose' && Boolean(pose);
+  const showCoachGhostOverlay =
+    !isPoseMode && isCoachIntent && Boolean(coachReferencePreviewUri) && isCoachGhostOverlay;
+
+  useEffect(() => {
+    if (!coachReferencePreviewUri) {
+      setIsCoachGhostOverlay(false);
+    }
+  }, [coachReferencePreviewUri]);
 
   const orientationCoach = useCameraOrientationCoach({
     enabled: isAngleCoachEnabled && cameraPreviewEnabled && !isAnalyzing && !isGeneratingImage,
@@ -341,6 +359,24 @@ export function CameraScreen({
   const clearRealtimeState = useCallback(() => {
     setRealtimeGeneratedImageUri(null);
   }, []);
+
+  const handleDeleteCoachReference = useCallback(() => {
+    triggerControlHaptic(prefHaptic);
+    setRealtimeGeneratedImageUri(null);
+    setIsCoachGhostOverlay(false);
+    setCoachGhostOpacity(DEFAULT_COACH_GHOST_OPACITY);
+    onClearCoachReference?.();
+    void TrackingManager.studio.cameraAction('coach_ref_delete');
+  }, [onClearCoachReference, prefHaptic]);
+
+  const handleToggleCoachGhostOverlay = useCallback(() => {
+    setIsCoachGhostOverlay(current => {
+      const next = !current;
+      triggerControlHaptic(prefHaptic);
+      void TrackingManager.studio.cameraAction('coach_ref_ghost_toggle', next ? 'on' : 'off');
+      return next;
+    });
+  }, [prefHaptic]);
 
   const handleCancelCoachFlow = useCallback(() => {
     coachFlowRunIdRef.current += 1;
@@ -511,8 +547,140 @@ export function CameraScreen({
     await handlePickerResult(result);
   };
 
+  const takeCoachReshootPhoto = async () => {
+    if (coachCaptureLockRef.current || isCapturing || isGeneratingImage || isAnalyzing) return;
+
+    coachCaptureLockRef.current = true;
+    let capturedUri: string | null = null;
+    let savedOk = false;
+
+    try {
+      const permission = cameraPermission?.granted
+        ? cameraPermission
+        : await requestCameraPermission();
+      if (!permission.granted) {
+        void TrackingManager.studio.photoRejected('permission_denied', 'ai_coach_live');
+        Alert.alert('Permission needed', 'Please allow camera access in Settings to take a photo.', [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Open Settings', onPress: openCameraSettings }
+        ]);
+        return;
+      }
+
+      const libraryPermission = await MediaLibrary.requestPermissionsAsync(true);
+      if (!libraryPermission.granted) {
+        void TrackingManager.studio.photoRejected('permission_denied', 'ai_coach_live');
+        if (isMountedRef.current) {
+          Alert.alert(
+            'Photo Library Access Needed',
+            'Allow photo library access so AI Coach can save photos directly to your library.',
+            libraryPermission.canAskAgain
+              ? [{ text: 'OK', style: 'cancel' }]
+              : [
+                  { text: 'Cancel', style: 'cancel' },
+                  { text: 'Open Settings', onPress: () => void openCameraSettings() }
+                ]
+          );
+        }
+        return;
+      }
+
+      if (!isMountedRef.current || !cameraRef.current) return;
+
+      setIsCapturing(true);
+      triggerShutterHaptic(prefHaptic);
+      triggerShutterFlash();
+      const photo = await cameraRef.current.takePictureAsync({ quality: 1 });
+      if (!photo?.uri) return;
+      capturedUri = photo.uri;
+      await saveImageToLibrary(photo.uri);
+      savedOk = true;
+      try {
+        const persistedUri = await persistImageFile(photo.uri, 'coach-shot');
+        const historyResult: AnalysisResult = {
+          analysisId: `direct_coach:shot:${Date.now()}`,
+          sourceAnalysisId: 'direct_coach:shot',
+          flowType: 'aiCoach',
+          overallAssessment: 'Captured with AI Coach guidance.',
+          suggestions: [
+            {
+              title: 'AI Coach Shot',
+              concept: 'Captured following AI Coach reference',
+              changes: [],
+              image_prompt: ''
+            }
+          ],
+          createdAt: new Date().toISOString(),
+          originalImageUri: persistedUri,
+          originalImageMimeType: 'image/jpeg'
+        };
+        await addRecentResult(historyResult);
+      } catch (historyError) {
+        logCameraLifecycleError('coach', 'coach-reshoot-history-save-failed', {
+          message: historyError instanceof Error ? historyError.message : String(historyError)
+        });
+      }
+      void TrackingManager.studio.photoAcquired('camera', {
+        flowType: 'ai_coach_live',
+        facing: cameraFacing,
+        hasReference: true
+      });
+      void TrackingManager.studio.coachReshootCapture();
+      void TrackingManager.studio.resultAction('save', 'ai_coach_live', 'direct_coach', false);
+      if (isMountedRef.current) {
+        showToast('Saved photo to Library ✓');
+      }
+    } catch (error) {
+      if (!savedOk) {
+        deleteFileQuietly(capturedUri);
+      }
+      logCameraLifecycleError('coach', 'coach-reshoot-save-failed', {
+        message: error instanceof Error ? error.message : String(error)
+      });
+      if (!capturedUri) {
+        void TrackingManager.studio.photoRejected('capture_failed', 'ai_coach_live');
+        if (isMountedRef.current) {
+          Alert.alert('Capture failed', 'Please try taking the photo again.');
+        }
+      } else if (isMountedRef.current) {
+        Alert.alert(
+          'Save failed',
+          toSafeActionMessage(error, 'Could not save this photo.', SAFE_MEDIA_ERROR_MESSAGES)
+        );
+      }
+    } finally {
+      coachCaptureLockRef.current = false;
+      if (isMountedRef.current) {
+        setIsCapturing(false);
+      }
+    }
+
+    if (savedOk && capturedUri && isMountedRef.current) {
+      const showedRating = await RatingManager.tryPromptAfterDelight({
+        trigger: 'result_save',
+        photoUri: capturedUri,
+        caption: 'AI Coach Shot',
+        flowType: 'ai_coach_live',
+        itemId: 'direct_coach',
+        isRetry: false,
+        hadGenerationError: false,
+        openedFromHistory: false
+      });
+      if (!showedRating && isMountedRef.current) {
+        await AdsManager.showInterstitialIfAppropriate('result_save', {
+          flow_type: 'ai_coach_live',
+          item_id: 'direct_coach'
+        });
+      }
+    }
+  };
+
   const takePhoto = async () => {
     if (isCapturing || isGeneratingImage || isAnalyzing) return;
+    if (isCoachIntent && !isPoseMode && hasCoachReference) {
+      await takeCoachReshootPhoto();
+      return;
+    }
     const requiresApiCall = !(isCoachIntent && hasCoachReference);
     if (requiresApiCall && !(await ensureCaptureAllowed())) return;
 
@@ -670,6 +838,33 @@ export function CameraScreen({
       capturedUri = photo.uri;
       await saveImageToLibrary(photo.uri);
       savedOk = true;
+      try {
+        const poseId = poseAtCapture?.id ?? 'unknown';
+        const poseTitle = poseAtCapture?.title?.trim() || 'Pose Guide';
+        const persistedUri = await persistImageFile(photo.uri, 'pose-capture');
+        const historyResult: AnalysisResult = {
+          analysisId: `pose:${poseId}:${Date.now()}`,
+          sourceAnalysisId: `pose:${poseId}`,
+          flowType: 'poseGuide',
+          overallAssessment: poseTitle,
+          suggestions: [
+            {
+              title: poseTitle,
+              concept: 'Captured with Pose Guide silhouette overlay',
+              changes: [],
+              image_prompt: ''
+            }
+          ],
+          createdAt: new Date().toISOString(),
+          originalImageUri: persistedUri,
+          originalImageMimeType: 'image/jpeg'
+        };
+        await addRecentResult(historyResult);
+      } catch (historyError) {
+        logCameraLifecycleError('coach', 'pose-capture-history-save-failed', {
+          message: historyError instanceof Error ? historyError.message : String(historyError)
+        });
+      }
       await UserManager.consumeNonAiCredit('pose', { poseIndexInCollection });
       void TrackingManager.studio.photoAcquired('camera', {
         flowType: 'pose_guide',
@@ -797,9 +992,29 @@ export function CameraScreen({
           void addRecentResult(createGeneratedHistoryResult(coachResult, 0, generatedUri));
           onCoachGalleryResultReady?.(coachResult);
         } else {
+          setIsCoachGhostOverlay(false);
           setRealtimeGeneratedImageUri(generatedUri);
           onCoachReferenceCreated?.(generatedUri);
           setCurrentResult(coachResult);
+          void (async () => {
+            try {
+              const [persistedOriginalUri, persistedGeneratedUri] = await Promise.all([
+                persistImageFile(picked.uri, 'original-photo'),
+                persistImageFile(generatedUri, 'coach-ref')
+              ]);
+              await addRecentResult(
+                createGeneratedHistoryResult(
+                  { ...coachResult, originalImageUri: persistedOriginalUri },
+                  0,
+                  persistedGeneratedUri
+                )
+              );
+            } catch (historyError) {
+              logCameraLifecycleError('coach', 'coach-ref-history-save-failed', {
+                message: historyError instanceof Error ? historyError.message : String(historyError)
+              });
+            }
+          })();
         }
       } else {
         const parsed = await analyze(picked.uri, picked.mimeType, abortController.signal);
@@ -836,6 +1051,7 @@ export function CameraScreen({
             setCurrentResult(historyResult);
             onCoachGalleryResultReady?.(historyResult);
           } else {
+            setIsCoachGhostOverlay(false);
             setRealtimeGeneratedImageUri(generatedUri);
           }
           console.log('[ShotCoach][Timing][CameraCoachFlow][done]', {
@@ -1071,7 +1287,8 @@ export function CameraScreen({
   };
 
   const bottomPadding = Math.max(insets.bottom, 18);
-  const gridBottomInset = bottomPadding + (showPoseStrip ? 216 : 168);
+  const gridBottomInset =
+    bottomPadding + (showPoseStrip ? 216 : showCoachGhostOverlay ? 220 : 168);
   const vfTop = topInset + 60;
   const vfBottom = gridBottomInset;
 
@@ -1193,6 +1410,17 @@ export function CameraScreen({
             </View>
           ) : null}
 
+          {/* Coach Reference Full-Viewfinder Ghost Overlay */}
+          {showCoachGhostOverlay && coachReferencePreviewUri ? (
+            <View pointerEvents="none" style={styles.coachGhostOverlayLayer}>
+              <Image
+                source={{ uri: coachReferencePreviewUri }}
+                style={[styles.coachGhostOverlayImage, { opacity: coachGhostOpacity }]}
+                resizeMode="cover"
+              />
+            </View>
+          ) : null}
+
           {/* Live Pose Silhouette Overlay */}
           {isPoseMode && pose && !isOverlayHidden && pose.overlayImage ? (
             <PoseSilhouetteOverlay
@@ -1220,7 +1448,7 @@ export function CameraScreen({
           />
 
           {/* Coach Reference Floating Card */}
-          {!isPoseMode && isCoachIntent && coachReferencePreviewUri ? (
+          {!isPoseMode && isCoachIntent && coachReferencePreviewUri && !isCoachGhostOverlay ? (
             <View
               style={[
                 styles.referencePreview,
@@ -1243,11 +1471,26 @@ export function CameraScreen({
                     COACH REF
                   </Text>
                 </View>
-                {!referenceImageUri && realtimeGeneratedImageUri ? (
-                  <Pressable onPress={clearRealtimeState} style={styles.referenceDismiss}>
-                    <X size={14} color="#FFFFFF" weight="bold" />
-                  </Pressable>
-                ) : null}
+                <Pressable
+                  accessibilityLabel="Delete coach reference"
+                  accessibilityRole="button"
+                  hitSlop={6}
+                  onPress={handleDeleteCoachReference}
+                  style={({ pressed }) => [styles.referenceActionBtn, pressed && styles.pressed]}
+                >
+                  <Trash size={13} color="#FFFFFF" weight="bold" />
+                </Pressable>
+              </View>
+              <View style={styles.referenceBottomRow}>
+                <Pressable
+                  accessibilityLabel="Expand coach reference to ghost overlay"
+                  accessibilityRole="button"
+                  onPress={handleToggleCoachGhostOverlay}
+                  style={({ pressed }) => [styles.referenceExpandPill, pressed && styles.pressed]}
+                >
+                  <CornersOut size={13} color="#FFFFFF" weight="bold" />
+                  <Text style={styles.referenceExpandText}>GHOST</Text>
+                </Pressable>
               </View>
             </View>
           ) : null}
@@ -1381,6 +1624,38 @@ export function CameraScreen({
             locations={[0, 0.45, 1]}
             style={[styles.bottomDeck, { paddingBottom: bottomPadding }]}
           >
+            {/* Coach Ghost Overlay Controls */}
+            {showCoachGhostOverlay ? (
+              <View style={styles.ghostControlsRow}>
+                <View style={styles.ghostSliderPill}>
+                  <OverlayOpacitySlider
+                    value={coachGhostOpacity}
+                    onChange={setCoachGhostOpacity}
+                  />
+                </View>
+                <Pressable
+                  accessibilityLabel="Collapse ghost overlay to corner card"
+                  accessibilityRole="button"
+                  onPress={handleToggleCoachGhostOverlay}
+                  style={({ pressed }) => [styles.ghostActionBtn, pressed && styles.pressed]}
+                >
+                  <Animated.View style={iconRotateStyle}>
+                    <CornersIn size={18} color="#FFFFFF" weight="bold" />
+                  </Animated.View>
+                </Pressable>
+                <Pressable
+                  accessibilityLabel="Delete coach reference"
+                  accessibilityRole="button"
+                  onPress={handleDeleteCoachReference}
+                  style={({ pressed }) => [styles.ghostActionBtn, pressed && styles.pressed]}
+                >
+                  <Animated.View style={iconRotateStyle}>
+                    <Trash size={18} color="#FFFFFF" weight="bold" />
+                  </Animated.View>
+                </Pressable>
+              </View>
+            ) : null}
+
             {/* Focal Zoom Dial */}
             <View style={styles.dialRow}>
               <View style={styles.zoomDialPill}>
@@ -1565,6 +1840,13 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 0
   },
+  coachGhostOverlayLayer: {
+    ...StyleSheet.absoluteFillObject
+  },
+  coachGhostOverlayImage: {
+    height: '100%',
+    width: '100%'
+  },
   referencePreview: {
     aspectRatio: 0.76,
     backgroundColor: '#000000',
@@ -1598,13 +1880,66 @@ const styles = StyleSheet.create({
     fontSize: 9.5,
     fontWeight: '800'
   },
-  referenceDismiss: {
+  referenceActionBtn: {
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    borderRadius: 12,
-    height: 24,
+    backgroundColor: 'rgba(6,8,12,0.72)',
+    borderColor: 'rgba(255,255,255,0.22)',
+    borderRadius: 14,
+    borderWidth: 1,
+    height: 28,
     justifyContent: 'center',
-    width: 24
+    width: 28
+  },
+  referenceBottomRow: {
+    alignItems: 'center',
+    bottom: 6,
+    left: 6,
+    position: 'absolute',
+    right: 6
+  },
+  referenceExpandPill: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(6,8,12,0.72)',
+    borderColor: 'rgba(255,255,255,0.22)',
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 5,
+    justifyContent: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    width: '100%'
+  },
+  referenceExpandText: {
+    color: '#FFFFFF',
+    fontFamily: monoFont,
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.4
+  },
+  ghostControlsRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8
+  },
+  ghostSliderPill: {
+    backgroundColor: 'rgba(255,255,255,0.10)',
+    borderColor: 'rgba(255,255,255,0.16)',
+    borderRadius: 999,
+    borderWidth: 1,
+    flex: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 4
+  },
+  ghostActionBtn: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.10)',
+    borderColor: 'rgba(255,255,255,0.16)',
+    borderRadius: 20,
+    borderWidth: 1,
+    height: 40,
+    justifyContent: 'center',
+    width: 40
   },
   topControlsWrap: {
     paddingHorizontal: 16,

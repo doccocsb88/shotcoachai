@@ -32,7 +32,8 @@ export function ImageResultView({ result, onBack }: Props) {
   const { tokens, isDark, cardShadow, showToast } = useV3Theme();
   const viewedRef = useRef<string | null>(null);
 
-  const flowType = toTrackingFlowType(getFlowType(result));
+  const modelFlowType = getFlowType(result);
+  const flowType = toTrackingFlowType(modelFlowType);
   const rawId = result.sourceAnalysisId ?? result.analysisId;
   const itemId = rawId.includes(':') ? rawId.split(':')[1] : undefined;
 
@@ -102,7 +103,15 @@ export function ImageResultView({ result, onBack }: Props) {
             Saved Archive
           </Text>
           <Text style={[styles.subtitle, { color: tokens.muted }]}>
-            {hasBeforeAfter ? 'DRAG TO COMPARE BEFORE / AFTER' : 'STUDIO CAPTURE'}
+            {hasBeforeAfter
+              ? 'DRAG TO COMPARE BEFORE / AFTER'
+              : modelFlowType === 'poseGuide'
+                ? result.suggestions[0]?.title
+                  ? `${result.suggestions[0].title.toUpperCase()} · POSE GUIDE`
+                  : 'POSE GUIDE CAPTURE'
+                : modelFlowType === 'aiCoach'
+                  ? 'AI COACH CAPTURE'
+                  : 'STUDIO CAPTURE'}
           </Text>
         </View>
       </View>

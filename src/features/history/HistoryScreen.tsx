@@ -12,7 +12,7 @@ import {
 import { useScrollToTop } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Camera, Check, FilmStrip, Sparkle } from 'phosphor-react-native';
+import { Camera, Check, FilmStrip, Sparkle, UserFocus } from 'phosphor-react-native';
 
 import { SegmentedSwitch } from '../../components/common/SegmentedSwitch';
 import { Screen } from '../../components/common/Screen';
@@ -32,6 +32,7 @@ interface Props {
   hasBottomDock?: boolean;
   onOpenResult: (result: AnalysisResult) => void;
   onOpenCoachCamera?: () => void;
+  onOpenPoses?: () => void;
   onOpenDarkroom?: () => void;
   onOpenFilms?: () => void;
 }
@@ -49,6 +50,11 @@ const EMPTY_STATE_CONFIG: Record<
     body: 'Capture with live AI framing & pose guidance. Your critiques and reference previews are saved here automatically.',
     ctaLabel: 'Take First Coached Shot →'
   },
+  poseGuide: {
+    title: 'No pose shots yet',
+    body: 'Capture photos with live pose silhouette overlays. Every shot is saved here automatically.',
+    ctaLabel: 'Browse Pose Guides →'
+  },
   editingTool: {
     title: 'No darkroom edits yet',
     body: 'Import any photo for 1-tap enhancement, light & color balancing, or object cleanup. Every edit is archived here.',
@@ -65,6 +71,8 @@ function renderEmptyIcon(flow: FlowType, color: string) {
   switch (flow) {
     case 'aiCoach':
       return <Camera size={22} color={color} weight="bold" />;
+    case 'poseGuide':
+      return <UserFocus size={22} color={color} weight="bold" />;
     case 'editingTool':
       return <Sparkle size={22} color={color} weight="bold" />;
     case 'photoRecipe':
@@ -90,12 +98,22 @@ function getHistoryCardTag(item: AnalysisResult): string {
     if (toolId) return getPhotoAiTool(toolId).shortTitle.toUpperCase();
     return 'DARKROOM';
   }
+  if (flow === 'poseGuide') {
+    const title = item.suggestions[0]?.title?.trim();
+    return title ? title.toUpperCase() : 'POSE GUIDE';
+  }
   const score =
     item.coachAnalysisV2?.scores?.overall_aesthetic_score ??
     item.productionAnalysis?.scores?.overall_aesthetic_score;
   if (typeof score === 'number' && Number.isFinite(score)) {
     const pct = score <= 10 ? Math.round(score * 10) : Math.round(score);
     return `${pct} PTS`;
+  }
+  if (rawId.startsWith('direct_coach:shot')) {
+    return 'COACH SHOT';
+  }
+  if (rawId.startsWith('direct_coach:')) {
+    return 'COACH REF';
   }
   return 'AI COACH';
 }
@@ -105,6 +123,7 @@ export function HistoryScreen({
   hasBottomDock = true,
   onOpenResult,
   onOpenCoachCamera,
+  onOpenPoses,
   onOpenDarkroom,
   onOpenFilms
 }: Props) {
@@ -210,6 +229,7 @@ export function HistoryScreen({
             value={activeTab}
             options={[
               { value: 'aiCoach', label: 'AI Coach' },
+              { value: 'poseGuide', label: 'Poses' },
               { value: 'editingTool', label: 'Darkroom' },
               { value: 'photoRecipe', label: 'Films' }
             ]}
@@ -253,9 +273,11 @@ export function HistoryScreen({
                   const ctaAction =
                     activeTab === 'aiCoach'
                       ? onOpenCoachCamera
-                      : activeTab === 'editingTool'
-                        ? onOpenDarkroom
-                        : onOpenFilms;
+                      : activeTab === 'poseGuide'
+                        ? onOpenPoses
+                        : activeTab === 'editingTool'
+                          ? onOpenDarkroom
+                          : onOpenFilms;
 
                   if (!ctaAction) return null;
 

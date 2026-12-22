@@ -25,13 +25,13 @@ Pose-guided capture runs 100% on-device (no API cost and no `UserManager` free-c
 1. User taps a featured pose (`openFeaturedPose`) or collection pose (`openPoseFromBrowse`); if `pose.overlayImage` exists, `AdsManager.showInterstitialIfAppropriate('pose_entry', ...)` runs, then `AppNavigationProvider` sets `cameraViewMode = 'pose'` and navigates to `Camera` (`src/core/navigation/AppNavigationProvider.tsx:710-737`).
 2. Users in Coach camera can also switch via `switchCameraToPose()`, which picks `selectedPose`, a featured pose, or the first published pose with an overlay (`src/core/navigation/AppNavigationProvider.tsx:739-753`).
 3. Inside `CameraScreen`, `isPoseMode` (`isCoachIntent && viewMode === 'pose' && Boolean(pose)`) renders `PoseSilhouetteOverlay` + `PoseGuideBottomDeck` (mirroring automatically when `cameraFacing === 'front'`) and switches sibling poses via `collectionPoses` (`src/features/camera/CameraScreen.tsx:260-273`).
-4. Shutter tap triggers `takePosePhoto()` (`cameraRef.current.takePictureAsync`), checking write-only Photo Library permission first, flashing the shutter overlay, saving `photo.uri` directly via `saveImageToLibrary`, consuming the non-AI pose credit, emitting `photoAcquired` and `resultAction('save', 'pose_guide', ...)`, and showing a confirmation toast (`Saved photo to Library ✓`) (`src/features/camera/CameraScreen.tsx`).
+4. Shutter tap triggers `takePosePhoto()` (`cameraRef.current.takePictureAsync`), checking write-only Photo Library permission first, flashing the shutter overlay, saving `photo.uri` directly via `saveImageToLibrary`, persisting a copy into app storage (`persistImageFile`) and auto-saving it to Saved Studio (`addRecentResult` with `flowType: 'poseGuide'`), consuming the non-AI pose credit, emitting `photoAcquired` and `resultAction('save', 'pose_guide', ...)`, and showing a confirmation toast (`Saved photo to Library ✓`) (`src/features/camera/CameraScreen.tsx`).
 5. After releasing the capture lock and `isCapturing`, `CameraScreen` triggers `RatingManager.tryPromptAfterDelight({ trigger: 'pose_save', ... })` and falls back to `AdsManager.showInterstitialIfAppropriate('pose_save', { pose_id })` if no rating sheet showed (`src/features/camera/CameraScreen.tsx`). On failure before saving succeeds, the temporary file is cleaned up via `deleteFileQuietly`.
 
 ## If you change this
 
 - **Hits:** `src/core/navigation/AppNavigationProvider.tsx`, `src/features/camera/CameraScreen.tsx`, `src/features/camera/PoseGuideControls.tsx`, `src/features/pose-collection/PoseCapturePreviewScreen.tsx`
-- **Does not hit:** `src/services/api/`, `src/core/store/analysisStore.ts` (`recentResults`), or `UserManager.trackCaptureCompleted`
+- **Does not hit:** `src/services/api/` or `UserManager.trackCaptureCompleted`
 
 ## Surfaces
 

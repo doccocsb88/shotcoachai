@@ -44,6 +44,8 @@ export function SegmentedSwitch<T extends string>({
                 { color: active ? tokens.onAccent : tokens.muted }
               ]}
               numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.85}
             >
               {option.label}
             </Text>
@@ -68,7 +70,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     minHeight: 36,
-    paddingHorizontal: 10
+    paddingHorizontal: 6
   },
   label: {
     fontSize: 12.5,

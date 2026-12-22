@@ -23,7 +23,7 @@ Live camera coaching (`USE_DIRECT_COACH_FLOW = true`) skips the text critique sc
 ## Steps
 
 1. Gate capture or import via `UserManager.canStartCapture()`; if exhausted, open `DirectStore` paywall (`src/features/camera/CameraScreen.tsx:352-389`).
-2. **Live Camera Coach path:** `CameraScreen` (`intent.type === 'coach'`) calls `DirectCoachService.generateCoachImage` (`src/services/coach/DirectCoachService.ts:105-120`) -> `generateDirectCoachImageWithBackend` (`/api/v1/coach/direct-edit`), stores `coachReferenceUri` via `handleCoachReferenceCreated`, and lets the second shutter tap (`hasCoachReference && !fromGallery`) proceed straight to `GeneratedResult` with `analysisId: direct_coach:<mode>` (`src/features/camera/CameraScreen.tsx:495-520`, `src/core/navigation/AppNavigationProvider.tsx:553-593`).
+2. **Live Camera Coach path:** `CameraScreen` (`intent.type === 'coach'`) calls `DirectCoachService.generateCoachImage` (`src/services/coach/DirectCoachService.ts:105-120`) -> `generateDirectCoachImageWithBackend` (`/api/v1/coach/direct-edit`), stores `coachReferenceUri` via `handleCoachReferenceCreated`, auto-saves the Before/After coach reference (`COACH REF`) to Saved Studio (`addRecentResult`), and displays the reference card in the top-right corner with **Delete Ref** (`clearCoachReference`) and **Expand to Ghost Overlay** (full-viewfinder translucent overlay with opacity slider and collapse/delete controls) actions. Once `coachReferenceUri` is active, subsequent shutter taps save full-resolution photos directly to the device Photo Library via `saveImageToLibrary`, persist a copy and auto-save to Saved Studio (`COACH SHOT`), emit tracking + toast feedback (`Saved photo to Library ✓`), and run `RatingManager` / `AdsManager` prompts in place without leaving the camera (`src/features/camera/CameraScreen.tsx`).
 3. **Preview Critique path:** `PhotoPreviewScreen` (`ai_coach`) -> `Analyzing` -> `useAnalyzePhoto` (`src/features/analysis/useAnalyzePhoto.ts:18-66`). Note `useAnalyzePhoto` itself branches: when `selectedPhotoAiTool === 'ai_coach'`, it also invokes `DirectCoachService.generateCoachImage` into a synthetic 1-suggestion `AnalysisResult`; otherwise it calls `analyzePhotoWithBackend` (`/api/v1/coach/analyze`).
 4. From `AnalysisResultScreen`, picking a suggestion opens `GeneratedResultScreen`, which calls `generateEditedImage` (`/api/v1/images/edit`) when no cached `getStoredGenerationUri` exists (`src/features/result/GeneratedResultScreen.tsx:164-265`).
 5. On completion, `GeneratedResultScreen` increments `UserManager.trackCaptureCompleted()` (for `direct_coach:`), merges `suggestionGenerations`, persists via `addRecentResult`, and on save/share invokes `RatingManager.tryPromptAfterDelight()` or `AdsManager.showInterstitialIfAppropriate()` (`src/features/result/GeneratedResultScreen.tsx:279-302`).
@@ -37,7 +37,7 @@ Live camera coaching (`USE_DIRECT_COACH_FLOW = true`) skips the text critique sc
 
 | Surface | Role |
 |---|---|
-| `CameraScreen` | captures shot, displays live coach reference, handles reshoot |
+| `CameraScreen` | captures shot, displays live coach ref card or ghost overlay (expand/collapse/delete), and saves follow-up shots directly to Photo Library |
 | `useAnalyzePhoto` | executes preview analysis and updates `useAnalysisStore` |
 | `GeneratedResultScreen` | generates/displays before-after edit, saves to history, triggers rating/ads |
 

@@ -4,7 +4,7 @@ import { AnalysisResult } from '../../models/analysis';
 import { persistImageFile, resolveLocalImageUri } from '../image/persistentImage';
 
 const HISTORY_KEY = '@shotcoach/history';
-const HISTORY_LIMIT = 20;
+export const HISTORY_LIMIT = 60;
 
 export async function loadHistory(): Promise<AnalysisResult[]> {
   const raw = await AsyncStorage.getItem(HISTORY_KEY);
@@ -88,7 +88,11 @@ function normalizeHistoryShape(result: any, index: number): AnalysisResult | und
 
   const flowType =
     result.flowType ??
-    (result.tool_id === 'ai_coach' || legacyAnalysisId?.startsWith('direct_coach:') ? 'aiCoach' : undefined);
+    (legacyAnalysisId?.startsWith('pose:')
+      ? 'poseGuide'
+      : result.tool_id === 'ai_coach' || legacyAnalysisId?.startsWith('direct_coach:')
+        ? 'aiCoach'
+        : undefined);
 
   return {
     ...result,

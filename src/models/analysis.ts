@@ -194,7 +194,7 @@ export interface SuggestionGenerationEntry {
   qualityEvaluation?: ImageQualityEvaluation;
 }
 
-export type FlowType = 'aiCoach' | 'photoRecipe' | 'editingTool';
+export type FlowType = 'aiCoach' | 'poseGuide' | 'photoRecipe' | 'editingTool';
 
 export interface AnalysisResult {
   analysisId: string;
@@ -316,6 +316,9 @@ export function getFlowType(result: AnalysisResult): FlowType {
 
   if (targetAnalysisId.startsWith('recipe:')) {
     return 'photoRecipe';
+  }
+  if (analysisId.startsWith('pose:') || sourceAnalysisId.startsWith('pose:')) {
+    return 'poseGuide';
   }
   if (analysisId.startsWith('direct:')) {
     return 'editingTool';
