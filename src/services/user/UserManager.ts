@@ -27,6 +27,9 @@ const FREE_SUGGESTION_INDEX = 0;
 const VERIFY_TIMEOUT_MS = 5_000;
 const PURCHASE_VERIFY_GRACE_MS = 15_000;
 const FOREGROUND_VERIFY_COOLDOWN_MS = 30_000;
+// How long a saved premium status is trusted without the store confirming it again.
+const SAVED_PREMIUM_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const ENTITLEMENT_STATE_KEY = '@shotcoach/entitlement_state';
 const AI_CREDIT_STATE_KEY = '@shotcoach/ai_credit_state';
 const NON_AI_CREDIT_STATE_KEY = '@shotcoach/non_ai_credit_state';
 
@@ -65,6 +68,14 @@ export type UserAccessState = {
   nonAiFilmCreditsLimit: number;
   nonAiPoseCreditsUsed: number;
   nonAiPoseCreditsLimit: number;
+};
+
+type Entitlement = Pick<UserAccessState, 'isPremium' | 'activePlanId' | 'subscriptionStatus'>;
+
+const FREE_ENTITLEMENT: Entitlement = {
+  isPremium: false,
+  activePlanId: 'none',
+  subscriptionStatus: 'free'
 };
 
 type Listener = (state: UserAccessState) => void;
@@ -130,7 +141,7 @@ class ShotCoachUserManager {
   };
 
   private state: UserAccessState = this.buildAccessState(
-    { isPremium: false, activePlanId: 'none', subscriptionStatus: 'free' },
+    FREE_ENTITLEMENT,
     RemoteConfigService.getLockConfig()
   );
 
@@ -154,6 +165,7 @@ class ShotCoachUserManager {
     };
   }
 
+  /** Waits for the store (up to VERIFY_TIMEOUT_MS). Use ensureReady() when the last known status will do. */
   async refresh(): Promise<UserAccessState> {
     this.ensureListenersRegistered();
     if (this.refreshPromise) {
@@ -174,7 +186,34 @@ class ShotCoachUserManager {
       this.syncPeriodsWithConfig();
       return this.state;
     }
+    if (await this.restoreLastKnownState()) {
+      void this.refresh();
+      return this.state;
+    }
     return this.refresh();
+  }
+
+  private async restoreLastKnownState(): Promise<boolean> {
+    const cfg = RemoteConfigService.getLockConfig();
+    const [saved, aiStored, nonAiStored] = await Promise.all([
+      this.loadSavedEntitlement(),
+      this.loadAiCreditState(cfg),
+      this.loadNonAiCreditState(cfg)
+    ]);
+    if (this.hydrated) {
+      return true;
+    }
+    if (!saved) {
+      return false;
+    }
+
+    this.aiStored = aiStored;
+    this.nonAiStored = nonAiStored;
+    // A purchase event may already have unlocked premium while storage was loading.
+    this.setState(this.buildAccessState(this.state.isPremium ? this.state : saved, cfg));
+    this.syncPeriodsWithConfig();
+    this.hydrated = true;
+    return true;
   }
 
   private ensureListenersRegistered(): void {
@@ -224,11 +263,7 @@ class ShotCoachUserManager {
   }
 
   private buildAccessState(
-    entitlement: {
-      isPremium: boolean;
-      activePlanId: ActivePlanId;
-      subscriptionStatus: SubscriptionStatus;
-    },
+    entitlement: Entitlement,
     cfg: LockRemoteConfig
   ): UserAccessState {
     const aiLimit = cfg.ai.limit;
@@ -349,6 +384,9 @@ class ShotCoachUserManager {
         };
 
     this.setState(this.buildAccessState(entitlement, cfg));
+    if (!keepExistingEntitlement) {
+      this.saveEntitlement(entitlement);
+    }
     this.syncPeriodsWithConfig();
     this.syncUserProperties();
 
@@ -610,11 +648,13 @@ class ShotCoachUserManager {
         : derived.subscriptionStatus;
 
     this.lastVerifiedPurchaseAt = Date.now();
-    this.setState({
+    const entitlement = {
       isPremium: true,
       activePlanId: derived.activePlanId,
       subscriptionStatus
-    });
+    };
+    this.setState(entitlement);
+    this.saveEntitlement(entitlement);
     this.syncUserProperties();
     return this.state;
   }
@@ -642,7 +682,9 @@ class ShotCoachUserManager {
           : 'pro_sub';
 
     this.lastVerifiedPurchaseAt = Date.now();
-    this.setState({ isPremium: true, activePlanId, subscriptionStatus });
+    const entitlement = { isPremium: true, activePlanId, subscriptionStatus };
+    this.setState(entitlement);
+    this.saveEntitlement(entitlement);
     this.syncUserProperties();
     return this.state;
   }
@@ -689,6 +731,42 @@ class ShotCoachUserManager {
       active_plan_id: this.state.activePlanId,
       free_captures_used: String(this.state.aiCreditsUsed)
     });
+  }
+
+  private saveEntitlement(entitlement: Entitlement): void {
+    void EncryptedStorage.setItem(
+      ENTITLEMENT_STATE_KEY,
+      JSON.stringify({ ...entitlement, confirmedAt: Date.now() })
+    ).catch(() => undefined);
+  }
+
+  /** Last status the store confirmed, or null when there is none or a premium one is too old to trust. */
+  private async loadSavedEntitlement(): Promise<Entitlement | null> {
+    try {
+      const raw = await EncryptedStorage.getItem(ENTITLEMENT_STATE_KEY);
+      const parsed = raw
+        ? (JSON.parse(raw) as Partial<Entitlement & { confirmedAt: number }> | null)
+        : null;
+      if (parsed?.isPremium === false) {
+        return FREE_ENTITLEMENT;
+      }
+      const age = Date.now() - Number(parsed?.confirmedAt);
+      if (
+        parsed?.isPremium !== true ||
+        !parsed.activePlanId ||
+        !parsed.subscriptionStatus ||
+        !(age >= 0 && age < SAVED_PREMIUM_MAX_AGE_MS)
+      ) {
+        return null;
+      }
+      return {
+        isPremium: true,
+        activePlanId: parsed.activePlanId,
+        subscriptionStatus: parsed.subscriptionStatus
+      };
+    } catch {
+      return null;
+    }
   }
 
   private async loadAiCreditState(cfg: LockRemoteConfig): Promise<StoredAiCreditState> {
@@ -756,11 +834,21 @@ class ShotCoachUserManager {
     activeEntitlements: PurchaseTransaction[];
   }> {
     try {
+      const startedAt = Date.now();
       const pending = PurchaseService.verify();
       const result = await withTimeout(pending, VERIFY_TIMEOUT_MS).catch(error => {
-        // StoreKit can leave verify() pending for minutes; still honour a late entitlement.
+        // StoreKit can leave verify() pending for minutes; still honour a late answer.
         void pending.then(
-          late => this.applyEntitlements(late.activeEntitlements ?? []),
+          late => {
+            if (late.isPremium) {
+              this.applyEntitlements(late.activeEntitlements ?? []);
+            } else if (this.lastVerifiedPurchaseAt < startedAt) {
+              // Skipped after a newer purchase, which this answer may predate.
+              this.setState(FREE_ENTITLEMENT);
+              this.saveEntitlement(FREE_ENTITLEMENT);
+              this.syncUserProperties();
+            }
+          },
           () => undefined
         );
         throw error;

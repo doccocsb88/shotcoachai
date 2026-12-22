@@ -56,9 +56,9 @@ require.extensions['.ts'] = (module, filename) =>
   );
 
 const modulePath = path.join(root, 'src/services/user/UserManager.ts');
-const freshManager = verify => {
+const freshManager = (verify, storage = new Map()) => {
   const store = { verify };
-  stubs = createStubs(store, new Map());
+  stubs = createStubs(store, storage);
   delete require.cache[modulePath];
   return { manager: require(modulePath).UserManager, store };
 };
@@ -73,6 +73,21 @@ const premium = {
 };
 const free = { isPremium: false, activeEntitlements: [] };
 const never = () => new Promise(noop);
+const tick = () => new Promise(resolve => setTimeout(resolve, 10));
+const ENTITLEMENT_KEY = '@shotcoach/entitlement_state';
+const DAY_MS = 24 * 60 * 60 * 1000;
+const savedPremium = ageMs =>
+  new Map([
+    [
+      ENTITLEMENT_KEY,
+      JSON.stringify({
+        isPremium: true,
+        activePlanId: 'yearly',
+        subscriptionStatus: 'pro_sub',
+        confirmedAt: Date.now() - ageMs
+      })
+    ]
+  ]);
 
 const checks = {
   'normal boot applies the result immediately': async () => {
@@ -113,6 +128,79 @@ const checks = {
     await manager.consumeAiCredit();
     assert(await settlesWithin(ready, 6_000), 'ensureReady never settled');
     assert.equal(manager.getState().aiCreditsUsed, 1);
+  },
+  'confirmed premium survives a restart without waiting on the store': async () => {
+    const storage = new Map();
+    await freshManager(async () => premium, storage).manager.ensureReady();
+    const { manager } = freshManager(never, storage);
+    assert(await settlesWithin(manager.ensureReady(), 500), 'boot waited on the store');
+    assert.equal(manager.getState().activePlanId, 'lifetime');
+  },
+  'confirmed free status does not wait on the store either': async () => {
+    const storage = new Map();
+    await freshManager(async () => free, storage).manager.ensureReady();
+    const { manager } = freshManager(never, storage);
+    assert(await settlesWithin(manager.ensureReady(), 500), 'boot waited on the store');
+    assert.equal(manager.getState().isPremium, false);
+  },
+  'a lapsed subscription is dropped and forgotten in the background': async () => {
+    const storage = savedPremium(DAY_MS);
+    const { manager } = freshManager(async () => free, storage);
+    await manager.ensureReady();
+    await tick();
+    assert.equal(manager.getState().isPremium, false);
+    assert.equal(JSON.parse(storage.get(ENTITLEMENT_KEY)).isPremium, false);
+  },
+  'a late "free" answer drops saved premium': async () => {
+    let resolveVerify;
+    const { manager } = freshManager(
+      () => new Promise(resolve => (resolveVerify = resolve)),
+      savedPremium(DAY_MS)
+    );
+    await manager.ensureReady();
+    await new Promise(resolve => setTimeout(resolve, 5_500));
+    assert.equal(manager.getState().isPremium, true);
+    resolveVerify(free);
+    await tick();
+    assert.equal(manager.getState().isPremium, false);
+  },
+  'a late "free" answer does not undo a newer purchase': async () => {
+    let resolveVerify;
+    const { manager } = freshManager(() => new Promise(resolve => (resolveVerify = resolve)));
+    const ready = manager.ensureReady();
+    await tick();
+    await manager.markPremiumActive('co.q7labs.shotcoachai.lifetime1');
+    await ready;
+    resolveVerify(free);
+    await tick();
+    assert.equal(manager.getState().activePlanId, 'lifetime');
+  },
+  'a failed or timed-out check does not renew or erase saved premium': async () => {
+    const storage = savedPremium(DAY_MS);
+    const before = storage.get(ENTITLEMENT_KEY);
+    const { manager } = freshManager(async () => {
+      throw new Error('billing unavailable');
+    }, storage);
+    await manager.ensureReady();
+    await tick();
+    assert.equal(manager.getState().isPremium, true);
+    assert.equal(storage.get(ENTITLEMENT_KEY), before);
+  },
+  'saved premium older than 7 days, or dated in the future, is not trusted': async () => {
+    for (const age of [8 * DAY_MS, -DAY_MS]) {
+      const { manager } = freshManager(async () => {
+        throw new Error('billing unavailable');
+      }, savedPremium(age));
+      await manager.ensureReady();
+      assert.equal(manager.getState().isPremium, false);
+    }
+  },
+  'refresh() still waits for the store when a status is saved': async () => {
+    const { manager } = freshManager(async () => {
+      await tick();
+      return premium;
+    }, savedPremium(DAY_MS));
+    assert.equal((await manager.refresh()).activePlanId, 'lifetime');
   }
 };
 
