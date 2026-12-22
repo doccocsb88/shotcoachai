@@ -41,6 +41,19 @@ export async function persistImageFile(imageUri: string, filePrefix: string): Pr
   return dest;
 }
 
+/** Deletes only our own copies under IMAGE_DIR; anything else (Photos, cache, remote) is left alone. */
+export async function deletePersistedImages(imageUris: string[]): Promise<void> {
+  await Promise.all(
+    imageUris.map(async imageUri => {
+      const resolved = resolveLocalImageUri(imageUri);
+      if (!resolved) return;
+      const fileUri = normalizeFileUri(resolved);
+      if (!fileUri.startsWith(IMAGE_DIR)) return;
+      await FileSystem.deleteAsync(fileUri, { idempotent: true }).catch(() => undefined);
+    })
+  );
+}
+
 export async function writeBase64ImageToPersistentStorage(
   base64: string,
   filePrefix = 'ai-guide'

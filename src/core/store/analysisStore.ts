@@ -3,7 +3,12 @@ import { create } from 'zustand';
 import { AnalysisResult, PickedPhoto } from '../../models/analysis';
 import { CoachPreferences, DEFAULT_COACH_PREFERENCES } from '../../models/coachPreferences';
 import { DEFAULT_PHOTO_AI_TOOL_ID, PhotoAiToolId } from '../../models/photoAiTool';
-import { HISTORY_LIMIT, loadHistory, persistHistory } from '../../services/storage/historyStorage';
+import {
+  capHistory,
+  deleteUnreferencedHistoryImages,
+  loadHistory,
+  persistHistory
+} from '../../services/storage/historyStorage';
 
 export type CameraMode = 'classic' | 'pose_ai';
 export type CoachMode = 'composition' | 'frame' | 'angle' | 'pose' | 'comprehensive';
@@ -65,14 +70,24 @@ export const useAnalysisStore = create<AnalysisStore>((set, get) => ({
   setRecentResults: results => set({ recentResults: results, historyLoaded: true }),
   addRecentResult: async result => {
     const existing = get().recentResults.filter(item => item.analysisId !== result.analysisId);
-    const next = [result, ...existing].slice(0, HISTORY_LIMIT);
+    const candidates = [result, ...existing];
+    const next = capHistory(candidates);
     set({ recentResults: next });
     await persistHistory(next);
+    const evicted = candidates.filter(item => !next.includes(item));
+    if (evicted.length > 0) {
+      void deleteUnreferencedHistoryImages(evicted, [...next, get().currentResult]);
+    }
   },
   removeRecentResult: async analysisId => {
-    const next = get().recentResults.filter(item => item.analysisId !== analysisId);
+    const all = get().recentResults;
+    const next = all.filter(item => item.analysisId !== analysisId);
     set({ recentResults: next });
     await persistHistory(next);
+    void deleteUnreferencedHistoryImages(
+      all.filter(item => item.analysisId === analysisId),
+      [...next, get().currentResult]
+    );
   },
   hydrateHistory: async () => {
     if (get().historyLoaded) return;

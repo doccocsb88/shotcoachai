@@ -21,7 +21,7 @@ One unified shape lets `GeneratedResultScreen`, `ImageResultView`, and `historyS
 
 - Discriminated at runtime by `getFlowType(result)`: explicit `flowType` wins, else `analysisId` / `sourceAnalysisId` prefix (`recipe:` -> `'photoRecipe'`, `pose:` -> `'poseGuide'`, `direct:` -> `'editingTool'`, default `'aiCoach'`).
 - Multi-edit storage: `suggestionGenerations` (`SuggestionGenerationEntry[]`) is preferred over legacy single-edit `generatedImageUri` + `selectedSuggestionIndex` (`getStoredGenerationUri`, `mergeSuggestionGeneration`).
-- Persistence (`historyStorage`): stores up to `HISTORY_LIMIT = 60` items under AsyncStorage key `@shotcoach/history`, splits multi-generation records on load, and re-resolves iOS container UUID image paths via `resolveLocalImageUri`.
+- Persistence (`historyStorage`): stores up to `HISTORY_LIMIT = 60` items **per flow type** (`capHistory`) under AsyncStorage key `@shotcoach/history`, splits multi-generation records on load, and re-resolves iOS container UUID image paths via `resolveLocalImageUri`.
 
 Citations: `src/models/analysis.ts:197-324`, `src/services/storage/historyStorage.ts:6-172`
 
@@ -41,7 +41,7 @@ Citations: `src/models/analysis.ts:197-324`, `src/services/storage/historyStorag
 
 | Surface | Role |
 |---|---|
-| `useAnalysisStore` | holds `currentResult` and `recentResults` (max `HISTORY_LIMIT = 60`) |
+| `useAnalysisStore` | holds `currentResult` and `recentResults` (max `HISTORY_LIMIT = 60` per flow type; evicted/deleted entries' files in `shotcoach-images/` are removed unless still referenced) |
 | `historyStorage.ts` | reads/writes `@shotcoach/history` in AsyncStorage |
 | `AnalysisResultScreen`, `GeneratedResultScreen`, `HistoryScreen` | renders suggestions, before/after edits, and saved items |
 

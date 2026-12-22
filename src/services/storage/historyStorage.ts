@@ -1,10 +1,44 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { AnalysisResult } from '../../models/analysis';
-import { persistImageFile, resolveLocalImageUri } from '../image/persistentImage';
+import { AnalysisResult, FlowType, getFlowType } from '../../models/analysis';
+import { deletePersistedImages, persistImageFile, resolveLocalImageUri } from '../image/persistentImage';
 
 const HISTORY_KEY = '@shotcoach/history';
+/** Per flow type, so free Pose/Coach captures never push paid AI results out of Saved Studio. */
 export const HISTORY_LIMIT = 60;
+
+/** Keeps the newest HISTORY_LIMIT entries of each flow type (input is newest-first). */
+export function capHistory(results: AnalysisResult[]): AnalysisResult[] {
+  const counts = new Map<FlowType, number>();
+  return results.filter(result => {
+    const flow = getFlowType(result);
+    const count = (counts.get(flow) ?? 0) + 1;
+    counts.set(flow, count);
+    return count <= HISTORY_LIMIT;
+  });
+}
+
+function historyImageUris(result: AnalysisResult): string[] {
+  return [
+    result.originalImageUri,
+    result.generatedImageUri,
+    result.visualOutput?.generatedImageUri,
+    ...(result.suggestionGenerations ?? []).map(entry => entry.generatedImageUri)
+  ].filter((uri): uri is string => Boolean(uri));
+}
+
+/** Deletes image files of dropped entries unless something kept still points at the same file name. */
+export async function deleteUnreferencedHistoryImages(
+  dropped: AnalysisResult[],
+  kept: (AnalysisResult | undefined)[]
+): Promise<void> {
+  const keptJson = JSON.stringify(kept);
+  const orphans = dropped.flatMap(historyImageUris).filter(uri => {
+    const fileName = uri.split('/').pop();
+    return Boolean(fileName) && !keptJson.includes(fileName as string);
+  });
+  await deletePersistedImages(orphans);
+}
 
 export async function loadHistory(): Promise<AnalysisResult[]> {
   const raw = await AsyncStorage.getItem(HISTORY_KEY);
@@ -110,7 +144,7 @@ function normalizeHistoryShape(result: any, index: number): AnalysisResult | und
 }
 
 export async function persistHistory(results: AnalysisResult[]): Promise<void> {
-  await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(results.slice(0, HISTORY_LIMIT)));
+  await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(capHistory(results)));
 }
 
 async function normalizeLoadedHistory(results: AnalysisResult[]): Promise<AnalysisResult[]> {
@@ -142,9 +176,9 @@ async function normalizeLoadedHistory(results: AnalysisResult[]): Promise<Analys
       };
       return historyResult;
     });
-  }).slice(0, HISTORY_LIMIT);
+  });
 
-  const withImages = normalized.filter(
+  const withImages = capHistory(normalized).filter(
     result => Boolean(result.originalImageUri || result.generatedImageUri)
   );
 

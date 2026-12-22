@@ -201,7 +201,8 @@ final class PurchaseModule: RCTEventEmitter {
           ])
         case .userCancelled:
           let entitlements = (try? await currentEntitlementPayloads()) ?? []
-          if !entitlements.isEmpty {
+          // Only the same product means "You're currently subscribed to this"; a cancelled upgrade is a real cancel.
+          if entitlements.contains(where: { ($0["productId"] as? String) == productId }) {
             resolve([
               "status": "already_owned",
               "billingCode": "ITEM_ALREADY_OWNED",
