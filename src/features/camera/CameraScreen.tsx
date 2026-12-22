@@ -1,6 +1,8 @@
 import { CameraType, CameraView, useCameraPermissions } from 'expo-camera';
+import * as FileSystem from 'expo-file-system/legacy';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
+import * as MediaLibrary from 'expo-media-library';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -44,10 +46,12 @@ import { getPhotoAiTool } from '../../models/photoAiTool';
 import { Pose } from '../../models/pose';
 import { AdsManager } from '../../services/ads/AdsManager';
 import { DirectCoachService } from '../../services/coach/DirectCoachService';
-import { toGuideImageMessage } from '../../services/errors/appError';
+import { toGuideImageMessage, toSafeActionMessage } from '../../services/errors/appError';
 import { generateEditedImage } from '../../services/openai/generateImage';
 import { shouldUseLocalFilmEngine } from '../../services/photo-recipes/localFilmRecipeService';
 import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary';
+import { RatingManager } from '../../services/rating/RatingManager';
+import { saveImageToLibrary } from '../../services/share/shareGuide';
 import { type PaywallSource, TrackingManager } from '../../services/tracking/TrackingManager';
 import { getAiCreditLimit } from '../../services/user/usageLimits';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
@@ -70,7 +74,13 @@ import { useCameraReadyWatchdog } from './useCameraReadyWatchdog';
 const USE_DIRECT_COACH_FLOW = true;
 const DEFAULT_OVERLAY_OPACITY = 0.8;
 const CAMERA_SENSOR_BG = '#06080C';
+const SAFE_MEDIA_ERROR_MESSAGES = ['Photo library permission was denied.'] as const;
 const supportsNativeLensSelection = Platform.OS === 'android';
+
+function deleteFileQuietly(uri: string | null | undefined): void {
+  if (!uri || !uri.startsWith('file://')) return;
+  void FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => undefined);
+}
 
 interface Props {
   onBack: () => void;
@@ -83,7 +93,6 @@ interface Props {
   poseList?: Pose[] | null;
   onSelectViewMode?: (mode: CameraViewMode) => void;
   onPoseChange?: (pose: Pose) => void;
-  onPoseCaptured?: (photoUri: string) => void;
   onOpenPoseCollections?: () => void;
   referenceImageUri?: string | null;
   intent?: CameraIntent;
@@ -104,7 +113,6 @@ export function CameraScreen({
   poseList,
   onSelectViewMode,
   onPoseChange,
-  onPoseCaptured,
   onOpenPoseCollections,
   referenceImageUri,
   intent
@@ -113,7 +121,7 @@ export function CameraScreen({
   const { width, height } = useWindowDimensions();
   const topInset = useNavBarTopInset();
   const insets = useSafeAreaInsets();
-  const { tokens, prefGrid, prefHaptic } = useV3Theme();
+  const { tokens, prefGrid, prefHaptic, showToast } = useV3Theme();
 
   const setCurrentPhoto = useAnalysisStore(state => state.setCurrentPhoto);
   const cameraMode = useAnalysisStore(state => state.cameraMode);
@@ -155,7 +163,20 @@ export function CameraScreen({
   const mountErrorRetryCountRef = useRef(0);
   const coachFlowRunIdRef = useRef(0);
   const coachFlowAbortRef = useRef<AbortController | null>(null);
+  const poseCaptureLockRef = useRef(false);
+  const isMountedRef = useRef(true);
+  const shutterFlashAnim = useRef(new Animated.Value(0)).current;
   const cameraPreviewEnabled = Boolean(cameraPermission?.granted && isCameraRuntimeActive);
+
+  const triggerShutterFlash = useCallback(() => {
+    shutterFlashAnim.stopAnimation();
+    shutterFlashAnim.setValue(0.55);
+    Animated.timing(shutterFlashAnim, {
+      toValue: 0,
+      duration: 220,
+      useNativeDriver: true
+    }).start();
+  }, [shutterFlashAnim]);
   const { orientation: physicalOrientation, iconRotateStyle } = useCameraIconRotation({
     enabled: isCameraRuntimeActive
   });
@@ -334,7 +355,9 @@ export function CameraScreen({
   }, []);
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
       coachFlowRunIdRef.current += 1;
       coachFlowAbortRef.current?.abort();
       coachFlowAbortRef.current = null;
@@ -562,67 +585,139 @@ export function CameraScreen({
   };
 
   const takePosePhoto = async () => {
-    if (isCapturing || isGeneratingImage) return;
+    if (poseCaptureLockRef.current || isCapturing || isGeneratingImage) return;
 
-    await UserManager.ensureReady();
-    const rawPoseIndex = pose ? collectionPoses.findIndex(entry => entry.id === pose.id) : -1;
-    const poseIndexInCollection = rawPoseIndex >= 0 ? rawPoseIndex : undefined;
-
-    if (!UserManager.canUseNonAi('pose', { poseIndexInCollection })) {
-      const state = UserManager.getState();
-      const limit =
-        state.nonAiPoolMode === 'separate' ? state.nonAiPoseCreditsLimit : state.nonAiCreditsLimit;
-      const used =
-        state.nonAiPoolMode === 'separate' ? state.nonAiPoseCreditsUsed : state.nonAiCreditsUsed;
-      const periodLabel = state.nonAiResetPeriod === 'daily' ? ' today' : '';
-      void TrackingManager.gate.hit('non_ai_credit_limit', 'camera_pose', pose?.id, used);
-      Alert.alert(
-        'Pose credits used up',
-        `You've used all ${limit} free studio captures${periodLabel}. Upgrade to ShotCoach Pro for unlimited Pose Guide captures.`,
-        [
-          {
-            text: 'Not now',
-            style: 'cancel',
-            onPress: () => {
-              void TrackingManager.gate.action('non_ai_credit_limit', 'dismiss');
-            }
-          },
-          {
-            text: 'Upgrade',
-            onPress: () => {
-              void TrackingManager.gate.action('non_ai_credit_limit', 'upgrade');
-              onOpenPaywall('pose_capture_limit', pose?.id);
-            }
-          }
-        ]
-      );
-      return;
-    }
-
-    const permission = cameraPermission?.granted
-      ? cameraPermission
-      : await requestCameraPermission();
-    if (!permission.granted) {
-      void TrackingManager.studio.photoRejected('permission_denied', 'pose_guide');
-      Alert.alert('Permission needed', 'Please allow camera access in Settings to take a photo.', [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Open Settings', onPress: openCameraSettings }
-      ]);
-      return;
-    }
+    poseCaptureLockRef.current = true;
+    const poseAtCapture = pose;
+    let capturedUri: string | null = null;
+    let savedOk = false;
 
     try {
+      await UserManager.ensureReady();
+      const rawPoseIndex = poseAtCapture
+        ? collectionPoses.findIndex(entry => entry.id === poseAtCapture.id)
+        : -1;
+      const poseIndexInCollection = rawPoseIndex >= 0 ? rawPoseIndex : undefined;
+
+      if (!UserManager.canUseNonAi('pose', { poseIndexInCollection })) {
+        const state = UserManager.getState();
+        const limit =
+          state.nonAiPoolMode === 'separate' ? state.nonAiPoseCreditsLimit : state.nonAiCreditsLimit;
+        const used =
+          state.nonAiPoolMode === 'separate' ? state.nonAiPoseCreditsUsed : state.nonAiCreditsUsed;
+        const periodLabel = state.nonAiResetPeriod === 'daily' ? ' today' : '';
+        void TrackingManager.gate.hit('non_ai_credit_limit', 'camera_pose', poseAtCapture?.id, used);
+        Alert.alert(
+          'Pose credits used up',
+          `You've used all ${limit} free studio captures${periodLabel}. Upgrade to ShotCoach Pro for unlimited Pose Guide captures.`,
+          [
+            {
+              text: 'Not now',
+              style: 'cancel',
+              onPress: () => {
+                void TrackingManager.gate.action('non_ai_credit_limit', 'dismiss');
+              }
+            },
+            {
+              text: 'Upgrade',
+              onPress: () => {
+                void TrackingManager.gate.action('non_ai_credit_limit', 'upgrade');
+                onOpenPaywall('pose_capture_limit', poseAtCapture?.id);
+              }
+            }
+          ]
+        );
+        return;
+      }
+
+      const permission = cameraPermission?.granted
+        ? cameraPermission
+        : await requestCameraPermission();
+      if (!permission.granted) {
+        void TrackingManager.studio.photoRejected('permission_denied', 'pose_guide');
+        Alert.alert('Permission needed', 'Please allow camera access in Settings to take a photo.', [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Open Settings', onPress: openCameraSettings }
+        ]);
+        return;
+      }
+
+      const libraryPermission = await MediaLibrary.requestPermissionsAsync(true);
+      if (!libraryPermission.granted) {
+        void TrackingManager.studio.photoRejected('permission_denied', 'pose_guide');
+        if (isMountedRef.current) {
+          Alert.alert(
+            'Photo Library Access Needed',
+            'Allow photo library access so Pose Guide can save photos directly to your library.',
+            libraryPermission.canAskAgain
+              ? [{ text: 'OK', style: 'cancel' }]
+              : [
+                  { text: 'Cancel', style: 'cancel' },
+                  { text: 'Open Settings', onPress: () => void openCameraSettings() }
+                ]
+          );
+        }
+        return;
+      }
+
+      if (!isMountedRef.current || !cameraRef.current) return;
+
       setIsCapturing(true);
       triggerShutterHaptic(prefHaptic);
-      const photo = await cameraRef.current?.takePictureAsync({ quality: 1 });
+      triggerShutterFlash();
+      const photo = await cameraRef.current.takePictureAsync({ quality: 1 });
       if (!photo?.uri) return;
+      capturedUri = photo.uri;
+      await saveImageToLibrary(photo.uri);
+      savedOk = true;
       await UserManager.consumeNonAiCredit('pose', { poseIndexInCollection });
-      onPoseCaptured?.(photo.uri);
-    } catch {
-      void TrackingManager.studio.photoRejected('capture_failed', 'pose_guide');
-      Alert.alert('Capture failed', 'Please try taking the photo again.');
+      void TrackingManager.studio.photoAcquired('camera', {
+        flowType: 'pose_guide',
+        itemId: poseAtCapture?.id,
+        facing: cameraFacing
+      });
+      void TrackingManager.studio.resultAction('save', 'pose_guide', poseAtCapture?.id, false);
+      if (isMountedRef.current) {
+        showToast('Saved photo to Library ✓');
+      }
+    } catch (error) {
+      if (!savedOk) {
+        deleteFileQuietly(capturedUri);
+      }
+      logCameraLifecycleError('coach', 'pose-capture-save-failed', {
+        message: error instanceof Error ? error.message : String(error)
+      });
+      if (!capturedUri) {
+        void TrackingManager.studio.photoRejected('capture_failed', 'pose_guide');
+        if (isMountedRef.current) {
+          Alert.alert('Capture failed', 'Please try taking the photo again.');
+        }
+      } else if (isMountedRef.current) {
+        Alert.alert(
+          'Save failed',
+          toSafeActionMessage(error, 'Could not save this photo.', SAFE_MEDIA_ERROR_MESSAGES)
+        );
+      }
     } finally {
-      setIsCapturing(false);
+      poseCaptureLockRef.current = false;
+      if (isMountedRef.current) {
+        setIsCapturing(false);
+      }
+    }
+
+    if (savedOk && capturedUri && poseAtCapture && isMountedRef.current) {
+      const showedRating = await RatingManager.tryPromptAfterDelight({
+        trigger: 'pose_save',
+        photoUri: capturedUri,
+        caption: poseAtCapture.title,
+        flowType: 'pose_guide',
+        itemId: poseAtCapture.id
+      });
+      if (!showedRating && isMountedRef.current) {
+        await AdsManager.showInterstitialIfAppropriate('pose_save', {
+          pose_id: poseAtCapture.id
+        });
+      }
     }
   };
 
@@ -1170,6 +1265,11 @@ export function CameraScreen({
               onCancel={handleCancelCoachFlow}
             />
           ) : null}
+
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.shutterFlash, { opacity: shutterFlashAnim }]}
+          />
         </View>
 
         {/* Top Optical Controls */}
@@ -1666,5 +1766,10 @@ const styles = StyleSheet.create({
   shutterPressed: {
     opacity: 0.85,
     transform: [{ scale: 0.95 }]
+  },
+  shutterFlash: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: '#FFFFFF',
+    zIndex: 18
   }
 });

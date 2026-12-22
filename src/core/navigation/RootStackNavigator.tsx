@@ -68,7 +68,6 @@ function CameraRouteScreen() {
         }
       }}
       onPoseChange={navigation.setSelectedPose}
-      onPoseCaptured={navigation.openPoseCapturePreview}
       onOpenPoseCollections={() =>
         navigation.openPoseCollection(navigation.cameraViewMode === 'pose' ? 'collection' : 'home')
       }
