@@ -22,16 +22,28 @@ import { useV3Theme } from '../../core/store/studioThemeStore';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { triggerControlHaptic, triggerShutterHaptic } from '../camera/cameraHaptics';
 import {
+  CopyRise,
+  PhotoReveal,
+  PoseOutlineLock,
+  ShutterPing,
+  SlidingNeedle,
+  useReduceMotion
+} from './onboardingMotion';
+import {
   VIEWFINDER_COACH_MODES,
   VIEWFINDER_FILM_BODY,
   VIEWFINDER_FILM_LOOKS,
+  VIEWFINDER_MOTION_FILMS,
   VIEWFINDER_POSE_COPY,
   VIEWFINDER_POSES,
-  VIEWFINDER_STEP_COUNT
+  VIEWFINDER_STEP_COUNT,
+  VIEWFINDER_STORIES
 } from './viewfinderOnboardingData';
 
 interface Props {
   initialStep?: number;
+  /** v3: autoplayed page stories and animated photo changes. Off keeps v2 as is. */
+  motion?: boolean;
   onDone: (
     reason?: 'completed' | 'skipped',
     meta?: { stepsViewedCount: number; durationSec: number }
@@ -44,6 +56,11 @@ const STEP_NAMES: Array<'ai_coach' | 'pose_guide' | 'film_stocks'> = [
   'film_stocks'
 ];
 
+const COACH_IMAGES = VIEWFINDER_COACH_MODES.map(mode => mode.image);
+const POSE_IMAGES = VIEWFINDER_POSES.map(pose => pose.image);
+const FILM_IMAGES = VIEWFINDER_MOTION_FILMS.map(film => film.image);
+const DIAL_PAD_STANDARD = 18;
+const DIAL_PAD_FILM = 8;
 const RETICLE_W = 67;
 const RETICLE_H = 77;
 const RETICLE_PATHS = [
@@ -57,20 +74,28 @@ function clampStep(step: number): number {
   return Math.max(0, Math.min(VIEWFINDER_STEP_COUNT - 1, step));
 }
 
-export function ViewfinderOnboardingScreen({ initialStep = 0, onDone }: Props) {
+export function ViewfinderOnboardingScreen({
+  initialStep = 0,
+  motion = false,
+  onDone
+}: Props) {
   const { width: windowWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { tokens: appTokens, isDark: appIsDark, prefHaptic } = useV3Theme();
   const tokens = appIsDark ? appTokens : V3_THEMES.gunmetal_cyan;
 
   const [stepIndex, setStepIndex] = useState<number>(() => clampStep(initialStep));
-  const [coachIndex, setCoachIndex] = useState<number>(2);
+  const [coachIndex, setCoachIndex] = useState<number>(motion ? 0 : 2);
   const [poseIndex, setPoseIndex] = useState<number>(0);
   const [outlinesOn, setOutlinesOn] = useState<boolean>(true);
   const [filmIndex, setFilmIndex] = useState<number>(0);
+  const films = motion ? VIEWFINDER_MOTION_FILMS : VIEWFINDER_FILM_LOOKS;
   const [figureSize, setFigureSize] = useState({ width: 0, height: 0 });
   const [dialWidth, setDialWidth] = useState(0);
   const [copyColWidth, setCopyColWidth] = useState(0);
+  const [storyDoneStep, setStoryDoneStep] = useState(-1);
+  const reduceMotionSetting = useReduceMotion();
+  const reduceMotion = reduceMotionSetting ?? false;
 
   const startedAtMsRef = useRef<number>(Date.now());
   const viewedStepsRef = useRef<Set<number>>(new Set([clampStep(initialStep)]));
@@ -79,6 +104,8 @@ export function ViewfinderOnboardingScreen({ initialStep = 0, onDone }: Props) {
   const reticleInitializedRef = useRef(false);
   const stepIndexRef = useRef<number>(clampStep(initialStep));
   const doneCalledRef = useRef(false);
+  const playedStoriesRef = useRef<Set<number>>(new Set());
+  const storyTimersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
   const stepAnimRef = useRef<Animated.CompositeAnimation | null>(null);
   const reticleAnimRef = useRef<Animated.CompositeAnimation | null>(null);
   const outlineAnimRef = useRef<Animated.CompositeAnimation | null>(null);
@@ -87,6 +114,7 @@ export function ViewfinderOnboardingScreen({ initialStep = 0, onDone }: Props) {
   const reticleX = useRef(new Animated.Value(0)).current;
   const reticleY = useRef(new Animated.Value(0)).current;
   const outlineSwitchAnim = useRef(new Animated.Value(1)).current;
+  const reticleScale = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     const clamped = clampStep(initialStep);
@@ -142,9 +170,31 @@ export function ViewfinderOnboardingScreen({ initialStep = 0, onDone }: Props) {
     return () => subscription.remove();
   }, [prefHaptic]);
 
+  const stopStory = useCallback(() => {
+    storyTimersRef.current.forEach(clearTimeout);
+    storyTimersRef.current = [];
+  }, []);
+
+  // Each page tells its story once, on first visit; any tap hands control to the user.
+  useEffect(() => {
+    if (!motion || reduceMotionSetting === null || playedStoriesRef.current.has(stepIndex)) return;
+    playedStoriesRef.current.add(stepIndex);
+    const story = VIEWFINDER_STORIES[stepIndex];
+    const select = stepIndex === 0 ? setCoachIndex : setFilmIndex;
+    if (reduceMotionSetting) {
+      story.beats.slice(-1).forEach(beat => select(beat.index));
+      return;
+    }
+    storyTimersRef.current = [
+      ...story.beats.map(beat => setTimeout(() => select(beat.index), beat.atMs)),
+      setTimeout(() => setStoryDoneStep(stepIndex), story.endMs)
+    ];
+    return stopStory;
+  }, [motion, reduceMotionSetting, stepIndex, stopStory]);
+
   const activeCoach = VIEWFINDER_COACH_MODES[coachIndex] ?? VIEWFINDER_COACH_MODES[2];
   const activePose = VIEWFINDER_POSES[poseIndex] ?? VIEWFINDER_POSES[0];
-  const activeFilm = VIEWFINDER_FILM_LOOKS[filmIndex] ?? VIEWFINDER_FILM_LOOKS[0];
+  const activeFilm = films[filmIndex] ?? films[0];
 
   useEffect(() => {
     if (figureSize.width <= 0 || figureSize.height <= 0) return;
@@ -159,7 +209,7 @@ export function ViewfinderOnboardingScreen({ initialStep = 0, onDone }: Props) {
     }
 
     reticleAnimRef.current?.stop();
-    const anim = Animated.parallel([
+    const move = Animated.parallel([
       Animated.spring(reticleX, {
         toValue: targetX,
         tension: 120,
@@ -173,9 +223,25 @@ export function ViewfinderOnboardingScreen({ initialStep = 0, onDone }: Props) {
         useNativeDriver: true
       })
     ]);
+    // v3: let the scan line pass her face first, then hunt and lock focus.
+    const anim =
+      motion && !reduceMotion
+        ? Animated.sequence([
+            Animated.timing(reticleScale, { toValue: 1.3, duration: 350, useNativeDriver: true }),
+            Animated.parallel([
+              move,
+              Animated.spring(reticleScale, {
+                toValue: 1,
+                tension: 120,
+                friction: 9,
+                useNativeDriver: true
+              })
+            ])
+          ])
+        : move;
     reticleAnimRef.current = anim;
     anim.start();
-  }, [activeCoach.reticle.leftPct, activeCoach.reticle.topPct, figureSize.height, figureSize.width, reticleX, reticleY]);
+  }, [activeCoach.reticle.leftPct, activeCoach.reticle.topPct, figureSize.height, figureSize.width, motion, reduceMotion, reticleScale, reticleX, reticleY]);
 
   useEffect(() => {
     if (!didMountOutlineRef.current) {
@@ -254,6 +320,7 @@ export function ViewfinderOnboardingScreen({ initialStep = 0, onDone }: Props) {
   const handleSelectMode = useCallback(
     (targetStep: number, idx: number) => {
       triggerControlHaptic(prefHaptic);
+      stopStory();
       if (targetStep === 0) {
         setCoachIndex(idx);
         const mode = VIEWFINDER_COACH_MODES[idx];
@@ -268,13 +335,13 @@ export function ViewfinderOnboardingScreen({ initialStep = 0, onDone }: Props) {
         }
       } else {
         setFilmIndex(idx);
-        const film = VIEWFINDER_FILM_LOOKS[idx];
+        const film = films[idx];
         if (film) {
           void TrackingManager.onboarding.interact(3, 'film_preview', film.id);
         }
       }
     },
-    [prefHaptic]
+    [films, prefHaptic, stopStory]
   );
 
   const handleToggleOutline = useCallback(() => {
@@ -317,7 +384,7 @@ export function ViewfinderOnboardingScreen({ initialStep = 0, onDone }: Props) {
     {
       step: 2,
       isFilm: true,
-      items: VIEWFINDER_FILM_LOOKS.map((f, idx) => ({
+      items: films.map((f, idx) => ({
         key: f.id,
         label: f.label,
         selected: idx === filmIndex
@@ -367,9 +434,17 @@ export function ViewfinderOnboardingScreen({ initialStep = 0, onDone }: Props) {
   );
 
   const copyEntries = [
-    { key: 'coach', title: activeCoach.title, body: activeCoach.body },
+    {
+      key: 'coach',
+      title: activeCoach.title,
+      body: (motion && activeCoach.motionBody) || activeCoach.body
+    },
     { key: 'pose', title: VIEWFINDER_POSE_COPY.title, body: VIEWFINDER_POSE_COPY.body },
-    { key: 'film', title: activeFilm.label, body: VIEWFINDER_FILM_BODY }
+    {
+      key: 'film',
+      title: activeFilm.title ?? activeFilm.label,
+      body: activeFilm.body ?? VIEWFINDER_FILM_BODY
+    }
   ];
 
   const topPadding =
@@ -434,19 +509,30 @@ export function ViewfinderOnboardingScreen({ initialStep = 0, onDone }: Props) {
             pointerEvents={stepIndex === 0 ? 'auto' : 'none'}
             style={[styles.figurePage, { width: figureWidth }]}
           >
-            {VIEWFINDER_COACH_MODES.map((mode, idx) => (
-              <Image
-                key={mode.id}
-                fadeDuration={0}
-                resizeMode="cover"
-                source={mode.image}
-                style={[
-                  StyleSheet.absoluteFillObject,
-                  styles.fullImage,
-                  { opacity: idx === coachIndex ? 1 : 0 }
-                ]}
+            {motion ? (
+              <PhotoReveal
+                images={COACH_IMAGES}
+                index={coachIndex}
+                mode={reduceMotion ? 'fade' : 'scan'}
+                width={figureWidth}
+                height={figureSize.height}
+                edgeColor={tokens.accent}
               />
-            ))}
+            ) : (
+              VIEWFINDER_COACH_MODES.map((mode, idx) => (
+                <Image
+                  key={mode.id}
+                  fadeDuration={0}
+                  resizeMode="cover"
+                  source={mode.image}
+                  style={[
+                    StyleSheet.absoluteFillObject,
+                    styles.fullImage,
+                    { opacity: idx === coachIndex ? 1 : 0 }
+                  ]}
+                />
+              ))
+            )}
 
             {figureSize.width > 0 && figureSize.height > 0 ? (
               <Animated.View
@@ -454,7 +540,11 @@ export function ViewfinderOnboardingScreen({ initialStep = 0, onDone }: Props) {
                 style={[
                   styles.reticleWrap,
                   {
-                    transform: [{ translateX: reticleX }, { translateY: reticleY }]
+                    transform: [
+                      { translateX: reticleX },
+                      { translateY: reticleY },
+                      { scale: reticleScale }
+                    ]
                   }
                 ]}
               >
@@ -487,35 +577,58 @@ export function ViewfinderOnboardingScreen({ initialStep = 0, onDone }: Props) {
             pointerEvents={stepIndex === 1 ? 'auto' : 'none'}
             style={[styles.figurePage, { width: figureWidth }]}
           >
-            {VIEWFINDER_POSES.map((pose, idx) => (
-              <Image
-                key={pose.id}
-                fadeDuration={0}
-                resizeMode="cover"
-                source={pose.image}
-                style={[
-                  StyleSheet.absoluteFillObject,
-                  styles.fullImage,
-                  { opacity: idx === poseIndex ? 1 : 0 }
-                ]}
+            {motion ? (
+              <PhotoReveal
+                images={POSE_IMAGES}
+                index={poseIndex}
+                mode="fade"
+                width={figureWidth}
+                height={figureSize.height}
+                edgeColor={tokens.accent}
               />
-            ))}
-
-            <View pointerEvents="none" style={StyleSheet.absoluteFillObject}>
-              {VIEWFINDER_POSES.map((pose, idx) => (
+            ) : (
+              VIEWFINDER_POSES.map((pose, idx) => (
                 <Image
-                  key={`${pose.id}-outline`}
+                  key={pose.id}
                   fadeDuration={0}
                   resizeMode="cover"
-                  source={pose.outline}
+                  source={pose.image}
                   style={[
                     StyleSheet.absoluteFillObject,
                     styles.fullImage,
-                    { opacity: idx === poseIndex && outlinesOn ? 1 : 0 }
+                    { opacity: idx === poseIndex ? 1 : 0 }
                   ]}
                 />
-              ))}
-            </View>
+              ))
+            )}
+
+            {motion ? (
+              <PoseOutlineLock
+                key={activePose.id}
+                source={activePose.outline}
+                active={stepIndex === 1}
+                visible={outlinesOn}
+                reduceMotion={reduceMotion}
+                accentColor={tokens.accent}
+                onLock={() => triggerControlHaptic(prefHaptic)}
+              />
+            ) : (
+              <View pointerEvents="none" style={StyleSheet.absoluteFillObject}>
+                {VIEWFINDER_POSES.map((pose, idx) => (
+                  <Image
+                    key={`${pose.id}-outline`}
+                    fadeDuration={0}
+                    resizeMode="cover"
+                    source={pose.outline}
+                    style={[
+                      StyleSheet.absoluteFillObject,
+                      styles.fullImage,
+                      { opacity: idx === poseIndex && outlinesOn ? 1 : 0 }
+                    ]}
+                  />
+                ))}
+              </View>
+            )}
 
             <Pressable
               accessibilityRole="switch"
@@ -555,19 +668,30 @@ export function ViewfinderOnboardingScreen({ initialStep = 0, onDone }: Props) {
             pointerEvents={stepIndex === 2 ? 'auto' : 'none'}
             style={[styles.figurePage, { width: figureWidth }]}
           >
-            {VIEWFINDER_FILM_LOOKS.map((film, idx) => (
-              <Image
-                key={film.id}
-                fadeDuration={0}
-                resizeMode="cover"
-                source={film.image}
-                style={[
-                  StyleSheet.absoluteFillObject,
-                  styles.fullImage,
-                  { opacity: idx === filmIndex ? 1 : 0 }
-                ]}
+            {motion ? (
+              <PhotoReveal
+                images={FILM_IMAGES}
+                index={filmIndex}
+                mode={reduceMotion ? 'fade' : 'wipe'}
+                width={figureWidth}
+                height={figureSize.height}
+                edgeColor={tokens.accent}
               />
-            ))}
+            ) : (
+              VIEWFINDER_FILM_LOOKS.map((film, idx) => (
+                <Image
+                  key={film.id}
+                  fadeDuration={0}
+                  resizeMode="cover"
+                  source={film.image}
+                  style={[
+                    StyleSheet.absoluteFillObject,
+                    styles.fullImage,
+                    { opacity: idx === filmIndex ? 1 : 0 }
+                  ]}
+                />
+              ))
+            )}
           </View>
         </Animated.View>
       </View>
@@ -617,6 +741,7 @@ export function ViewfinderOnboardingScreen({ initialStep = 0, onDone }: Props) {
         >
           {dialPages.map(page => {
             const active = stepIndex === page.step;
+            const rowPadding = page.isFilm ? DIAL_PAD_FILM : DIAL_PAD_STANDARD;
             return (
               <View
                 key={page.step}
@@ -629,6 +754,17 @@ export function ViewfinderOnboardingScreen({ initialStep = 0, onDone }: Props) {
                   { width: resolvedDialWidth }
                 ]}
               >
+                {motion ? (
+                  <SlidingNeedle
+                    x={
+                      rowPadding +
+                      ((resolvedDialWidth - rowPadding * 2) / page.items.length) *
+                        (page.items.findIndex(item => item.selected) + 0.5)
+                    }
+                    color={tokens.accent}
+                    reduceMotion={reduceMotion}
+                  />
+                ) : null}
                 {page.items.map((item, idx) => (
                   <Pressable
                     key={item.key}
@@ -637,7 +773,7 @@ export function ViewfinderOnboardingScreen({ initialStep = 0, onDone }: Props) {
                     onPress={() => handleSelectMode(page.step, idx)}
                     style={({ pressed }) => [styles.modeBtn, pressed && styles.pressedScale]}
                   >
-                    {item.selected ? (
+                    {item.selected && !motion ? (
                       <View
                         pointerEvents="none"
                         style={[
@@ -687,24 +823,37 @@ export function ViewfinderOnboardingScreen({ initialStep = 0, onDone }: Props) {
               }
             ]}
           >
-            {copyEntries.map((entry, idx) => (
-              <View
-                key={entry.key}
-                accessibilityElementsHidden={stepIndex !== idx}
-                importantForAccessibility={stepIndex === idx ? 'yes' : 'no-hide-descendants'}
-                style={{ width: resolvedCopyWidth }}
-              >
-                <Text
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.82}
-                  numberOfLines={1}
-                  style={[styles.copyTitle, { color: tokens.text }]}
+            {copyEntries.map((entry, idx) => {
+              const copy = (
+                <>
+                  <Text
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.82}
+                    numberOfLines={1}
+                    style={[styles.copyTitle, { color: tokens.text }]}
+                  >
+                    {entry.title}
+                  </Text>
+                  <Text style={[styles.copyBody, { color: tokens.muted }]}>{entry.body}</Text>
+                </>
+              );
+              return (
+                <View
+                  key={entry.key}
+                  accessibilityElementsHidden={stepIndex !== idx}
+                  importantForAccessibility={stepIndex === idx ? 'yes' : 'no-hide-descendants'}
+                  style={{ width: resolvedCopyWidth }}
                 >
-                  {entry.title}
-                </Text>
-                <Text style={[styles.copyBody, { color: tokens.muted }]}>{entry.body}</Text>
-              </View>
-            ))}
+                  {motion ? (
+                    <CopyRise key={entry.title} reduceMotion={reduceMotion}>
+                      {copy}
+                    </CopyRise>
+                  ) : (
+                    copy
+                  )}
+                </View>
+              );
+            })}
           </Animated.View>
         </View>
 
@@ -718,6 +867,9 @@ export function ViewfinderOnboardingScreen({ initialStep = 0, onDone }: Props) {
             pressed && styles.pressedScale
           ]}
         >
+          {motion && !reduceMotion && storyDoneStep === stepIndex ? (
+            <ShutterPing color={tokens.accent} />
+          ) : null}
           <View style={[styles.shutterCore, { backgroundColor: tokens.accent }]}>
             <Svg width={30} height={30} viewBox="0 0 30 30" fill="none">
               <Path
@@ -866,11 +1018,11 @@ const styles = StyleSheet.create({
     height: '100%'
   },
   dialButtonsRowStandard: {
-    paddingHorizontal: 18,
+    paddingHorizontal: DIAL_PAD_STANDARD,
     paddingTop: 7
   },
   dialButtonsRowFilm: {
-    paddingHorizontal: 8,
+    paddingHorizontal: DIAL_PAD_FILM,
     paddingTop: 8
   },
   modeBtn: {

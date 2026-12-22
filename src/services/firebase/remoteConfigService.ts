@@ -28,7 +28,7 @@ export const REMOTE_CONFIG_KEYS = {
   LOCK_CONFIG: 'lock_config'
 } as const;
 
-export type OnboardingVersion = 1 | 2;
+export type OnboardingVersion = 1 | 2 | 3;
 
 export const DEFAULT_ONBOARDING_VERSION: OnboardingVersion = 2;
 
@@ -469,14 +469,16 @@ class RemoteConfigManager {
 
     try {
       const value = getValue(remoteConfigInstance, REMOTE_CONFIG_KEYS.ONBOARDING_VERSION).asNumber();
-      return value === 1 ? 1 : DEFAULT_ONBOARDING_VERSION;
+      return value === 1 || value === 3 ? value : DEFAULT_ONBOARDING_VERSION;
     } catch {
       return DEFAULT_ONBOARDING_VERSION;
     }
   }
 
   getOnboardingVariant(): OnboardingVariant {
-    return this.getOnboardingVersion() === 1 ? 'classic' : 'viewfinder_b03';
+    const version = this.getOnboardingVersion();
+    if (version === 1) return 'classic';
+    return version === 3 ? 'viewfinder_motion' : 'viewfinder_b03';
   }
 
   getPaywallConfig(): PaywallRemoteConfig {

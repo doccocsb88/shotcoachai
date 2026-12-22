@@ -10,6 +10,8 @@ export interface ViewfinderCoachMode {
   image: ImageSourcePropType;
   title: string;
   body: string;
+  /** v3 plays the modes by itself, so its copy never asks for a tap. */
+  motionBody?: string;
   reticle: {
     leftPct: number;
     topPct: number;
@@ -26,6 +28,9 @@ export interface ViewfinderPoseItem {
 export interface ViewfinderFilmLook {
   id: string;
   label: string;
+  /** v3 only; v2 shows the label and one shared body. */
+  title?: string;
+  body?: string;
   image: ImageSourcePropType;
 }
 
@@ -52,7 +57,8 @@ export const VIEWFINDER_COACH_MODES: ViewfinderCoachMode[] = [
     image: STEP1_ORIGINAL,
     title: 'The first shot',
     body: 'Her feet are close to the edge. Tap Frame to give her more room.',
-    reticle: { leftPct: 0.37, topPct: 0.29 }
+    motionBody: 'Her feet are close to the edge, and she is standing stiff.',
+    reticle: { leftPct: 0.50, topPct: 0.25 }
   },
   {
     id: 'pose',
@@ -60,7 +66,8 @@ export const VIEWFINDER_COACH_MODES: ViewfinderCoachMode[] = [
     image: STEP1_VIEWFINDER,
     title: 'Step back a little',
     body: 'Keep both feet in the frame. Tap Pose to soften her stance.',
-    reticle: { leftPct: 0.50, topPct: 0.25 }
+    motionBody: 'A little more room keeps both feet in the frame.',
+    reticle: { leftPct: 0.38, topPct: 0.29 }
   },
   {
     id: 'full',
@@ -118,6 +125,72 @@ export const VIEWFINDER_FILM_LOOKS: ViewfinderFilmLook[] = [
     id: 'sakura_street',
     label: 'Sakura',
     image: FILM_SAKURA
+  }
+];
+
+/**
+ * v3: the photo coached on page 1, then the same photo through four real recipes (ids match
+ * `photoRecipeLibrary`). The `look-*` files are `step1-fullcoach` rendered by the app's film kernels.
+ */
+export const VIEWFINDER_MOTION_FILMS: ViewfinderFilmLook[] = [
+  {
+    id: 'original',
+    label: 'Original',
+    image: STEP1_FULLCOACH,
+    title: 'Now add film',
+    body: 'Same photo, no film look yet.'
+  },
+  {
+    id: 'odyssey_vintage',
+    label: 'Vintage',
+    image: require('../../../assets/onboarding/look-vintage.webp'),
+    title: 'Odyssey Vintage',
+    body: 'Balanced, golden travel film.'
+  },
+  {
+    id: 'sunny_day_film',
+    label: 'Sunny',
+    image: require('../../../assets/onboarding/look-sunny.webp'),
+    title: 'Sunny Day Film',
+    body: 'Vibrant, sunlit summer color.'
+  },
+  {
+    id: 'odyssey_bluehour',
+    label: 'Blue Hour',
+    image: require('../../../assets/onboarding/look-bluehour.webp'),
+    title: 'Odyssey Blue Hour',
+    body: 'Cool, cinematic twilight tones.'
+  },
+  {
+    id: 'honey_gold_200',
+    label: 'Honey',
+    image: require('../../../assets/onboarding/look-honey.webp'),
+    title: 'Honey Gold 200',
+    body: 'Nostalgic, sunny, honeyed warmth.'
+  }
+];
+
+/** v3 autoplay per step: select item `index` at `atMs` after the page appears. */
+export const VIEWFINDER_STORIES: ReadonlyArray<{
+  beats: ReadonlyArray<{ atMs: number; index: number }>;
+  endMs: number;
+}> = [
+  {
+    beats: [
+      { atMs: 1500, index: 1 },
+      { atMs: 3500, index: 2 }
+    ],
+    endMs: 4600
+  },
+  { beats: [], endMs: 2400 },
+  {
+    beats: [
+      { atMs: 1200, index: 1 },
+      { atMs: 2400, index: 2 },
+      { atMs: 3600, index: 3 },
+      { atMs: 4800, index: 4 }
+    ],
+    endMs: 5800
   }
 ];
 

@@ -244,7 +244,7 @@ function AppRootShell() {
   }, []);
 
   const isViewfinderOnboarding =
-    gate === 'onboarding' && onboardingVariant === 'viewfinder_b03';
+    gate === 'onboarding' && onboardingVariant !== 'classic';
   const shellBg = isViewfinderOnboarding
     ? isDark
       ? tokens.bg
@@ -258,7 +258,10 @@ function AppRootShell() {
         onboardingVariant === 'classic' ? (
           <OnboardingScreen onDone={handleOnboardingDone} />
         ) : (
-          <ViewfinderOnboardingScreen onDone={handleOnboardingDone} />
+          <ViewfinderOnboardingScreen
+            motion={onboardingVariant === 'viewfinder_motion'}
+            onDone={handleOnboardingDone}
+          />
         )
       ) : gate === 'onboarding_paywall' ? (
         <PaywallScreen

@@ -5,7 +5,7 @@ import { isDebugUsageEnvironment } from '../user/usageLimits';
 const ONBOARDING_KEY = '@shotcoach/onboarding_complete';
 const ONBOARDING_VARIANT_KEY = '@shotcoach/onboarding_variant';
 
-export type OnboardingVariant = 'viewfinder_b03' | 'classic';
+export type OnboardingVariant = 'viewfinder_motion' | 'viewfinder_b03' | 'classic';
 
 export const DEFAULT_ONBOARDING_VARIANT: OnboardingVariant = 'viewfinder_b03';
 
@@ -29,7 +29,7 @@ export async function clearOnboardingComplete(): Promise<void> {
 export async function getOnboardingVariantOverride(): Promise<OnboardingVariant | null> {
   try {
     const value = await AsyncStorage.getItem(ONBOARDING_VARIANT_KEY);
-    if (value === 'viewfinder_b03' || value === 'classic') {
+    if (value === 'viewfinder_motion' || value === 'viewfinder_b03' || value === 'classic') {
       return value;
     }
     return null;

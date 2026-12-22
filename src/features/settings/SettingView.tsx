@@ -149,7 +149,7 @@ export function SettingView({
     Platform.OS === 'ios' || Platform.OS === 'android'
   );
   const [onboardingOverride, setOnboardingOverride] = useState<OnboardingVariant | null>(null);
-  const [remoteOnboardingVersion, setRemoteOnboardingVersion] = useState<1 | 2>(() =>
+  const [remoteOnboardingVersion, setRemoteOnboardingVersion] = useState(() =>
     RemoteConfigService.getOnboardingVersion()
   );
   const [remotePaywallConfig, setRemotePaywallConfig] = useState<PaywallRemoteConfig>(() =>
@@ -1029,7 +1029,7 @@ export function SettingView({
                     Onboarding Flow
                   </Text>
                   <Text style={[styles.rowSubtitle, { color: tokens.muted }]}>
-                    {`Remote onboarding_version = ${remoteOnboardingVersion} (${remoteOnboardingVersion === 1 ? 'Classic' : 'B-03'})`}
+                    {`Remote onboarding_version = ${remoteOnboardingVersion} (${{ 1: 'Classic', 2: 'B-03', 3: 'V3 Motion' }[remoteOnboardingVersion]})`}
                   </Text>
                 </View>
 
@@ -1037,6 +1037,7 @@ export function SettingView({
                   {(
                     [
                       { id: null, label: 'Remote', toast: 'Onboarding: Remote Config' },
+                      { id: 'viewfinder_motion', label: 'V3', toast: 'Onboarding: V3 Motion' },
                       { id: 'viewfinder_b03', label: 'B-03', toast: 'Onboarding: B-03 Viewfinder' },
                       { id: 'classic', label: 'Classic', toast: 'Onboarding: Classic' }
                     ] as const
