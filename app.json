@@ -2,7 +2,7 @@
   "expo": {
     "name": "AI Photo Coach",
     "slug": "shotcoach-ai",
-    "version": "0.1.7",
+    "version": "0.1.8",
     "icon": "./assets/app-icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
