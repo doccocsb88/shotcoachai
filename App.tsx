@@ -35,6 +35,7 @@ import {
 } from './src/services/storage/onboardingStorage';
 import { PaywallDismissMethod, TrackingManager } from './src/services/tracking/TrackingManager';
 import { UserManager } from './src/services/user/UserManager';
+import { withTimeout } from './src/utils/async';
 
 void SplashScreen.preventAutoHideAsync().catch(() => {
   // Ignore if splash screen is already hidden (e.g. Fast Refresh).
@@ -42,6 +43,8 @@ void SplashScreen.preventAutoHideAsync().catch(() => {
 if (typeof SplashScreen.setOptions === 'function') {
   SplashScreen.setOptions({ duration: 180, fade: true });
 }
+
+const FIREBASE_BOOT_TIMEOUT_MS = 5_000;
 
 type AppGate = 'loading' | 'onboarding' | 'onboarding_paywall' | 'main';
 
@@ -128,7 +131,7 @@ function AppRootShell() {
           }),
           useStudioThemeStore.getState().hydrateStudioPrefs(),
           hydratePoseCatalogFromCache().catch(() => {}),
-          FirebaseSession.ensureReady().catch(error => {
+          withTimeout(FirebaseSession.ensureReady(), FIREBASE_BOOT_TIMEOUT_MS).catch(error => {
             console.warn('[FirebaseSession] bootstrap failed', error);
           }),
           UserManager.ensureReady().catch(error => {

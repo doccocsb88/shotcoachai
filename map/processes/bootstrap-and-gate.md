@@ -23,7 +23,7 @@ Preventing native splash auto-hide until both `LoadingScreen` layout and `hydrat
 ## Steps
 
 1. Hold native splash screen (`SplashScreen.preventAutoHideAsync()`) and start a `350ms` fallback timer while `hydrateStudioPrefs()` loads theme tokens (`App.tsx:29-85`).
-2. After a `1050ms` loading beat, run `getOnboardingComplete()`, `hydrateStudioPrefs()`, `FirebaseSession.ensureReady()`, `UserManager.ensureReady()`, and `RatingManager.ensureHydrated()` in parallel (`App.tsx:104-123`).
+2. After a `1050ms` loading beat, run `getOnboardingComplete()`, `hydrateStudioPrefs()`, `FirebaseSession.ensureReady()`, `UserManager.ensureReady()`, and `RatingManager.ensureHydrated()` in parallel (`App.tsx:104-123`). The Firebase and store entitlement waits are each capped at `5s`; an entitlement that arrives later is still applied by `UserManager`.
 3. Emit `app_session_ready` and branch: if onboarded, call `prepareAdsTrackingForOnboarding()`, set `launchPaywallSource` (`null` if premium else `'app_open'`), and enter `'main'`; else mark onboarding session on `AdsManager` and enter `'onboarding'` (`App.tsx:125-143`).
 4. On onboarding completion (`handleOnboardingDone`), persist `@shotcoach/onboarding_complete`, run `prepareAdsTrackingForOnboarding()`, and route to `'main'` if premium or `'onboarding_paywall'` otherwise (`App.tsx:161-189`).
 5. On `'main'` mount with `launchPaywallSource === 'app_open'`, `AppNavigationProvider` opens `DirectStore` paywall after `350ms` if still non-premium (`src/core/navigation/AppNavigationProvider.tsx:785-800`).

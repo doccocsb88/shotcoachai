@@ -1,6 +1,7 @@
 import { AppState } from 'react-native';
 import EncryptedStorage from 'react-native-encrypted-storage';
 
+import { withTimeout } from '../../utils/async';
 import {
   type CreditResetPeriod,
   type LockRemoteConfig,
@@ -22,6 +23,8 @@ import { ActivePlanId, SubscriptionStatus } from '../tracking/trackingTypes';
 import { isDebugUsageEnvironment } from './usageLimits';
 
 const FREE_SUGGESTION_INDEX = 0;
+// Must outlast Android PurchaseModule's connection retries (0.5s + 1.2s + 2.5s).
+const VERIFY_TIMEOUT_MS = 5_000;
 const PURCHASE_VERIFY_GRACE_MS = 15_000;
 const FOREGROUND_VERIFY_COOLDOWN_MS = 30_000;
 const AI_CREDIT_STATE_KEY = '@shotcoach/ai_credit_state';
@@ -316,14 +319,17 @@ class ShotCoachUserManager {
 
   private async loadState(): Promise<UserAccessState> {
     const cfg = RemoteConfigService.getLockConfig();
-    const [aiStored, nonAiStored, verification] = await Promise.all([
+    const verifying = this.verifyEntitlements();
+    const [aiStored, nonAiStored] = await Promise.all([
       this.loadAiCreditState(cfg),
-      this.loadNonAiCreditState(cfg),
-      this.verifyEntitlements()
+      this.loadNonAiCreditState(cfg)
     ]);
 
+    // Applied before waiting on the store so credits consumed meanwhile are not rolled back.
     this.aiStored = aiStored;
     this.nonAiStored = nonAiStored;
+
+    const verification = await verifying;
 
     const keepExistingEntitlement =
       !verification.ok ||
@@ -750,13 +756,22 @@ class ShotCoachUserManager {
     activeEntitlements: PurchaseTransaction[];
   }> {
     try {
-      const result = await PurchaseService.verify();
+      const pending = PurchaseService.verify();
+      const result = await withTimeout(pending, VERIFY_TIMEOUT_MS).catch(error => {
+        // StoreKit can leave verify() pending for minutes; still honour a late entitlement.
+        void pending.then(
+          late => this.applyEntitlements(late.activeEntitlements ?? []),
+          () => undefined
+        );
+        throw error;
+      });
       return {
         ok: true,
         isPremium: result.isPremium,
         activeEntitlements: result.activeEntitlements ?? []
       };
-    } catch {
+    } catch (error) {
+      console.warn('[UserManager] entitlement check failed', error);
       return { ok: false, isPremium: this.state.isPremium, activeEntitlements: [] };
     }
   }
