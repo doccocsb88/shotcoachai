@@ -385,9 +385,11 @@ export function PaywallScreen({
       setProductsLoaded(true);
       setStoreUnavailableMessage(
         resolvedProducts.length === 0
-          ? Platform.OS === 'ios'
-            ? 'No StoreKit products were returned. Run from Xcode with Shot Coach AI.storekit enabled to test local purchases.'
-            : 'No Google Play products were returned. Check Play Console subscription/in-app setup and test track.'
+          ? !__DEV__
+            ? 'Plans are not available right now. Please check your connection and try again.'
+            : Platform.OS === 'ios'
+              ? 'No StoreKit products were returned. Run from Xcode with Shot Coach AI.storekit enabled to test local purchases.'
+              : 'No Google Play products were returned. Check Play Console subscription/in-app setup and test track.'
           : null
       );
     } catch (error) {
