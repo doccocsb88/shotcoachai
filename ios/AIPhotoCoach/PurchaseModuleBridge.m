@@ -1,6 +1,7 @@
 #import <React/RCTBridgeModule.h>
+#import <React/RCTEventEmitter.h>
 
-@interface RCT_EXTERN_MODULE(PurchaseModule, NSObject)
+@interface RCT_EXTERN_MODULE(PurchaseModule, RCTEventEmitter)
 
 RCT_EXTERN_METHOD(getProducts:(NSArray<NSString *> * _Nullable)requestedProductIds
                   resolver:(RCTPromiseResolveBlock)resolve

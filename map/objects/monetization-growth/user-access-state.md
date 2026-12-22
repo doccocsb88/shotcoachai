@@ -23,9 +23,11 @@ Persisting capture, tool, and recipe usage in `EncryptedStorage` survives app re
 - Remote quota config (`lock_config` in `remoteConfigService.ts` via `usageLimits.ts`):
   - **AI pool (`ai`):** defaults to `3` lifetime credits (`resetPeriod: 'none'`, `lockExtraCoachDirections: true`) across Live AI Coach, AI Coach Critique, AI Darkroom tools, AI Pose Scene Match, and AI-engine recipes.
   - **Non-AI pool (`nonAi`):** defaults to `10` daily credits (`poolMode: 'shared'`, `resetPeriod: 'daily'`), charged at capture/import time for Local Film (`film.mode: 'all_with_credit'`) and Live Pose Guides (`pose.mode: 'all_with_credit'`); supports switching to `separate` film/pose limits or `premium_with_credit`/`premium_locked`/`free` modes remotely.
-- Subscribes to `PurchaseService.subscribeToPurchaseUpdates` (Android delayed/pending purchases), `AppState` foreground daily-reset checks, and syncs GA4 user properties (`subscription_status`, `active_plan_id`, `free_captures_used`).
+- Subscribes to `PurchaseService.subscribeToPurchaseUpdates` (iOS `Transaction.updates` and Android delayed/pending purchases, handling `purchased`, `renewed`, and `revoked`), `AppState` foreground daily-reset + throttled entitlement refresh (`30s` cooldown), and syncs GA4 user properties (`subscription_status`, `active_plan_id`, `free_captures_used`).
+- Preserves existing `isPremium` state when `PurchaseService.verify()` rejects transiently (`ok: false`) and applies a `15s` post-purchase grace (`PURCHASE_VERIFY_GRACE_MS`) so immediate `refresh()` calls after purchase/close do not overwrite a newly unlocked entitlement during store propagation lag.
+- Exposes `applyEntitlements(entitlements, options)` for immediate verified entitlement application from purchase, `already_owned`, restore, and background update events.
 
-Citations: `src/services/user/UserManager.ts:1-470`, `src/services/user/usageLimits.ts:1-50`, `src/services/firebase/remoteConfigService.ts:70-310`
+Citations: `src/services/user/UserManager.ts:1-770`, `src/services/user/usageLimits.ts:1-50`, `src/services/firebase/remoteConfigService.ts:70-310`
 
 ## Connected to
 

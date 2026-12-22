@@ -41,7 +41,7 @@ import {
   PaywallSource,
   TrackingManager
 } from '../../services/tracking/TrackingManager';
-import { UserManager } from '../../services/user/UserManager';
+import { type UserAccessState, UserManager } from '../../services/user/UserManager';
 import {
   OpticalApertureLoadingHud,
   type OpticalApertureStepSpec
@@ -288,6 +288,9 @@ export function PaywallScreen({
   const [restoring, setRestoring] = useState(false);
   const [legalDocument, setLegalDocument] = useState<LegalDocument | null>(null);
   const [heroSlideIndex, setHeroSlideIndex] = useState<number>(0);
+  const [accessState, setAccessState] = useState<UserAccessState>(() => UserManager.getState());
+
+  useEffect(() => UserManager.subscribe(setAccessState), []);
 
   heroSlideIndexRef.current = heroSlideIndex;
 
@@ -481,7 +484,7 @@ export function PaywallScreen({
   const selectedPlan =
     displayPlans.find(plan => plan.product.id === selectedProductId) ?? displayPlans[0];
   const processing = busyProductId !== null || restoring;
-  const showFreeDismiss = source === 'onboarding' || !UserManager.getState().isPremium;
+  const showFreeDismiss = source === 'onboarding' || !accessState.isPremium;
 
   const purchasePlan = async (plan: DisplayPlan) => {
     setSelectedProductId(plan.product.id);
@@ -492,28 +495,48 @@ export function PaywallScreen({
 
       if (result.status === 'purchased') {
         await TrackingManager.paywall.purchaseCompleted(plan.product, result);
-        await UserManager.markPremiumActive(plan.product.id, result.transaction, {
-          isFreeTrial: isTrialProduct(plan.product)
-        });
+        if (result.activeEntitlements && result.activeEntitlements.length > 0) {
+          UserManager.applyEntitlements(result.activeEntitlements, {
+            isFreeTrial: isTrialProduct(plan.product)
+          });
+        } else {
+          await UserManager.markPremiumActive(plan.product.id, result.transaction, {
+            isFreeTrial: isTrialProduct(plan.product)
+          });
+        }
         showToast('ShotCoach PRO Unlocked ✓');
         if (paywallType === 'DirectStore') {
           onBack();
           return;
         }
-        Alert.alert('Purchase complete', 'ShotCoach Pro is unlocked on this device.');
+        Alert.alert('Purchase complete', 'ShotCoach Pro is unlocked on this device.', [
+          { text: 'Continue', onPress: () => onBack() }
+        ]);
       } else if (result.status === 'already_owned') {
         void TrackingManager.paywall.purchaseFailed(
           plan.product.id,
           result.billingCode ?? 'ITEM_ALREADY_OWNED',
           'purchase'
         );
-        await UserManager.refresh();
-        showToast('ShotCoach PRO Unlocked ✓');
-        if (paywallType === 'DirectStore') {
-          onBack();
-          return;
+        if (result.activeEntitlements && result.activeEntitlements.length > 0) {
+          UserManager.applyEntitlements(result.activeEntitlements);
         }
-        Alert.alert('Subscription active', 'Your ShotCoach Pro purchase is already active.');
+        await UserManager.refresh();
+        if (UserManager.getState().isPremium) {
+          showToast('ShotCoach PRO Unlocked ✓');
+          if (paywallType === 'DirectStore') {
+            onBack();
+            return;
+          }
+          Alert.alert('Subscription active', 'Your ShotCoach Pro purchase is already active.', [
+            { text: 'Continue', onPress: () => onBack() }
+          ]);
+        } else {
+          Alert.alert(
+            'Subscription not verified',
+            'Your store account reports an active subscription, but it could not be verified on this device. Tap Restore or check your App Store / Google Play account.'
+          );
+        }
       } else if (result.status === 'pending') {
         await TrackingManager.paywall.purchasePending(plan.product, result.transaction?.id);
         Alert.alert(
@@ -546,6 +569,7 @@ export function PaywallScreen({
     try {
       const result = await PurchaseService.restore();
       if (result.activeEntitlements.length > 0) {
+        UserManager.applyEntitlements(result.activeEntitlements);
         await UserManager.refresh();
         void TrackingManager.paywall.restoreResult('restored', {
           entitlementCount: result.activeEntitlements.length,

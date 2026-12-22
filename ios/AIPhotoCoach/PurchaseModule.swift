@@ -4,17 +4,132 @@ import UIKit
 import React
 
 @objc(PurchaseModule)
-final class PurchaseModule: NSObject {
+final class PurchaseModule: RCTEventEmitter {
   private let productIdPrefix = "co.q7labs.shotcoachai."
+  private let purchaseUpdatedEvent = "ShotCoachPurchaseUpdated"
   private let defaultProductIds = [
     "co.q7labs.shotcoachai.yearly1",
     "co.q7labs.shotcoachai.monthly2",
     "co.q7labs.shotcoachai.weekly2"
   ]
 
-  @objc
-  static func requiresMainQueueSetup() -> Bool {
+  private var hasListeners = false
+  private var updatesTask: Task<Void, Never>?
+
+  override init() {
+    super.init()
+    startTransactionObserver()
+  }
+
+  deinit {
+    updatesTask?.cancel()
+  }
+
+  override static func requiresMainQueueSetup() -> Bool {
     false
+  }
+
+  override func supportedEvents() -> [String]! {
+    [purchaseUpdatedEvent]
+  }
+
+  override func startObserving() {
+    hasListeners = true
+  }
+
+  override func stopObserving() {
+    hasListeners = false
+  }
+
+  override func invalidate() {
+    updatesTask?.cancel()
+    updatesTask = nil
+    hasListeners = false
+    super.invalidate()
+  }
+
+  private func isOwnProduct(_ productId: String) -> Bool {
+    productId.hasPrefix(productIdPrefix) || defaultProductIds.contains(productId)
+  }
+
+  private func startTransactionObserver() {
+    updatesTask?.cancel()
+    updatesTask = Task.detached(priority: .background) { [weak self] in
+      for await result in Transaction.unfinished {
+        if Task.isCancelled { break }
+        guard let self else { break }
+        switch result {
+        case .verified(let transaction):
+          if self.isOwnProduct(transaction.productID) {
+            await transaction.finish()
+            if transaction.revocationDate == nil && !transaction.isUpgraded {
+              await self.emitTransactionUpdate(transaction)
+            }
+          }
+        case .unverified(let transaction, let error):
+          NSLog(
+            "[ShotCoach][PurchaseModule] Unverified unfinished transaction product=%@ error=%@",
+            transaction.productID,
+            String(describing: error)
+          )
+        }
+      }
+
+      for await result in Transaction.updates {
+        if Task.isCancelled { break }
+        guard let self else { break }
+        switch result {
+        case .verified(let transaction):
+          await transaction.finish()
+          if self.isOwnProduct(transaction.productID) {
+            await self.emitTransactionUpdate(transaction)
+          }
+        case .unverified(let transaction, let error):
+          NSLog(
+            "[ShotCoach][PurchaseModule] Unverified Transaction.updates product=%@ error=%@",
+            transaction.productID,
+            String(describing: error)
+          )
+        }
+      }
+    }
+  }
+
+  private func emitTransactionUpdate(_ transaction: Transaction) async {
+    guard hasListeners else { return }
+
+    var entitlements = (try? await currentEntitlementPayloads()) ?? []
+    let txPayload = makeTransactionPayload(transaction)
+
+    guard hasListeners else { return }
+
+    if transaction.revocationDate != nil {
+      sendEvent(
+        withName: purchaseUpdatedEvent,
+        body: [
+          "status": "revoked",
+          "billingCode": "REVOKED",
+          "transaction": txPayload,
+          "activeEntitlements": entitlements
+        ]
+      )
+    } else if !transaction.isUpgraded {
+      let txId = String(transaction.id)
+      if !entitlements.contains(where: { ($0["id"] as? String) == txId }) {
+        entitlements.append(txPayload)
+      }
+      let status = (transaction.id == transaction.originalID) ? "purchased" : "renewed"
+      sendEvent(
+        withName: purchaseUpdatedEvent,
+        body: [
+          "status": status,
+          "billingCode": "OK",
+          "acknowledged": true,
+          "transaction": txPayload,
+          "activeEntitlements": entitlements
+        ]
+      )
+    }
   }
 
   @objc(getProducts:resolver:rejecter:)
@@ -70,18 +185,34 @@ final class PurchaseModule: NSObject {
           let transaction = try checkVerified(verification)
           let payload = makeTransactionPayload(transaction)
           await transaction.finish()
+          var entitlements = try await currentEntitlementPayloads()
+          let txId = String(transaction.id)
+          if transaction.revocationDate == nil &&
+            !transaction.isUpgraded &&
+            !entitlements.contains(where: { ($0["id"] as? String) == txId }) {
+            entitlements.append(payload)
+          }
           resolve([
             "status": "purchased",
             "billingCode": "OK",
             "acknowledged": true,
             "transaction": payload,
-            "activeEntitlements": try await currentEntitlementPayloads()
+            "activeEntitlements": entitlements
           ])
         case .userCancelled:
-          resolve([
-            "status": "cancelled",
-            "billingCode": "USER_CANCELED"
-          ])
+          let entitlements = (try? await currentEntitlementPayloads()) ?? []
+          if !entitlements.isEmpty {
+            resolve([
+              "status": "already_owned",
+              "billingCode": "ITEM_ALREADY_OWNED",
+              "activeEntitlements": entitlements
+            ])
+          } else {
+            resolve([
+              "status": "cancelled",
+              "billingCode": "USER_CANCELED"
+            ])
+          }
         case .pending:
           resolve([
             "status": "pending",
@@ -158,19 +289,44 @@ final class PurchaseModule: NSObject {
   }
 
   private func currentEntitlementPayloads() async throws -> [[String: Any]] {
+    for await result in Transaction.unfinished {
+      switch result {
+      case .verified(let transaction):
+        if isOwnProduct(transaction.productID) {
+          await transaction.finish()
+        }
+      case .unverified(let transaction, let error):
+        NSLog(
+          "[ShotCoach][PurchaseModule] Unverified unfinished transaction product=%@ error=%@",
+          transaction.productID,
+          String(describing: error)
+        )
+      }
+    }
+
     var entitlements: [[String: Any]] = []
 
     for await result in Transaction.currentEntitlements {
-      guard case .verified(let transaction) = result else {
+      switch result {
+      case .verified(let transaction):
+        guard isOwnProduct(transaction.productID) else {
+          continue
+        }
+        guard transaction.revocationDate == nil else {
+          continue
+        }
+        guard !transaction.isUpgraded else {
+          continue
+        }
+        entitlements.append(makeTransactionPayload(transaction))
+      case .unverified(let transaction, let error):
+        NSLog(
+          "[ShotCoach][PurchaseModule] Unverified entitlement product=%@ error=%@",
+          transaction.productID,
+          String(describing: error)
+        )
         continue
       }
-      guard transaction.productID.hasPrefix(productIdPrefix) || defaultProductIds.contains(transaction.productID) else {
-        continue
-      }
-      guard transaction.revocationDate == nil else {
-        continue
-      }
-      entitlements.append(makeTransactionPayload(transaction))
     }
 
     return entitlements

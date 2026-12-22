@@ -69,7 +69,14 @@ export type PurchaseTransaction = {
 };
 
 export type PurchaseResult = {
-  status: 'purchased' | 'cancelled' | 'pending' | 'already_owned' | 'unknown';
+  status:
+    | 'purchased'
+    | 'cancelled'
+    | 'pending'
+    | 'already_owned'
+    | 'renewed'
+    | 'revoked'
+    | 'unknown';
   billingCode?: string;
   acknowledged?: boolean;
   ackBillingCode?: string;
@@ -104,7 +111,9 @@ const PURCHASE_UPDATED_EVENT = 'ShotCoachPurchaseUpdated';
 const nativeModule = NativeModules.PurchaseModule as NativePurchaseModule | undefined;
 const isAvailable = !!nativeModule;
 const purchaseEmitter =
-  Platform.OS === 'android' && nativeModule ? new NativeEventEmitter(nativeModule as never) : null;
+  (Platform.OS === 'ios' || Platform.OS === 'android') && nativeModule
+    ? new NativeEventEmitter(nativeModule as never)
+    : null;
 
 function requireNativePurchaseModule(): NativePurchaseModule {
   if (!isAvailable) {

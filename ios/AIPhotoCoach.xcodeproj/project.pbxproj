@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		04B0576B3021E9BA00F5F03E /* Shot Coach AI.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 04B0576A3021E9BA00F5F03E /* Shot Coach AI.storekit */; };
 		08BBCEFF804F32F3F1664DED /* film_recipe_fixtures.json in Resources */ = {isa = PBXBuildFile; fileRef = 8C3B3E3A88297CE144529BF2 /* film_recipe_fixtures.json */; };
 		0C67CB42462685E08CA52345 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 468F076DF3EC96C6B0FD3467 /* ExpoModulesProvider.swift */; };
 		11E94A3EC4CFCB6A4C0AD503 /* Pods_AIPhotoCoachTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 85454F17FB061F4AE3D30375 /* Pods_AIPhotoCoachTests.framework */; };
@@ -340,7 +339,6 @@
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
 				A1954D24D54B441FB83107EA /* GoogleService-Info.plist in Resources */,
 				4697E3832649836D0CEA8BEF /* PrivacyInfo.xcprivacy in Resources */,
-				04B0576B3021E9BA00F5F03E /* Shot Coach AI.storekit in Resources */,
 				F11748452D0722830044C1D9 /* main.jsbundle in Resources */,
 				F11748482D0722850044C1D9 /* assets in Resources */,
 				61B11A2B3022B00100E5A001 /* FilmAssets in Resources */,

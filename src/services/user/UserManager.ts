@@ -22,6 +22,8 @@ import { ActivePlanId, SubscriptionStatus } from '../tracking/trackingTypes';
 import { isDebugUsageEnvironment } from './usageLimits';
 
 const FREE_SUGGESTION_INDEX = 0;
+const PURCHASE_VERIFY_GRACE_MS = 15_000;
+const FOREGROUND_VERIFY_COOLDOWN_MS = 30_000;
 const AI_CREDIT_STATE_KEY = '@shotcoach/ai_credit_state';
 const NON_AI_CREDIT_STATE_KEY = '@shotcoach/non_ai_credit_state';
 
@@ -133,6 +135,8 @@ class ShotCoachUserManager {
   private refreshPromise: Promise<UserAccessState> | null = null;
   private purchaseListenerRegistered = false;
   private appStateListenerRegistered = false;
+  private lastVerifiedPurchaseAt = 0;
+  private lastForegroundVerifyAt = 0;
   private listeners = new Set<Listener>();
 
   getState(): UserAccessState {
@@ -174,15 +178,31 @@ class ShotCoachUserManager {
     if (!this.purchaseListenerRegistered) {
       this.purchaseListenerRegistered = true;
       PurchaseService.subscribeToPurchaseUpdates(event => {
-        if (event.status !== 'purchased' || !event.transaction) {
+        if (event.status === 'revoked') {
+          this.lastVerifiedPurchaseAt = 0;
+          void this.refresh();
           return;
         }
-        const transaction = event.transaction;
-        const entitlements = event.activeEntitlements ?? [transaction];
-        const { activePlanId, subscriptionStatus } = derivePlanAndStatus(true, entitlements);
-        this.setState({ isPremium: true, activePlanId, subscriptionStatus });
-        this.syncUserProperties();
-        void TrackingManager.paywall.deferredPurchaseCompleted(transaction, undefined, event);
+        if (
+          (event.status !== 'purchased' && event.status !== 'renewed') ||
+          (!event.transaction && (!event.activeEntitlements || event.activeEntitlements.length === 0))
+        ) {
+          return;
+        }
+        const entitlements =
+          event.activeEntitlements && event.activeEntitlements.length > 0
+            ? event.activeEntitlements
+            : event.transaction
+              ? [event.transaction]
+              : [];
+        this.applyEntitlements(entitlements);
+        if (event.status === 'purchased' && event.transaction) {
+          void TrackingManager.paywall.deferredPurchaseCompleted(
+            event.transaction,
+            undefined,
+            event
+          );
+        }
       });
     }
 
@@ -191,6 +211,10 @@ class ShotCoachUserManager {
       AppState.addEventListener('change', nextState => {
         if (nextState === 'active' && this.hydrated) {
           this.syncPeriodsWithConfig();
+          if (Date.now() - this.lastForegroundVerifyAt >= FOREGROUND_VERIFY_COOLDOWN_MS) {
+            this.lastForegroundVerifyAt = Date.now();
+            void this.refresh();
+          }
         }
       });
     }
@@ -301,21 +325,24 @@ class ShotCoachUserManager {
     this.aiStored = aiStored;
     this.nonAiStored = nonAiStored;
 
-    const { activePlanId, subscriptionStatus } = derivePlanAndStatus(
-      verification.isPremium,
-      verification.activeEntitlements
-    );
+    const keepExistingEntitlement =
+      !verification.ok ||
+      (!verification.isPremium &&
+        this.state.isPremium &&
+        Date.now() - this.lastVerifiedPurchaseAt < PURCHASE_VERIFY_GRACE_MS);
 
-    this.setState(
-      this.buildAccessState(
-        {
+    const entitlement = keepExistingEntitlement
+      ? {
+          isPremium: this.state.isPremium,
+          activePlanId: this.state.activePlanId,
+          subscriptionStatus: this.state.subscriptionStatus
+        }
+      : {
           isPremium: verification.isPremium,
-          activePlanId,
-          subscriptionStatus
-        },
-        cfg
-      )
-    );
+          ...derivePlanAndStatus(verification.isPremium, verification.activeEntitlements)
+        };
+
+    this.setState(this.buildAccessState(entitlement, cfg));
     this.syncPeriodsWithConfig();
     this.syncUserProperties();
 
@@ -563,6 +590,29 @@ class ShotCoachUserManager {
   // Entitlement & Reset
   // ---------------------------------------------------------------------------
 
+  applyEntitlements(
+    entitlements: PurchaseTransaction[],
+    options?: { isFreeTrial?: boolean }
+  ): UserAccessState {
+    if (entitlements.length === 0) {
+      return this.state;
+    }
+    const derived = derivePlanAndStatus(true, entitlements);
+    const subscriptionStatus: SubscriptionStatus =
+      options?.isFreeTrial === true && derived.activePlanId !== 'lifetime'
+        ? 'trial'
+        : derived.subscriptionStatus;
+
+    this.lastVerifiedPurchaseAt = Date.now();
+    this.setState({
+      isPremium: true,
+      activePlanId: derived.activePlanId,
+      subscriptionStatus
+    });
+    this.syncUserProperties();
+    return this.state;
+  }
+
   async markPremiumActive(
     productId?: PurchaseProductId,
     transaction?: PurchaseTransaction,
@@ -585,6 +635,7 @@ class ShotCoachUserManager {
           ? 'trial'
           : 'pro_sub';
 
+    this.lastVerifiedPurchaseAt = Date.now();
     this.setState({ isPremium: true, activePlanId, subscriptionStatus });
     this.syncUserProperties();
     return this.state;
@@ -694,17 +745,19 @@ class ShotCoachUserManager {
   }
 
   private async verifyEntitlements(): Promise<{
+    ok: boolean;
     isPremium: boolean;
     activeEntitlements: PurchaseTransaction[];
   }> {
     try {
       const result = await PurchaseService.verify();
       return {
+        ok: true,
         isPremium: result.isPremium,
         activeEntitlements: result.activeEntitlements ?? []
       };
     } catch {
-      return { isPremium: false, activeEntitlements: [] };
+      return { ok: false, isPremium: this.state.isPremium, activeEntitlements: [] };
     }
   }
 

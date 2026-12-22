@@ -38,6 +38,7 @@ class AdsManagerImpl {
   private retryAttempt = 0;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private appStateSub: { remove: () => void } | null = null;
+  private userSub: (() => void) | null = null;
 
   public initialize(options?: { nonPersonalizedOnly?: boolean }) {
     this.nonPersonalizedOnly = Boolean(options?.nonPersonalizedOnly);
@@ -45,6 +46,18 @@ class AdsManagerImpl {
       return;
     }
     this.initialized = true;
+
+    this.userSub = UserManager.subscribe(state => {
+      if (state.isPremium) {
+        this.clearRetryTimer();
+        if (!this.isShowing) {
+          this.interstitial?.removeAllListeners();
+          this.interstitial = null;
+          this.loaded = false;
+          this.loading = false;
+        }
+      }
+    });
 
     this.appStateSub = AppState.addEventListener('change', state => {
       if (
