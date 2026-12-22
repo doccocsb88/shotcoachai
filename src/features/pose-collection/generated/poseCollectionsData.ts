@@ -3,6 +3,21073 @@ import { PoseCollection } from '../poseCollectionTypes';
 
 export const POSE_COLLECTIONS: PoseCollection[] = [
   {
+    "id": "group_autumn_besties",
+    "title": "Autumn Street · Besties",
+    "kind": "group",
+    "subtitle": "8 poses · Street",
+    "poseCount": 8,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_autumn_besties/cleaned_photos/beauty__group_autumn_besties_01.webp",
+    "sortOrder": -191,
+    "poses": [
+      {
+        "id": "group_autumn_besties__group_autumn_besties_01",
+        "collectionId": "group_autumn_besties",
+        "poseId": "group_autumn_besties_01",
+        "title": "Standing · Shielding Sun",
+        "subtitle": "Stand side-by-side in front of a sunlit café window: one friend crosses her ankles and shields her eyes with a forearm while the other raises one arm high and stretches the other out.",
+        "primaryLocation": "cafe",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "romantic",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand side-by-side in front of a sunlit café window: one friend crosses her ankles and shields her eyes with a forearm while the other raises one arm high and stretches the other out.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_autumn_besties/cleaned_photos/beauty__group_autumn_besties_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_autumn_besties/outlines/outline__group_autumn_besties_01.webp",
+        "searchTerms": [
+          "besties",
+          "friends",
+          "duo",
+          "autumn",
+          "street",
+          "cafe",
+          "outdoor",
+          "storefront",
+          "sunlit",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "cafe",
+        "mood": [
+          "playful",
+          "warm",
+          "candid"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1910,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "cafe",
+            "landmark": "Sunlit Brick Café Storefront",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "shielding_sun",
+              "arm_raised"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "warm",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "besties",
+            "friends",
+            "duo",
+            "autumn",
+            "street",
+            "cafe",
+            "outdoor",
+            "storefront",
+            "sunlit",
+            "full_body"
+          ],
+          "semanticText": "Stand side-by-side in front of a sunlit café window: one friend crosses her ankles and shields her eyes with a forearm while the other raises one arm high and stretches the other out."
+        }
+      },
+      {
+        "id": "group_autumn_besties__group_autumn_besties_02",
+        "collectionId": "group_autumn_besties",
+        "poseId": "group_autumn_besties_02",
+        "title": "Standing · Head Tilt",
+        "subtitle": "Stand close together shoulder-to-shoulder outside a café: one friend tilts her head in while touching her cap brim, and the other rests an arm around her shoulder.",
+        "primaryLocation": "cafe",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "casual",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand close together shoulder-to-shoulder outside a café: one friend tilts her head in while touching her cap brim, and the other rests an arm around her shoulder.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_autumn_besties/cleaned_photos/beauty__group_autumn_besties_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_autumn_besties/outlines/outline__group_autumn_besties_02.webp",
+        "searchTerms": [
+          "besties",
+          "friends",
+          "duo",
+          "autumn",
+          "street",
+          "cafe",
+          "outdoor",
+          "standing",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "cafe",
+        "mood": [
+          "warm",
+          "casual",
+          "candid"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1909,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "cafe",
+            "landmark": "Brick Café Corner",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "head_tilt",
+              "arm_on_shoulder"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "warm",
+            "casual",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "besties",
+            "friends",
+            "duo",
+            "autumn",
+            "street",
+            "cafe",
+            "outdoor",
+            "standing",
+            "full_body"
+          ],
+          "semanticText": "Stand close together shoulder-to-shoulder outside a café: one friend tilts her head in while touching her cap brim, and the other rests an arm around her shoulder."
+        }
+      },
+      {
+        "id": "group_autumn_besties__group_autumn_besties_03",
+        "collectionId": "group_autumn_besties",
+        "poseId": "group_autumn_besties_03",
+        "title": "Standing · Side Hug",
+        "subtitle": "Link shoulders in a playful side-hug on the autumn sidewalk while kicking one leg out to each side and laughing toward the camera.",
+        "primaryLocation": "street",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Link shoulders in a playful side-hug on the autumn sidewalk while kicking one leg out to each side and laughing toward the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_autumn_besties/cleaned_photos/beauty__group_autumn_besties_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_autumn_besties/outlines/outline__group_autumn_besties_03.webp",
+        "searchTerms": [
+          "besties",
+          "friends",
+          "duo",
+          "autumn",
+          "street",
+          "outdoor",
+          "leg_kick",
+          "hug",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "cheerful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1908,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Ivy-Draped Café Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "side_hug",
+              "leg_kick"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "besties",
+            "friends",
+            "duo",
+            "autumn",
+            "street",
+            "outdoor",
+            "leg_kick",
+            "hug",
+            "full_body"
+          ],
+          "semanticText": "Link shoulders in a playful side-hug on the autumn sidewalk while kicking one leg out to each side and laughing toward the camera."
+        }
+      },
+      {
+        "id": "group_autumn_besties__group_autumn_besties_04",
+        "collectionId": "group_autumn_besties",
+        "poseId": "group_autumn_besties_04",
+        "title": "Walking · Side By Side",
+        "subtitle": "Walk forward together in sync past a sunlit café entrance, keeping relaxed arms and natural smiles as you step through the fallen leaves.",
+        "primaryLocation": "cafe",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "candid",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Walk forward together in sync past a sunlit café entrance, keeping relaxed arms and natural smiles as you step through the fallen leaves.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_autumn_besties/cleaned_photos/beauty__group_autumn_besties_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_autumn_besties/outlines/outline__group_autumn_besties_04.webp",
+        "searchTerms": [
+          "besties",
+          "friends",
+          "duo",
+          "autumn",
+          "street",
+          "cafe",
+          "walking",
+          "outdoor",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "cafe",
+        "mood": [
+          "casual",
+          "candid",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1907,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "cafe",
+            "landmark": "Floral Café Entrance",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "side_by_side",
+              "relaxed_stride"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "candid",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "besties",
+            "friends",
+            "duo",
+            "autumn",
+            "street",
+            "cafe",
+            "walking",
+            "outdoor",
+            "full_body"
+          ],
+          "semanticText": "Walk forward together in sync past a sunlit café entrance, keeping relaxed arms and natural smiles as you step through the fallen leaves."
+        }
+      },
+      {
+        "id": "group_autumn_besties__group_autumn_besties_05",
+        "collectionId": "group_autumn_besties",
+        "poseId": "group_autumn_besties_05",
+        "title": "Leaning · Depth Perspective",
+        "subtitle": "Use depth perspective along a white street wall: one friend leans back in the background touching her cap while the other stands closer in front pointing back at her.",
+        "primaryLocation": "street",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual",
+          "candid"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Use depth perspective along a white street wall: one friend leans back in the background touching her cap while the other stands closer in front pointing back at her.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_autumn_besties/cleaned_photos/beauty__group_autumn_besties_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_autumn_besties/outlines/outline__group_autumn_besties_05.webp",
+        "searchTerms": [
+          "besties",
+          "friends",
+          "duo",
+          "autumn",
+          "street",
+          "outdoor",
+          "perspective",
+          "wall",
+          "pointing"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "casual",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1906,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Sunlit White Street Wall",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "depth_perspective",
+              "pointing"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "casual",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "besties",
+            "friends",
+            "duo",
+            "autumn",
+            "street",
+            "outdoor",
+            "perspective",
+            "wall",
+            "pointing"
+          ],
+          "semanticText": "Use depth perspective along a white street wall: one friend leans back in the background touching her cap while the other stands closer in front pointing back at her."
+        }
+      },
+      {
+        "id": "group_autumn_besties__group_autumn_besties_06",
+        "collectionId": "group_autumn_besties",
+        "poseId": "group_autumn_besties_06",
+        "title": "Standing · Depth Perspective",
+        "subtitle": "Frame a playful 'presenting my bestie' shot: one friend stands further back waving both hands while the foreground friend extends both palms toward her.",
+        "primaryLocation": "street",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Frame a playful 'presenting my bestie' shot: one friend stands further back waving both hands while the foreground friend extends both palms toward her.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_autumn_besties/cleaned_photos/beauty__group_autumn_besties_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_autumn_besties/outlines/outline__group_autumn_besties_06.webp",
+        "searchTerms": [
+          "besties",
+          "friends",
+          "duo",
+          "autumn",
+          "street",
+          "outdoor",
+          "perspective",
+          "funny",
+          "presenting"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "cheerful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1905,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Dappled Shadow Wall",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "depth_perspective",
+              "presenting_hands"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "besties",
+            "friends",
+            "duo",
+            "autumn",
+            "street",
+            "outdoor",
+            "perspective",
+            "funny",
+            "presenting"
+          ],
+          "semanticText": "Frame a playful 'presenting my bestie' shot: one friend stands further back waving both hands while the foreground friend extends both palms toward her."
+        }
+      },
+      {
+        "id": "group_autumn_besties__group_autumn_besties_07",
+        "collectionId": "group_autumn_besties",
+        "poseId": "group_autumn_besties_07",
+        "title": "Sitting · Leaning Heads",
+        "subtitle": "Sit close together on a low street curb in front of a white wall, leaning your heads gently together with one hand on a cap brim and the other resting a chin.",
+        "primaryLocation": "street",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "casual",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit close together on a low street curb in front of a white wall, leaning your heads gently together with one hand on a cap brim and the other resting a chin.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_autumn_besties/cleaned_photos/beauty__group_autumn_besties_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_autumn_besties/outlines/outline__group_autumn_besties_07.webp",
+        "searchTerms": [
+          "besties",
+          "friends",
+          "duo",
+          "autumn",
+          "street",
+          "outdoor",
+          "sitting",
+          "curb",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "warm",
+          "casual",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1904,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "White Relief Wall Curb",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "leaning_heads",
+              "resting_chin"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "warm",
+            "casual",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "besties",
+            "friends",
+            "duo",
+            "autumn",
+            "street",
+            "outdoor",
+            "sitting",
+            "curb",
+            "full_body"
+          ],
+          "semanticText": "Sit close together on a low street curb in front of a white wall, leaning your heads gently together with one hand on a cap brim and the other resting a chin."
+        }
+      },
+      {
+        "id": "group_autumn_besties__group_autumn_besties_08",
+        "collectionId": "group_autumn_besties",
+        "poseId": "group_autumn_besties_08",
+        "title": "Standing · Leg Kick",
+        "subtitle": "Strike an energetic finale pose against a white wall: one friend kicks a leg back with a horizontal V-sign across her eye while the other raises one arm high in cheer.",
+        "primaryLocation": "street",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Strike an energetic finale pose against a white wall: one friend kicks a leg back with a horizontal V-sign across her eye while the other raises one arm high in cheer.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_autumn_besties/cleaned_photos/beauty__group_autumn_besties_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_autumn_besties/outlines/outline__group_autumn_besties_08.webp",
+        "searchTerms": [
+          "besties",
+          "friends",
+          "duo",
+          "autumn",
+          "street",
+          "outdoor",
+          "peace_sign",
+          "leg_kick",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "cheerful",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1903,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "White Relief Street Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "leg_kick",
+              "peace_sign",
+              "arm_raised"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "besties",
+            "friends",
+            "duo",
+            "autumn",
+            "street",
+            "outdoor",
+            "peace_sign",
+            "leg_kick",
+            "full_body"
+          ],
+          "semanticText": "Strike an energetic finale pose against a white wall: one friend kicks a leg back with a horizontal V-sign across her eye while the other raises one arm high in cheer."
+        }
+      }
+    ]
+  },
+  {
+    "id": "girl_park_road",
+    "title": "Park Road · Casual Chic",
+    "kind": "girl",
+    "subtitle": "9 poses · Park",
+    "poseCount": 9,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_park_road/cleaned_photos/beauty__girl_park_road_01.webp",
+    "sortOrder": -190,
+    "poses": [
+      {
+        "id": "girl_park_road__girl_park_road_01",
+        "collectionId": "girl_park_road",
+        "poseId": "girl_park_road_01",
+        "title": "Standing · Head Tilt",
+        "subtitle": "Stand facing the camera on the park road with feet together, arms relaxed slightly outward holding a small brown bag while tilting your head lightly under your cap with a playful smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand facing the camera on the park road with feet together, arms relaxed slightly outward holding a small brown bag while tilting your head lightly under your cap with a playful smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_park_road/cleaned_photos/beauty__girl_park_road_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_park_road/outlines/outline__girl_park_road_01.webp",
+        "searchTerms": [
+          "park",
+          "road",
+          "outdoor",
+          "daylight",
+          "standing",
+          "casual",
+          "turquoise",
+          "cap",
+          "jeans",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "casual",
+          "candid"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1900,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Park Road & Green Lawn",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "head_tilt",
+              "holding_bag"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "casual",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "road",
+            "outdoor",
+            "daylight",
+            "standing",
+            "casual",
+            "turquoise",
+            "cap",
+            "jeans",
+            "solo"
+          ],
+          "semanticText": "Stand facing the camera on the park road with feet together, arms relaxed slightly outward holding a small brown bag while tilting your head lightly under your cap with a playful smile."
+        }
+      },
+      {
+        "id": "girl_park_road__girl_park_road_02",
+        "collectionId": "girl_park_road",
+        "poseId": "girl_park_road_02",
+        "title": "Standing · One Leg Kick",
+        "subtitle": "Balance on one leg and kick the other lower leg playfully backward while cradling your handbag against your side and smiling brightly toward the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Balance on one leg and kick the other lower leg playfully backward while cradling your handbag against your side and smiling brightly toward the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_park_road/cleaned_photos/beauty__girl_park_road_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_park_road/outlines/outline__girl_park_road_02.webp",
+        "searchTerms": [
+          "park",
+          "road",
+          "outdoor",
+          "daylight",
+          "one_leg_kick",
+          "playful",
+          "cap",
+          "jeans",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "cheerful",
+          "candid"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1899,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Park Road & Green Lawn",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "one_leg_kick",
+              "bag_hug"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "road",
+            "outdoor",
+            "daylight",
+            "one_leg_kick",
+            "playful",
+            "cap",
+            "jeans",
+            "solo"
+          ],
+          "semanticText": "Balance on one leg and kick the other lower leg playfully backward while cradling your handbag against your side and smiling brightly toward the camera."
+        }
+      },
+      {
+        "id": "girl_park_road__girl_park_road_03",
+        "collectionId": "girl_park_road",
+        "poseId": "girl_park_road_03",
+        "title": "Standing · Hands On Cap",
+        "subtitle": "Stand facing forward with feet together and raise both hands up symmetrically to lightly frame the sides of your baseball cap with an open, cheerful smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand facing forward with feet together and raise both hands up symmetrically to lightly frame the sides of your baseball cap with an open, cheerful smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_park_road/cleaned_photos/beauty__girl_park_road_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_park_road/outlines/outline__girl_park_road_03.webp",
+        "searchTerms": [
+          "park",
+          "road",
+          "outdoor",
+          "daylight",
+          "hands_on_cap",
+          "hat",
+          "standing",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "cheerful",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1898,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Park Road & Green Lawn",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hands_on_cap",
+              "symmetrical"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "road",
+            "outdoor",
+            "daylight",
+            "hands_on_cap",
+            "hat",
+            "standing",
+            "solo"
+          ],
+          "semanticText": "Stand facing forward with feet together and raise both hands up symmetrically to lightly frame the sides of your baseball cap with an open, cheerful smile."
+        }
+      },
+      {
+        "id": "girl_park_road__girl_park_road_04",
+        "collectionId": "girl_park_road",
+        "poseId": "girl_park_road_04",
+        "title": "Standing · Knee Cross",
+        "subtitle": "Stand balanced on your left leg with your right knee bent up across the shin, resting one hand on your hip and flashing a playful peace sign near your cheek.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand balanced on your left leg with your right knee bent up across the shin, resting one hand on your hip and flashing a playful peace sign near your cheek.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_park_road/cleaned_photos/beauty__girl_park_road_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_park_road/outlines/outline__girl_park_road_04.webp",
+        "searchTerms": [
+          "park",
+          "road",
+          "outdoor",
+          "daylight",
+          "peace_sign",
+          "one_leg",
+          "cap",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "cute",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1897,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Park Road & Green Lawn",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "knee_cross",
+              "peace_sign"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cute",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "road",
+            "outdoor",
+            "daylight",
+            "peace_sign",
+            "one_leg",
+            "cap",
+            "solo"
+          ],
+          "semanticText": "Stand balanced on your left leg with your right knee bent up across the shin, resting one hand on your hip and flashing a playful peace sign near your cheek."
+        }
+      },
+      {
+        "id": "girl_park_road__girl_park_road_05",
+        "collectionId": "girl_park_road",
+        "poseId": "girl_park_road_05",
+        "title": "Standing · Cap Brim Touch",
+        "subtitle": "Stand relaxed with one foot slightly forward, one arm resting down holding your handbag and the other hand lightly touching the brim of your cap while looking slightly down with a gentle smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand relaxed with one foot slightly forward, one arm resting down holding your handbag and the other hand lightly touching the brim of your cap while looking slightly down with a gentle smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_park_road/cleaned_photos/beauty__girl_park_road_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_park_road/outlines/outline__girl_park_road_05.webp",
+        "searchTerms": [
+          "park",
+          "road",
+          "outdoor",
+          "daylight",
+          "cap_touch",
+          "candid",
+          "standing",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "candid",
+          "casual",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1896,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Park Road & Green Lawn",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "cap_brim_touch",
+              "shy_smile"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "down",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "road",
+            "outdoor",
+            "daylight",
+            "cap_touch",
+            "candid",
+            "standing",
+            "solo"
+          ],
+          "semanticText": "Stand relaxed with one foot slightly forward, one arm resting down holding your handbag and the other hand lightly touching the brim of your cap while looking slightly down with a gentle smile."
+        }
+      },
+      {
+        "id": "girl_park_road__girl_park_road_06",
+        "collectionId": "girl_park_road",
+        "poseId": "girl_park_road_06",
+        "title": "Standing · Crossed Ankles",
+        "subtitle": "Cross your ankles lightly in front, rest one hand on your hip, and raise the opposite forearm horizontally across your nose and smile in a candid playful pose.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Cross your ankles lightly in front, rest one hand on your hip, and raise the opposite forearm horizontally across your nose and smile in a candid playful pose.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_park_road/cleaned_photos/beauty__girl_park_road_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_park_road/outlines/outline__girl_park_road_06.webp",
+        "searchTerms": [
+          "park",
+          "road",
+          "outdoor",
+          "daylight",
+          "crossed_ankles",
+          "hand_over_face",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "candid",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1895,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Park Road & Green Lawn",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "crossed_ankles",
+              "face_shield"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "candid",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "road",
+            "outdoor",
+            "daylight",
+            "crossed_ankles",
+            "hand_over_face",
+            "solo"
+          ],
+          "semanticText": "Cross your ankles lightly in front, rest one hand on your hip, and raise the opposite forearm horizontally across your nose and smile in a candid playful pose."
+        }
+      },
+      {
+        "id": "girl_park_road__girl_park_road_07",
+        "collectionId": "girl_park_road",
+        "poseId": "girl_park_road_07",
+        "title": "Standing · Leg Tuck",
+        "subtitle": "Balance on one leg with the opposite foot tucked lightly behind your shin, place one hand on your hip, and stretch your other arm high diagonally in an energetic wave.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Balance on one leg with the opposite foot tucked lightly behind your shin, place one hand on your hip, and stretch your other arm high diagonally in an energetic wave.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_park_road/cleaned_photos/beauty__girl_park_road_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_park_road/outlines/outline__girl_park_road_07.webp",
+        "searchTerms": [
+          "park",
+          "road",
+          "outdoor",
+          "daylight",
+          "arm_raised",
+          "wave",
+          "playful",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "cheerful",
+          "playful",
+          "energetic"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1894,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Park Road & Green Lawn",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "leg_tuck",
+              "one_arm_wave"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cheerful",
+            "playful",
+            "energetic"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "road",
+            "outdoor",
+            "daylight",
+            "arm_raised",
+            "wave",
+            "playful",
+            "solo"
+          ],
+          "semanticText": "Balance on one leg with the opposite foot tucked lightly behind your shin, place one hand on your hip, and stretch your other arm high diagonally in an energetic wave."
+        }
+      },
+      {
+        "id": "girl_park_road__girl_park_road_08",
+        "collectionId": "girl_park_road",
+        "poseId": "girl_park_road_08",
+        "title": "Standing · Side Step",
+        "subtitle": "Lean lightly to one side while extending the outer leg out on its toe and throwing both arms high into a wide celebratory V-shape with a big laugh.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Lean lightly to one side while extending the outer leg out on its toe and throwing both arms high into a wide celebratory V-shape with a big laugh.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_park_road/cleaned_photos/beauty__girl_park_road_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_park_road/outlines/outline__girl_park_road_08.webp",
+        "searchTerms": [
+          "park",
+          "road",
+          "outdoor",
+          "daylight",
+          "arms_up",
+          "v_shape",
+          "joyful",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "joyful",
+          "playful",
+          "energetic"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1893,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Park Road & Green Lawn",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "side_step",
+              "arms_v_up"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "joyful",
+            "playful",
+            "energetic"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "road",
+            "outdoor",
+            "daylight",
+            "arms_up",
+            "v_shape",
+            "joyful",
+            "solo"
+          ],
+          "semanticText": "Lean lightly to one side while extending the outer leg out on its toe and throwing both arms high into a wide celebratory V-shape with a big laugh."
+        }
+      },
+      {
+        "id": "girl_park_road__girl_park_road_09",
+        "collectionId": "girl_park_road",
+        "poseId": "girl_park_road_09",
+        "title": "Standing · One Leg Kick",
+        "subtitle": "Stand on one leg kicking the opposite foot backward behind you, tuck your small handbag under one arm, and raise your free hand lightly near your collarbone with a bright smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand on one leg kicking the opposite foot backward behind you, tuck your small handbag under one arm, and raise your free hand lightly near your collarbone with a bright smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_park_road/cleaned_photos/beauty__girl_park_road_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_park_road/outlines/outline__girl_park_road_09.webp",
+        "searchTerms": [
+          "park",
+          "road",
+          "outdoor",
+          "daylight",
+          "one_leg_kick",
+          "playful",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "cheerful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1892,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Park Road & Green Lawn",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "one_leg_kick",
+              "bag_clutch"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "road",
+            "outdoor",
+            "daylight",
+            "one_leg_kick",
+            "playful",
+            "solo"
+          ],
+          "semanticText": "Stand on one leg kicking the opposite foot backward behind you, tuck your small handbag under one arm, and raise your free hand lightly near your collarbone with a bright smile."
+        }
+      }
+    ]
+  },
+  {
+    "id": "girl_garden_path",
+    "title": "Garden Path · Preppy",
+    "kind": "girl",
+    "subtitle": "9 poses · Park",
+    "poseCount": 9,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_garden_path/cleaned_photos/beauty__girl_garden_path_01.webp",
+    "sortOrder": -189,
+    "poses": [
+      {
+        "id": "girl_garden_path__girl_garden_path_01",
+        "collectionId": "girl_garden_path",
+        "poseId": "girl_garden_path_01",
+        "title": "Standing · Crossed Ankles",
+        "subtitle": "Stand centered on the stone garden path with ankles neatly crossed, lightly lifting one hand near your temple to brush back your hair while letting the other arm relax at your side.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand centered on the stone garden path with ankles neatly crossed, lightly lifting one hand near your temple to brush back your hair while letting the other arm relax at your side.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_garden_path/cleaned_photos/beauty__girl_garden_path_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_garden_path/outlines/outline__girl_garden_path_01.webp",
+        "searchTerms": [
+          "park",
+          "pathway",
+          "stone_path",
+          "outdoor",
+          "preppy",
+          "skirt",
+          "hair_touch",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "casual",
+          "candid",
+          "friendly"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1890,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Stone-Paved Tree Garden Path",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "crossed_ankles",
+              "hair_touch"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "candid",
+            "friendly"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "pathway",
+            "stone_path",
+            "outdoor",
+            "preppy",
+            "skirt",
+            "hair_touch",
+            "solo"
+          ],
+          "semanticText": "Stand centered on the stone garden path with ankles neatly crossed, lightly lifting one hand near your temple to brush back your hair while letting the other arm relax at your side."
+        }
+      },
+      {
+        "id": "girl_garden_path__girl_garden_path_02",
+        "collectionId": "girl_garden_path",
+        "poseId": "girl_garden_path_02",
+        "title": "Standing · One Leg Kick",
+        "subtitle": "Stand on one leg kicking the other foot cheerfully backward, flash a playful peace sign near your cheek, and smile brightly toward the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand on one leg kicking the other foot cheerfully backward, flash a playful peace sign near your cheek, and smile brightly toward the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_garden_path/cleaned_photos/beauty__girl_garden_path_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_garden_path/outlines/outline__girl_garden_path_02.webp",
+        "searchTerms": [
+          "park",
+          "pathway",
+          "outdoor",
+          "peace_sign",
+          "one_leg_kick",
+          "preppy",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "cheerful",
+          "cute"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1889,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Stone-Paved Tree Garden Path",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "one_leg_kick",
+              "peace_sign"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "cute"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "pathway",
+            "outdoor",
+            "peace_sign",
+            "one_leg_kick",
+            "preppy",
+            "solo"
+          ],
+          "semanticText": "Stand on one leg kicking the other foot cheerfully backward, flash a playful peace sign near your cheek, and smile brightly toward the camera."
+        }
+      },
+      {
+        "id": "girl_garden_path__girl_garden_path_03",
+        "collectionId": "girl_garden_path",
+        "poseId": "girl_garden_path_03",
+        "title": "Standing · Knee Up",
+        "subtitle": "Balance on one leg with the opposite knee bent sideways toward your shin, relax one arm down, and reach the other arm high diagonally into the air.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Balance on one leg with the opposite knee bent sideways toward your shin, relax one arm down, and reach the other arm high diagonally into the air.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_garden_path/cleaned_photos/beauty__girl_garden_path_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_garden_path/outlines/outline__girl_garden_path_03.webp",
+        "searchTerms": [
+          "park",
+          "pathway",
+          "outdoor",
+          "arm_raised",
+          "one_leg",
+          "playful",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "energetic",
+          "playful",
+          "cheerful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1888,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Stone-Paved Tree Garden Path",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "knee_up",
+              "arm_diagonal_up"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "energetic",
+            "playful",
+            "cheerful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "pathway",
+            "outdoor",
+            "arm_raised",
+            "one_leg",
+            "playful",
+            "solo"
+          ],
+          "semanticText": "Balance on one leg with the opposite knee bent sideways toward your shin, relax one arm down, and reach the other arm high diagonally into the air."
+        }
+      },
+      {
+        "id": "girl_garden_path__girl_garden_path_04",
+        "collectionId": "girl_garden_path",
+        "poseId": "girl_garden_path_04",
+        "title": "Standing · Knee Cross",
+        "subtitle": "Balance on your right leg while bending your left knee neatly across your shin and flashing a bright peace sign beside your face.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Balance on your right leg while bending your left knee neatly across your shin and flashing a bright peace sign beside your face.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_garden_path/cleaned_photos/beauty__girl_garden_path_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_garden_path/outlines/outline__girl_garden_path_04.webp",
+        "searchTerms": [
+          "park",
+          "pathway",
+          "outdoor",
+          "peace_sign",
+          "knee_cross",
+          "preppy",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "cute",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1887,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Stone-Paved Tree Garden Path",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "knee_cross",
+              "peace_sign"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cute",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "pathway",
+            "outdoor",
+            "peace_sign",
+            "knee_cross",
+            "preppy",
+            "solo"
+          ],
+          "semanticText": "Balance on your right leg while bending your left knee neatly across your shin and flashing a bright peace sign beside your face."
+        }
+      },
+      {
+        "id": "girl_garden_path__girl_garden_path_05",
+        "collectionId": "girl_garden_path",
+        "poseId": "girl_garden_path_05",
+        "title": "Standing · Side Kick",
+        "subtitle": "Lean gently on one standing leg while kicking the opposite leg straight out diagonally to the side and resting one hand lightly on top of your head.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean gently on one standing leg while kicking the opposite leg straight out diagonally to the side and resting one hand lightly on top of your head.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_garden_path/cleaned_photos/beauty__girl_garden_path_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_garden_path/outlines/outline__girl_garden_path_05.webp",
+        "searchTerms": [
+          "park",
+          "pathway",
+          "outdoor",
+          "side_kick",
+          "playful",
+          "sneakers",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "energetic",
+          "cheerful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1886,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Stone-Paved Tree Garden Path",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "side_kick",
+              "hand_on_head"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "energetic",
+            "cheerful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "pathway",
+            "outdoor",
+            "side_kick",
+            "playful",
+            "sneakers",
+            "solo"
+          ],
+          "semanticText": "Lean gently on one standing leg while kicking the opposite leg straight out diagonally to the side and resting one hand lightly on top of your head."
+        }
+      },
+      {
+        "id": "girl_garden_path__girl_garden_path_06",
+        "collectionId": "girl_garden_path",
+        "poseId": "girl_garden_path_06",
+        "title": "Standing · Crossed Legs",
+        "subtitle": "Cross your ankles softly, lean slightly forward with a relaxed sway, and open both arms gently outward at your sides with a warm smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Cross your ankles softly, lean slightly forward with a relaxed sway, and open both arms gently outward at your sides with a warm smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_garden_path/cleaned_photos/beauty__girl_garden_path_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_garden_path/outlines/outline__girl_garden_path_06.webp",
+        "searchTerms": [
+          "park",
+          "pathway",
+          "outdoor",
+          "crossed_legs",
+          "relaxed",
+          "preppy",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "casual",
+          "relaxed",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1885,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Stone-Paved Tree Garden Path",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "crossed_legs",
+              "arms_open"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "relaxed",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "pathway",
+            "outdoor",
+            "crossed_legs",
+            "relaxed",
+            "preppy",
+            "solo"
+          ],
+          "semanticText": "Cross your ankles softly, lean slightly forward with a relaxed sway, and open both arms gently outward at your sides with a warm smile."
+        }
+      },
+      {
+        "id": "girl_garden_path__girl_garden_path_07",
+        "collectionId": "girl_garden_path",
+        "poseId": "girl_garden_path_07",
+        "title": "Standing · Step Out",
+        "subtitle": "Step one foot forward diagonally on its heel and stretch both arms outward in a relaxed carefree balance pose with a joyful smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Step one foot forward diagonally on its heel and stretch both arms outward in a relaxed carefree balance pose with a joyful smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_garden_path/cleaned_photos/beauty__girl_garden_path_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_garden_path/outlines/outline__girl_garden_path_07.webp",
+        "searchTerms": [
+          "park",
+          "pathway",
+          "outdoor",
+          "arms_wide",
+          "step_out",
+          "playful",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "cheerful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1884,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Stone-Paved Tree Garden Path",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "step_out",
+              "arms_wide_low"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "pathway",
+            "outdoor",
+            "arms_wide",
+            "step_out",
+            "playful",
+            "solo"
+          ],
+          "semanticText": "Step one foot forward diagonally on its heel and stretch both arms outward in a relaxed carefree balance pose with a joyful smile."
+        }
+      },
+      {
+        "id": "girl_garden_path__girl_garden_path_08",
+        "collectionId": "girl_garden_path",
+        "poseId": "girl_garden_path_08",
+        "title": "Standing · One Leg Kick",
+        "subtitle": "Kick one foot playfully backward behind you, lean slightly toward the lens, and raise both open palms near your shoulders in a bright expressive greeting.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Kick one foot playfully backward behind you, lean slightly toward the lens, and raise both open palms near your shoulders in a bright expressive greeting.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_garden_path/cleaned_photos/beauty__girl_garden_path_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_garden_path/outlines/outline__girl_garden_path_08.webp",
+        "searchTerms": [
+          "park",
+          "pathway",
+          "outdoor",
+          "one_leg_kick",
+          "hands_up",
+          "playful",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "cheerful",
+          "cute"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1883,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Stone-Paved Tree Garden Path",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "one_leg_kick",
+              "open_palms"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "cute"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "pathway",
+            "outdoor",
+            "one_leg_kick",
+            "hands_up",
+            "playful",
+            "solo"
+          ],
+          "semanticText": "Kick one foot playfully backward behind you, lean slightly toward the lens, and raise both open palms near your shoulders in a bright expressive greeting."
+        }
+      },
+      {
+        "id": "girl_garden_path__girl_garden_path_09",
+        "collectionId": "girl_garden_path",
+        "poseId": "girl_garden_path_09",
+        "title": "Standing · Crossed Ankles",
+        "subtitle": "Cross your legs cleanly at the shins and reach one arm high diagonally upward while letting your opposite arm drape naturally down at your side.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Cross your legs cleanly at the shins and reach one arm high diagonally upward while letting your opposite arm drape naturally down at your side.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_garden_path/cleaned_photos/beauty__girl_garden_path_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_garden_path/outlines/outline__girl_garden_path_09.webp",
+        "searchTerms": [
+          "park",
+          "pathway",
+          "outdoor",
+          "arm_raised",
+          "crossed_ankles",
+          "preppy",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "cheerful",
+          "energetic",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1882,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Stone-Paved Tree Garden Path",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "crossed_ankles",
+              "arm_reach_high"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cheerful",
+            "energetic",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "pathway",
+            "outdoor",
+            "arm_raised",
+            "crossed_ankles",
+            "preppy",
+            "solo"
+          ],
+          "semanticText": "Cross your legs cleanly at the shins and reach one arm high diagonally upward while letting your opposite arm drape naturally down at your side."
+        }
+      }
+    ]
+  },
+  {
+    "id": "girl_ivy_wall_cozy",
+    "title": "Brick Wall · Sweet Cardigan",
+    "kind": "girl",
+    "subtitle": "9 poses · Street",
+    "poseCount": 9,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_ivy_wall_cozy/cleaned_photos/beauty__girl_ivy_wall_cozy_01.webp",
+    "sortOrder": -188,
+    "poses": [
+      {
+        "id": "girl_ivy_wall_cozy__girl_ivy_wall_cozy_01",
+        "collectionId": "girl_ivy_wall_cozy",
+        "poseId": "girl_ivy_wall_cozy_01",
+        "title": "Standing · One Leg Kick",
+        "subtitle": "Stand along the ivy brick wall on one leg, kick your opposite foot playfully back, rest one hand on your waist, and reach your other arm high diagonally.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand along the ivy brick wall on one leg, kick your opposite foot playfully back, rest one hand on your waist, and reach your other arm high diagonally.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_ivy_wall_cozy/cleaned_photos/beauty__girl_ivy_wall_cozy_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_ivy_wall_cozy/outlines/outline__girl_ivy_wall_cozy_01.webp",
+        "searchTerms": [
+          "brick_wall",
+          "ivy",
+          "street",
+          "outdoor",
+          "cardigan",
+          "dress",
+          "one_leg_kick",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "cheerful",
+          "warm"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1880,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Ivy-Covered Grey Brick Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "one_leg_kick",
+              "arm_diagonal_up"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "brick_wall",
+            "ivy",
+            "street",
+            "outdoor",
+            "cardigan",
+            "dress",
+            "one_leg_kick",
+            "solo"
+          ],
+          "semanticText": "Stand along the ivy brick wall on one leg, kick your opposite foot playfully back, rest one hand on your waist, and reach your other arm high diagonally."
+        }
+      },
+      {
+        "id": "girl_ivy_wall_cozy__girl_ivy_wall_cozy_02",
+        "collectionId": "girl_ivy_wall_cozy",
+        "poseId": "girl_ivy_wall_cozy_02",
+        "title": "Standing · Back View",
+        "subtitle": "Turn your back toward the camera facing the ivy-covered brick wall, letting the cozy cardigan drape slightly off your shoulders as you stand naturally.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Turn your back toward the camera facing the ivy-covered brick wall, letting the cozy cardigan drape slightly off your shoulders as you stand naturally.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_ivy_wall_cozy/cleaned_photos/beauty__girl_ivy_wall_cozy_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_ivy_wall_cozy/outlines/outline__girl_ivy_wall_cozy_02.webp",
+        "searchTerms": [
+          "brick_wall",
+          "ivy",
+          "street",
+          "outdoor",
+          "back_view",
+          "cardigan",
+          "dress",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "casual",
+          "relaxed"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1879,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Ivy-Covered Grey Brick Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "back_view",
+              "off_shoulder"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "brick_wall",
+            "ivy",
+            "street",
+            "outdoor",
+            "back_view",
+            "cardigan",
+            "dress",
+            "solo"
+          ],
+          "semanticText": "Turn your back toward the camera facing the ivy-covered brick wall, letting the cozy cardigan drape slightly off your shoulders as you stand naturally."
+        }
+      },
+      {
+        "id": "girl_ivy_wall_cozy__girl_ivy_wall_cozy_03",
+        "collectionId": "girl_ivy_wall_cozy",
+        "poseId": "girl_ivy_wall_cozy_03",
+        "title": "Standing · Side Kick",
+        "subtitle": "Balance on one leg while extending your other leg out to the side, stretching one arm horizontally outward and resting your free hand on your hip.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Balance on one leg while extending your other leg out to the side, stretching one arm horizontally outward and resting your free hand on your hip.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_ivy_wall_cozy/cleaned_photos/beauty__girl_ivy_wall_cozy_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_ivy_wall_cozy/outlines/outline__girl_ivy_wall_cozy_03.webp",
+        "searchTerms": [
+          "brick_wall",
+          "ivy",
+          "street",
+          "outdoor",
+          "side_kick",
+          "arm_out",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "cheerful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1878,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Ivy-Covered Grey Brick Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "side_kick",
+              "arm_horizontal"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "brick_wall",
+            "ivy",
+            "street",
+            "outdoor",
+            "side_kick",
+            "arm_out",
+            "solo"
+          ],
+          "semanticText": "Balance on one leg while extending your other leg out to the side, stretching one arm horizontally outward and resting your free hand on your hip."
+        }
+      },
+      {
+        "id": "girl_ivy_wall_cozy__girl_ivy_wall_cozy_04",
+        "collectionId": "girl_ivy_wall_cozy",
+        "poseId": "girl_ivy_wall_cozy_04",
+        "title": "Standing · Three Quarter Turn",
+        "subtitle": "Turn three-quarters to the right with ankles lightly crossed and extend your forward arm with palm upturned playfully while looking toward the right.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "elegant",
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Turn three-quarters to the right with ankles lightly crossed and extend your forward arm with palm upturned playfully while looking toward the right.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_ivy_wall_cozy/cleaned_photos/beauty__girl_ivy_wall_cozy_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_ivy_wall_cozy/outlines/outline__girl_ivy_wall_cozy_04.webp",
+        "searchTerms": [
+          "brick_wall",
+          "ivy",
+          "street",
+          "outdoor",
+          "three_quarter",
+          "profile",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "elegant",
+          "playful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1877,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Ivy-Covered Grey Brick Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "three_quarter_turn",
+              "palm_up"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "elegant",
+            "playful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "brick_wall",
+            "ivy",
+            "street",
+            "outdoor",
+            "three_quarter",
+            "profile",
+            "solo"
+          ],
+          "semanticText": "Turn three-quarters to the right with ankles lightly crossed and extend your forward arm with palm upturned playfully while looking toward the right."
+        }
+      },
+      {
+        "id": "girl_ivy_wall_cozy__girl_ivy_wall_cozy_05",
+        "collectionId": "girl_ivy_wall_cozy",
+        "poseId": "girl_ivy_wall_cozy_05",
+        "title": "Standing · One Leg Kick",
+        "subtitle": "Kick one leg playfully behind you while swinging your small handbag lightly outward with one hand and beaming toward the camera.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Kick one leg playfully behind you while swinging your small handbag lightly outward with one hand and beaming toward the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_ivy_wall_cozy/cleaned_photos/beauty__girl_ivy_wall_cozy_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_ivy_wall_cozy/outlines/outline__girl_ivy_wall_cozy_05.webp",
+        "searchTerms": [
+          "brick_wall",
+          "ivy",
+          "street",
+          "outdoor",
+          "one_leg_kick",
+          "handbag",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "cheerful",
+          "playful",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1876,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Ivy-Covered Grey Brick Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "one_leg_kick",
+              "bag_swing"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cheerful",
+            "playful",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "brick_wall",
+            "ivy",
+            "street",
+            "outdoor",
+            "one_leg_kick",
+            "handbag",
+            "solo"
+          ],
+          "semanticText": "Kick one leg playfully behind you while swinging your small handbag lightly outward with one hand and beaming toward the camera."
+        }
+      },
+      {
+        "id": "girl_ivy_wall_cozy__girl_ivy_wall_cozy_06",
+        "collectionId": "girl_ivy_wall_cozy",
+        "poseId": "girl_ivy_wall_cozy_06",
+        "title": "Standing · Crossed Ankles",
+        "subtitle": "Cross your ankles gracefully and raise one forearm across your forehead to shade your eyes playfully while keeping a soft smile.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Cross your ankles gracefully and raise one forearm across your forehead to shade your eyes playfully while keeping a soft smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_ivy_wall_cozy/cleaned_photos/beauty__girl_ivy_wall_cozy_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_ivy_wall_cozy/outlines/outline__girl_ivy_wall_cozy_06.webp",
+        "searchTerms": [
+          "brick_wall",
+          "ivy",
+          "street",
+          "outdoor",
+          "crossed_ankles",
+          "hand_to_forehead",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "casual",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1875,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Ivy-Covered Grey Brick Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "crossed_ankles",
+              "forehead_shade"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "brick_wall",
+            "ivy",
+            "street",
+            "outdoor",
+            "crossed_ankles",
+            "hand_to_forehead",
+            "solo"
+          ],
+          "semanticText": "Cross your ankles gracefully and raise one forearm across your forehead to shade your eyes playfully while keeping a soft smile."
+        }
+      },
+      {
+        "id": "girl_ivy_wall_cozy__girl_ivy_wall_cozy_07",
+        "collectionId": "girl_ivy_wall_cozy",
+        "poseId": "girl_ivy_wall_cozy_07",
+        "title": "Standing · Slight Lean",
+        "subtitle": "Lean your torso slightly forward with knees together, extend both arms lightly outward to the sides, and glance down with a sweet playful smile.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean your torso slightly forward with knees together, extend both arms lightly outward to the sides, and glance down with a sweet playful smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_ivy_wall_cozy/cleaned_photos/beauty__girl_ivy_wall_cozy_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_ivy_wall_cozy/outlines/outline__girl_ivy_wall_cozy_07.webp",
+        "searchTerms": [
+          "brick_wall",
+          "ivy",
+          "street",
+          "outdoor",
+          "cute",
+          "arms_wide",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "cute",
+          "playful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1874,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Ivy-Covered Grey Brick Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "slight_lean",
+              "arms_wide_soft"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "down",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cute",
+            "playful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "brick_wall",
+            "ivy",
+            "street",
+            "outdoor",
+            "cute",
+            "arms_wide",
+            "solo"
+          ],
+          "semanticText": "Lean your torso slightly forward with knees together, extend both arms lightly outward to the sides, and glance down with a sweet playful smile."
+        }
+      },
+      {
+        "id": "girl_ivy_wall_cozy__girl_ivy_wall_cozy_08",
+        "collectionId": "girl_ivy_wall_cozy",
+        "poseId": "girl_ivy_wall_cozy_08",
+        "title": "Standing · Crossed Shins",
+        "subtitle": "Cross your shins neatly in front and stretch one arm high diagonally in a joyful wave while keeping your opposite hand relaxed beside your skirt.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Cross your shins neatly in front and stretch one arm high diagonally in a joyful wave while keeping your opposite hand relaxed beside your skirt.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_ivy_wall_cozy/cleaned_photos/beauty__girl_ivy_wall_cozy_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_ivy_wall_cozy/outlines/outline__girl_ivy_wall_cozy_08.webp",
+        "searchTerms": [
+          "brick_wall",
+          "ivy",
+          "street",
+          "outdoor",
+          "arm_raised",
+          "crossed_legs",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "cheerful",
+          "playful",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1873,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Ivy-Covered Grey Brick Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "crossed_shins",
+              "arm_wave_high"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cheerful",
+            "playful",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "brick_wall",
+            "ivy",
+            "street",
+            "outdoor",
+            "arm_raised",
+            "crossed_legs",
+            "solo"
+          ],
+          "semanticText": "Cross your shins neatly in front and stretch one arm high diagonally in a joyful wave while keeping your opposite hand relaxed beside your skirt."
+        }
+      },
+      {
+        "id": "girl_ivy_wall_cozy__girl_ivy_wall_cozy_09",
+        "collectionId": "girl_ivy_wall_cozy",
+        "poseId": "girl_ivy_wall_cozy_09",
+        "title": "Standing · Side Profile",
+        "subtitle": "Stand in clean side profile facing right with both hands holding your small handbag in front of your dress, tilting your chin slightly upward with a calm smile.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "elegant",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand in clean side profile facing right with both hands holding your small handbag in front of your dress, tilting your chin slightly upward with a calm smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_ivy_wall_cozy/cleaned_photos/beauty__girl_ivy_wall_cozy_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_ivy_wall_cozy/outlines/outline__girl_ivy_wall_cozy_09.webp",
+        "searchTerms": [
+          "brick_wall",
+          "ivy",
+          "street",
+          "outdoor",
+          "side_profile",
+          "handbag",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "elegant",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1872,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Ivy-Covered Grey Brick Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "side_profile",
+              "holding_bag_front"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "elegant",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "brick_wall",
+            "ivy",
+            "street",
+            "outdoor",
+            "side_profile",
+            "handbag",
+            "solo"
+          ],
+          "semanticText": "Stand in clean side profile facing right with both hands holding your small handbag in front of your dress, tilting your chin slightly upward with a calm smile."
+        }
+      }
+    ]
+  },
+  {
+    "id": "girl_brick_wall_chic",
+    "title": "Brick Wall · Lilac Chic",
+    "kind": "girl",
+    "subtitle": "9 poses · Street",
+    "poseCount": 9,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_brick_wall_chic/cleaned_photos/beauty__girl_brick_wall_chic_01.webp",
+    "sortOrder": -187,
+    "poses": [
+      {
+        "id": "girl_brick_wall_chic__girl_brick_wall_chic_01",
+        "collectionId": "girl_brick_wall_chic",
+        "poseId": "girl_brick_wall_chic_01",
+        "title": "Standing · One Leg Kick",
+        "subtitle": "Stand on one leg kicking the other foot playfully back, place one hand on your waist, and lift your opposite arm high diagonally holding your small handbag.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand on one leg kicking the other foot playfully back, place one hand on your waist, and lift your opposite arm high diagonally holding your small handbag.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_brick_wall_chic/cleaned_photos/beauty__girl_brick_wall_chic_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_brick_wall_chic/outlines/outline__girl_brick_wall_chic_01.webp",
+        "searchTerms": [
+          "brick_wall",
+          "ivy",
+          "street",
+          "outdoor",
+          "lilac",
+          "mini_skirt",
+          "one_leg_kick",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "cheerful",
+          "candid"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1870,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Ivy-Covered Grey Brick Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "one_leg_kick",
+              "bag_raised_high"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "brick_wall",
+            "ivy",
+            "street",
+            "outdoor",
+            "lilac",
+            "mini_skirt",
+            "one_leg_kick",
+            "solo"
+          ],
+          "semanticText": "Stand on one leg kicking the other foot playfully back, place one hand on your waist, and lift your opposite arm high diagonally holding your small handbag."
+        }
+      },
+      {
+        "id": "girl_brick_wall_chic__girl_brick_wall_chic_02",
+        "collectionId": "girl_brick_wall_chic",
+        "poseId": "girl_brick_wall_chic_02",
+        "title": "Standing · Back View",
+        "subtitle": "Stand facing away from the camera along the ivy brick wall with your handbag slung casually over your right shoulder in an effortless candid back shot.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand facing away from the camera along the ivy brick wall with your handbag slung casually over your right shoulder in an effortless candid back shot.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_brick_wall_chic/cleaned_photos/beauty__girl_brick_wall_chic_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_brick_wall_chic/outlines/outline__girl_brick_wall_chic_02.webp",
+        "searchTerms": [
+          "brick_wall",
+          "ivy",
+          "street",
+          "outdoor",
+          "back_view",
+          "shoulder_bag",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "casual",
+          "relaxed"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1869,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Ivy-Covered Grey Brick Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "back_view",
+              "shoulder_bag"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "brick_wall",
+            "ivy",
+            "street",
+            "outdoor",
+            "back_view",
+            "shoulder_bag",
+            "solo"
+          ],
+          "semanticText": "Stand facing away from the camera along the ivy brick wall with your handbag slung casually over your right shoulder in an effortless candid back shot."
+        }
+      },
+      {
+        "id": "girl_brick_wall_chic__girl_brick_wall_chic_03",
+        "collectionId": "girl_brick_wall_chic",
+        "poseId": "girl_brick_wall_chic_03",
+        "title": "Standing · Side Kick",
+        "subtitle": "Balance on one leg while kicking the opposite leg straight out to the side, resting one hand on your hip and extending your handbag out with the other arm.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Balance on one leg while kicking the opposite leg straight out to the side, resting one hand on your hip and extending your handbag out with the other arm.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_brick_wall_chic/cleaned_photos/beauty__girl_brick_wall_chic_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_brick_wall_chic/outlines/outline__girl_brick_wall_chic_03.webp",
+        "searchTerms": [
+          "brick_wall",
+          "ivy",
+          "street",
+          "outdoor",
+          "side_kick",
+          "playful",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "cheerful",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1868,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Ivy-Covered Grey Brick Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "side_kick",
+              "bag_out_side"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "brick_wall",
+            "ivy",
+            "street",
+            "outdoor",
+            "side_kick",
+            "playful",
+            "solo"
+          ],
+          "semanticText": "Balance on one leg while kicking the opposite leg straight out to the side, resting one hand on your hip and extending your handbag out with the other arm."
+        }
+      },
+      {
+        "id": "girl_brick_wall_chic__girl_brick_wall_chic_04",
+        "collectionId": "girl_brick_wall_chic",
+        "poseId": "girl_brick_wall_chic_04",
+        "title": "Standing · Three Quarter Turn",
+        "subtitle": "Turn three-quarters to the right with legs lightly crossed, rest one hand on your hip, and extend your forward hand palm-up with a bright profile smile.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Turn three-quarters to the right with legs lightly crossed, rest one hand on your hip, and extend your forward hand palm-up with a bright profile smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_brick_wall_chic/cleaned_photos/beauty__girl_brick_wall_chic_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_brick_wall_chic/outlines/outline__girl_brick_wall_chic_04.webp",
+        "searchTerms": [
+          "brick_wall",
+          "ivy",
+          "street",
+          "outdoor",
+          "three_quarter",
+          "profile",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "candid",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1867,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Ivy-Covered Grey Brick Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "three_quarter_turn",
+              "hand_extended"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "candid",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "brick_wall",
+            "ivy",
+            "street",
+            "outdoor",
+            "three_quarter",
+            "profile",
+            "solo"
+          ],
+          "semanticText": "Turn three-quarters to the right with legs lightly crossed, rest one hand on your hip, and extend your forward hand palm-up with a bright profile smile."
+        }
+      },
+      {
+        "id": "girl_brick_wall_chic__girl_brick_wall_chic_05",
+        "collectionId": "girl_brick_wall_chic",
+        "poseId": "girl_brick_wall_chic_05",
+        "title": "Standing · One Leg Kick",
+        "subtitle": "Kick one foot playfully back behind you while leaning slightly forward and holding your handbag to one side with both hands.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Kick one foot playfully back behind you while leaning slightly forward and holding your handbag to one side with both hands.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_brick_wall_chic/cleaned_photos/beauty__girl_brick_wall_chic_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_brick_wall_chic/outlines/outline__girl_brick_wall_chic_05.webp",
+        "searchTerms": [
+          "brick_wall",
+          "ivy",
+          "street",
+          "outdoor",
+          "one_leg_kick",
+          "handbag",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "cheerful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1866,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Ivy-Covered Grey Brick Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "one_leg_kick",
+              "holding_bag_side"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "brick_wall",
+            "ivy",
+            "street",
+            "outdoor",
+            "one_leg_kick",
+            "handbag",
+            "solo"
+          ],
+          "semanticText": "Kick one foot playfully back behind you while leaning slightly forward and holding your handbag to one side with both hands."
+        }
+      },
+      {
+        "id": "girl_brick_wall_chic__girl_brick_wall_chic_06",
+        "collectionId": "girl_brick_wall_chic",
+        "poseId": "girl_brick_wall_chic_06",
+        "title": "Standing · Crossed Legs",
+        "subtitle": "Stand with legs neatly crossed, drop one arm relaxed at your side, and raise the opposite forearm horizontally across your eyes in a cool candid pose.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "casual",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand with legs neatly crossed, drop one arm relaxed at your side, and raise the opposite forearm horizontally across your eyes in a cool candid pose.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_brick_wall_chic/cleaned_photos/beauty__girl_brick_wall_chic_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_brick_wall_chic/outlines/outline__girl_brick_wall_chic_06.webp",
+        "searchTerms": [
+          "brick_wall",
+          "ivy",
+          "street",
+          "outdoor",
+          "crossed_legs",
+          "hand_to_forehead",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "casual",
+          "editorial"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1865,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Ivy-Covered Grey Brick Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "crossed_legs",
+              "forehead_shade"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "editorial"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "brick_wall",
+            "ivy",
+            "street",
+            "outdoor",
+            "crossed_legs",
+            "hand_to_forehead",
+            "solo"
+          ],
+          "semanticText": "Stand with legs neatly crossed, drop one arm relaxed at your side, and raise the opposite forearm horizontally across your eyes in a cool candid pose."
+        }
+      },
+      {
+        "id": "girl_brick_wall_chic__girl_brick_wall_chic_07",
+        "collectionId": "girl_brick_wall_chic",
+        "poseId": "girl_brick_wall_chic_07",
+        "title": "Standing · Slight Lean",
+        "subtitle": "Lean gently forward with knees close together, hold your handbag out slightly on one side and extend your free hand outward with a shy downward smile.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean gently forward with knees close together, hold your handbag out slightly on one side and extend your free hand outward with a shy downward smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_brick_wall_chic/cleaned_photos/beauty__girl_brick_wall_chic_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_brick_wall_chic/outlines/outline__girl_brick_wall_chic_07.webp",
+        "searchTerms": [
+          "brick_wall",
+          "ivy",
+          "street",
+          "outdoor",
+          "cute",
+          "arms_wide",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "cute",
+          "playful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1864,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Ivy-Covered Grey Brick Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "slight_lean",
+              "arms_out_playful"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "down",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cute",
+            "playful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "brick_wall",
+            "ivy",
+            "street",
+            "outdoor",
+            "cute",
+            "arms_wide",
+            "solo"
+          ],
+          "semanticText": "Lean gently forward with knees close together, hold your handbag out slightly on one side and extend your free hand outward with a shy downward smile."
+        }
+      },
+      {
+        "id": "girl_brick_wall_chic__girl_brick_wall_chic_08",
+        "collectionId": "girl_brick_wall_chic",
+        "poseId": "girl_brick_wall_chic_08",
+        "title": "Standing · Crossed Ankles",
+        "subtitle": "Cross your ankles gracefully and raise one arm high diagonally toward the sky while relaxing your opposite arm slightly outward.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Cross your ankles gracefully and raise one arm high diagonally toward the sky while relaxing your opposite arm slightly outward.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_brick_wall_chic/cleaned_photos/beauty__girl_brick_wall_chic_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_brick_wall_chic/outlines/outline__girl_brick_wall_chic_08.webp",
+        "searchTerms": [
+          "brick_wall",
+          "ivy",
+          "street",
+          "outdoor",
+          "arm_raised",
+          "crossed_ankles",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "cheerful",
+          "casual",
+          "friendly"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1863,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Ivy-Covered Grey Brick Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "crossed_ankles",
+              "arm_wave_high"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cheerful",
+            "casual",
+            "friendly"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "brick_wall",
+            "ivy",
+            "street",
+            "outdoor",
+            "arm_raised",
+            "crossed_ankles",
+            "solo"
+          ],
+          "semanticText": "Cross your ankles gracefully and raise one arm high diagonally toward the sky while relaxing your opposite arm slightly outward."
+        }
+      },
+      {
+        "id": "girl_brick_wall_chic__girl_brick_wall_chic_09",
+        "collectionId": "girl_brick_wall_chic",
+        "poseId": "girl_brick_wall_chic_09",
+        "title": "Standing · Side Profile",
+        "subtitle": "Stand in clean side profile facing right with both hands holding your small handbag neatly in front, smiling brightly toward the right.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "casual",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand in clean side profile facing right with both hands holding your small handbag neatly in front, smiling brightly toward the right.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_brick_wall_chic/cleaned_photos/beauty__girl_brick_wall_chic_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_brick_wall_chic/outlines/outline__girl_brick_wall_chic_09.webp",
+        "searchTerms": [
+          "brick_wall",
+          "ivy",
+          "street",
+          "outdoor",
+          "side_profile",
+          "handbag",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "casual",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1862,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Ivy-Covered Grey Brick Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "side_profile",
+              "holding_bag_front"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "brick_wall",
+            "ivy",
+            "street",
+            "outdoor",
+            "side_profile",
+            "handbag",
+            "solo"
+          ],
+          "semanticText": "Stand in clean side profile facing right with both hands holding your small handbag neatly in front, smiling brightly toward the right."
+        }
+      }
+    ]
+  },
+  {
+    "id": "girl_sunlit_trail",
+    "title": "Sunlit Trail · Sporty Pink",
+    "kind": "girl",
+    "subtitle": "9 poses · Park",
+    "poseCount": 9,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_sunlit_trail/cleaned_photos/beauty__girl_sunlit_trail_01.webp",
+    "sortOrder": -186,
+    "poses": [
+      {
+        "id": "girl_sunlit_trail__girl_sunlit_trail_01",
+        "collectionId": "girl_sunlit_trail",
+        "poseId": "girl_sunlit_trail_01",
+        "title": "Standing · One Leg Kick",
+        "subtitle": "Stand on one leg kicking the opposite leg back behind you and throw both arms high into a bright celebratory V-shape under the sunlit park trees.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand on one leg kicking the opposite leg back behind you and throw both arms high into a bright celebratory V-shape under the sunlit park trees.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_sunlit_trail/cleaned_photos/beauty__girl_sunlit_trail_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_sunlit_trail/outlines/outline__girl_sunlit_trail_01.webp",
+        "searchTerms": [
+          "park",
+          "trail",
+          "trees",
+          "outdoor",
+          "sporty",
+          "pink",
+          "arms_up",
+          "one_leg_kick",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "energetic",
+          "joyful",
+          "playful"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1860,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Tree-Lined Park Trail",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "one_leg_kick",
+              "arms_v_up"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "energetic",
+            "joyful",
+            "playful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "trail",
+            "trees",
+            "outdoor",
+            "sporty",
+            "pink",
+            "arms_up",
+            "one_leg_kick",
+            "solo"
+          ],
+          "semanticText": "Stand on one leg kicking the opposite leg back behind you and throw both arms high into a bright celebratory V-shape under the sunlit park trees."
+        }
+      },
+      {
+        "id": "girl_sunlit_trail__girl_sunlit_trail_02",
+        "collectionId": "girl_sunlit_trail",
+        "poseId": "girl_sunlit_trail_02",
+        "title": "Standing · Flex Pose",
+        "subtitle": "Stand facing front with hip popped slightly, raising one bent elbow near your cap and the other hand near your shoulder in an upbeat playful frame.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand facing front with hip popped slightly, raising one bent elbow near your cap and the other hand near your shoulder in an upbeat playful frame.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_sunlit_trail/cleaned_photos/beauty__girl_sunlit_trail_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_sunlit_trail/outlines/outline__girl_sunlit_trail_02.webp",
+        "searchTerms": [
+          "park",
+          "trail",
+          "outdoor",
+          "sporty",
+          "cap",
+          "playful",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "cute",
+          "candid"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1859,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Tree-Lined Park Trail",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "flex_pose",
+              "playful_tilt"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cute",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "trail",
+            "outdoor",
+            "sporty",
+            "cap",
+            "playful",
+            "solo"
+          ],
+          "semanticText": "Stand facing front with hip popped slightly, raising one bent elbow near your cap and the other hand near your shoulder in an upbeat playful frame."
+        }
+      },
+      {
+        "id": "girl_sunlit_trail__girl_sunlit_trail_03",
+        "collectionId": "girl_sunlit_trail",
+        "poseId": "girl_sunlit_trail_03",
+        "title": "Standing · One Leg Kick",
+        "subtitle": "Balance on one leg with your opposite heel kicked back and stretch both arms straight out horizontally like airplane wings.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Balance on one leg with your opposite heel kicked back and stretch both arms straight out horizontally like airplane wings.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_sunlit_trail/cleaned_photos/beauty__girl_sunlit_trail_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_sunlit_trail/outlines/outline__girl_sunlit_trail_03.webp",
+        "searchTerms": [
+          "park",
+          "trail",
+          "outdoor",
+          "arms_wide",
+          "one_leg_kick",
+          "sporty",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "cheerful",
+          "energetic"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1858,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Tree-Lined Park Trail",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "one_leg_kick",
+              "airplane_arms"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "energetic"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "trail",
+            "outdoor",
+            "arms_wide",
+            "one_leg_kick",
+            "sporty",
+            "solo"
+          ],
+          "semanticText": "Balance on one leg with your opposite heel kicked back and stretch both arms straight out horizontally like airplane wings."
+        }
+      },
+      {
+        "id": "girl_sunlit_trail__girl_sunlit_trail_04",
+        "collectionId": "girl_sunlit_trail",
+        "poseId": "girl_sunlit_trail_04",
+        "title": "Standing · Three Quarter Back",
+        "subtitle": "Stand angled slightly away in three-quarter profile, tuck hands relaxed near your waist, and look gently back over your shoulder toward the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand angled slightly away in three-quarter profile, tuck hands relaxed near your waist, and look gently back over your shoulder toward the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_sunlit_trail/cleaned_photos/beauty__girl_sunlit_trail_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_sunlit_trail/outlines/outline__girl_sunlit_trail_04.webp",
+        "searchTerms": [
+          "park",
+          "trail",
+          "outdoor",
+          "over_shoulder",
+          "profile",
+          "sporty",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "candid",
+          "casual",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1857,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Tree-Lined Park Trail",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "three_quarter_back",
+              "over_shoulder"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "trail",
+            "outdoor",
+            "over_shoulder",
+            "profile",
+            "sporty",
+            "solo"
+          ],
+          "semanticText": "Stand angled slightly away in three-quarter profile, tuck hands relaxed near your waist, and look gently back over your shoulder toward the camera."
+        }
+      },
+      {
+        "id": "girl_sunlit_trail__girl_sunlit_trail_05",
+        "collectionId": "girl_sunlit_trail",
+        "poseId": "girl_sunlit_trail_05",
+        "title": "Standing · Side Kick",
+        "subtitle": "Balance on your right leg while kicking your left leg high out to the side and resting your right fingertips lightly against your cheek.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Balance on your right leg while kicking your left leg high out to the side and resting your right fingertips lightly against your cheek.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_sunlit_trail/cleaned_photos/beauty__girl_sunlit_trail_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_sunlit_trail/outlines/outline__girl_sunlit_trail_05.webp",
+        "searchTerms": [
+          "park",
+          "trail",
+          "outdoor",
+          "side_kick",
+          "cheek_touch",
+          "sporty",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "cute",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1856,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Tree-Lined Park Trail",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "side_kick",
+              "cheek_touch"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cute",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "trail",
+            "outdoor",
+            "side_kick",
+            "cheek_touch",
+            "sporty",
+            "solo"
+          ],
+          "semanticText": "Balance on your right leg while kicking your left leg high out to the side and resting your right fingertips lightly against your cheek."
+        }
+      },
+      {
+        "id": "girl_sunlit_trail__girl_sunlit_trail_06",
+        "collectionId": "girl_sunlit_trail",
+        "poseId": "girl_sunlit_trail_06",
+        "title": "Standing · Side Lean",
+        "subtitle": "Lean your upper body playfully to one side while clasping your hands near your waist and tilting your head warmly toward the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean your upper body playfully to one side while clasping your hands near your waist and tilting your head warmly toward the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_sunlit_trail/cleaned_photos/beauty__girl_sunlit_trail_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_sunlit_trail/outlines/outline__girl_sunlit_trail_06.webp",
+        "searchTerms": [
+          "park",
+          "trail",
+          "outdoor",
+          "lean",
+          "cute",
+          "cap",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "cute",
+          "candid",
+          "playful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1855,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Tree-Lined Park Trail",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "side_lean",
+              "hands_clasped"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cute",
+            "candid",
+            "playful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "trail",
+            "outdoor",
+            "lean",
+            "cute",
+            "cap",
+            "solo"
+          ],
+          "semanticText": "Lean your upper body playfully to one side while clasping your hands near your waist and tilting your head warmly toward the camera."
+        }
+      },
+      {
+        "id": "girl_sunlit_trail__girl_sunlit_trail_07",
+        "collectionId": "girl_sunlit_trail",
+        "poseId": "girl_sunlit_trail_07",
+        "title": "Standing · Crossed Ankles",
+        "subtitle": "Cross your legs softly at the ankles and stretch both arms wide diagonally outward as you smile brightly down the tree-lined trail.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Cross your legs softly at the ankles and stretch both arms wide diagonally outward as you smile brightly down the tree-lined trail.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_sunlit_trail/cleaned_photos/beauty__girl_sunlit_trail_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_sunlit_trail/outlines/outline__girl_sunlit_trail_07.webp",
+        "searchTerms": [
+          "park",
+          "trail",
+          "outdoor",
+          "arms_wide",
+          "crossed_ankles",
+          "sporty",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "cheerful",
+          "playful",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1854,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Tree-Lined Park Trail",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "crossed_ankles",
+              "arms_wide_open"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cheerful",
+            "playful",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "trail",
+            "outdoor",
+            "arms_wide",
+            "crossed_ankles",
+            "sporty",
+            "solo"
+          ],
+          "semanticText": "Cross your legs softly at the ankles and stretch both arms wide diagonally outward as you smile brightly down the tree-lined trail."
+        }
+      },
+      {
+        "id": "girl_sunlit_trail__girl_sunlit_trail_08",
+        "collectionId": "girl_sunlit_trail",
+        "poseId": "girl_sunlit_trail_08",
+        "title": "Standing · One Leg Kick",
+        "subtitle": "Stand on one leg kicking the opposite foot behind you, rest one hand on your shoulder bag strap, and flash a cheerful peace sign forward.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand on one leg kicking the opposite foot behind you, rest one hand on your shoulder bag strap, and flash a cheerful peace sign forward.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_sunlit_trail/cleaned_photos/beauty__girl_sunlit_trail_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_sunlit_trail/outlines/outline__girl_sunlit_trail_08.webp",
+        "searchTerms": [
+          "park",
+          "trail",
+          "outdoor",
+          "peace_sign",
+          "one_leg_kick",
+          "sporty",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "cute",
+          "cheerful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1853,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Tree-Lined Park Trail",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "one_leg_kick",
+              "peace_sign"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cute",
+            "cheerful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "trail",
+            "outdoor",
+            "peace_sign",
+            "one_leg_kick",
+            "sporty",
+            "solo"
+          ],
+          "semanticText": "Stand on one leg kicking the opposite foot behind you, rest one hand on your shoulder bag strap, and flash a cheerful peace sign forward."
+        }
+      },
+      {
+        "id": "girl_sunlit_trail__girl_sunlit_trail_09",
+        "collectionId": "girl_sunlit_trail",
+        "poseId": "girl_sunlit_trail_09",
+        "title": "Standing · Side Step",
+        "subtitle": "Step one foot cleanly out to the side, place your opposite hand on your hip, and arch your free arm overhead into a playful half-heart curve.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Step one foot cleanly out to the side, place your opposite hand on your hip, and arch your free arm overhead into a playful half-heart curve.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_sunlit_trail/cleaned_photos/beauty__girl_sunlit_trail_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_sunlit_trail/outlines/outline__girl_sunlit_trail_09.webp",
+        "searchTerms": [
+          "park",
+          "trail",
+          "outdoor",
+          "overhead_arm",
+          "side_step",
+          "sporty",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "cheerful",
+          "energetic"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1852,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Tree-Lined Park Trail",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "side_step",
+              "overhead_arch"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "energetic"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "trail",
+            "outdoor",
+            "overhead_arm",
+            "side_step",
+            "sporty",
+            "solo"
+          ],
+          "semanticText": "Step one foot cleanly out to the side, place your opposite hand on your hip, and arch your free arm overhead into a playful half-heart curve."
+        }
+      }
+    ]
+  },
+  {
+    "id": "girl_bench_denim",
+    "title": "Park Bench · Denim Chill",
+    "kind": "girl",
+    "subtitle": "9 poses · Park",
+    "poseCount": 9,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_denim/cleaned_photos/beauty__girl_bench_denim_01.webp",
+    "sortOrder": -185,
+    "poses": [
+      {
+        "id": "girl_bench_denim__girl_bench_denim_01",
+        "collectionId": "girl_bench_denim",
+        "poseId": "girl_bench_denim_01",
+        "title": "Sitting · Bench Side Stretch",
+        "subtitle": "Sit angled on the wooden park bench with both legs stretched diagonally to the left and ankles crossed, resting one arm lightly down on the bench edge while looking calmly sideways.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit angled on the wooden park bench with both legs stretched diagonally to the left and ankles crossed, resting one arm lightly down on the bench edge while looking calmly sideways.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_denim/cleaned_photos/beauty__girl_bench_denim_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_denim/outlines/outline__girl_bench_denim_01.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "sitting",
+          "outdoor",
+          "denim",
+          "cap",
+          "relaxed",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "casual",
+          "candid",
+          "relaxed"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1850,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Lawn Wooden Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "bench_side_stretch",
+              "ankles_crossed"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "candid",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "sitting",
+            "outdoor",
+            "denim",
+            "cap",
+            "relaxed",
+            "solo"
+          ],
+          "semanticText": "Sit angled on the wooden park bench with both legs stretched diagonally to the left and ankles crossed, resting one arm lightly down on the bench edge while looking calmly sideways."
+        }
+      },
+      {
+        "id": "girl_bench_denim__girl_bench_denim_02",
+        "collectionId": "girl_bench_denim",
+        "poseId": "girl_bench_denim_02",
+        "title": "Sitting · Back View",
+        "subtitle": "Sit on the bench facing away from the camera with your legs casually crossed below and both hands raised behind your head adjusting your cap.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit on the bench facing away from the camera with your legs casually crossed below and both hands raised behind your head adjusting your cap.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_denim/cleaned_photos/beauty__girl_bench_denim_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_denim/outlines/outline__girl_bench_denim_02.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "sitting",
+          "outdoor",
+          "back_view",
+          "denim",
+          "cap",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "candid",
+          "casual",
+          "relaxed"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1849,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Lawn Wooden Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "back_view",
+              "hands_on_cap"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "sitting",
+            "outdoor",
+            "back_view",
+            "denim",
+            "cap",
+            "solo"
+          ],
+          "semanticText": "Sit on the bench facing away from the camera with your legs casually crossed below and both hands raised behind your head adjusting your cap."
+        }
+      },
+      {
+        "id": "girl_bench_denim__girl_bench_denim_03",
+        "collectionId": "girl_bench_denim",
+        "poseId": "girl_bench_denim_03",
+        "title": "Sitting · Bench Recline",
+        "subtitle": "Recline casually sideways along the wooden bench with your legs stretched along the seat, propping yourself comfortably on one forearm while looking toward the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Recline casually sideways along the wooden bench with your legs stretched along the seat, propping yourself comfortably on one forearm while looking toward the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_denim/cleaned_photos/beauty__girl_bench_denim_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_denim/outlines/outline__girl_bench_denim_03.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "recline",
+          "sitting",
+          "outdoor",
+          "denim",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "relaxed",
+          "casual",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1848,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Lawn Wooden Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "bench_recline",
+              "legs_up"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "relaxed",
+            "casual",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "recline",
+            "sitting",
+            "outdoor",
+            "denim",
+            "solo"
+          ],
+          "semanticText": "Recline casually sideways along the wooden bench with your legs stretched along the seat, propping yourself comfortably on one forearm while looking toward the camera."
+        }
+      },
+      {
+        "id": "girl_bench_denim__girl_bench_denim_04",
+        "collectionId": "girl_bench_denim",
+        "poseId": "girl_bench_denim_04",
+        "title": "Sitting · Crossed Legs",
+        "subtitle": "Sit centered on the park bench with legs crossed at the knees, raise one hand behind your head to lightly hold your cap, and rest your free hand on your lap.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit centered on the park bench with legs crossed at the knees, raise one hand behind your head to lightly hold your cap, and rest your free hand on your lap.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_denim/cleaned_photos/beauty__girl_bench_denim_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_denim/outlines/outline__girl_bench_denim_04.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "sitting",
+          "outdoor",
+          "crossed_legs",
+          "arm_behind_head",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "casual",
+          "editorial",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1847,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Lawn Wooden Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "crossed_legs",
+              "arm_behind_head"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "editorial",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "sitting",
+            "outdoor",
+            "crossed_legs",
+            "arm_behind_head",
+            "solo"
+          ],
+          "semanticText": "Sit centered on the park bench with legs crossed at the knees, raise one hand behind your head to lightly hold your cap, and rest your free hand on your lap."
+        }
+      },
+      {
+        "id": "girl_bench_denim__girl_bench_denim_05",
+        "collectionId": "girl_bench_denim",
+        "poseId": "girl_bench_denim_05",
+        "title": "Sitting · Crossed Legs",
+        "subtitle": "Sit on the wooden bench with knees crossed and throw both arms wide and high into a joyful V-shape while tilting your face up toward the sunlight with a big laugh.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit on the wooden bench with knees crossed and throw both arms wide and high into a joyful V-shape while tilting your face up toward the sunlight with a big laugh.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_denim/cleaned_photos/beauty__girl_bench_denim_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_denim/outlines/outline__girl_bench_denim_05.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "sitting",
+          "outdoor",
+          "arms_up",
+          "joyful",
+          "denim",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "joyful",
+          "energetic",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1846,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Lawn Wooden Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "crossed_legs",
+              "arms_v_up"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "up",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "joyful",
+            "energetic",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "sitting",
+            "outdoor",
+            "arms_up",
+            "joyful",
+            "denim",
+            "solo"
+          ],
+          "semanticText": "Sit on the wooden bench with knees crossed and throw both arms wide and high into a joyful V-shape while tilting your face up toward the sunlight with a big laugh."
+        }
+      },
+      {
+        "id": "girl_bench_denim__girl_bench_denim_06",
+        "collectionId": "girl_bench_denim",
+        "poseId": "girl_bench_denim_06",
+        "title": "Sitting · Crossed Legs",
+        "subtitle": "Sit angled lightly on the bench with legs crossed to one side and raise one hand near your forehead and cheek in a relaxed candid pose.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit angled lightly on the bench with legs crossed to one side and raise one hand near your forehead and cheek in a relaxed candid pose.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_denim/cleaned_photos/beauty__girl_bench_denim_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_denim/outlines/outline__girl_bench_denim_06.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "sitting",
+          "outdoor",
+          "crossed_legs",
+          "candid",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "candid",
+          "casual",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1845,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Lawn Wooden Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "crossed_legs",
+              "shy_eye_cover"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "sitting",
+            "outdoor",
+            "crossed_legs",
+            "candid",
+            "solo"
+          ],
+          "semanticText": "Sit angled lightly on the bench with legs crossed to one side and raise one hand near your forehead and cheek in a relaxed candid pose."
+        }
+      },
+      {
+        "id": "girl_bench_denim__girl_bench_denim_07",
+        "collectionId": "girl_bench_denim",
+        "poseId": "girl_bench_denim_07",
+        "title": "Sitting · Knee Up Bench",
+        "subtitle": "Sit near the left side of the bench with one knee bent sideways on the seat and the other leg angled down, leaning back lightly on one hand toward the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit near the left side of the bench with one knee bent sideways on the seat and the other leg angled down, leaning back lightly on one hand toward the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_denim/cleaned_photos/beauty__girl_bench_denim_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_denim/outlines/outline__girl_bench_denim_07.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "sitting",
+          "outdoor",
+          "denim",
+          "relaxed",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "casual",
+          "relaxed",
+          "editorial"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1844,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Lawn Wooden Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "knee_up_bench",
+              "lean_back"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "relaxed",
+            "editorial"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "sitting",
+            "outdoor",
+            "denim",
+            "relaxed",
+            "solo"
+          ],
+          "semanticText": "Sit near the left side of the bench with one knee bent sideways on the seat and the other leg angled down, leaning back lightly on one hand toward the camera."
+        }
+      },
+      {
+        "id": "girl_bench_denim__girl_bench_denim_08",
+        "collectionId": "girl_bench_denim",
+        "poseId": "girl_bench_denim_08",
+        "title": "Sitting · Crossed Legs",
+        "subtitle": "Sit centered on the park bench with legs crossed, leaning slightly forward while reaching casually toward your bag on the bench in an unposed candid moment.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit centered on the park bench with legs crossed, leaning slightly forward while reaching casually toward your bag on the bench in an unposed candid moment.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_denim/cleaned_photos/beauty__girl_bench_denim_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_denim/outlines/outline__girl_bench_denim_08.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "sitting",
+          "outdoor",
+          "candid",
+          "forward_lean",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "candid",
+          "casual",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1843,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Lawn Wooden Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "crossed_legs",
+              "forward_lean"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "down",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "sitting",
+            "outdoor",
+            "candid",
+            "forward_lean",
+            "solo"
+          ],
+          "semanticText": "Sit centered on the park bench with legs crossed, leaning slightly forward while reaching casually toward your bag on the bench in an unposed candid moment."
+        }
+      },
+      {
+        "id": "girl_bench_denim__girl_bench_denim_09",
+        "collectionId": "girl_bench_denim",
+        "poseId": "girl_bench_denim_09",
+        "title": "Sitting · Crossed Legs",
+        "subtitle": "Sit relaxed on the bench with legs crossed neatly, lift one arm behind your head touching your cap, and rest the other hand lightly on your thigh.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit relaxed on the bench with legs crossed neatly, lift one arm behind your head touching your cap, and rest the other hand lightly on your thigh.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_denim/cleaned_photos/beauty__girl_bench_denim_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_denim/outlines/outline__girl_bench_denim_09.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "sitting",
+          "outdoor",
+          "crossed_legs",
+          "denim",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "casual",
+          "editorial",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1842,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Lawn Wooden Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "crossed_legs",
+              "elbow_back"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "editorial",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "sitting",
+            "outdoor",
+            "crossed_legs",
+            "denim",
+            "solo"
+          ],
+          "semanticText": "Sit relaxed on the bench with legs crossed neatly, lift one arm behind your head touching your cap, and rest the other hand lightly on your thigh."
+        }
+      }
+    ]
+  },
+  {
+    "id": "girl_meadow_hill",
+    "title": "Green Hill · Bright Breezy",
+    "kind": "girl",
+    "subtitle": "9 poses · Nature",
+    "poseCount": 9,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_meadow_hill/cleaned_photos/beauty__girl_meadow_hill_01.webp",
+    "sortOrder": -184,
+    "poses": [
+      {
+        "id": "girl_meadow_hill__girl_meadow_hill_01",
+        "collectionId": "girl_meadow_hill",
+        "poseId": "girl_meadow_hill_01",
+        "title": "Standing · Side Kick",
+        "subtitle": "Lean playfully onto your right leg while kicking your left leg out diagonally, relaxing your right arm down and flashing a bright peace sign beside your cap.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Lean playfully onto your right leg while kicking your left leg out diagonally, relaxing your right arm down and flashing a bright peace sign beside your cap.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_meadow_hill/cleaned_photos/beauty__girl_meadow_hill_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_meadow_hill/outlines/outline__girl_meadow_hill_01.webp",
+        "searchTerms": [
+          "hill",
+          "meadow",
+          "grass",
+          "nature",
+          "outdoor",
+          "yellow_pants",
+          "peace_sign",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "playful",
+          "cheerful",
+          "energetic"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1840,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Rolling Green Grassy Hill",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "side_kick",
+              "peace_sign"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "energetic"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "hill",
+            "meadow",
+            "grass",
+            "nature",
+            "outdoor",
+            "yellow_pants",
+            "peace_sign",
+            "solo"
+          ],
+          "semanticText": "Lean playfully onto your right leg while kicking your left leg out diagonally, relaxing your right arm down and flashing a bright peace sign beside your cap."
+        }
+      },
+      {
+        "id": "girl_meadow_hill__girl_meadow_hill_02",
+        "collectionId": "girl_meadow_hill",
+        "poseId": "girl_meadow_hill_02",
+        "title": "Standing · Crossed Ankles",
+        "subtitle": "Stand angled slightly right with ankles lightly crossed and hands resting casually near your waist as you tilt your face up to enjoy the bright sky.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Stand angled slightly right with ankles lightly crossed and hands resting casually near your waist as you tilt your face up to enjoy the bright sky.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_meadow_hill/cleaned_photos/beauty__girl_meadow_hill_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_meadow_hill/outlines/outline__girl_meadow_hill_02.webp",
+        "searchTerms": [
+          "hill",
+          "meadow",
+          "grass",
+          "nature",
+          "outdoor",
+          "look_up",
+          "yellow_pants",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "candid",
+          "relaxed",
+          "dreamy"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1839,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Rolling Green Grassy Hill",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "crossed_ankles",
+              "look_up"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "up",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "candid",
+            "relaxed",
+            "dreamy"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "hill",
+            "meadow",
+            "grass",
+            "nature",
+            "outdoor",
+            "look_up",
+            "yellow_pants",
+            "solo"
+          ],
+          "semanticText": "Stand angled slightly right with ankles lightly crossed and hands resting casually near your waist as you tilt your face up to enjoy the bright sky."
+        }
+      },
+      {
+        "id": "girl_meadow_hill__girl_meadow_hill_03",
+        "collectionId": "girl_meadow_hill",
+        "poseId": "girl_meadow_hill_03",
+        "title": "Standing · One Leg Kick",
+        "subtitle": "Balance on one leg with your opposite heel kicked playfully back and stretch both arms straight out wide across the open green hillside.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Balance on one leg with your opposite heel kicked playfully back and stretch both arms straight out wide across the open green hillside.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_meadow_hill/cleaned_photos/beauty__girl_meadow_hill_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_meadow_hill/outlines/outline__girl_meadow_hill_03.webp",
+        "searchTerms": [
+          "hill",
+          "meadow",
+          "grass",
+          "nature",
+          "outdoor",
+          "arms_wide",
+          "one_leg_kick",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "joyful",
+          "energetic",
+          "playful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1838,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Rolling Green Grassy Hill",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "one_leg_kick",
+              "arms_wide_horizontal"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "joyful",
+            "energetic",
+            "playful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "hill",
+            "meadow",
+            "grass",
+            "nature",
+            "outdoor",
+            "arms_wide",
+            "one_leg_kick",
+            "solo"
+          ],
+          "semanticText": "Balance on one leg with your opposite heel kicked playfully back and stretch both arms straight out wide across the open green hillside."
+        }
+      },
+      {
+        "id": "girl_meadow_hill__girl_meadow_hill_04",
+        "collectionId": "girl_meadow_hill",
+        "poseId": "girl_meadow_hill_04",
+        "title": "Standing · Knee Cross",
+        "subtitle": "Balance on your left leg with your right knee bent up across your shin, place one hand on your hip, and raise the other hand in a cute peace sign beside your cap.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Balance on your left leg with your right knee bent up across your shin, place one hand on your hip, and raise the other hand in a cute peace sign beside your cap.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_meadow_hill/cleaned_photos/beauty__girl_meadow_hill_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_meadow_hill/outlines/outline__girl_meadow_hill_04.webp",
+        "searchTerms": [
+          "hill",
+          "meadow",
+          "grass",
+          "nature",
+          "outdoor",
+          "knee_cross",
+          "peace_sign",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "playful",
+          "cute",
+          "cheerful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1837,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Rolling Green Grassy Hill",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "knee_cross",
+              "peace_sign"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "playful",
+            "cute",
+            "cheerful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "hill",
+            "meadow",
+            "grass",
+            "nature",
+            "outdoor",
+            "knee_cross",
+            "peace_sign",
+            "solo"
+          ],
+          "semanticText": "Balance on your left leg with your right knee bent up across your shin, place one hand on your hip, and raise the other hand in a cute peace sign beside your cap."
+        }
+      },
+      {
+        "id": "girl_meadow_hill__girl_meadow_hill_05",
+        "collectionId": "girl_meadow_hill",
+        "poseId": "girl_meadow_hill_05",
+        "title": "Standing · One Leg Kick",
+        "subtitle": "Stand on one leg kicking the other foot backward, touch your raised heel lightly behind you with one hand, and stretch your free arm high diagonally into the sky.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Stand on one leg kicking the other foot backward, touch your raised heel lightly behind you with one hand, and stretch your free arm high diagonally into the sky.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_meadow_hill/cleaned_photos/beauty__girl_meadow_hill_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_meadow_hill/outlines/outline__girl_meadow_hill_05.webp",
+        "searchTerms": [
+          "hill",
+          "meadow",
+          "grass",
+          "nature",
+          "outdoor",
+          "arm_raised",
+          "one_leg_kick",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "energetic",
+          "playful",
+          "cheerful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1836,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Rolling Green Grassy Hill",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "one_leg_kick",
+              "arm_reach_high"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "energetic",
+            "playful",
+            "cheerful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "hill",
+            "meadow",
+            "grass",
+            "nature",
+            "outdoor",
+            "arm_raised",
+            "one_leg_kick",
+            "solo"
+          ],
+          "semanticText": "Stand on one leg kicking the other foot backward, touch your raised heel lightly behind you with one hand, and stretch your free arm high diagonally into the sky."
+        }
+      },
+      {
+        "id": "girl_meadow_hill__girl_meadow_hill_06",
+        "collectionId": "girl_meadow_hill",
+        "poseId": "girl_meadow_hill_06",
+        "title": "Standing · Crossed Ankles",
+        "subtitle": "Stand facing the camera with ankles softly crossed and lightly pinch out both bottom sides of your white top in a breezy playful gesture.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Stand facing the camera with ankles softly crossed and lightly pinch out both bottom sides of your white top in a breezy playful gesture.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_meadow_hill/cleaned_photos/beauty__girl_meadow_hill_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_meadow_hill/outlines/outline__girl_meadow_hill_06.webp",
+        "searchTerms": [
+          "hill",
+          "meadow",
+          "grass",
+          "nature",
+          "outdoor",
+          "crossed_ankles",
+          "cute",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "cute",
+          "playful",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1835,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Rolling Green Grassy Hill",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "crossed_ankles",
+              "hem_pinch"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "cute",
+            "playful",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "hill",
+            "meadow",
+            "grass",
+            "nature",
+            "outdoor",
+            "crossed_ankles",
+            "cute",
+            "solo"
+          ],
+          "semanticText": "Stand facing the camera with ankles softly crossed and lightly pinch out both bottom sides of your white top in a breezy playful gesture."
+        }
+      },
+      {
+        "id": "girl_meadow_hill__girl_meadow_hill_07",
+        "collectionId": "girl_meadow_hill",
+        "poseId": "girl_meadow_hill_07",
+        "title": "Standing · Side Profile",
+        "subtitle": "Stand in clean full side profile facing right with both arms relaxed naturally at your sides, tilting your chin slightly upward into the hillside breeze.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Stand in clean full side profile facing right with both arms relaxed naturally at your sides, tilting your chin slightly upward into the hillside breeze.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_meadow_hill/cleaned_photos/beauty__girl_meadow_hill_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_meadow_hill/outlines/outline__girl_meadow_hill_07.webp",
+        "searchTerms": [
+          "hill",
+          "meadow",
+          "grass",
+          "nature",
+          "outdoor",
+          "side_profile",
+          "breeze",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "candid",
+          "dreamy",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1834,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Rolling Green Grassy Hill",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "side_profile",
+              "breeze_look"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "candid",
+            "dreamy",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "hill",
+            "meadow",
+            "grass",
+            "nature",
+            "outdoor",
+            "side_profile",
+            "breeze",
+            "solo"
+          ],
+          "semanticText": "Stand in clean full side profile facing right with both arms relaxed naturally at your sides, tilting your chin slightly upward into the hillside breeze."
+        }
+      },
+      {
+        "id": "girl_meadow_hill__girl_meadow_hill_08",
+        "collectionId": "girl_meadow_hill",
+        "poseId": "girl_meadow_hill_08",
+        "title": "Standing · Knee Cross",
+        "subtitle": "Balance on one leg with the opposite knee bent cleanly across your shin, rest one hand on your hip, and wave your free arm high diagonally against the blue sky.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Balance on one leg with the opposite knee bent cleanly across your shin, rest one hand on your hip, and wave your free arm high diagonally against the blue sky.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_meadow_hill/cleaned_photos/beauty__girl_meadow_hill_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_meadow_hill/outlines/outline__girl_meadow_hill_08.webp",
+        "searchTerms": [
+          "hill",
+          "meadow",
+          "grass",
+          "nature",
+          "outdoor",
+          "arm_raised",
+          "knee_cross",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "cheerful",
+          "playful",
+          "energetic"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1833,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Rolling Green Grassy Hill",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "knee_cross",
+              "arm_wave_high"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "cheerful",
+            "playful",
+            "energetic"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "hill",
+            "meadow",
+            "grass",
+            "nature",
+            "outdoor",
+            "arm_raised",
+            "knee_cross",
+            "solo"
+          ],
+          "semanticText": "Balance on one leg with the opposite knee bent cleanly across your shin, rest one hand on your hip, and wave your free arm high diagonally against the blue sky."
+        }
+      },
+      {
+        "id": "girl_meadow_hill__girl_meadow_hill_09",
+        "collectionId": "girl_meadow_hill",
+        "poseId": "girl_meadow_hill_09",
+        "title": "Standing · Three Quarter Turn",
+        "subtitle": "Stand in a gentle three-quarter turn with ankles crossed and hands clasped softly near your waist, tilting your face upward toward the warm sunlight.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "romantic",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Stand in a gentle three-quarter turn with ankles crossed and hands clasped softly near your waist, tilting your face upward toward the warm sunlight.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_meadow_hill/cleaned_photos/beauty__girl_meadow_hill_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_meadow_hill/outlines/outline__girl_meadow_hill_09.webp",
+        "searchTerms": [
+          "hill",
+          "meadow",
+          "grass",
+          "nature",
+          "outdoor",
+          "three_quarter",
+          "look_up",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "candid",
+          "warm",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1832,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Rolling Green Grassy Hill",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "three_quarter_turn",
+              "sun_gaze"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "up",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "candid",
+            "warm",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "hill",
+            "meadow",
+            "grass",
+            "nature",
+            "outdoor",
+            "three_quarter",
+            "look_up",
+            "solo"
+          ],
+          "semanticText": "Stand in a gentle three-quarter turn with ankles crossed and hands clasped softly near your waist, tilting your face upward toward the warm sunlight."
+        }
+      }
+    ]
+  },
+  {
+    "id": "girl_bench_preppy",
+    "title": "Park Bench · Cozy Preppy",
+    "kind": "girl",
+    "subtitle": "9 poses · Park",
+    "poseCount": 9,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_preppy/cleaned_photos/beauty__girl_bench_preppy_01.webp",
+    "sortOrder": -183,
+    "poses": [
+      {
+        "id": "girl_bench_preppy__girl_bench_preppy_01",
+        "collectionId": "girl_bench_preppy",
+        "poseId": "girl_bench_preppy_01",
+        "title": "Sitting · Crossed Legs",
+        "subtitle": "Sit on the left side of the wooden bench with legs crossed at the knees, brace one hand lightly on the bench seat, and flash a cheerful peace sign near your shoulder.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit on the left side of the wooden bench with legs crossed at the knees, brace one hand lightly on the bench seat, and flash a cheerful peace sign near your shoulder.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_preppy/cleaned_photos/beauty__girl_bench_preppy_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_preppy/outlines/outline__girl_bench_preppy_01.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "sitting",
+          "outdoor",
+          "preppy",
+          "peace_sign",
+          "cap",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "cheerful",
+          "playful",
+          "casual"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1830,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Lawn Wooden Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "crossed_legs",
+              "peace_sign"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cheerful",
+            "playful",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "sitting",
+            "outdoor",
+            "preppy",
+            "peace_sign",
+            "cap",
+            "solo"
+          ],
+          "semanticText": "Sit on the left side of the wooden bench with legs crossed at the knees, brace one hand lightly on the bench seat, and flash a cheerful peace sign near your shoulder."
+        }
+      },
+      {
+        "id": "girl_bench_preppy__girl_bench_preppy_02",
+        "collectionId": "girl_bench_preppy",
+        "poseId": "girl_bench_preppy_02",
+        "title": "Sitting · Crossed Legs",
+        "subtitle": "Sit centered on the bench with ankles crossed and throw both arms high into a wide joyful V-stretch while tilting your head back smiling.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit centered on the bench with ankles crossed and throw both arms high into a wide joyful V-stretch while tilting your head back smiling.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_preppy/cleaned_photos/beauty__girl_bench_preppy_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_preppy/outlines/outline__girl_bench_preppy_02.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "sitting",
+          "outdoor",
+          "arms_up",
+          "joyful",
+          "preppy",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "joyful",
+          "energetic",
+          "candid"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1829,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Lawn Wooden Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "crossed_legs",
+              "arms_v_up"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "up",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "joyful",
+            "energetic",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "sitting",
+            "outdoor",
+            "arms_up",
+            "joyful",
+            "preppy",
+            "solo"
+          ],
+          "semanticText": "Sit centered on the bench with ankles crossed and throw both arms high into a wide joyful V-stretch while tilting your head back smiling."
+        }
+      },
+      {
+        "id": "girl_bench_preppy__girl_bench_preppy_03",
+        "collectionId": "girl_bench_preppy",
+        "poseId": "girl_bench_preppy_03",
+        "title": "Sitting · Bench Recline",
+        "subtitle": "Lounge sideways along the wooden bench with both legs stretched out on the seat to the left, leaning comfortably on one braced arm while glancing at the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lounge sideways along the wooden bench with both legs stretched out on the seat to the left, leaning comfortably on one braced arm while glancing at the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_preppy/cleaned_photos/beauty__girl_bench_preppy_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_preppy/outlines/outline__girl_bench_preppy_03.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "recline",
+          "sitting",
+          "outdoor",
+          "preppy",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "relaxed",
+          "casual",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1828,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Lawn Wooden Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "bench_recline",
+              "legs_stretched"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "relaxed",
+            "casual",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "recline",
+            "sitting",
+            "outdoor",
+            "preppy",
+            "solo"
+          ],
+          "semanticText": "Lounge sideways along the wooden bench with both legs stretched out on the seat to the left, leaning comfortably on one braced arm while glancing at the camera."
+        }
+      },
+      {
+        "id": "girl_bench_preppy__girl_bench_preppy_04",
+        "collectionId": "girl_bench_preppy",
+        "poseId": "girl_bench_preppy_04",
+        "title": "Sitting · Crossed Legs",
+        "subtitle": "Sit angled lightly on the left side of the bench with legs crossed cleanly, bracing one hand on the bench behind you and resting the other gently on your knee.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit angled lightly on the left side of the bench with legs crossed cleanly, bracing one hand on the bench behind you and resting the other gently on your knee.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_preppy/cleaned_photos/beauty__girl_bench_preppy_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_preppy/outlines/outline__girl_bench_preppy_04.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "sitting",
+          "outdoor",
+          "crossed_legs",
+          "preppy",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "casual",
+          "friendly",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1827,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Lawn Wooden Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "crossed_legs",
+              "relaxed_sit"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "friendly",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "sitting",
+            "outdoor",
+            "crossed_legs",
+            "preppy",
+            "solo"
+          ],
+          "semanticText": "Sit angled lightly on the left side of the bench with legs crossed cleanly, bracing one hand on the bench behind you and resting the other gently on your knee."
+        }
+      },
+      {
+        "id": "girl_bench_preppy__girl_bench_preppy_05",
+        "collectionId": "girl_bench_preppy",
+        "poseId": "girl_bench_preppy_05",
+        "title": "Sitting · One Knee Up",
+        "subtitle": "Sit turned sideways on the bench with one knee tucked onto the seat and raise a smartphone with both hands as if snapping a candid photo of the trees above.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "playful",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit turned sideways on the bench with one knee tucked onto the seat and raise a smartphone with both hands as if snapping a candid photo of the trees above.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_preppy/cleaned_photos/beauty__girl_bench_preppy_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_preppy/outlines/outline__girl_bench_preppy_05.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "sitting",
+          "outdoor",
+          "phone",
+          "candid",
+          "preppy",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "candid",
+          "playful",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1826,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Lawn Wooden Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "one_knee_up",
+              "taking_photo"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "playful",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "sitting",
+            "outdoor",
+            "phone",
+            "candid",
+            "preppy",
+            "solo"
+          ],
+          "semanticText": "Sit turned sideways on the bench with one knee tucked onto the seat and raise a smartphone with both hands as if snapping a candid photo of the trees above."
+        }
+      },
+      {
+        "id": "girl_bench_preppy__girl_bench_preppy_06",
+        "collectionId": "girl_bench_preppy",
+        "poseId": "girl_bench_preppy_06",
+        "title": "Sitting · Knees Tucked",
+        "subtitle": "Sit angled comfortably on the bench with knees tucked up together on the seat, wrapping both arms gently around your shins with a sweet smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit angled comfortably on the bench with knees tucked up together on the seat, wrapping both arms gently around your shins with a sweet smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_preppy/cleaned_photos/beauty__girl_bench_preppy_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_preppy/outlines/outline__girl_bench_preppy_06.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "sitting",
+          "outdoor",
+          "hug_knees",
+          "cozy",
+          "preppy",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "cute",
+          "cozy",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1825,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Lawn Wooden Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "knees_tucked",
+              "hug_knees"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cute",
+            "cozy",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "sitting",
+            "outdoor",
+            "hug_knees",
+            "cozy",
+            "preppy",
+            "solo"
+          ],
+          "semanticText": "Sit angled comfortably on the bench with knees tucked up together on the seat, wrapping both arms gently around your shins with a sweet smile."
+        }
+      },
+      {
+        "id": "girl_bench_preppy__girl_bench_preppy_07",
+        "collectionId": "girl_bench_preppy",
+        "poseId": "girl_bench_preppy_07",
+        "title": "Sitting · Bench Kneel Lounge",
+        "subtitle": "Lounge forward on your knees along the wooden bench facing right, propping yourself lightly on your hands while lifting your face up toward the warm sun.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lounge forward on your knees along the wooden bench facing right, propping yourself lightly on your hands while lifting your face up toward the warm sun.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_preppy/cleaned_photos/beauty__girl_bench_preppy_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_preppy/outlines/outline__girl_bench_preppy_07.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "sitting",
+          "outdoor",
+          "sunlight",
+          "relaxed",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "dreamy",
+          "relaxed",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1824,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Lawn Wooden Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "bench_kneel_lounge",
+              "sun_bask"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "up",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "dreamy",
+            "relaxed",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "sitting",
+            "outdoor",
+            "sunlight",
+            "relaxed",
+            "solo"
+          ],
+          "semanticText": "Lounge forward on your knees along the wooden bench facing right, propping yourself lightly on your hands while lifting your face up toward the warm sun."
+        }
+      },
+      {
+        "id": "girl_bench_preppy__girl_bench_preppy_08",
+        "collectionId": "girl_bench_preppy",
+        "poseId": "girl_bench_preppy_08",
+        "title": "Sitting · Back View",
+        "subtitle": "Sit facing away from the camera on the park bench with legs crossed below and stretch both arms effortlessly out along the top of the wooden backrest.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit facing away from the camera on the park bench with legs crossed below and stretch both arms effortlessly out along the top of the wooden backrest.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_preppy/cleaned_photos/beauty__girl_bench_preppy_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_preppy/outlines/outline__girl_bench_preppy_08.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "sitting",
+          "outdoor",
+          "back_view",
+          "preppy",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "relaxed",
+          "candid",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1823,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Lawn Wooden Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "back_view",
+              "arms_on_backrest"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "relaxed",
+            "candid",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "sitting",
+            "outdoor",
+            "back_view",
+            "preppy",
+            "solo"
+          ],
+          "semanticText": "Sit facing away from the camera on the park bench with legs crossed below and stretch both arms effortlessly out along the top of the wooden backrest."
+        }
+      },
+      {
+        "id": "girl_bench_preppy__girl_bench_preppy_09",
+        "collectionId": "girl_bench_preppy",
+        "poseId": "girl_bench_preppy_09",
+        "title": "Sitting · Crossed Legs",
+        "subtitle": "Sit centered on the park bench with legs crossed cleanly and stretch both arms wide and high into the air with a bright, carefree smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit centered on the park bench with legs crossed cleanly and stretch both arms wide and high into the air with a bright, carefree smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_preppy/cleaned_photos/beauty__girl_bench_preppy_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_bench_preppy/outlines/outline__girl_bench_preppy_09.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "sitting",
+          "outdoor",
+          "arms_up",
+          "crossed_legs",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "joyful",
+          "playful",
+          "cheerful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1822,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Lawn Wooden Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "crossed_legs",
+              "arms_wide_up"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "up",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "joyful",
+            "playful",
+            "cheerful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "sitting",
+            "outdoor",
+            "arms_up",
+            "crossed_legs",
+            "solo"
+          ],
+          "semanticText": "Sit centered on the park bench with legs crossed cleanly and stretch both arms wide and high into the air with a bright, carefree smile."
+        }
+      }
+    ]
+  },
+  {
+    "id": "girl_coastal_playful",
+    "title": "Girl · Coastal Playful",
+    "kind": "girl",
+    "subtitle": "8 poses · Coast",
+    "poseCount": 8,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_coastal_playful/cleaned_photos/beauty__girl_coastal_playful_01.webp",
+    "sortOrder": -180,
+    "poses": [
+      {
+        "id": "girl_coastal_playful__girl_coastal_playful_01",
+        "collectionId": "girl_coastal_playful",
+        "poseId": "girl_coastal_playful_01",
+        "title": "Standing · Crossed Legs",
+        "subtitle": "Stand facing the camera along the coastal boardwalk with one leg crossed lightly in front on tiptoe and both palms turned playfully outward.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand facing the camera along the coastal boardwalk with one leg crossed lightly in front on tiptoe and both palms turned playfully outward.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_coastal_playful/cleaned_photos/beauty__girl_coastal_playful_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_coastal_playful/outlines/outline__girl_coastal_playful_01.webp",
+        "searchTerms": [
+          "outdoor",
+          "coast",
+          "beach",
+          "seawall",
+          "boardwalk",
+          "sea",
+          "daylight",
+          "standing",
+          "crossed_legs",
+          "open_arms",
+          "playful",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "playful",
+          "cheerful",
+          "casual"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1800,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Coastal Stone Seawall Boardwalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "crossed_legs",
+              "open_palms"
+            ],
+            "bodyDirection": "camera",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "outdoor",
+            "coast",
+            "beach",
+            "seawall",
+            "boardwalk",
+            "sea",
+            "daylight",
+            "standing",
+            "crossed_legs",
+            "open_arms",
+            "playful",
+            "full_body"
+          ],
+          "semanticText": "Stand facing the camera along the coastal boardwalk with one leg crossed lightly in front on tiptoe and both palms turned playfully outward."
+        }
+      },
+      {
+        "id": "girl_coastal_playful__girl_coastal_playful_02",
+        "collectionId": "girl_coastal_playful",
+        "poseId": "girl_coastal_playful_02",
+        "title": "Standing · Hand On Hip",
+        "subtitle": "Shift your weight onto one hip with one hand resting on your waist and lift your other hand in a friendly open-palm wave toward the camera.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Shift your weight onto one hip with one hand resting on your waist and lift your other hand in a friendly open-palm wave toward the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_coastal_playful/cleaned_photos/beauty__girl_coastal_playful_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_coastal_playful/outlines/outline__girl_coastal_playful_02.webp",
+        "searchTerms": [
+          "outdoor",
+          "coast",
+          "beach",
+          "seawall",
+          "boardwalk",
+          "sea",
+          "daylight",
+          "standing",
+          "hand_on_hip",
+          "waving",
+          "friendly",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "cheerful",
+          "candid",
+          "casual"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1799,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Coastal Stone Seawall Boardwalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hand_on_hip",
+              "waving"
+            ],
+            "bodyDirection": "camera",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cheerful",
+            "candid",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "outdoor",
+            "coast",
+            "beach",
+            "seawall",
+            "boardwalk",
+            "sea",
+            "daylight",
+            "standing",
+            "hand_on_hip",
+            "waving",
+            "friendly",
+            "full_body"
+          ],
+          "semanticText": "Shift your weight onto one hip with one hand resting on your waist and lift your other hand in a friendly open-palm wave toward the camera."
+        }
+      },
+      {
+        "id": "girl_coastal_playful__girl_coastal_playful_03",
+        "collectionId": "girl_coastal_playful",
+        "poseId": "girl_coastal_playful_03",
+        "title": "Walking · Leg Kick",
+        "subtitle": "Angle your body sideways along the waterfront and kick one leg forward in an energetic mid-stride step while turning your smile back to the camera.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Angle your body sideways along the waterfront and kick one leg forward in an energetic mid-stride step while turning your smile back to the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_coastal_playful/cleaned_photos/beauty__girl_coastal_playful_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_coastal_playful/outlines/outline__girl_coastal_playful_03.webp",
+        "searchTerms": [
+          "outdoor",
+          "coast",
+          "beach",
+          "seawall",
+          "boardwalk",
+          "sea",
+          "daylight",
+          "walking",
+          "leg_kick",
+          "dynamic",
+          "playful",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "playful",
+          "candid",
+          "cheerful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1798,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Coastal Stone Seawall Boardwalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "leg_kick",
+              "mid_stride"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "candid",
+            "cheerful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "outdoor",
+            "coast",
+            "beach",
+            "seawall",
+            "boardwalk",
+            "sea",
+            "daylight",
+            "walking",
+            "leg_kick",
+            "dynamic",
+            "playful",
+            "full_body"
+          ],
+          "semanticText": "Angle your body sideways along the waterfront and kick one leg forward in an energetic mid-stride step while turning your smile back to the camera."
+        }
+      },
+      {
+        "id": "girl_coastal_playful__girl_coastal_playful_04",
+        "collectionId": "girl_coastal_playful",
+        "poseId": "girl_coastal_playful_04",
+        "title": "Standing · Arms Crossed",
+        "subtitle": "Turn three-quarters to the side with arms lightly crossed, balance on one leg, and bend your back foot playfully upward as you smile at the lens.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Turn three-quarters to the side with arms lightly crossed, balance on one leg, and bend your back foot playfully upward as you smile at the lens.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_coastal_playful/cleaned_photos/beauty__girl_coastal_playful_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_coastal_playful/outlines/outline__girl_coastal_playful_04.webp",
+        "searchTerms": [
+          "outdoor",
+          "coast",
+          "beach",
+          "seawall",
+          "boardwalk",
+          "sea",
+          "daylight",
+          "standing",
+          "arms_crossed",
+          "one_leg",
+          "playful",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "playful",
+          "candid",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1797,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Coastal Stone Seawall Boardwalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "arms_crossed",
+              "bent_leg_back"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "candid",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "outdoor",
+            "coast",
+            "beach",
+            "seawall",
+            "boardwalk",
+            "sea",
+            "daylight",
+            "standing",
+            "arms_crossed",
+            "one_leg",
+            "playful",
+            "full_body"
+          ],
+          "semanticText": "Turn three-quarters to the side with arms lightly crossed, balance on one leg, and bend your back foot playfully upward as you smile at the lens."
+        }
+      },
+      {
+        "id": "girl_coastal_playful__girl_coastal_playful_05",
+        "collectionId": "girl_coastal_playful",
+        "poseId": "girl_coastal_playful_05",
+        "title": "Sitting · Arms Raised",
+        "subtitle": "Sit casually on the wooden boardwalk with knees bent in front and stretch both arms high and wide in a joyful V-shape against the open sky.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "low_angle",
+        "howToPose": "Sit casually on the wooden boardwalk with knees bent in front and stretch both arms high and wide in a joyful V-shape against the open sky.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_coastal_playful/cleaned_photos/beauty__girl_coastal_playful_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_coastal_playful/outlines/outline__girl_coastal_playful_05.webp",
+        "searchTerms": [
+          "outdoor",
+          "coast",
+          "beach",
+          "seawall",
+          "boardwalk",
+          "sea",
+          "daylight",
+          "sitting",
+          "arms_raised",
+          "joyful",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "cheerful",
+          "playful",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1796,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Coastal Stone Seawall Boardwalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "arms_raised",
+              "v_arms"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "cheerful",
+            "playful",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "outdoor",
+            "coast",
+            "beach",
+            "seawall",
+            "boardwalk",
+            "sea",
+            "daylight",
+            "sitting",
+            "arms_raised",
+            "joyful",
+            "full_body"
+          ],
+          "semanticText": "Sit casually on the wooden boardwalk with knees bent in front and stretch both arms high and wide in a joyful V-shape against the open sky."
+        }
+      },
+      {
+        "id": "girl_coastal_playful__girl_coastal_playful_06",
+        "collectionId": "girl_coastal_playful",
+        "poseId": "girl_coastal_playful_06",
+        "title": "Sitting · Cross Legged",
+        "subtitle": "Sit cross-legged on the boardwalk facing forward and raise both hands above your forehead like a playful visor to shade your face from the sun.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit cross-legged on the boardwalk facing forward and raise both hands above your forehead like a playful visor to shade your face from the sun.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_coastal_playful/cleaned_photos/beauty__girl_coastal_playful_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_coastal_playful/outlines/outline__girl_coastal_playful_06.webp",
+        "searchTerms": [
+          "outdoor",
+          "coast",
+          "beach",
+          "seawall",
+          "boardwalk",
+          "sea",
+          "daylight",
+          "sitting",
+          "cross_legged",
+          "sun_shield",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "relaxed",
+          "playful",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1795,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Coastal Stone Seawall Boardwalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "cross_legged",
+              "hands_shielding_sun"
+            ],
+            "bodyDirection": "camera",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "relaxed",
+            "playful",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "outdoor",
+            "coast",
+            "beach",
+            "seawall",
+            "boardwalk",
+            "sea",
+            "daylight",
+            "sitting",
+            "cross_legged",
+            "sun_shield",
+            "full_body"
+          ],
+          "semanticText": "Sit cross-legged on the boardwalk facing forward and raise both hands above your forehead like a playful visor to shade your face from the sun."
+        }
+      },
+      {
+        "id": "girl_coastal_playful__girl_coastal_playful_07",
+        "collectionId": "girl_coastal_playful",
+        "poseId": "girl_coastal_playful_07",
+        "title": "Standing · Holding Hair",
+        "subtitle": "Stand facing the camera in a medium-three-quarter frame and gently hold two sections of your hair outward to either side with a bright smile.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand facing the camera in a medium-three-quarter frame and gently hold two sections of your hair outward to either side with a bright smile.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_coastal_playful/cleaned_photos/beauty__girl_coastal_playful_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_coastal_playful/outlines/outline__girl_coastal_playful_07.webp",
+        "searchTerms": [
+          "outdoor",
+          "coast",
+          "beach",
+          "seawall",
+          "boardwalk",
+          "sea",
+          "daylight",
+          "standing",
+          "hair_pose",
+          "playful",
+          "three_quarter"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "playful",
+          "cheerful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1794,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Coastal Stone Seawall Boardwalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "holding_hair",
+              "hands_out"
+            ],
+            "bodyDirection": "camera",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "outdoor",
+            "coast",
+            "beach",
+            "seawall",
+            "boardwalk",
+            "sea",
+            "daylight",
+            "standing",
+            "hair_pose",
+            "playful",
+            "three_quarter"
+          ],
+          "semanticText": "Stand facing the camera in a medium-three-quarter frame and gently hold two sections of your hair outward to either side with a bright smile."
+        }
+      },
+      {
+        "id": "girl_coastal_playful__girl_coastal_playful_08",
+        "collectionId": "girl_coastal_playful",
+        "poseId": "girl_coastal_playful_08",
+        "title": "Standing · Peace Sign",
+        "subtitle": "Rest one hand lightly near your waist while raising your other hand beside your shoulder in a relaxed peace sign with a slight head tilt.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual",
+          "candid"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Rest one hand lightly near your waist while raising your other hand beside your shoulder in a relaxed peace sign with a slight head tilt.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_coastal_playful/cleaned_photos/beauty__girl_coastal_playful_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_coastal_playful/outlines/outline__girl_coastal_playful_08.webp",
+        "searchTerms": [
+          "outdoor",
+          "coast",
+          "beach",
+          "seawall",
+          "boardwalk",
+          "sea",
+          "daylight",
+          "standing",
+          "peace_sign",
+          "portrait",
+          "half_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "cheerful",
+          "casual",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1793,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Coastal Stone Seawall Boardwalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "peace_sign",
+              "hand_at_waist"
+            ],
+            "bodyDirection": "camera",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cheerful",
+            "casual",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "outdoor",
+            "coast",
+            "beach",
+            "seawall",
+            "boardwalk",
+            "sea",
+            "daylight",
+            "standing",
+            "peace_sign",
+            "portrait",
+            "half_body"
+          ],
+          "semanticText": "Rest one hand lightly near your waist while raising your other hand beside your shoulder in a relaxed peace sign with a slight head tilt."
+        }
+      }
+    ]
+  },
+  {
+    "id": "men_natural_poses",
+    "title": "Men · Natural Poses",
+    "kind": "men",
+    "subtitle": "20 poses · Everyday",
+    "poseCount": 20,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_01.webp",
+    "sortOrder": -179,
+    "poses": [
+      {
+        "id": "men_natural_poses__men_natural_poses_01",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_01",
+        "title": "Standing · Arms Crossed",
+        "subtitle": "Stand relaxed with weight shifted onto one leg, loosely cross your arms over your chest, and look calmly off-camera to the side.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "casual",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand relaxed with weight shifted onto one leg, loosely cross your arms over your chest, and look calmly off-camera to the side.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_01.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "street",
+          "wall",
+          "standing",
+          "arms_crossed",
+          "everyday",
+          "natural"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "editorial",
+          "relaxed"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1790,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Architectural Stone Sidewalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "arms_crossed"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "editorial",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "street",
+            "wall",
+            "standing",
+            "arms_crossed",
+            "everyday",
+            "natural"
+          ],
+          "semanticText": "Stand relaxed with weight shifted onto one leg, loosely cross your arms over your chest, and look calmly off-camera to the side."
+        }
+      },
+      {
+        "id": "men_natural_poses__men_natural_poses_02",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_02",
+        "title": "Standing · Hand In Pocket",
+        "subtitle": "Stand in a relaxed three-quarter stance with one hand tucked casually into your trouser pocket and the other arm hanging naturally at your side.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "casual",
+          "minimal"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand in a relaxed three-quarter stance with one hand tucked casually into your trouser pocket and the other arm hanging naturally at your side.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_02.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "street",
+          "wall",
+          "standing",
+          "pocket",
+          "everyday",
+          "natural"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "minimal",
+          "relaxed"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1789,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Architectural Stone Sidewalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hand_in_pocket"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "minimal",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "street",
+            "wall",
+            "standing",
+            "pocket",
+            "everyday",
+            "natural"
+          ],
+          "semanticText": "Stand in a relaxed three-quarter stance with one hand tucked casually into your trouser pocket and the other arm hanging naturally at your side."
+        }
+      },
+      {
+        "id": "men_natural_poses__men_natural_poses_03",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_03",
+        "title": "Walking · Hands In Pockets",
+        "subtitle": "Walk forward at an unhurried pace with both hands in your trouser pockets and your back heel naturally lifted, gazing calmly ahead.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Walk forward at an unhurried pace with both hands in your trouser pockets and your back heel naturally lifted, gazing calmly ahead.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_03.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "street",
+          "walking",
+          "stride",
+          "pockets",
+          "profile",
+          "natural"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "casual",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1788,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Architectural Stone Sidewalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "hands_in_pockets",
+              "mid_stride"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "street",
+            "walking",
+            "stride",
+            "pockets",
+            "profile",
+            "natural"
+          ],
+          "semanticText": "Walk forward at an unhurried pace with both hands in your trouser pockets and your back heel naturally lifted, gazing calmly ahead."
+        }
+      },
+      {
+        "id": "men_natural_poses__men_natural_poses_04",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_04",
+        "title": "Walking · Hand In Pocket",
+        "subtitle": "Step naturally along the sidewalk in side profile with one hand in your pocket and shoulders relaxed, keeping your gaze calm and slightly angled.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "candid",
+          "casual",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Step naturally along the sidewalk in side profile with one hand in your pocket and shoulders relaxed, keeping your gaze calm and slightly angled.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_04.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "street",
+          "walking",
+          "stride",
+          "profile",
+          "casual"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "casual",
+          "editorial"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1787,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Architectural Stone Sidewalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "hand_in_pocket",
+              "mid_stride"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "three_quarter",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "editorial"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "street",
+            "walking",
+            "stride",
+            "profile",
+            "casual"
+          ],
+          "semanticText": "Step naturally along the sidewalk in side profile with one hand in your pocket and shoulders relaxed, keeping your gaze calm and slightly angled."
+        }
+      },
+      {
+        "id": "men_natural_poses__men_natural_poses_05",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_05",
+        "title": "Standing · Chin Up",
+        "subtitle": "Angle your shoulders three-quarters from the lens and tilt your chin gently upward toward natural daylight for an effortless waist-up portrait.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "editorial",
+          "minimal"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Angle your shoulders three-quarters from the lens and tilt your chin gently upward toward natural daylight for an effortless waist-up portrait.",
+        "cameraGuidance": "Half Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_05.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "street",
+          "portrait",
+          "half_body",
+          "waist_up",
+          "looking_away"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "editorial",
+          "minimal",
+          "calm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1786,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Architectural Stone Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "chin_up",
+              "angled_torso"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "editorial",
+            "minimal",
+            "calm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "street",
+            "portrait",
+            "half_body",
+            "waist_up",
+            "looking_away"
+          ],
+          "semanticText": "Angle your shoulders three-quarters from the lens and tilt your chin gently upward toward natural daylight for an effortless waist-up portrait."
+        }
+      },
+      {
+        "id": "men_natural_poses__men_natural_poses_06",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_06",
+        "title": "Leaning · Arms Crossed",
+        "subtitle": "Lean back against a textured wall with your arms loosely crossed and prop one sneaker sole behind you against the wall while looking off-camera.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "casual",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean back against a textured wall with your arms loosely crossed and prop one sneaker sole behind you against the wall while looking off-camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_06.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "street",
+          "wall",
+          "leaning",
+          "foot_up",
+          "arms_crossed"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "editorial",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1785,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Architectural Stone Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "arms_crossed",
+              "foot_up"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "editorial",
+            "relaxed"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "street",
+            "wall",
+            "leaning",
+            "foot_up",
+            "arms_crossed"
+          ],
+          "semanticText": "Lean back against a textured wall with your arms loosely crossed and prop one sneaker sole behind you against the wall while looking off-camera."
+        }
+      },
+      {
+        "id": "men_natural_poses__men_natural_poses_07",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_07",
+        "title": "Standing · Hands Behind Head",
+        "subtitle": "Stand comfortably with your weight on one hip and raise both hands casually behind your head to open up your shoulders and silhouette.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "casual",
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand comfortably with your weight on one hip and raise both hands casually behind your head to open up your shoulders and silhouette.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_07.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "street",
+          "standing",
+          "hands_behind_head",
+          "elbows_out"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "relaxed",
+          "casual",
+          "playful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1784,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Architectural Stone Sidewalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hands_behind_head"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "relaxed",
+            "casual",
+            "playful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "street",
+            "standing",
+            "hands_behind_head",
+            "elbows_out"
+          ],
+          "semanticText": "Stand comfortably with your weight on one hip and raise both hands casually behind your head to open up your shoulders and silhouette."
+        }
+      },
+      {
+        "id": "men_natural_poses__men_natural_poses_08",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_08",
+        "title": "Leaning · Arms Crossed",
+        "subtitle": "Rest lightly back with your arms loosely crossed and ankles crossed in front, turning your head slightly to the side with a calm half-smile.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Rest lightly back with your arms loosely crossed and ankles crossed in front, turning your head slightly to the side with a calm half-smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_08.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "street",
+          "leaning",
+          "crossed_ankles",
+          "arms_crossed"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "calm",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1783,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Architectural Stone Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "arms_crossed",
+              "crossed_ankles"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "calm",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "street",
+            "leaning",
+            "crossed_ankles",
+            "arms_crossed"
+          ],
+          "semanticText": "Rest lightly back with your arms loosely crossed and ankles crossed in front, turning your head slightly to the side with a calm half-smile."
+        }
+      },
+      {
+        "id": "men_natural_poses__men_natural_poses_09",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_09",
+        "title": "Standing · Hand On Wall",
+        "subtitle": "Stand beside a clean wall with one arm extended to rest your hand lightly against it and your other hand tucked into your pocket.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "casual",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand beside a clean wall with one arm extended to rest your hand lightly against it and your other hand tucked into your pocket.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_09.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "street",
+          "wall",
+          "arm_extended",
+          "pocket"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "editorial",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1782,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Architectural Stone Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hand_on_wall",
+              "hand_in_pocket"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "editorial",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "street",
+            "wall",
+            "arm_extended",
+            "pocket"
+          ],
+          "semanticText": "Stand beside a clean wall with one arm extended to rest your hand lightly against it and your other hand tucked into your pocket."
+        }
+      },
+      {
+        "id": "men_natural_poses__men_natural_poses_10",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_10",
+        "title": "Leaning · Arm On Railing",
+        "subtitle": "Lean one forearm casually along a promenade railing with your other hand in your pocket and look sideways along the waterfront.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean one forearm casually along a promenade railing with your other hand in your pocket and look sideways along the waterfront.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_10.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_10.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "promenade",
+          "railing",
+          "leaning",
+          "pocket",
+          "waterfront"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "calm",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1781,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Waterfront Promenade Railing",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "arm_on_railing",
+              "hand_in_pocket"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "calm",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "promenade",
+            "railing",
+            "leaning",
+            "pocket",
+            "waterfront"
+          ],
+          "semanticText": "Lean one forearm casually along a promenade railing with your other hand in your pocket and look sideways along the waterfront."
+        }
+      },
+      {
+        "id": "men_natural_poses__men_natural_poses_11",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_11",
+        "title": "Standing · Shielding Eyes",
+        "subtitle": "Stand by the railing angled three-quarters, raise one hand lightly to your brow as if shielding the sun, and tuck the other hand in your pocket.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand by the railing angled three-quarters, raise one hand lightly to your brow as if shielding the sun, and tuck the other hand in your pocket.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_11.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_11.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "promenade",
+          "railing",
+          "hand_at_brow",
+          "candid"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "casual",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1780,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Waterfront Promenade Railing",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "shielding_eyes",
+              "hand_in_pocket"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "promenade",
+            "railing",
+            "hand_at_brow",
+            "candid"
+          ],
+          "semanticText": "Stand by the railing angled three-quarters, raise one hand lightly to your brow as if shielding the sun, and tuck the other hand in your pocket."
+        }
+      },
+      {
+        "id": "men_natural_poses__men_natural_poses_12",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_12",
+        "title": "Standing · Hand Near Hair",
+        "subtitle": "Pause in a relaxed side profile along a park path, lift one hand lightly toward your temple or hair, and keep your other arm loose at your side.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Pause in a relaxed side profile along a park path, lift one hand lightly toward your temple or hair, and keep your other arm loose at your side.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_12.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_12.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "park",
+          "walkway",
+          "profile",
+          "hand_in_hair",
+          "candid"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "candid",
+          "casual",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1779,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Tree-Lined Park Walkway",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hand_near_hair",
+              "side_profile"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "park",
+            "walkway",
+            "profile",
+            "hand_in_hair",
+            "candid"
+          ],
+          "semanticText": "Pause in a relaxed side profile along a park path, lift one hand lightly toward your temple or hair, and keep your other arm loose at your side."
+        }
+      },
+      {
+        "id": "men_natural_poses__men_natural_poses_13",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_13",
+        "title": "Standing · Arm Raised",
+        "subtitle": "Stand comfortably with one hand in your pocket and raise your other arm high in an easy wave or reach with a warm relaxed smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand comfortably with one hand in your pocket and raise your other arm high in an easy wave or reach with a warm relaxed smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_13.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_13.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "park",
+          "walkway",
+          "arm_raised",
+          "wave",
+          "cheerful"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "cheerful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1778,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Tree-Lined Park Walkway",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "arm_raised",
+              "hand_in_pocket"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "park",
+            "walkway",
+            "arm_raised",
+            "wave",
+            "cheerful"
+          ],
+          "semanticText": "Stand comfortably with one hand in your pocket and raise your other arm high in an easy wave or reach with a warm relaxed smile."
+        }
+      },
+      {
+        "id": "men_natural_poses__men_natural_poses_14",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_14",
+        "title": "Sitting · Leaning Back",
+        "subtitle": "Sit sideways on a park bench leaning back lightly on one straight arm with your legs extended comfortably forward and chin tilted gently up.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit sideways on a park bench leaning back lightly on one straight arm with your legs extended comfortably forward and chin tilted gently up.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_14.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_14.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "park",
+          "bench",
+          "sitting",
+          "leaning_back"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "relaxed",
+          "calm",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1777,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Minimalist Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "leaning_back",
+              "legs_extended"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "relaxed",
+            "calm",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "park",
+            "bench",
+            "sitting",
+            "leaning_back"
+          ],
+          "semanticText": "Sit sideways on a park bench leaning back lightly on one straight arm with your legs extended comfortably forward and chin tilted gently up."
+        }
+      },
+      {
+        "id": "men_natural_poses__men_natural_poses_15",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_15",
+        "title": "Sitting · Forearms On Knees",
+        "subtitle": "Sit forward on a bench with knees apart, rest your forearms lightly on your thighs with hands loosely clasped, and look calmly at the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "casual",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit forward on a bench with knees apart, rest your forearms lightly on your thighs with hands loosely clasped, and look calmly at the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_15.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_15.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "park",
+          "bench",
+          "sitting",
+          "leaning_forward",
+          "hands_clasped"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "casual",
+          "calm",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1776,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Minimalist Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "forearms_on_knees",
+              "hands_clasped"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "calm",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "park",
+            "bench",
+            "sitting",
+            "leaning_forward",
+            "hands_clasped"
+          ],
+          "semanticText": "Sit forward on a bench with knees apart, rest your forearms lightly on your thighs with hands loosely clasped, and look calmly at the camera."
+        }
+      },
+      {
+        "id": "men_natural_poses__men_natural_poses_16",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_16",
+        "title": "Standing · Arms Overhead",
+        "subtitle": "Stand in a relaxed three-quarter stance and raise both arms overhead in an effortless stretch with hands lightly touching above your head.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "casual",
+          "candid",
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand in a relaxed three-quarter stance and raise both arms overhead in an effortless stretch with hands lightly touching above your head.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_16.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_16.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "park",
+          "standing",
+          "arms_overhead",
+          "stretch"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "relaxed",
+          "candid",
+          "playful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1775,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Tree-Lined Park Walkway",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "arms_overhead",
+              "stretch"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "relaxed",
+            "candid",
+            "playful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "park",
+            "standing",
+            "arms_overhead",
+            "stretch"
+          ],
+          "semanticText": "Stand in a relaxed three-quarter stance and raise both arms overhead in an effortless stretch with hands lightly touching above your head."
+        }
+      },
+      {
+        "id": "men_natural_poses__men_natural_poses_17",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_17",
+        "title": "Walking · Walking Stairs",
+        "subtitle": "Walk naturally up outdoor stone steps in a three-quarter side view, letting your arms swing lightly as you step onto the next stair.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "candid",
+          "casual",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Walk naturally up outdoor stone steps in a three-quarter side view, letting your arms swing lightly as you step onto the next stair.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_17.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_17.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "park",
+          "steps",
+          "stairs",
+          "walking",
+          "candid"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "park",
+        "mood": [
+          "candid",
+          "casual",
+          "editorial"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1774,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Outdoor Stone Steps",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "walking_stairs",
+              "mid_stride"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "editorial"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "park",
+            "steps",
+            "stairs",
+            "walking",
+            "candid"
+          ],
+          "semanticText": "Walk naturally up outdoor stone steps in a three-quarter side view, letting your arms swing lightly as you step onto the next stair."
+        }
+      },
+      {
+        "id": "men_natural_poses__men_natural_poses_18",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_18",
+        "title": "Sitting · One Knee Up",
+        "subtitle": "Sit casually on wide stone steps with one knee bent up, rest your forearm lightly across your knee, and extend your other foot down a step.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "casual",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit casually on wide stone steps with one knee bent up, rest your forearm lightly across your knee, and extend your other foot down a step.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_18.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_18.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "park",
+          "steps",
+          "stairs",
+          "sitting",
+          "knee_up"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "casual",
+          "relaxed",
+          "editorial"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1773,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Outdoor Stone Steps",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "one_knee_up",
+              "arm_on_knee"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "relaxed",
+            "editorial"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "park",
+            "steps",
+            "stairs",
+            "sitting",
+            "knee_up"
+          ],
+          "semanticText": "Sit casually on wide stone steps with one knee bent up, rest your forearm lightly across your knee, and extend your other foot down a step."
+        }
+      },
+      {
+        "id": "men_natural_poses__men_natural_poses_19",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_19",
+        "title": "Standing · Hands On Hips",
+        "subtitle": "Stand with both hands resting lightly on your hips or waistband and turn your head smoothly over one shoulder to look off-camera.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "casual",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand with both hands resting lightly on your hips or waistband and turn your head smoothly over one shoulder to look off-camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_19.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_19.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "street",
+          "wall",
+          "standing",
+          "hands_on_hips",
+          "looking_back"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "editorial",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1772,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Architectural Stone Sidewalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hands_on_hips",
+              "over_shoulder"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "editorial",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "street",
+            "wall",
+            "standing",
+            "hands_on_hips",
+            "looking_back"
+          ],
+          "semanticText": "Stand with both hands resting lightly on your hips or waistband and turn your head smoothly over one shoulder to look off-camera."
+        }
+      },
+      {
+        "id": "men_natural_poses__men_natural_poses_20",
+        "collectionId": "men_natural_poses",
+        "poseId": "men_natural_poses_20",
+        "title": "Standing · Hand In Hair",
+        "subtitle": "Shift your weight onto one leg, run one hand lightly through your hair, and keep the other hand tucked casually in your trouser pocket.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Shift your weight onto one leg, run one hand lightly through your hair, and keep the other hand tucked casually in your trouser pocket.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/cleaned_photos/beauty__men_natural_poses_20.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_natural_poses/outlines/outline__men_natural_poses_20.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "outdoor",
+          "street",
+          "wall",
+          "standing",
+          "hand_in_hair",
+          "pocket"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "casual",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1771,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Architectural Stone Sidewalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hand_in_hair",
+              "hand_in_pocket"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "outdoor",
+            "street",
+            "wall",
+            "standing",
+            "hand_in_hair",
+            "pocket"
+          ],
+          "semanticText": "Shift your weight onto one leg, run one hand lightly through your hair, and keep the other hand tucked casually in your trouser pocket."
+        }
+      }
+    ]
+  },
+  {
+    "id": "girl_korean_natural",
+    "title": "Korean Street · Natural",
+    "kind": "girl",
+    "subtitle": "14 poses · Street",
+    "poseCount": 14,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/cleaned_photos/beauty__girl_korean_natural_01.webp",
+    "sortOrder": -178,
+    "poses": [
+      {
+        "id": "girl_korean_natural__girl_korean_natural_01",
+        "collectionId": "girl_korean_natural",
+        "poseId": "girl_korean_natural_01",
+        "title": "Standing · Arms Crossed",
+        "subtitle": "Stand against the stone facade with your ankles softly crossed and arms folded lightly across your waist, looping your mini handbag over one forearm with a warm natural smile.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "minimal",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand against the stone facade with your ankles softly crossed and arms folded lightly across your waist, looping your mini handbag over one forearm with a warm natural smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/cleaned_photos/beauty__girl_korean_natural_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/outlines/outline__girl_korean_natural_01.webp",
+        "searchTerms": [
+          "korean",
+          "street",
+          "outdoor",
+          "wall",
+          "ootd",
+          "full_body",
+          "standing",
+          "natural",
+          "handbag",
+          "mina",
+          "arms_crossed",
+          "crossed_legs",
+          "relaxed"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "minimal",
+          "candid"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1780,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Minimalist Stone Facade Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "arms_crossed",
+              "crossed_legs"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "minimal",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "korean",
+            "street",
+            "outdoor",
+            "wall",
+            "ootd",
+            "full_body",
+            "standing",
+            "natural",
+            "handbag",
+            "mina",
+            "arms_crossed",
+            "crossed_legs",
+            "relaxed"
+          ],
+          "semanticText": "Stand against the stone facade with your ankles softly crossed and arms folded lightly across your waist, looping your mini handbag over one forearm with a warm natural smile."
+        }
+      },
+      {
+        "id": "girl_korean_natural__girl_korean_natural_02",
+        "collectionId": "girl_korean_natural",
+        "poseId": "girl_korean_natural_02",
+        "title": "Standing · Hand On Cheek",
+        "subtitle": "Stand straight with feet together and let one arm hold your mini bag down at your side while raising the other hand softly to your cheek with a bright candid smile.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand straight with feet together and let one arm hold your mini bag down at your side while raising the other hand softly to your cheek with a bright candid smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/cleaned_photos/beauty__girl_korean_natural_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/outlines/outline__girl_korean_natural_02.webp",
+        "searchTerms": [
+          "korean",
+          "street",
+          "outdoor",
+          "wall",
+          "ootd",
+          "full_body",
+          "standing",
+          "natural",
+          "handbag",
+          "mina",
+          "hand_on_cheek",
+          "cute",
+          "smile"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "cheerful",
+          "casual"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1779,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Minimalist Stone Facade Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hand_on_cheek",
+              "head_tilt"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "korean",
+            "street",
+            "outdoor",
+            "wall",
+            "ootd",
+            "full_body",
+            "standing",
+            "natural",
+            "handbag",
+            "mina",
+            "hand_on_cheek",
+            "cute",
+            "smile"
+          ],
+          "semanticText": "Stand straight with feet together and let one arm hold your mini bag down at your side while raising the other hand softly to your cheek with a bright candid smile."
+        }
+      },
+      {
+        "id": "girl_korean_natural__girl_korean_natural_03",
+        "collectionId": "girl_korean_natural",
+        "poseId": "girl_korean_natural_03",
+        "title": "Standing · Leg Kick Back",
+        "subtitle": "Balance on one leg and kick the other foot playfully back behind you while placing your hand on your hip and holding your mini bag softly in front with a big smile.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Balance on one leg and kick the other foot playfully back behind you while placing your hand on your hip and holding your mini bag softly in front with a big smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/cleaned_photos/beauty__girl_korean_natural_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/outlines/outline__girl_korean_natural_03.webp",
+        "searchTerms": [
+          "korean",
+          "street",
+          "outdoor",
+          "wall",
+          "ootd",
+          "full_body",
+          "standing",
+          "natural",
+          "handbag",
+          "mina",
+          "leg_kick",
+          "hand_on_hip",
+          "playful"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "cheerful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1778,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Minimalist Stone Facade Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "leg_kick_back",
+              "hand_on_hip"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "candid"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "korean",
+            "street",
+            "outdoor",
+            "wall",
+            "ootd",
+            "full_body",
+            "standing",
+            "natural",
+            "handbag",
+            "mina",
+            "leg_kick",
+            "hand_on_hip",
+            "playful"
+          ],
+          "semanticText": "Balance on one leg and kick the other foot playfully back behind you while placing your hand on your hip and holding your mini bag softly in front with a big smile."
+        }
+      },
+      {
+        "id": "girl_korean_natural__girl_korean_natural_04",
+        "collectionId": "girl_korean_natural",
+        "poseId": "girl_korean_natural_04",
+        "title": "Standing · Hand On Hip",
+        "subtitle": "Shift your weight slightly onto one hip with feet comfortably apart, resting one hand on your hip with your elbow angled out while holding your mini bag casually at your side.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Shift your weight slightly onto one hip with feet comfortably apart, resting one hand on your hip with your elbow angled out while holding your mini bag casually at your side.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/cleaned_photos/beauty__girl_korean_natural_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/outlines/outline__girl_korean_natural_04.webp",
+        "searchTerms": [
+          "korean",
+          "street",
+          "outdoor",
+          "wall",
+          "ootd",
+          "full_body",
+          "standing",
+          "natural",
+          "handbag",
+          "mina",
+          "hand_on_hip",
+          "confident",
+          "easy"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "editorial",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1777,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Minimalist Stone Facade Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hand_on_hip",
+              "relaxed_stance"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "editorial",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "korean",
+            "street",
+            "outdoor",
+            "wall",
+            "ootd",
+            "full_body",
+            "standing",
+            "natural",
+            "handbag",
+            "mina",
+            "hand_on_hip",
+            "confident",
+            "easy"
+          ],
+          "semanticText": "Shift your weight slightly onto one hip with feet comfortably apart, resting one hand on your hip with your elbow angled out while holding your mini bag casually at your side."
+        }
+      },
+      {
+        "id": "girl_korean_natural__girl_korean_natural_05",
+        "collectionId": "girl_korean_natural",
+        "poseId": "girl_korean_natural_05",
+        "title": "Standing · Leg Kick Back",
+        "subtitle": "Kick one knee back high with energy, raising one arm in a cute bent cheer near your shoulder and swinging the other arm out to the side with your mini bag.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Kick one knee back high with energy, raising one arm in a cute bent cheer near your shoulder and swinging the other arm out to the side with your mini bag.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/cleaned_photos/beauty__girl_korean_natural_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/outlines/outline__girl_korean_natural_05.webp",
+        "searchTerms": [
+          "korean",
+          "street",
+          "outdoor",
+          "wall",
+          "ootd",
+          "full_body",
+          "standing",
+          "natural",
+          "handbag",
+          "mina",
+          "leg_kick",
+          "cheer",
+          "dynamic",
+          "fun"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "energetic",
+          "cheerful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1776,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Minimalist Stone Facade Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "leg_kick_back",
+              "arms_out"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "energetic",
+            "cheerful"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "korean",
+            "street",
+            "outdoor",
+            "wall",
+            "ootd",
+            "full_body",
+            "standing",
+            "natural",
+            "handbag",
+            "mina",
+            "leg_kick",
+            "cheer",
+            "dynamic",
+            "fun"
+          ],
+          "semanticText": "Kick one knee back high with energy, raising one arm in a cute bent cheer near your shoulder and swinging the other arm out to the side with your mini bag."
+        }
+      },
+      {
+        "id": "girl_korean_natural__girl_korean_natural_06",
+        "collectionId": "girl_korean_natural",
+        "poseId": "girl_korean_natural_06",
+        "title": "Standing · Arm Raised",
+        "subtitle": "Stand tall with feet together and reach one arm straight overhead in a joyful gesture while keeping your other arm relaxed by your side holding your mini bag.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand tall with feet together and reach one arm straight overhead in a joyful gesture while keeping your other arm relaxed by your side holding your mini bag.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/cleaned_photos/beauty__girl_korean_natural_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/outlines/outline__girl_korean_natural_06.webp",
+        "searchTerms": [
+          "korean",
+          "street",
+          "outdoor",
+          "wall",
+          "ootd",
+          "full_body",
+          "standing",
+          "natural",
+          "handbag",
+          "mina",
+          "arm_up",
+          "raised_arm",
+          "happy"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "cheerful",
+          "playful",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1775,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Minimalist Stone Facade Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "arm_raised",
+              "stretching"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cheerful",
+            "playful",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "korean",
+            "street",
+            "outdoor",
+            "wall",
+            "ootd",
+            "full_body",
+            "standing",
+            "natural",
+            "handbag",
+            "mina",
+            "arm_up",
+            "raised_arm",
+            "happy"
+          ],
+          "semanticText": "Stand tall with feet together and reach one arm straight overhead in a joyful gesture while keeping your other arm relaxed by your side holding your mini bag."
+        }
+      },
+      {
+        "id": "girl_korean_natural__girl_korean_natural_07",
+        "collectionId": "girl_korean_natural",
+        "poseId": "girl_korean_natural_07",
+        "title": "Standing · Hand On Head",
+        "subtitle": "Rest one hand lightly on top of your hair with your elbow lifted softly and hold your mini bag in front of your waist with the other hand, smiling naturally at the camera.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Rest one hand lightly on top of your hair with your elbow lifted softly and hold your mini bag in front of your waist with the other hand, smiling naturally at the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/cleaned_photos/beauty__girl_korean_natural_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/outlines/outline__girl_korean_natural_07.webp",
+        "searchTerms": [
+          "korean",
+          "street",
+          "outdoor",
+          "wall",
+          "ootd",
+          "full_body",
+          "standing",
+          "natural",
+          "handbag",
+          "mina",
+          "hand_on_head",
+          "breezy",
+          "effortless"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "relaxed",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1774,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Minimalist Stone Facade Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hand_on_head",
+              "relaxed_stance"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "relaxed",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "korean",
+            "street",
+            "outdoor",
+            "wall",
+            "ootd",
+            "full_body",
+            "standing",
+            "natural",
+            "handbag",
+            "mina",
+            "hand_on_head",
+            "breezy",
+            "effortless"
+          ],
+          "semanticText": "Rest one hand lightly on top of your hair with your elbow lifted softly and hold your mini bag in front of your waist with the other hand, smiling naturally at the camera."
+        }
+      },
+      {
+        "id": "girl_korean_natural__girl_korean_natural_08",
+        "collectionId": "girl_korean_natural",
+        "poseId": "girl_korean_natural_08",
+        "title": "Standing · Touching Hair",
+        "subtitle": "Loop your mini bag over one forearm with that hand perched on your hip, and lift the opposite hand lightly to brush your hair near your shoulder.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "candid",
+          "minimal"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Loop your mini bag over one forearm with that hand perched on your hip, and lift the opposite hand lightly to brush your hair near your shoulder.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/cleaned_photos/beauty__girl_korean_natural_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/outlines/outline__girl_korean_natural_08.webp",
+        "searchTerms": [
+          "korean",
+          "street",
+          "outdoor",
+          "wall",
+          "ootd",
+          "full_body",
+          "standing",
+          "natural",
+          "handbag",
+          "mina",
+          "touching_hair",
+          "hand_on_hip",
+          "soft"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "candid",
+          "minimal"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1773,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Minimalist Stone Facade Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "touching_hair",
+              "hand_on_hip"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "candid",
+            "minimal"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "korean",
+            "street",
+            "outdoor",
+            "wall",
+            "ootd",
+            "full_body",
+            "standing",
+            "natural",
+            "handbag",
+            "mina",
+            "touching_hair",
+            "hand_on_hip",
+            "soft"
+          ],
+          "semanticText": "Loop your mini bag over one forearm with that hand perched on your hip, and lift the opposite hand lightly to brush your hair near your shoulder."
+        }
+      },
+      {
+        "id": "girl_korean_natural__girl_korean_natural_09",
+        "collectionId": "girl_korean_natural",
+        "poseId": "girl_korean_natural_09",
+        "title": "Standing · Arm Extended",
+        "subtitle": "Place one hand on your hip and extend the other arm diagonally upward, holding your mini handbag proudly out in the air as you tilt your head toward it with a bright smile.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Place one hand on your hip and extend the other arm diagonally upward, holding your mini handbag proudly out in the air as you tilt your head toward it with a bright smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/cleaned_photos/beauty__girl_korean_natural_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/outlines/outline__girl_korean_natural_09.webp",
+        "searchTerms": [
+          "korean",
+          "street",
+          "outdoor",
+          "wall",
+          "ootd",
+          "full_body",
+          "standing",
+          "natural",
+          "handbag",
+          "mina",
+          "bag_pose",
+          "arm_extended",
+          "playful"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "cheerful",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1772,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Minimalist Stone Facade Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "arm_extended",
+              "holding_bag_out"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "korean",
+            "street",
+            "outdoor",
+            "wall",
+            "ootd",
+            "full_body",
+            "standing",
+            "natural",
+            "handbag",
+            "mina",
+            "bag_pose",
+            "arm_extended",
+            "playful"
+          ],
+          "semanticText": "Place one hand on your hip and extend the other arm diagonally upward, holding your mini handbag proudly out in the air as you tilt your head toward it with a bright smile."
+        }
+      },
+      {
+        "id": "girl_korean_natural__girl_korean_natural_10",
+        "collectionId": "girl_korean_natural",
+        "poseId": "girl_korean_natural_10",
+        "title": "Standing · Leaning Forward",
+        "subtitle": "Stand with feet together and lean your upper body playfully to one side, swinging your mini handbag gently forward with both hands together and smiling brightly at the lens.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand with feet together and lean your upper body playfully to one side, swinging your mini handbag gently forward with both hands together and smiling brightly at the lens.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/cleaned_photos/beauty__girl_korean_natural_10.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/outlines/outline__girl_korean_natural_10.webp",
+        "searchTerms": [
+          "korean",
+          "street",
+          "outdoor",
+          "wall",
+          "ootd",
+          "full_body",
+          "standing",
+          "natural",
+          "handbag",
+          "mina",
+          "leaning",
+          "both_hands",
+          "cute"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "cheerful",
+          "cute"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1771,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Minimalist Stone Facade Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "leaning_forward",
+              "holding_bag_both_hands"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "cute"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "korean",
+            "street",
+            "outdoor",
+            "wall",
+            "ootd",
+            "full_body",
+            "standing",
+            "natural",
+            "handbag",
+            "mina",
+            "leaning",
+            "both_hands",
+            "cute"
+          ],
+          "semanticText": "Stand with feet together and lean your upper body playfully to one side, swinging your mini handbag gently forward with both hands together and smiling brightly at the lens."
+        }
+      },
+      {
+        "id": "girl_korean_natural__girl_korean_natural_11",
+        "collectionId": "girl_korean_natural",
+        "poseId": "girl_korean_natural_11",
+        "title": "Standing · Covering Mouth",
+        "subtitle": "Cross one ankle gracefully in front of the other and raise one hand lightly over your mouth in a candid giggle while holding your mini bag down at your opposite side.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "playful",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Cross one ankle gracefully in front of the other and raise one hand lightly over your mouth in a candid giggle while holding your mini bag down at your opposite side.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/cleaned_photos/beauty__girl_korean_natural_11.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/outlines/outline__girl_korean_natural_11.webp",
+        "searchTerms": [
+          "korean",
+          "street",
+          "outdoor",
+          "wall",
+          "ootd",
+          "full_body",
+          "standing",
+          "natural",
+          "handbag",
+          "mina",
+          "covering_mouth",
+          "laughing",
+          "shy",
+          "crossed_legs"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "playful",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1770,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Minimalist Stone Facade Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "covering_mouth",
+              "crossed_legs"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "playful",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "korean",
+            "street",
+            "outdoor",
+            "wall",
+            "ootd",
+            "full_body",
+            "standing",
+            "natural",
+            "handbag",
+            "mina",
+            "covering_mouth",
+            "laughing",
+            "shy",
+            "crossed_legs"
+          ],
+          "semanticText": "Cross one ankle gracefully in front of the other and raise one hand lightly over your mouth in a candid giggle while holding your mini bag down at your opposite side."
+        }
+      },
+      {
+        "id": "girl_korean_natural__girl_korean_natural_12",
+        "collectionId": "girl_korean_natural",
+        "poseId": "girl_korean_natural_12",
+        "title": "Standing · Hand On Hip",
+        "subtitle": "Cross one leg casually in front of the other with one hand resting on your hip and the other holding your mini bag, gazing softly off to the side for an effortless editorial look.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "editorial",
+          "minimal",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Cross one leg casually in front of the other with one hand resting on your hip and the other holding your mini bag, gazing softly off to the side for an effortless editorial look.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/cleaned_photos/beauty__girl_korean_natural_12.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/outlines/outline__girl_korean_natural_12.webp",
+        "searchTerms": [
+          "korean",
+          "street",
+          "outdoor",
+          "wall",
+          "ootd",
+          "full_body",
+          "standing",
+          "natural",
+          "handbag",
+          "mina",
+          "crossed_legs",
+          "hand_on_hip",
+          "candid",
+          "chic"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "editorial",
+          "minimal",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1769,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Minimalist Stone Facade Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hand_on_hip",
+              "crossed_legs"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "minimal",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "korean",
+            "street",
+            "outdoor",
+            "wall",
+            "ootd",
+            "full_body",
+            "standing",
+            "natural",
+            "handbag",
+            "mina",
+            "crossed_legs",
+            "hand_on_hip",
+            "candid",
+            "chic"
+          ],
+          "semanticText": "Cross one leg casually in front of the other with one hand resting on your hip and the other holding your mini bag, gazing softly off to the side for an effortless editorial look."
+        }
+      },
+      {
+        "id": "girl_korean_natural__girl_korean_natural_13",
+        "collectionId": "girl_korean_natural",
+        "poseId": "girl_korean_natural_13",
+        "title": "Standing · Hands Near Chin",
+        "subtitle": "Loop your mini bag over one forearm and bring both hands gently up beside your cheek, tilting your head adorably onto your hands with a soft shy smile.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Loop your mini bag over one forearm and bring both hands gently up beside your cheek, tilting your head adorably onto your hands with a soft shy smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/cleaned_photos/beauty__girl_korean_natural_13.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/outlines/outline__girl_korean_natural_13.webp",
+        "searchTerms": [
+          "korean",
+          "street",
+          "outdoor",
+          "wall",
+          "ootd",
+          "full_body",
+          "standing",
+          "natural",
+          "handbag",
+          "mina",
+          "hands_near_chin",
+          "head_tilt",
+          "sweet"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "cute",
+          "candid",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1768,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Minimalist Stone Facade Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hands_near_chin",
+              "head_tilt"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cute",
+            "candid",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "korean",
+            "street",
+            "outdoor",
+            "wall",
+            "ootd",
+            "full_body",
+            "standing",
+            "natural",
+            "handbag",
+            "mina",
+            "hands_near_chin",
+            "head_tilt",
+            "sweet"
+          ],
+          "semanticText": "Loop your mini bag over one forearm and bring both hands gently up beside your cheek, tilting your head adorably onto your hands with a soft shy smile."
+        }
+      },
+      {
+        "id": "girl_korean_natural__girl_korean_natural_14",
+        "collectionId": "girl_korean_natural",
+        "poseId": "girl_korean_natural_14",
+        "title": "Standing · Tucking Hair",
+        "subtitle": "Stand comfortably with your weight shifted slightly and gently tuck a loose strand of hair behind your ear while letting your other arm hold your mini bag relaxed at your side.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "minimal"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand comfortably with your weight shifted slightly and gently tuck a loose strand of hair behind your ear while letting your other arm hold your mini bag relaxed at your side.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/cleaned_photos/beauty__girl_korean_natural_14.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_natural/outlines/outline__girl_korean_natural_14.webp",
+        "searchTerms": [
+          "korean",
+          "street",
+          "outdoor",
+          "wall",
+          "ootd",
+          "full_body",
+          "standing",
+          "natural",
+          "handbag",
+          "mina",
+          "tucking_hair",
+          "serene",
+          "soft"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "minimal",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1767,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Minimalist Stone Facade Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "tucking_hair",
+              "relaxed_stance"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "minimal",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "korean",
+            "street",
+            "outdoor",
+            "wall",
+            "ootd",
+            "full_body",
+            "standing",
+            "natural",
+            "handbag",
+            "mina",
+            "tucking_hair",
+            "serene",
+            "soft"
+          ],
+          "semanticText": "Stand comfortably with your weight shifted slightly and gently tuck a loose strand of hair behind your ear while letting your other arm hold your mini bag relaxed at your side."
+        }
+      }
+    ]
+  },
+  {
+    "id": "travel_busan_blueline",
+    "title": "Busan · Blueline & Cheongsapo",
+    "kind": "travel",
+    "subtitle": "12 poses · Busan",
+    "poseCount": 12,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/cleaned_photos/beauty__travel_busan_blueline_01.webp",
+    "sortOrder": -176,
+    "poses": [
+      {
+        "id": "travel_busan_blueline__travel_busan_blueline_01",
+        "collectionId": "travel_busan_blueline",
+        "poseId": "travel_busan_blueline_01",
+        "title": "Standing · Tucking Hair",
+        "subtitle": "Stand beside the Cheongsapo railway crossing with the sea road behind you, tucking windblown hair behind one ear as you glance back over your shoulder.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand beside the Cheongsapo railway crossing with the sea road behind you, tucking windblown hair behind one ear as you glance back over your shoulder.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/cleaned_photos/beauty__travel_busan_blueline_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/outlines/outline__travel_busan_blueline_01.webp",
+        "searchTerms": [
+          "busan",
+          "korea",
+          "cheongsapo",
+          "blueline",
+          "railway",
+          "ocean",
+          "full_body",
+          "travel"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "cheerful",
+          "candid"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1760,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Cheongsapo Coastal Railway Crossing",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "tucking_hair",
+              "looking_back"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "cheerful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "busan",
+            "korea",
+            "cheongsapo",
+            "blueline",
+            "railway",
+            "ocean",
+            "full_body",
+            "travel"
+          ],
+          "semanticText": "Stand beside the Cheongsapo railway crossing with the sea road behind you, tucking windblown hair behind one ear as you glance back over your shoulder."
+        }
+      },
+      {
+        "id": "travel_busan_blueline__travel_busan_blueline_02",
+        "collectionId": "travel_busan_blueline",
+        "poseId": "travel_busan_blueline_02",
+        "title": "Standing · Hand On Rail",
+        "subtitle": "Stand in a relaxed three-quarter stance on the coastal wooden boardwalk resting one hand lightly on the railing as the colorful Sky Capsule passes above.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand in a relaxed three-quarter stance on the coastal wooden boardwalk resting one hand lightly on the railing as the colorful Sky Capsule passes above.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/cleaned_photos/beauty__travel_busan_blueline_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/outlines/outline__travel_busan_blueline_02.webp",
+        "searchTerms": [
+          "busan",
+          "korea",
+          "sky_capsule",
+          "blueline",
+          "boardwalk",
+          "ocean",
+          "full_body",
+          "travel"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "casual",
+          "bright",
+          "relaxed"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1759,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Haeundae Blueline Park Boardwalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hand_on_rail",
+              "relaxed_stance"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "bright",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "busan",
+            "korea",
+            "sky_capsule",
+            "blueline",
+            "boardwalk",
+            "ocean",
+            "full_body",
+            "travel"
+          ],
+          "semanticText": "Stand in a relaxed three-quarter stance on the coastal wooden boardwalk resting one hand lightly on the railing as the colorful Sky Capsule passes above."
+        }
+      },
+      {
+        "id": "travel_busan_blueline__travel_busan_blueline_03",
+        "collectionId": "travel_busan_blueline",
+        "poseId": "travel_busan_blueline_03",
+        "title": "Leaning · Catching Hair",
+        "subtitle": "Lean one hip casually against the Cheongsapo seawall with one hand catching windblown hair and the red lighthouse standing across the blue water behind you.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean one hip casually against the Cheongsapo seawall with one hand catching windblown hair and the red lighthouse standing across the blue water behind you.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/cleaned_photos/beauty__travel_busan_blueline_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/outlines/outline__travel_busan_blueline_03.webp",
+        "searchTerms": [
+          "busan",
+          "korea",
+          "cheongsapo",
+          "lighthouse",
+          "seawall",
+          "ocean",
+          "three_quarter"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "breezy",
+          "candid",
+          "dreamy"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1758,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Cheongsapo Red Lighthouse Seawall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "catching_hair",
+              "hip_lean"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "breezy",
+            "candid",
+            "dreamy"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "busan",
+            "korea",
+            "cheongsapo",
+            "lighthouse",
+            "seawall",
+            "ocean",
+            "three_quarter"
+          ],
+          "semanticText": "Lean one hip casually against the Cheongsapo seawall with one hand catching windblown hair and the red lighthouse standing across the blue water behind you."
+        }
+      },
+      {
+        "id": "travel_busan_blueline__travel_busan_blueline_04",
+        "collectionId": "travel_busan_blueline",
+        "poseId": "travel_busan_blueline_04",
+        "title": "Walking · Head Turn",
+        "subtitle": "Walk naturally down the wooden boardwalk parallel to the coastal train tracks, turning your head lightly to smile in the sea breeze.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Walk naturally down the wooden boardwalk parallel to the coastal train tracks, turning your head lightly to smile in the sea breeze.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/cleaned_photos/beauty__travel_busan_blueline_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/outlines/outline__travel_busan_blueline_04.webp",
+        "searchTerms": [
+          "busan",
+          "korea",
+          "blueline",
+          "beach_train",
+          "walking",
+          "boardwalk",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "joyful",
+          "energetic",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1757,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Blueline Beach Train Walkway",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "head_turn",
+              "candid_stride"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "side",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "joyful",
+            "energetic",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "busan",
+            "korea",
+            "blueline",
+            "beach_train",
+            "walking",
+            "boardwalk",
+            "full_body"
+          ],
+          "semanticText": "Walk naturally down the wooden boardwalk parallel to the coastal train tracks, turning your head lightly to smile in the sea breeze."
+        }
+      },
+      {
+        "id": "travel_busan_blueline__travel_busan_blueline_05",
+        "collectionId": "travel_busan_blueline",
+        "poseId": "travel_busan_blueline_05",
+        "title": "Sitting · Crossed Ankles",
+        "subtitle": "Sit sideways on a seaside wooden bench with ankles crossed and hands propping lightly behind you while gazing calmly out toward the ocean horizon.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit sideways on a seaside wooden bench with ankles crossed and hands propping lightly behind you while gazing calmly out toward the ocean horizon.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/cleaned_photos/beauty__travel_busan_blueline_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/outlines/outline__travel_busan_blueline_05.webp",
+        "searchTerms": [
+          "busan",
+          "korea",
+          "bench",
+          "ocean_view",
+          "sitting",
+          "coastal",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "relaxed",
+          "peaceful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1756,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Haeundae Seaside Wooden Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "crossed_ankles",
+              "hands_propped"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "side",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "relaxed",
+            "peaceful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "busan",
+            "korea",
+            "bench",
+            "ocean_view",
+            "sitting",
+            "coastal",
+            "full_body"
+          ],
+          "semanticText": "Sit sideways on a seaside wooden bench with ankles crossed and hands propping lightly behind you while gazing calmly out toward the ocean horizon."
+        }
+      },
+      {
+        "id": "travel_busan_blueline__travel_busan_blueline_06",
+        "collectionId": "travel_busan_blueline",
+        "poseId": "travel_busan_blueline_06",
+        "title": "Leaning · Hands On Rail",
+        "subtitle": "Rest both hands lightly along the glass Skywalk railing above turquoise waves and turn your face in a calm three-quarter profile toward the horizon.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "editorial"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Rest both hands lightly along the glass Skywalk railing above turquoise waves and turn your face in a calm three-quarter profile toward the horizon.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/cleaned_photos/beauty__travel_busan_blueline_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/outlines/outline__travel_busan_blueline_06.webp",
+        "searchTerms": [
+          "busan",
+          "korea",
+          "daritdol",
+          "skywalk",
+          "glass_bridge",
+          "ocean",
+          "three_quarter"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "calm",
+          "editorial",
+          "breezy"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1755,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Cheongsapo Daritdol Skywalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "hands_on_rail",
+              "profile_gaze"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "side",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "calm",
+            "editorial",
+            "breezy"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "busan",
+            "korea",
+            "daritdol",
+            "skywalk",
+            "glass_bridge",
+            "ocean",
+            "three_quarter"
+          ],
+          "semanticText": "Rest both hands lightly along the glass Skywalk railing above turquoise waves and turn your face in a calm three-quarter profile toward the horizon."
+        }
+      },
+      {
+        "id": "travel_busan_blueline__travel_busan_blueline_07",
+        "collectionId": "travel_busan_blueline",
+        "poseId": "travel_busan_blueline_07",
+        "title": "Leaning · Bent Knee",
+        "subtitle": "Lean your upper back lightly against a clean sunlit village wall overlooking the sloped seaside lane, with one knee relaxed forward.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "minimal"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean your upper back lightly against a clean sunlit village wall overlooking the sloped seaside lane, with one knee relaxed forward.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/cleaned_photos/beauty__travel_busan_blueline_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/outlines/outline__travel_busan_blueline_07.webp",
+        "searchTerms": [
+          "busan",
+          "korea",
+          "cheongsapo",
+          "alley",
+          "village",
+          "wall_lean",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "friendly",
+          "minimal"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1754,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Cheongsapo White Village Alley",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "bent_knee",
+              "wall_lean"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "friendly",
+            "minimal"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "busan",
+            "korea",
+            "cheongsapo",
+            "alley",
+            "village",
+            "wall_lean",
+            "full_body"
+          ],
+          "semanticText": "Lean your upper back lightly against a clean sunlit village wall overlooking the sloped seaside lane, with one knee relaxed forward."
+        }
+      },
+      {
+        "id": "travel_busan_blueline__travel_busan_blueline_08",
+        "collectionId": "travel_busan_blueline",
+        "poseId": "travel_busan_blueline_08",
+        "title": "Standing · Gentle Wave",
+        "subtitle": "Stand framed in the coastal wooden pavilion, one hand resting on your canvas tote strap while offering a bright friendly wave toward the camera.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "romantic",
+          "casual"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand framed in the coastal wooden pavilion, one hand resting on your canvas tote strap while offering a bright friendly wave toward the camera.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/cleaned_photos/beauty__travel_busan_blueline_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/outlines/outline__travel_busan_blueline_08.webp",
+        "searchTerms": [
+          "busan",
+          "korea",
+          "mipo",
+          "blueline",
+          "wave",
+          "half_body",
+          "smile"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "cheerful",
+          "warm",
+          "friendly"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1753,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Mipo Coastal Timber Shelter",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "gentle_wave",
+              "tote_strap"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cheerful",
+            "warm",
+            "friendly"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "busan",
+            "korea",
+            "mipo",
+            "blueline",
+            "wave",
+            "half_body",
+            "smile"
+          ],
+          "semanticText": "Stand framed in the coastal wooden pavilion, one hand resting on your canvas tote strap while offering a bright friendly wave toward the camera."
+        }
+      },
+      {
+        "id": "travel_busan_blueline__travel_busan_blueline_09",
+        "collectionId": "travel_busan_blueline",
+        "poseId": "travel_busan_blueline_09",
+        "title": "Standing · Back View",
+        "subtitle": "Stand turned three-quarters away along the coastal path and tilt your chin upward to watch the pastel Sky Capsule train pass overhead.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand turned three-quarters away along the coastal path and tilt your chin upward to watch the pastel Sky Capsule train pass overhead.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/cleaned_photos/beauty__travel_busan_blueline_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/outlines/outline__travel_busan_blueline_09.webp",
+        "searchTerms": [
+          "busan",
+          "korea",
+          "sky_capsule",
+          "back_view",
+          "blueline",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "dreamy",
+          "candid",
+          "travel"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1752,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Haeundae Sky Capsule Elevated Track",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "back_view",
+              "looking_up"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "side",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "dreamy",
+            "candid",
+            "travel"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "busan",
+            "korea",
+            "sky_capsule",
+            "back_view",
+            "blueline",
+            "full_body"
+          ],
+          "semanticText": "Stand turned three-quarters away along the coastal path and tilt your chin upward to watch the pastel Sky Capsule train pass overhead."
+        }
+      },
+      {
+        "id": "travel_busan_blueline__travel_busan_blueline_10",
+        "collectionId": "travel_busan_blueline",
+        "poseId": "travel_busan_blueline_10",
+        "title": "Standing · Shielding Sun",
+        "subtitle": "Frame from the chest up beside the seaside rail with sparkling ocean bokeh behind you, raising one hand lightly near your forehead in soft sunlight.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "candid"
+        ],
+        "framing": "close_up",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Frame from the chest up beside the seaside rail with sparkling ocean bokeh behind you, raising one hand lightly near your forehead in soft sunlight.",
+        "cameraGuidance": "Close Up, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/cleaned_photos/beauty__travel_busan_blueline_10.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/outlines/outline__travel_busan_blueline_10.webp",
+        "searchTerms": [
+          "busan",
+          "korea",
+          "portrait",
+          "ocean",
+          "bokeh",
+          "close_up",
+          "sunlight"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "warm",
+          "bright",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1751,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Cheongsapo Sunlit Ocean Railing",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "shielding_sun",
+              "close_smile"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "close_up",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "warm",
+            "bright",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "busan",
+            "korea",
+            "portrait",
+            "ocean",
+            "bokeh",
+            "close_up",
+            "sunlight"
+          ],
+          "semanticText": "Frame from the chest up beside the seaside rail with sparkling ocean bokeh behind you, raising one hand lightly near your forehead in soft sunlight."
+        }
+      },
+      {
+        "id": "travel_busan_blueline__travel_busan_blueline_11",
+        "collectionId": "travel_busan_blueline",
+        "poseId": "travel_busan_blueline_11",
+        "title": "Sitting · Chin On Hand",
+        "subtitle": "Sit casually on warm outdoor wooden terrace steps overlooking the fishing harbor, resting your elbow on your knee with your chin propped softly on your fingers.",
+        "primaryLocation": "cafe",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "candid"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit casually on warm outdoor wooden terrace steps overlooking the fishing harbor, resting your elbow on your knee with your chin propped softly on your fingers.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/cleaned_photos/beauty__travel_busan_blueline_11.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/outlines/outline__travel_busan_blueline_11.webp",
+        "searchTerms": [
+          "busan",
+          "korea",
+          "cheongsapo",
+          "cafe",
+          "steps",
+          "sitting",
+          "harbor"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "cafe",
+        "mood": [
+          "relaxed",
+          "dreamy",
+          "cozy"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1750,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "cafe",
+            "landmark": "Cheongsapo Sea-View Terrace Café Steps",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "chin_on_hand",
+              "elbow_on_knee"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "side",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "relaxed",
+            "dreamy",
+            "cozy"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "busan",
+            "korea",
+            "cheongsapo",
+            "cafe",
+            "steps",
+            "sitting",
+            "harbor"
+          ],
+          "semanticText": "Sit casually on warm outdoor wooden terrace steps overlooking the fishing harbor, resting your elbow on your knee with your chin propped softly on your fingers."
+        }
+      },
+      {
+        "id": "travel_busan_blueline__travel_busan_blueline_12",
+        "collectionId": "travel_busan_blueline",
+        "poseId": "travel_busan_blueline_12",
+        "title": "Walking · Skirt Breeze",
+        "subtitle": "Walk slowly down the harbor breakwater pier in golden sunset light with both the red and white twin lighthouses framed behind you.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Walk slowly down the harbor breakwater pier in golden sunset light with both the red and white twin lighthouses framed behind you.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/cleaned_photos/beauty__travel_busan_blueline_12.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/travel_busan_blueline/outlines/outline__travel_busan_blueline_12.webp",
+        "searchTerms": [
+          "busan",
+          "korea",
+          "cheongsapo",
+          "lighthouse",
+          "golden_hour",
+          "sunset",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "romantic",
+          "warm",
+          "editorial"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1749,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Cheongsapo Twin Lighthouses Breakwater",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "skirt_breeze",
+              "golden_turn"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "three_quarter",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "warm",
+            "editorial"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "busan",
+            "korea",
+            "cheongsapo",
+            "lighthouse",
+            "golden_hour",
+            "sunset",
+            "full_body"
+          ],
+          "semanticText": "Walk slowly down the harbor breakwater pier in golden sunset light with both the red and white twin lighthouses framed behind you."
+        }
+      }
+    ]
+  },
+  {
+    "id": "couple_outdoor_playful",
+    "title": "Couple · Outdoor & Park",
+    "kind": "couple",
+    "subtitle": "12 poses · Outdoor",
+    "poseCount": 12,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/cleaned_photos/beauty__couple_outdoor_playful_01.webp",
+    "sortOrder": -175,
+    "poses": [
+      {
+        "id": "couple_outdoor_playful__couple_outdoor_playful_01",
+        "collectionId": "couple_outdoor_playful",
+        "poseId": "couple_outdoor_playful_01",
+        "title": "Standing · One Leg Kick",
+        "subtitle": "Stand side by side on a tree-lined walkway; one partner kicks an outer leg sideways and raises an arm high while the other stretches an arm out wide.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Stand side by side on a tree-lined walkway; one partner kicks an outer leg sideways and raises an arm high while the other stretches an arm out wide.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/cleaned_photos/beauty__couple_outdoor_playful_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/outlines/outline__couple_outdoor_playful_01.webp",
+        "searchTerms": [
+          "couple",
+          "outdoor",
+          "park",
+          "walkway",
+          "trees",
+          "playful",
+          "one_leg_kick",
+          "arms_wide"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "cheerful",
+          "candid"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1750,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Tree-Lined Park Walkway",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "one_leg_kick",
+              "arms_wide"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "outdoor",
+            "park",
+            "walkway",
+            "trees",
+            "playful",
+            "one_leg_kick",
+            "arms_wide"
+          ],
+          "semanticText": "Stand side by side on a tree-lined walkway; one partner kicks an outer leg sideways and raises an arm high while the other stretches an arm out wide."
+        }
+      },
+      {
+        "id": "couple_outdoor_playful__couple_outdoor_playful_02",
+        "collectionId": "couple_outdoor_playful",
+        "poseId": "couple_outdoor_playful_02",
+        "title": "Leaning · Head Tilt",
+        "subtitle": "Lean casually back against a seaside railing with hands in pockets while your partner tilts her head toward your shoulder and pops one foot out.",
+        "primaryLocation": "beach",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "casual",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "low_angle",
+        "howToPose": "Lean casually back against a seaside railing with hands in pockets while your partner tilts her head toward your shoulder and pops one foot out.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/cleaned_photos/beauty__couple_outdoor_playful_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/outlines/outline__couple_outdoor_playful_02.webp",
+        "searchTerms": [
+          "couple",
+          "outdoor",
+          "seaside",
+          "boardwalk",
+          "railing",
+          "ocean",
+          "leaning",
+          "head_tilt"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "casual",
+          "warm",
+          "relaxed"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1749,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Seaside Boardwalk Railing",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "head_tilt",
+              "leg_pop"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "casual",
+            "warm",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "outdoor",
+            "seaside",
+            "boardwalk",
+            "railing",
+            "ocean",
+            "leaning",
+            "head_tilt"
+          ],
+          "semanticText": "Lean casually back against a seaside railing with hands in pockets while your partner tilts her head toward your shoulder and pops one foot out."
+        }
+      },
+      {
+        "id": "couple_outdoor_playful__couple_outdoor_playful_03",
+        "collectionId": "couple_outdoor_playful",
+        "poseId": "couple_outdoor_playful_03",
+        "title": "Walking · Holding Hands",
+        "subtitle": "Jog away from the camera across a wide green meadow holding hands in the center while stretching both outer arms wide into the breeze.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Jog away from the camera across a wide green meadow holding hands in the center while stretching both outer arms wide into the breeze.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/cleaned_photos/beauty__couple_outdoor_playful_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/outlines/outline__couple_outdoor_playful_03.webp",
+        "searchTerms": [
+          "couple",
+          "outdoor",
+          "meadow",
+          "grass",
+          "running",
+          "walking",
+          "holding_hands",
+          "back_view"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "playful",
+          "cheerful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1748,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Open Green Meadow",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "holding_hands",
+              "back_view",
+              "arms_wide"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "outdoor",
+            "meadow",
+            "grass",
+            "running",
+            "walking",
+            "holding_hands",
+            "back_view"
+          ],
+          "semanticText": "Jog away from the camera across a wide green meadow holding hands in the center while stretching both outer arms wide into the breeze."
+        }
+      },
+      {
+        "id": "couple_outdoor_playful__couple_outdoor_playful_04",
+        "collectionId": "couple_outdoor_playful",
+        "poseId": "couple_outdoor_playful_04",
+        "title": "Leaning · Head Tilt Up",
+        "subtitle": "Lean back side by side against a rustic wooden fence, resting your forearms on the rail and tilting both heads up toward the sky with relaxed smiles.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "casual",
+          "candid",
+          "romantic"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean back side by side against a rustic wooden fence, resting your forearms on the rail and tilting both heads up toward the sky with relaxed smiles.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/cleaned_photos/beauty__couple_outdoor_playful_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/outlines/outline__couple_outdoor_playful_04.webp",
+        "searchTerms": [
+          "couple",
+          "outdoor",
+          "fence",
+          "mountains",
+          "leaning",
+          "peaceful",
+          "head_up"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "relaxed",
+          "candid",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1747,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Mountain Pasture Fence",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "head_tilt_up",
+              "eyes_closed"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "up",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "relaxed",
+            "candid",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "outdoor",
+            "fence",
+            "mountains",
+            "leaning",
+            "peaceful",
+            "head_up"
+          ],
+          "semanticText": "Lean back side by side against a rustic wooden fence, resting your forearms on the rail and tilting both heads up toward the sky with relaxed smiles."
+        }
+      },
+      {
+        "id": "couple_outdoor_playful__couple_outdoor_playful_05",
+        "collectionId": "couple_outdoor_playful",
+        "poseId": "couple_outdoor_playful_05",
+        "title": "Standing · Side Hug",
+        "subtitle": "Stand facing each other on a wooden boardwalk; wrap your arms around your partner in a warm side hug while popping one heel back playfully.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic",
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Stand facing each other on a wooden boardwalk; wrap your arms around your partner in a warm side hug while popping one heel back playfully.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/cleaned_photos/beauty__couple_outdoor_playful_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/outlines/outline__couple_outdoor_playful_05.webp",
+        "searchTerms": [
+          "couple",
+          "outdoor",
+          "boardwalk",
+          "mountain",
+          "pine",
+          "hug",
+          "side_hug",
+          "foot_pop"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "romantic",
+          "warm",
+          "playful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1746,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Mountain Pine Boardwalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "side_hug",
+              "foot_pop"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "romantic",
+            "warm",
+            "playful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "outdoor",
+            "boardwalk",
+            "mountain",
+            "pine",
+            "hug",
+            "side_hug",
+            "foot_pop"
+          ],
+          "semanticText": "Stand facing each other on a wooden boardwalk; wrap your arms around your partner in a warm side hug while popping one heel back playfully."
+        }
+      },
+      {
+        "id": "couple_outdoor_playful__couple_outdoor_playful_06",
+        "collectionId": "couple_outdoor_playful",
+        "poseId": "couple_outdoor_playful_06",
+        "title": "Standing · Shoulder Lift",
+        "subtitle": "Stand facing a scenic valley overlook and lift your partner onto one shoulder while she raises her free arm high toward the sky.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "playful",
+          "romantic",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand facing a scenic valley overlook and lift your partner onto one shoulder while she raises her free arm high toward the sky.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/cleaned_photos/beauty__couple_outdoor_playful_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/outlines/outline__couple_outdoor_playful_06.webp",
+        "searchTerms": [
+          "couple",
+          "outdoor",
+          "hilltop",
+          "overlook",
+          "valley",
+          "lift",
+          "back_view",
+          "carry"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "nature",
+        "mood": [
+          "playful",
+          "romantic",
+          "editorial"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1745,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Hilltop River Valley Overlook",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "shoulder_lift",
+              "back_view",
+              "arm_raised"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "romantic",
+            "editorial"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "couple",
+            "outdoor",
+            "hilltop",
+            "overlook",
+            "valley",
+            "lift",
+            "back_view",
+            "carry"
+          ],
+          "semanticText": "Stand facing a scenic valley overlook and lift your partner onto one shoulder while she raises her free arm high toward the sky."
+        }
+      },
+      {
+        "id": "couple_outdoor_playful__couple_outdoor_playful_07",
+        "collectionId": "couple_outdoor_playful",
+        "poseId": "couple_outdoor_playful_07",
+        "title": "Walking · Raised Hands",
+        "subtitle": "Step forward together on the park lawn while clasping your inner hands high overhead and smiling naturally toward the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "playful",
+          "casual",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "low_angle",
+        "howToPose": "Step forward together on the park lawn while clasping your inner hands high overhead and smiling naturally toward the camera.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/cleaned_photos/beauty__couple_outdoor_playful_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/outlines/outline__couple_outdoor_playful_07.webp",
+        "searchTerms": [
+          "couple",
+          "outdoor",
+          "park",
+          "grass",
+          "trees",
+          "holding_hands",
+          "raised_hands",
+          "walking"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "cheerful",
+          "casual",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1744,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Park Lawn",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "raised_hands",
+              "holding_hands"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "cheerful",
+            "casual",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "outdoor",
+            "park",
+            "grass",
+            "trees",
+            "holding_hands",
+            "raised_hands",
+            "walking"
+          ],
+          "semanticText": "Step forward together on the park lawn while clasping your inner hands high overhead and smiling naturally toward the camera."
+        }
+      },
+      {
+        "id": "couple_outdoor_playful__couple_outdoor_playful_08",
+        "collectionId": "couple_outdoor_playful",
+        "poseId": "couple_outdoor_playful_08",
+        "title": "Standing · Crossed Arms",
+        "subtitle": "Stand side by side mirroring each other with arms crossed and one knee bent, turning toward each other with natural laughs.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Stand side by side mirroring each other with arms crossed and one knee bent, turning toward each other with natural laughs.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/cleaned_photos/beauty__couple_outdoor_playful_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/outlines/outline__couple_outdoor_playful_08.webp",
+        "searchTerms": [
+          "couple",
+          "outdoor",
+          "hillside",
+          "meadow",
+          "crossed_arms",
+          "mirror",
+          "laughing"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "playful",
+          "candid",
+          "cheerful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1743,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Green Hillside Meadow",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "crossed_arms",
+              "bent_knee"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "playful",
+            "candid",
+            "cheerful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "outdoor",
+            "hillside",
+            "meadow",
+            "crossed_arms",
+            "mirror",
+            "laughing"
+          ],
+          "semanticText": "Stand side by side mirroring each other with arms crossed and one knee bent, turning toward each other with natural laughs."
+        }
+      },
+      {
+        "id": "couple_outdoor_playful__couple_outdoor_playful_09",
+        "collectionId": "couple_outdoor_playful",
+        "poseId": "couple_outdoor_playful_09",
+        "title": "Sitting · Fence Sit",
+        "subtitle": "Have one partner perch casually on a wooden fence rail with crossed ankles while the other leans relaxed beside her looking out at the view.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "casual",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "low_angle",
+        "howToPose": "Have one partner perch casually on a wooden fence rail with crossed ankles while the other leans relaxed beside her looking out at the view.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/cleaned_photos/beauty__couple_outdoor_playful_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/outlines/outline__couple_outdoor_playful_09.webp",
+        "searchTerms": [
+          "couple",
+          "outdoor",
+          "lake",
+          "fence",
+          "sitting",
+          "leaning",
+          "pasture"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "relaxed",
+          "casual",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1742,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Lakeside Pasture Fence",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "fence_sit",
+              "side_lean"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "relaxed",
+            "casual",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "outdoor",
+            "lake",
+            "fence",
+            "sitting",
+            "leaning",
+            "pasture"
+          ],
+          "semanticText": "Have one partner perch casually on a wooden fence rail with crossed ankles while the other leans relaxed beside her looking out at the view."
+        }
+      },
+      {
+        "id": "couple_outdoor_playful__couple_outdoor_playful_10",
+        "collectionId": "couple_outdoor_playful",
+        "poseId": "couple_outdoor_playful_10",
+        "title": "Standing · Heart Hands",
+        "subtitle": "Frame a big heart overhead with both arms while your partner forms a smaller heart near her forehead and pops one foot back.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "playful",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Frame a big heart overhead with both arms while your partner forms a smaller heart near her forehead and pops one foot back.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/cleaned_photos/beauty__couple_outdoor_playful_10.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/outlines/outline__couple_outdoor_playful_10.webp",
+        "searchTerms": [
+          "couple",
+          "outdoor",
+          "park",
+          "grass",
+          "heart",
+          "hands",
+          "playful"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "cheerful",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1741,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Open Park Hillside",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "heart_hands",
+              "foot_pop"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "outdoor",
+            "park",
+            "grass",
+            "heart",
+            "hands",
+            "playful"
+          ],
+          "semanticText": "Frame a big heart overhead with both arms while your partner forms a smaller heart near her forehead and pops one foot back."
+        }
+      },
+      {
+        "id": "couple_outdoor_playful__couple_outdoor_playful_11",
+        "collectionId": "couple_outdoor_playful",
+        "poseId": "couple_outdoor_playful_11",
+        "title": "Standing · Overhead Arch",
+        "subtitle": "Stand side by side forming matching pointed arches overhead with both arms while mirroring a playful one-leg balance pose.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "playful",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Stand side by side forming matching pointed arches overhead with both arms while mirroring a playful one-leg balance pose.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/cleaned_photos/beauty__couple_outdoor_playful_11.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/outlines/outline__couple_outdoor_playful_11.webp",
+        "searchTerms": [
+          "couple",
+          "outdoor",
+          "park",
+          "arch",
+          "flamingo",
+          "balance",
+          "mirror"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "cheerful",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1740,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Leafy Park Lawn",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "overhead_arch",
+              "one_leg_balance"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "outdoor",
+            "park",
+            "arch",
+            "flamingo",
+            "balance",
+            "mirror"
+          ],
+          "semanticText": "Stand side by side forming matching pointed arches overhead with both arms while mirroring a playful one-leg balance pose."
+        }
+      },
+      {
+        "id": "couple_outdoor_playful__couple_outdoor_playful_12",
+        "collectionId": "couple_outdoor_playful",
+        "poseId": "couple_outdoor_playful_12",
+        "title": "Walking · Holding Hands",
+        "subtitle": "Walk forward together hand in hand across the lawn; flash a relaxed peace sign while your partner stretches her free arm out to the side.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "playful",
+          "casual",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "low_angle",
+        "howToPose": "Walk forward together hand in hand across the lawn; flash a relaxed peace sign while your partner stretches her free arm out to the side.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/cleaned_photos/beauty__couple_outdoor_playful_12.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_outdoor_playful/outlines/outline__couple_outdoor_playful_12.webp",
+        "searchTerms": [
+          "couple",
+          "outdoor",
+          "park",
+          "walking",
+          "holding_hands",
+          "peace_sign",
+          "grass"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "cheerful",
+          "casual",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1739,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunny Park Meadow",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "holding_hands",
+              "peace_sign",
+              "arm_extended"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "cheerful",
+            "casual",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "outdoor",
+            "park",
+            "walking",
+            "holding_hands",
+            "peace_sign",
+            "grass"
+          ],
+          "semanticText": "Walk forward together hand in hand across the lawn; flash a relaxed peace sign while your partner stretches her free arm out to the side."
+        }
+      }
+    ]
+  },
+  {
+    "id": "couple_seoul_namsan",
+    "title": "Seoul · Namsan & N Seoul Tower",
+    "kind": "couple",
+    "subtitle": "12 poses · Seoul",
+    "poseCount": 12,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/cleaned_photos/beauty__couple_seoul_namsan_01.webp",
+    "sortOrder": -174,
+    "poses": [
+      {
+        "id": "couple_seoul_namsan__couple_seoul_namsan_01",
+        "collectionId": "couple_seoul_namsan",
+        "poseId": "couple_seoul_namsan_01",
+        "title": "Standing · Arm Around Shoulder",
+        "subtitle": "Stand side-by-side facing N Seoul Tower on the quiet stone terrace while he wraps one arm warmly over her shoulder and she leans her head slightly toward him.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand side-by-side facing N Seoul Tower on the quiet stone terrace while he wraps one arm warmly over her shoulder and she leans her head slightly toward him.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/cleaned_photos/beauty__couple_seoul_namsan_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/outlines/outline__couple_seoul_namsan_01.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "namsan",
+          "n_seoul_tower",
+          "couple",
+          "back_view",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "romantic",
+          "warm",
+          "cinematic"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1740,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "N Seoul Tower Observation Terrace",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "arm_around_shoulder",
+              "back_view"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "side",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "warm",
+            "cinematic"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "namsan",
+            "n_seoul_tower",
+            "couple",
+            "back_view",
+            "full_body"
+          ],
+          "semanticText": "Stand side-by-side facing N Seoul Tower on the quiet stone terrace while he wraps one arm warmly over her shoulder and she leans her head slightly toward him."
+        }
+      },
+      {
+        "id": "couple_seoul_namsan__couple_seoul_namsan_02",
+        "collectionId": "couple_seoul_namsan",
+        "poseId": "couple_seoul_namsan_02",
+        "title": "Standing · Holding Hands",
+        "subtitle": "Stand facing each other along the colorful Love Locks railing with a natural gap between your torsos, holding hands lightly and smiling warmly.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic",
+          "playful"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand facing each other along the colorful Love Locks railing with a natural gap between your torsos, holding hands lightly and smiling warmly.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/cleaned_photos/beauty__couple_seoul_namsan_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/outlines/outline__couple_seoul_namsan_02.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "namsan",
+          "love_locks",
+          "couple",
+          "holding_hands",
+          "three_quarter"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "romantic",
+          "joyful",
+          "warm"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1739,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Namsan Love Locks Fence",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "holding_hands",
+              "facing_partner"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "joyful",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "namsan",
+            "love_locks",
+            "couple",
+            "holding_hands",
+            "three_quarter"
+          ],
+          "semanticText": "Stand facing each other along the colorful Love Locks railing with a natural gap between your torsos, holding hands lightly and smiling warmly."
+        }
+      },
+      {
+        "id": "couple_seoul_namsan__couple_seoul_namsan_03",
+        "collectionId": "couple_seoul_namsan",
+        "poseId": "couple_seoul_namsan_03",
+        "title": "Walking · Holding Hands",
+        "subtitle": "Walk together up the Namsan Fortress stone steps with her half a step ahead holding his hand and turning back with a bright candid smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "playful",
+          "candid",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Walk together up the Namsan Fortress stone steps with her half a step ahead holding his hand and turning back with a bright candid smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/cleaned_photos/beauty__couple_seoul_namsan_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/outlines/outline__couple_seoul_namsan_03.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "namsan",
+          "fortress",
+          "stairs",
+          "couple",
+          "walking",
+          "full_body"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "candid",
+          "romantic"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1738,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Namsan Fortress Stone Wall Steps",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "holding_hands",
+              "looking_back"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "candid",
+            "romantic"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "namsan",
+            "fortress",
+            "stairs",
+            "couple",
+            "walking",
+            "full_body"
+          ],
+          "semanticText": "Walk together up the Namsan Fortress stone steps with her half a step ahead holding his hand and turning back with a bright candid smile."
+        }
+      },
+      {
+        "id": "couple_seoul_namsan__couple_seoul_namsan_04",
+        "collectionId": "couple_seoul_namsan",
+        "poseId": "couple_seoul_namsan_04",
+        "title": "Walking · Linked Arms",
+        "subtitle": "Walk forward side-by-side along the leafy Namsan promenade with her arm linked casually through his as you share an easy laugh.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "playful",
+          "casual",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Walk forward side-by-side along the leafy Namsan promenade with her arm linked casually through his as you share an easy laugh.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/cleaned_photos/beauty__couple_seoul_namsan_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/outlines/outline__couple_seoul_namsan_04.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "namsan",
+          "walkway",
+          "couple",
+          "walking",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "cheerful",
+          "casual",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1737,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Namsan Tree-Lined Hillside Path",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "linked_arms",
+              "candid_laugh"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cheerful",
+            "casual",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "namsan",
+            "walkway",
+            "couple",
+            "walking",
+            "full_body"
+          ],
+          "semanticText": "Walk forward side-by-side along the leafy Namsan promenade with her arm linked casually through his as you share an easy laugh."
+        }
+      },
+      {
+        "id": "couple_seoul_namsan__couple_seoul_namsan_05",
+        "collectionId": "couple_seoul_namsan",
+        "poseId": "couple_seoul_namsan_05",
+        "title": "Leaning · Railing Lean",
+        "subtitle": "Lean comfortably against the hillside observation railing overlooking golden-hour Seoul, keeping clean breathing space between both profiles.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean comfortably against the hillside observation railing overlooking golden-hour Seoul, keeping clean breathing space between both profiles.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/cleaned_photos/beauty__couple_seoul_namsan_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/outlines/outline__couple_seoul_namsan_05.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "namsan",
+          "sunset",
+          "skyline",
+          "couple",
+          "three_quarter"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "romantic",
+          "calm",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1736,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Namsan Sunset Skyline Deck",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "railing_lean",
+              "skyline_gaze"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "side",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "calm",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "namsan",
+            "sunset",
+            "skyline",
+            "couple",
+            "three_quarter"
+          ],
+          "semanticText": "Lean comfortably against the hillside observation railing overlooking golden-hour Seoul, keeping clean breathing space between both profiles."
+        }
+      },
+      {
+        "id": "couple_seoul_namsan__couple_seoul_namsan_06",
+        "collectionId": "couple_seoul_namsan",
+        "poseId": "couple_seoul_namsan_06",
+        "title": "Leaning · Wall Lean",
+        "subtitle": "Have him lean casually back against the historic granite fortress wall with one foot tucked up while she leans softly against his shoulder facing the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "casual",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Have him lean casually back against the historic granite fortress wall with one foot tucked up while she leans softly against his shoulder facing the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/cleaned_photos/beauty__couple_seoul_namsan_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/outlines/outline__couple_seoul_namsan_06.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "namsan",
+          "stone_wall",
+          "couple",
+          "full_body",
+          "date"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "relaxed",
+          "warm",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1735,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Namsan Historic Fortress Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "wall_lean",
+              "shoulder_lean"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "relaxed",
+            "warm",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "namsan",
+            "stone_wall",
+            "couple",
+            "full_body",
+            "date"
+          ],
+          "semanticText": "Have him lean casually back against the historic granite fortress wall with one foot tucked up while she leans softly against his shoulder facing the camera."
+        }
+      },
+      {
+        "id": "couple_seoul_namsan__couple_seoul_namsan_07",
+        "collectionId": "couple_seoul_namsan",
+        "poseId": "couple_seoul_namsan_07",
+        "title": "Sitting · Arm On Backrest",
+        "subtitle": "Sit angled slightly toward each other on a wooden park bench under the trees with his arm resting along the backrest as you share warm eye contact.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit angled slightly toward each other on a wooden park bench under the trees with his arm resting along the backrest as you share warm eye contact.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/cleaned_photos/beauty__couple_seoul_namsan_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/outlines/outline__couple_seoul_namsan_07.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "namsan",
+          "bench",
+          "couple",
+          "sitting",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "warm",
+          "intimate",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1734,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Namsan Park Wooden Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "arm_on_backrest",
+              "facing_partner"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "warm",
+            "intimate",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "namsan",
+            "bench",
+            "couple",
+            "sitting",
+            "full_body"
+          ],
+          "semanticText": "Sit angled slightly toward each other on a wooden park bench under the trees with his arm resting along the backrest as you share warm eye contact."
+        }
+      },
+      {
+        "id": "couple_seoul_namsan__couple_seoul_namsan_08",
+        "collectionId": "couple_seoul_namsan",
+        "poseId": "couple_seoul_namsan_08",
+        "title": "Standing · Forehead Touch",
+        "subtitle": "Stand closely in golden sunset backlight and gently touch foreheads with relaxed smiles, keeping a clean gap below your shoulders.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic",
+          "candid"
+        ],
+        "framing": "close_up",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand closely in golden sunset backlight and gently touch foreheads with relaxed smiles, keeping a clean gap below your shoulders.",
+        "cameraGuidance": "Close Up, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/cleaned_photos/beauty__couple_seoul_namsan_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/outlines/outline__couple_seoul_namsan_08.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "namsan",
+          "couple",
+          "sunset",
+          "close_up",
+          "romantic"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "romantic",
+          "dreamy",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1733,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "N Seoul Tower Golden Hour Terrace",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "forehead_touch",
+              "profile_portrait"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "close_up",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "dreamy",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "namsan",
+            "couple",
+            "sunset",
+            "close_up",
+            "romantic"
+          ],
+          "semanticText": "Stand closely in golden sunset backlight and gently touch foreheads with relaxed smiles, keeping a clean gap below your shoulders."
+        }
+      },
+      {
+        "id": "couple_seoul_namsan__couple_seoul_namsan_09",
+        "collectionId": "couple_seoul_namsan",
+        "poseId": "couple_seoul_namsan_09",
+        "title": "Standing · Pointing Landmark",
+        "subtitle": "Stand side-by-side in front of N Seoul Tower tilting your heads playfully close while pointing lightly upward toward the tower behind you.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand side-by-side in front of N Seoul Tower tilting your heads playfully close while pointing lightly upward toward the tower behind you.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/cleaned_photos/beauty__couple_seoul_namsan_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/outlines/outline__couple_seoul_namsan_09.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "n_seoul_tower",
+          "couple",
+          "half_body",
+          "playful"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "cheerful",
+          "travel"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1732,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "N Seoul Tower Brick Plaza",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "pointing_landmark",
+              "tilted_heads"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "travel"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "n_seoul_tower",
+            "couple",
+            "half_body",
+            "playful"
+          ],
+          "semanticText": "Stand side-by-side in front of N Seoul Tower tilting your heads playfully close while pointing lightly upward toward the tower behind you."
+        }
+      },
+      {
+        "id": "couple_seoul_namsan__couple_seoul_namsan_10",
+        "collectionId": "couple_seoul_namsan",
+        "poseId": "couple_seoul_namsan_10",
+        "title": "Sitting · Staggered Steps",
+        "subtitle": "Sit on staggered stone steps in a clean triangular layout—him seated calmly one step higher while she sits below leaning gently near his knee.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "editorial",
+          "casual",
+          "romantic"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit on staggered stone steps in a clean triangular layout—him seated calmly one step higher while she sits below leaning gently near his knee.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/cleaned_photos/beauty__couple_seoul_namsan_10.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/outlines/outline__couple_seoul_namsan_10.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "namsan",
+          "steps",
+          "couple",
+          "sitting",
+          "three_quarter"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "park",
+        "mood": [
+          "editorial",
+          "relaxed",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1731,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Namsan Fortress Granite Steps",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "staggered_steps",
+              "triangular_pose"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "relaxed",
+            "warm"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "namsan",
+            "steps",
+            "couple",
+            "sitting",
+            "three_quarter"
+          ],
+          "semanticText": "Sit on staggered stone steps in a clean triangular layout—him seated calmly one step higher while she sits below leaning gently near his knee."
+        }
+      },
+      {
+        "id": "couple_seoul_namsan__couple_seoul_namsan_11",
+        "collectionId": "couple_seoul_namsan",
+        "poseId": "couple_seoul_namsan_11",
+        "title": "Walking · Follow Me",
+        "subtitle": "Walk uphill toward the distant tower holding his hand in an outstretched follow-me step while looking back over your shoulder with a smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "playful",
+          "romantic",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "over_shoulder",
+        "howToPose": "Walk uphill toward the distant tower holding his hand in an outstretched follow-me step while looking back over your shoulder with a smile.",
+        "cameraGuidance": "Full Body, Over Shoulder.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/cleaned_photos/beauty__couple_seoul_namsan_11.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/outlines/outline__couple_seoul_namsan_11.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "namsan",
+          "follow_me",
+          "stairs",
+          "couple",
+          "full_body"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "park",
+        "mood": [
+          "playful",
+          "romantic",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1730,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Namsan Autumn Stairway to Tower",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "follow_me",
+              "holding_hands"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "over_shoulder"
+          },
+          "mood": [
+            "playful",
+            "romantic",
+            "candid"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "namsan",
+            "follow_me",
+            "stairs",
+            "couple",
+            "full_body"
+          ],
+          "semanticText": "Walk uphill toward the distant tower holding his hand in an outstretched follow-me step while looking back over your shoulder with a smile."
+        }
+      },
+      {
+        "id": "couple_seoul_namsan__couple_seoul_namsan_12",
+        "collectionId": "couple_seoul_namsan",
+        "poseId": "couple_seoul_namsan_12",
+        "title": "Standing · Waist Hold",
+        "subtitle": "Stand beside the twilight lookout railing with the lit N Seoul Tower and Seoul city lights behind you as he rests one arm gently around her waist.",
+        "primaryLocation": "street",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand beside the twilight lookout railing with the lit N Seoul Tower and Seoul city lights behind you as he rests one arm gently around her waist.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/cleaned_photos/beauty__couple_seoul_namsan_12.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_seoul_namsan/outlines/outline__couple_seoul_namsan_12.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "namsan",
+          "blue_hour",
+          "night",
+          "skyline",
+          "couple"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "night",
+        "mood": [
+          "romantic",
+          "cinematic",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1729,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "night",
+            "landmark": "Namsan Blue Hour City Lookout",
+            "environment": "outdoor",
+            "timeOfDay": "blue_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "waist_hold",
+              "city_lights"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "side",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "cinematic",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "namsan",
+            "blue_hour",
+            "night",
+            "skyline",
+            "couple"
+          ],
+          "semanticText": "Stand beside the twilight lookout railing with the lit N Seoul Tower and Seoul city lights behind you as he rests one arm gently around her waist."
+        }
+      }
+    ]
+  },
+  {
+    "id": "couple_candid_dates",
+    "title": "Couple · Candid Dates",
+    "kind": "couple",
+    "subtitle": "9 poses · Couple",
+    "poseCount": 9,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_candid_dates/cleaned_photos/beauty__couple_candid_dates_01.webp",
+    "sortOrder": -173,
+    "poses": [
+      {
+        "id": "couple_candid_dates__couple_candid_dates_01",
+        "collectionId": "couple_candid_dates",
+        "poseId": "couple_candid_dates_01",
+        "title": "Standing · Head Lean",
+        "subtitle": "Stand close together facing the camera at sunset; one partner wraps an arm around the other's shoulder while the other tilts their head in and cups both cheeks lightly.",
+        "primaryLocation": "beach",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic",
+          "candid"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand close together facing the camera at sunset; one partner wraps an arm around the other's shoulder while the other tilts their head in and cups both cheeks lightly.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_candid_dates/cleaned_photos/beauty__couple_candid_dates_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_candid_dates/outlines/outline__couple_candid_dates_01.webp",
+        "searchTerms": [
+          "couple",
+          "beach",
+          "sunset",
+          "golden_hour",
+          "outdoor",
+          "ocean",
+          "half_body",
+          "cheek_cup",
+          "shoulder_lean"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "romantic",
+          "warm",
+          "candid"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1730,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Sunset Ocean Shoreline",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "head_lean",
+              "cheek_cup",
+              "arm_around_shoulder"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "warm",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "beach",
+            "sunset",
+            "golden_hour",
+            "outdoor",
+            "ocean",
+            "half_body",
+            "cheek_cup",
+            "shoulder_lean"
+          ],
+          "semanticText": "Stand close together facing the camera at sunset; one partner wraps an arm around the other's shoulder while the other tilts their head in and cups both cheeks lightly."
+        }
+      },
+      {
+        "id": "couple_candid_dates__couple_candid_dates_02",
+        "collectionId": "couple_candid_dates",
+        "poseId": "couple_candid_dates_02",
+        "title": "Standing · Mirror Selfie",
+        "subtitle": "Stand side-by-side on a lakeside dock as one partner holds a phone up at chest height for a candid selfie-style frame while the other wraps an arm behind their shoulder and looks toward the phone.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "casual",
+          "candid",
+          "playful"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand side-by-side on a lakeside dock as one partner holds a phone up at chest height for a candid selfie-style frame while the other wraps an arm behind their shoulder and looks toward the phone.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_candid_dates/cleaned_photos/beauty__couple_candid_dates_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_candid_dates/outlines/outline__couple_candid_dates_02.webp",
+        "searchTerms": [
+          "couple",
+          "lake",
+          "dock",
+          "cabin",
+          "outdoor",
+          "selfie",
+          "phone",
+          "three_quarter",
+          "casual"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "casual",
+          "candid",
+          "playful"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1729,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Lakeside Wooden Dock",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "mirror_selfie",
+              "arm_around_shoulder",
+              "phone_prop"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "candid",
+            "playful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "lake",
+            "dock",
+            "cabin",
+            "outdoor",
+            "selfie",
+            "phone",
+            "three_quarter",
+            "casual"
+          ],
+          "semanticText": "Stand side-by-side on a lakeside dock as one partner holds a phone up at chest height for a candid selfie-style frame while the other wraps an arm behind their shoulder and looks toward the phone."
+        }
+      },
+      {
+        "id": "couple_candid_dates__couple_candid_dates_03",
+        "collectionId": "couple_candid_dates",
+        "poseId": "couple_candid_dates_03",
+        "title": "Leaning · Chin Touch",
+        "subtitle": "One partner leans lightly against an indoor metal railing looking up with a soft smile while the other stands in three-quarter profile, gently reaching out to touch their chin.",
+        "primaryLocation": "street",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic",
+          "candid"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "One partner leans lightly against an indoor metal railing looking up with a soft smile while the other stands in three-quarter profile, gently reaching out to touch their chin.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_candid_dates/cleaned_photos/beauty__couple_candid_dates_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_candid_dates/outlines/outline__couple_candid_dates_03.webp",
+        "searchTerms": [
+          "couple",
+          "indoor",
+          "glass_door",
+          "lobby",
+          "railing",
+          "half_body",
+          "chin_touch",
+          "eye_contact",
+          "romantic"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "urban",
+        "mood": [
+          "romantic",
+          "candid",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1728,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "urban",
+            "landmark": "Modern Glass Lobby Doorway",
+            "environment": "indoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "chin_touch",
+              "railing_lean",
+              "eye_contact"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "candid",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "indoor",
+            "glass_door",
+            "lobby",
+            "railing",
+            "half_body",
+            "chin_touch",
+            "eye_contact",
+            "romantic"
+          ],
+          "semanticText": "One partner leans lightly against an indoor metal railing looking up with a soft smile while the other stands in three-quarter profile, gently reaching out to touch their chin."
+        }
+      },
+      {
+        "id": "couple_candid_dates__couple_candid_dates_04",
+        "collectionId": "couple_candid_dates",
+        "poseId": "couple_candid_dates_04",
+        "title": "Leaning · Railing Lean",
+        "subtitle": "Lean forward opposite each other over a wooden garden railing in side profile, with one partner resting their chin on folded hands while sharing warm eye contact.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic",
+          "casual"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean forward opposite each other over a wooden garden railing in side profile, with one partner resting their chin on folded hands while sharing warm eye contact.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_candid_dates/cleaned_photos/beauty__couple_candid_dates_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_candid_dates/outlines/outline__couple_candid_dates_04.webp",
+        "searchTerms": [
+          "couple",
+          "garden",
+          "railing",
+          "outdoor",
+          "leaning",
+          "profile",
+          "chin_rest",
+          "half_body",
+          "romantic"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "romantic",
+          "warm",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1727,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Wooden Garden Railing",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "railing_lean",
+              "chin_rest",
+              "profile_gaze"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "warm",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "garden",
+            "railing",
+            "outdoor",
+            "leaning",
+            "profile",
+            "chin_rest",
+            "half_body",
+            "romantic"
+          ],
+          "semanticText": "Lean forward opposite each other over a wooden garden railing in side profile, with one partner resting their chin on folded hands while sharing warm eye contact."
+        }
+      },
+      {
+        "id": "couple_candid_dates__couple_candid_dates_05",
+        "collectionId": "couple_candid_dates",
+        "poseId": "couple_candid_dates_05",
+        "title": "Sitting · Camera Prop",
+        "subtitle": "Sit side-by-side on a simple wooden bench angled toward each other; one partner holds a small bouquet in their lap and makes a playful hand gesture while the other aims a compact camera.",
+        "primaryLocation": "stores",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "playful",
+          "candid",
+          "minimal"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit side-by-side on a simple wooden bench angled toward each other; one partner holds a small bouquet in their lap and makes a playful hand gesture while the other aims a compact camera.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_candid_dates/cleaned_photos/beauty__couple_candid_dates_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_candid_dates/outlines/outline__couple_candid_dates_05.webp",
+        "searchTerms": [
+          "couple",
+          "indoor",
+          "studio",
+          "bench",
+          "sitting",
+          "camera",
+          "flowers",
+          "tulips",
+          "playful"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "indoor",
+        "mood": [
+          "playful",
+          "candid",
+          "minimal"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1726,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "indoor",
+            "landmark": "Minimalist Studio Wooden Bench",
+            "environment": "indoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "camera_prop",
+              "flowers",
+              "playful_gesture"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "candid",
+            "minimal"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "indoor",
+            "studio",
+            "bench",
+            "sitting",
+            "camera",
+            "flowers",
+            "tulips",
+            "playful"
+          ],
+          "semanticText": "Sit side-by-side on a simple wooden bench angled toward each other; one partner holds a small bouquet in their lap and makes a playful hand gesture while the other aims a compact camera."
+        }
+      },
+      {
+        "id": "couple_candid_dates__couple_candid_dates_06",
+        "collectionId": "couple_candid_dates",
+        "poseId": "couple_candid_dates_06",
+        "title": "Standing · Looking Up",
+        "subtitle": "Stand side-by-side along a sunlit brick wall and tall reed grass; one partner tilts their head up with a bright smile while the other looks down softly with relaxed hands.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic",
+          "candid",
+          "playful"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand side-by-side along a sunlit brick wall and tall reed grass; one partner tilts their head up with a bright smile while the other looks down softly with relaxed hands.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_candid_dates/cleaned_photos/beauty__couple_candid_dates_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_candid_dates/outlines/outline__couple_candid_dates_06.webp",
+        "searchTerms": [
+          "couple",
+          "outdoor",
+          "park",
+          "reed_grass",
+          "brick_wall",
+          "standing",
+          "three_quarter",
+          "eye_contact"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "warm",
+          "candid",
+          "cheerful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1725,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Reed Grass & Brick Wall Path",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "looking_up",
+              "looking_down",
+              "side_by_side"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "warm",
+            "candid",
+            "cheerful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "outdoor",
+            "park",
+            "reed_grass",
+            "brick_wall",
+            "standing",
+            "three_quarter",
+            "eye_contact"
+          ],
+          "semanticText": "Stand side-by-side along a sunlit brick wall and tall reed grass; one partner tilts their head up with a bright smile while the other looks down softly with relaxed hands."
+        }
+      },
+      {
+        "id": "couple_candid_dates__couple_candid_dates_07",
+        "collectionId": "couple_candid_dates",
+        "poseId": "couple_candid_dates_07",
+        "title": "Standing · Holding Drink",
+        "subtitle": "Stand side-by-side in front of a vibrant sunlit wall holding iced drinks at chest height; one partner smiles at the camera while the other turns to look affectionately at them.",
+        "primaryLocation": "street",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "casual",
+          "playful",
+          "candid"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand side-by-side in front of a vibrant sunlit wall holding iced drinks at chest height; one partner smiles at the camera while the other turns to look affectionately at them.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_candid_dates/cleaned_photos/beauty__couple_candid_dates_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_candid_dates/outlines/outline__couple_candid_dates_07.webp",
+        "searchTerms": [
+          "couple",
+          "street",
+          "yellow_wall",
+          "cafe",
+          "drink",
+          "iced_coffee",
+          "outdoor",
+          "half_body",
+          "casual"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "cheerful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1724,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Yellow Plaster Wall & Bougainvillea",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "holding_drink",
+              "one_looks_partner",
+              "one_looks_camera"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "cheerful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "street",
+            "yellow_wall",
+            "cafe",
+            "drink",
+            "iced_coffee",
+            "outdoor",
+            "half_body",
+            "casual"
+          ],
+          "semanticText": "Stand side-by-side in front of a vibrant sunlit wall holding iced drinks at chest height; one partner smiles at the camera while the other turns to look affectionately at them."
+        }
+      },
+      {
+        "id": "couple_candid_dates__couple_candid_dates_08",
+        "collectionId": "couple_candid_dates",
+        "poseId": "couple_candid_dates_08",
+        "title": "Walking · Holding Hands",
+        "subtitle": "Walk forward side-by-side across an open green meadow holding hands naturally in the center, turning your heads toward each other mid-stride.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "casual",
+          "romantic",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "low_angle",
+        "howToPose": "Walk forward side-by-side across an open green meadow holding hands naturally in the center, turning your heads toward each other mid-stride.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_candid_dates/cleaned_photos/beauty__couple_candid_dates_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_candid_dates/outlines/outline__couple_candid_dates_08.webp",
+        "searchTerms": [
+          "couple",
+          "forest",
+          "meadow",
+          "park",
+          "outdoor",
+          "walking",
+          "holding_hands",
+          "full_body",
+          "nature"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "relaxed",
+          "romantic",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1723,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Pine Forest Meadow",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "holding_hands",
+              "mid_stride",
+              "eye_contact"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "relaxed",
+            "romantic",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "forest",
+            "meadow",
+            "park",
+            "outdoor",
+            "walking",
+            "holding_hands",
+            "full_body",
+            "nature"
+          ],
+          "semanticText": "Walk forward side-by-side across an open green meadow holding hands naturally in the center, turning your heads toward each other mid-stride."
+        }
+      },
+      {
+        "id": "couple_candid_dates__couple_candid_dates_09",
+        "collectionId": "couple_candid_dates",
+        "poseId": "couple_candid_dates_09",
+        "title": "Standing · Holding Hands",
+        "subtitle": "Stand close together inside an aquarium tunnel holding hands gently at the center while turning to look at each other under the cool blue ambient glow.",
+        "primaryLocation": "stores",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic",
+          "candid"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand close together inside an aquarium tunnel holding hands gently at the center while turning to look at each other under the cool blue ambient glow.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_candid_dates/cleaned_photos/beauty__couple_candid_dates_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/couple_candid_dates/outlines/outline__couple_candid_dates_09.webp",
+        "searchTerms": [
+          "couple",
+          "aquarium",
+          "indoor",
+          "blue_light",
+          "holding_hands",
+          "three_quarter",
+          "romantic",
+          "date"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "indoor",
+        "mood": [
+          "romantic",
+          "calm",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1722,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "indoor",
+            "landmark": "Blue Aquarium Tunnel",
+            "environment": "indoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "holding_hands",
+              "eye_contact",
+              "side_by_side"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "calm",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "couple",
+            "aquarium",
+            "indoor",
+            "blue_light",
+            "holding_hands",
+            "three_quarter",
+            "romantic",
+            "date"
+          ],
+          "semanticText": "Stand close together inside an aquarium tunnel holding hands gently at the center while turning to look at each other under the cool blue ambient glow."
+        }
+      }
+    ]
+  },
+  {
+    "id": "group_seoul_seongsu",
+    "title": "Seoul · Seongsu-dong Besties",
+    "kind": "group",
+    "subtitle": "12 poses · Seoul",
+    "poseCount": 12,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/cleaned_photos/beauty__group_seoul_seongsu_01.webp",
+    "sortOrder": -172,
+    "poses": [
+      {
+        "id": "group_seoul_seongsu__group_seoul_seongsu_01",
+        "collectionId": "group_seoul_seongsu",
+        "poseId": "group_seoul_seongsu_01",
+        "title": "Walking · Group Walk",
+        "subtitle": "Walk abreast down a sunlit Seongsu red-brick lane with the center friend half a step ahead, keeping clear daylight gaps between all three full-body silhouettes.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Walk abreast down a sunlit Seongsu red-brick lane with the center friend half a step ahead, keeping clear daylight gaps between all three full-body silhouettes.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/cleaned_photos/beauty__group_seoul_seongsu_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/outlines/outline__group_seoul_seongsu_01.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "seongsu",
+          "group",
+          "friends",
+          "besties",
+          "walking",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "cheerful",
+          "casual",
+          "candid"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1720,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Seongsu-dong Red-Brick Alley",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "group_walk",
+              "candid_laugh"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cheerful",
+            "casual",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "seongsu",
+            "group",
+            "friends",
+            "besties",
+            "walking",
+            "full_body"
+          ],
+          "semanticText": "Walk abreast down a sunlit Seongsu red-brick lane with the center friend half a step ahead, keeping clear daylight gaps between all three full-body silhouettes."
+        }
+      },
+      {
+        "id": "group_seoul_seongsu__group_seoul_seongsu_02",
+        "collectionId": "group_seoul_seongsu",
+        "poseId": "group_seoul_seongsu_02",
+        "title": "Standing · V Formation",
+        "subtitle": "Stand in a clean V-formation in the brick courtyard with the center friend upright and the outer two spaced evenly and slightly angled inward.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "editorial",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand in a clean V-formation in the brick courtyard with the center friend upright and the outer two spaced evenly and slightly angled inward.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/cleaned_photos/beauty__group_seoul_seongsu_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/outlines/outline__group_seoul_seongsu_02.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "seongsu",
+          "cafe_onion",
+          "group",
+          "besties",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "editorial",
+          "friendly",
+          "casual"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1719,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Seongsu Brick Café Courtyard",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "v_formation",
+              "confident_stance"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "friendly",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "seongsu",
+            "cafe_onion",
+            "group",
+            "besties",
+            "full_body"
+          ],
+          "semanticText": "Stand in a clean V-formation in the brick courtyard with the center friend upright and the outer two spaced evenly and slightly angled inward."
+        }
+      },
+      {
+        "id": "group_seoul_seongsu__group_seoul_seongsu_03",
+        "collectionId": "group_seoul_seongsu",
+        "poseId": "group_seoul_seongsu_03",
+        "title": "Sitting · Staggered Levels",
+        "subtitle": "Arrange all three friends across staggered levels on concrete outdoor stairs—two seated on lower and middle steps and one standing by the upper rail.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "editorial",
+          "minimal",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Arrange all three friends across staggered levels on concrete outdoor stairs—two seated on lower and middle steps and one standing by the upper rail.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/cleaned_photos/beauty__group_seoul_seongsu_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/outlines/outline__group_seoul_seongsu_03.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "seongsu",
+          "stairs",
+          "concrete",
+          "group",
+          "full_body"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "street",
+        "mood": [
+          "editorial",
+          "minimal",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1718,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Seongsu Minimalist Concrete Stairs",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "staggered_levels",
+              "triangular_group"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "minimal",
+            "relaxed"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "seongsu",
+            "stairs",
+            "concrete",
+            "group",
+            "full_body"
+          ],
+          "semanticText": "Arrange all three friends across staggered levels on concrete outdoor stairs—two seated on lower and middle steps and one standing by the upper rail."
+        }
+      },
+      {
+        "id": "group_seoul_seongsu__group_seoul_seongsu_04",
+        "collectionId": "group_seoul_seongsu",
+        "poseId": "group_seoul_seongsu_04",
+        "title": "Sitting · Coffee Toast",
+        "subtitle": "Sit around a small terrace café table leaning slightly inward to clink iced americano cups together with bright natural smiles.",
+        "primaryLocation": "cafe",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "romantic",
+          "candid"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit around a small terrace café table leaning slightly inward to clink iced americano cups together with bright natural smiles.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/cleaned_photos/beauty__group_seoul_seongsu_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/outlines/outline__group_seoul_seongsu_04.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "seongsu",
+          "cafe",
+          "coffee",
+          "group",
+          "besties",
+          "sitting"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "cafe",
+        "mood": [
+          "joyful",
+          "warm",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1717,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "cafe",
+            "landmark": "Seongsu Brick Café Outdoor Terrace",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "coffee_toast",
+              "leaning_in"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "joyful",
+            "warm",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "seongsu",
+            "cafe",
+            "coffee",
+            "group",
+            "besties",
+            "sitting"
+          ],
+          "semanticText": "Sit around a small terrace café table leaning slightly inward to clink iced americano cups together with bright natural smiles."
+        }
+      },
+      {
+        "id": "group_seoul_seongsu__group_seoul_seongsu_05",
+        "collectionId": "group_seoul_seongsu",
+        "poseId": "group_seoul_seongsu_05",
+        "title": "Leaning · Editorial Lineup",
+        "subtitle": "Space all three friends evenly against a minimalist concrete flagship wall, center glancing calmly toward camera while outer two look playfully across.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "editorial",
+          "minimal"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Space all three friends evenly against a minimalist concrete flagship wall, center glancing calmly toward camera while outer two look playfully across.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/cleaned_photos/beauty__group_seoul_seongsu_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/outlines/outline__group_seoul_seongsu_05.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "seongsu",
+          "concrete",
+          "lookbook",
+          "group",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "editorial",
+          "minimal",
+          "confident"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1716,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Seongsu Flagship Concrete Facade",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "editorial_lineup",
+              "wall_lean"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "side",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "minimal",
+            "confident"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "seongsu",
+            "concrete",
+            "lookbook",
+            "group",
+            "full_body"
+          ],
+          "semanticText": "Space all three friends evenly against a minimalist concrete flagship wall, center glancing calmly toward camera while outer two look playfully across."
+        }
+      },
+      {
+        "id": "group_seoul_seongsu__group_seoul_seongsu_06",
+        "collectionId": "group_seoul_seongsu",
+        "poseId": "group_seoul_seongsu_06",
+        "title": "Walking · Looking Back",
+        "subtitle": "Walk diagonally across the Seongsu brick street corner loosely linked arm-in-arm while glancing back over your shoulders with bright smiles.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Walk diagonally across the Seongsu brick street corner loosely linked arm-in-arm while glancing back over your shoulders with bright smiles.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/cleaned_photos/beauty__group_seoul_seongsu_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/outlines/outline__group_seoul_seongsu_06.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "seongsu",
+          "crosswalk",
+          "group",
+          "walking",
+          "full_body"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "candid",
+          "energetic"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1715,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Seongsu Red-Brick Crosswalk Corner",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "looking_back",
+              "linked_arms"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "candid",
+            "energetic"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "seongsu",
+            "crosswalk",
+            "group",
+            "walking",
+            "full_body"
+          ],
+          "semanticText": "Walk diagonally across the Seongsu brick street corner loosely linked arm-in-arm while glancing back over your shoulders with bright smiles."
+        }
+      },
+      {
+        "id": "group_seoul_seongsu__group_seoul_seongsu_07",
+        "collectionId": "group_seoul_seongsu",
+        "poseId": "group_seoul_seongsu_07",
+        "title": "Standing · Diagonal Peek",
+        "subtitle": "Line up diagonally beside a glass boutique frame so each friend leans out over the shoulder of the friend ahead at distinct heights.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Line up diagonally beside a glass boutique frame so each friend leans out over the shoulder of the friend ahead at distinct heights.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/cleaned_photos/beauty__group_seoul_seongsu_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/outlines/outline__group_seoul_seongsu_07.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "seongsu",
+          "boutique",
+          "group",
+          "half_body",
+          "besties"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "cute",
+          "friendly"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1714,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Seongsu Glass Boutique Doorway",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "diagonal_peek",
+              "tiered_heads"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cute",
+            "friendly"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "seongsu",
+            "boutique",
+            "group",
+            "half_body",
+            "besties"
+          ],
+          "semanticText": "Line up diagonally beside a glass boutique frame so each friend leans out over the shoulder of the friend ahead at distinct heights."
+        }
+      },
+      {
+        "id": "group_seoul_seongsu__group_seoul_seongsu_08",
+        "collectionId": "group_seoul_seongsu",
+        "poseId": "group_seoul_seongsu_08",
+        "title": "Sitting · Varied Legs",
+        "subtitle": "Sit side-by-side on a long concrete bench using three distinct leg and hand postures so every silhouette stays relaxed and unposed.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit side-by-side on a long concrete bench using three distinct leg and hand postures so every silhouette stays relaxed and unposed.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/cleaned_photos/beauty__group_seoul_seongsu_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/outlines/outline__group_seoul_seongsu_08.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "seongsu",
+          "bench",
+          "group",
+          "sitting",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "relaxed",
+          "casual",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1713,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Seongsu Long Concrete Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "varied_legs",
+              "relaxed_bench"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "relaxed",
+            "casual",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "seongsu",
+            "bench",
+            "group",
+            "sitting",
+            "full_body"
+          ],
+          "semanticText": "Sit side-by-side on a long concrete bench using three distinct leg and hand postures so every silhouette stays relaxed and unposed."
+        }
+      },
+      {
+        "id": "group_seoul_seongsu__group_seoul_seongsu_09",
+        "collectionId": "group_seoul_seongsu",
+        "poseId": "group_seoul_seongsu_09",
+        "title": "Standing · Peace Sign",
+        "subtitle": "Huddle shoulders close beneath a slightly high-angle camera looking upward with bright smiles, adding a relaxed chin rest and peace sign.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "close_up",
+        "bodyPosition": "standing",
+        "cameraAngle": "high_angle",
+        "howToPose": "Huddle shoulders close beneath a slightly high-angle camera looking upward with bright smiles, adding a relaxed chin rest and peace sign.",
+        "cameraGuidance": "Close Up, High Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/cleaned_photos/beauty__group_seoul_seongsu_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/outlines/outline__group_seoul_seongsu_09.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "seongsu",
+          "high_angle",
+          "besties",
+          "group",
+          "close_up"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "joyful",
+          "cute"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1712,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Seongsu Alley High-Angle Huddle",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "peace_sign",
+              "chin_rest"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "close_up",
+            "cameraAngle": "high_angle"
+          },
+          "mood": [
+            "playful",
+            "joyful",
+            "cute"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "seongsu",
+            "high_angle",
+            "besties",
+            "group",
+            "close_up"
+          ],
+          "semanticText": "Huddle shoulders close beneath a slightly high-angle camera looking upward with bright smiles, adding a relaxed chin rest and peace sign."
+        }
+      },
+      {
+        "id": "group_seoul_seongsu__group_seoul_seongsu_10",
+        "collectionId": "group_seoul_seongsu",
+        "poseId": "group_seoul_seongsu_10",
+        "title": "Leaning · Rooftop Rail",
+        "subtitle": "Stand spaced along a second-floor rooftop iron railing resting forearms lightly on the rail in easy afternoon conversation.",
+        "primaryLocation": "cafe",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "romantic"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand spaced along a second-floor rooftop iron railing resting forearms lightly on the rail in easy afternoon conversation.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/cleaned_photos/beauty__group_seoul_seongsu_10.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/outlines/outline__group_seoul_seongsu_10.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "seongsu",
+          "rooftop",
+          "cafe",
+          "group",
+          "three_quarter"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "cafe",
+        "mood": [
+          "relaxed",
+          "warm",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1711,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "cafe",
+            "landmark": "Seongsu Rooftop Café Iron Railing",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "rooftop_rail",
+              "group_chat"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "relaxed",
+            "warm",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "seongsu",
+            "rooftop",
+            "cafe",
+            "group",
+            "three_quarter"
+          ],
+          "semanticText": "Stand spaced along a second-floor rooftop iron railing resting forearms lightly on the rail in easy afternoon conversation."
+        }
+      },
+      {
+        "id": "group_seoul_seongsu__group_seoul_seongsu_11",
+        "collectionId": "group_seoul_seongsu",
+        "poseId": "group_seoul_seongsu_11",
+        "title": "Standing · Shoulder Hug",
+        "subtitle": "Stand shoulder-to-shoulder against a sunlit red-brick wall while the outer two drape arms gently over the center friend's shoulders laughing together.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "playful",
+          "candid"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand shoulder-to-shoulder against a sunlit red-brick wall while the outer two drape arms gently over the center friend's shoulders laughing together.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/cleaned_photos/beauty__group_seoul_seongsu_11.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/outlines/outline__group_seoul_seongsu_11.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "seongsu",
+          "brick_wall",
+          "hug",
+          "group",
+          "half_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "warm",
+          "joyful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1710,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Seongsu Sunlit Red-Brick Wall",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "shoulder_hug",
+              "candid_laugh"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "partner",
+            "gazeDirection": "partner"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "warm",
+            "joyful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "seongsu",
+            "brick_wall",
+            "hug",
+            "group",
+            "half_body"
+          ],
+          "semanticText": "Stand shoulder-to-shoulder against a sunlit red-brick wall while the outer two drape arms gently over the center friend's shoulders laughing together."
+        }
+      },
+      {
+        "id": "group_seoul_seongsu__group_seoul_seongsu_12",
+        "collectionId": "group_seoul_seongsu",
+        "poseId": "group_seoul_seongsu_12",
+        "title": "Standing · Back View",
+        "subtitle": "Stand side-by-side completely turned away down a golden afternoon Seongsu street with arms linked warmly across each other's backs.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand side-by-side completely turned away down a golden afternoon Seongsu street with arms linked warmly across each other's backs.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/cleaned_photos/beauty__group_seoul_seongsu_12.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/group_seoul_seongsu/outlines/outline__group_seoul_seongsu_12.webp",
+        "searchTerms": [
+          "seoul",
+          "korea",
+          "seongsu",
+          "back_view",
+          "golden_hour",
+          "group",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "warm",
+          "nostalgic",
+          "editorial"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1709,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Seongsu Golden-Hour Brick Street",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "back_view",
+              "linked_arms"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "warm",
+            "nostalgic",
+            "editorial"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "seoul",
+            "korea",
+            "seongsu",
+            "back_view",
+            "golden_hour",
+            "group",
+            "full_body"
+          ],
+          "semanticText": "Stand side-by-side completely turned away down a golden afternoon Seongsu street with arms linked warmly across each other's backs."
+        }
+      }
+    ]
+  },
+  {
+    "id": "beach_sunset",
+    "title": "Sunset Beach · Dreamy",
+    "kind": "girl",
+    "subtitle": "8 poses · Beach",
+    "poseCount": 8,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_sunset/cleaned_photos/beauty__beach_sunset_01.webp",
+    "sortOrder": -171,
+    "poses": [
+      {
+        "id": "beach_sunset__beach_sunset_01",
+        "collectionId": "beach_sunset",
+        "poseId": "beach_sunset_01",
+        "title": "Standing · Hand Near Cheek",
+        "subtitle": "Stand slightly angled on the sandy shore at sunset, lift one hand lightly near your cheek as if tucking hair, and turn toward the camera with a soft expression.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "editorial"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand slightly angled on the sandy shore at sunset, lift one hand lightly near your cheek as if tucking hair, and turn toward the camera with a soft expression.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_sunset/cleaned_photos/beauty__beach_sunset_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_sunset/outlines/outline__beach_sunset_01.webp",
+        "searchTerms": [
+          "beach",
+          "sunset",
+          "ocean",
+          "sand",
+          "outdoor",
+          "golden_hour",
+          "standing",
+          "pastel",
+          "resort"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "romantic",
+          "warm",
+          "editorial"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1710,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Pastel Sunset Sandy Shore",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hand_near_cheek",
+              "three_quarter_turn"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "three_quarter",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "warm",
+            "editorial"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "beach",
+            "sunset",
+            "ocean",
+            "sand",
+            "outdoor",
+            "golden_hour",
+            "standing",
+            "pastel",
+            "resort"
+          ],
+          "semanticText": "Stand slightly angled on the sandy shore at sunset, lift one hand lightly near your cheek as if tucking hair, and turn toward the camera with a soft expression."
+        }
+      },
+      {
+        "id": "beach_sunset__beach_sunset_02",
+        "collectionId": "beach_sunset",
+        "poseId": "beach_sunset_02",
+        "title": "Leaning · Over Shoulder",
+        "subtitle": "Lean lightly against a low seaside stone railing facing the ocean horizon, resting one hand on the ledge while turning your head back over your shoulder toward the lens.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "candid",
+          "casual"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean lightly against a low seaside stone railing facing the ocean horizon, resting one hand on the ledge while turning your head back over your shoulder toward the lens.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_sunset/cleaned_photos/beauty__beach_sunset_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_sunset/outlines/outline__beach_sunset_02.webp",
+        "searchTerms": [
+          "beach",
+          "sunset",
+          "ocean",
+          "promenade",
+          "railing",
+          "leaning",
+          "outdoor",
+          "golden_hour",
+          "over_shoulder"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "romantic",
+          "candid",
+          "relaxed"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1709,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Coastal Stone Promenade",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "over_shoulder",
+              "railing_lean"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "candid",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "beach",
+            "sunset",
+            "ocean",
+            "promenade",
+            "railing",
+            "leaning",
+            "outdoor",
+            "golden_hour",
+            "over_shoulder"
+          ],
+          "semanticText": "Lean lightly against a low seaside stone railing facing the ocean horizon, resting one hand on the ledge while turning your head back over your shoulder toward the lens."
+        }
+      },
+      {
+        "id": "beach_sunset__beach_sunset_03",
+        "collectionId": "beach_sunset",
+        "poseId": "beach_sunset_03",
+        "title": "Sitting · Relaxed Armrest",
+        "subtitle": "Sit relaxed on a wooden beach lounge chair angled toward the sunset waves with your knees bent to one side and one hand resting lightly on the armrest.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "romantic"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit relaxed on a wooden beach lounge chair angled toward the sunset waves with your knees bent to one side and one hand resting lightly on the armrest.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_sunset/cleaned_photos/beauty__beach_sunset_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_sunset/outlines/outline__beach_sunset_03.webp",
+        "searchTerms": [
+          "beach",
+          "sunset",
+          "lounge_chair",
+          "sitting",
+          "palm",
+          "ocean",
+          "outdoor",
+          "golden_hour",
+          "vacation"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "relaxed",
+          "warm",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1708,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Beach Lounge Chair at Sunset",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "relaxed_armrest",
+              "knees_angled"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "relaxed",
+            "warm",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "beach",
+            "sunset",
+            "lounge_chair",
+            "sitting",
+            "palm",
+            "ocean",
+            "outdoor",
+            "golden_hour",
+            "vacation"
+          ],
+          "semanticText": "Sit relaxed on a wooden beach lounge chair angled toward the sunset waves with your knees bent to one side and one hand resting lightly on the armrest."
+        }
+      },
+      {
+        "id": "beach_sunset__beach_sunset_04",
+        "collectionId": "beach_sunset",
+        "poseId": "beach_sunset_04",
+        "title": "Sitting · Side Sit",
+        "subtitle": "Sit gracefully on the wet sand near gentle waves with legs folded to one side, brace one hand behind you on the sand, and lightly touch your hair near your shoulder.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "low_angle",
+        "howToPose": "Sit gracefully on the wet sand near gentle waves with legs folded to one side, brace one hand behind you on the sand, and lightly touch your hair near your shoulder.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_sunset/cleaned_photos/beauty__beach_sunset_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_sunset/outlines/outline__beach_sunset_04.webp",
+        "searchTerms": [
+          "beach",
+          "sunset",
+          "sand",
+          "shoreline",
+          "sitting",
+          "barefoot",
+          "outdoor",
+          "golden_hour",
+          "waves"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "beach",
+        "mood": [
+          "romantic",
+          "warm",
+          "playful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1707,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Wet Sand Shoreline at Sunset",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "side_sit",
+              "hand_in_hair"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "romantic",
+            "warm",
+            "playful"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "beach",
+            "sunset",
+            "sand",
+            "shoreline",
+            "sitting",
+            "barefoot",
+            "outdoor",
+            "golden_hour",
+            "waves"
+          ],
+          "semanticText": "Sit gracefully on the wet sand near gentle waves with legs folded to one side, brace one hand behind you on the sand, and lightly touch your hair near your shoulder."
+        }
+      },
+      {
+        "id": "beach_sunset__beach_sunset_05",
+        "collectionId": "beach_sunset",
+        "poseId": "beach_sunset_05",
+        "title": "Standing · Hand In Hair",
+        "subtitle": "Stand on the sandy cove shore with your weight shifted onto one leg, hold a straw tote bag casually at your side, and lift your other hand lightly toward your hair.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand on the sandy cove shore with your weight shifted onto one leg, hold a straw tote bag casually at your side, and lift your other hand lightly toward your hair.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_sunset/cleaned_photos/beauty__beach_sunset_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_sunset/outlines/outline__beach_sunset_05.webp",
+        "searchTerms": [
+          "beach",
+          "cove",
+          "rocks",
+          "standing",
+          "straw_bag",
+          "daylight",
+          "outdoor",
+          "ocean",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "casual",
+          "editorial",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1706,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Rocky Cove Beach",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hand_in_hair",
+              "holding_bag"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "editorial",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "beach",
+            "cove",
+            "rocks",
+            "standing",
+            "straw_bag",
+            "daylight",
+            "outdoor",
+            "ocean",
+            "full_body"
+          ],
+          "semanticText": "Stand on the sandy cove shore with your weight shifted onto one leg, hold a straw tote bag casually at your side, and lift your other hand lightly toward your hair."
+        }
+      },
+      {
+        "id": "beach_sunset__beach_sunset_06",
+        "collectionId": "beach_sunset",
+        "poseId": "beach_sunset_06",
+        "title": "Sitting · Resting Chin",
+        "subtitle": "Sit sideways on a weathered driftwood log with your legs angled toward the sand, brace one hand on the wood, and rest your other hand softly against your cheek.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "romantic",
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit sideways on a weathered driftwood log with your legs angled toward the sand, brace one hand on the wood, and rest your other hand softly against your cheek.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_sunset/cleaned_photos/beauty__beach_sunset_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_sunset/outlines/outline__beach_sunset_06.webp",
+        "searchTerms": [
+          "beach",
+          "driftwood",
+          "sitting",
+          "sand",
+          "barefoot",
+          "ocean",
+          "outdoor",
+          "golden_hour",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "candid",
+          "warm",
+          "cheerful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1705,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Driftwood Log on Sandy Beach",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "resting_chin",
+              "crossed_legs"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "warm",
+            "cheerful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "beach",
+            "driftwood",
+            "sitting",
+            "sand",
+            "barefoot",
+            "ocean",
+            "outdoor",
+            "golden_hour",
+            "full_body"
+          ],
+          "semanticText": "Sit sideways on a weathered driftwood log with your legs angled toward the sand, brace one hand on the wood, and rest your other hand softly against your cheek."
+        }
+      },
+      {
+        "id": "beach_sunset__beach_sunset_07",
+        "collectionId": "beach_sunset",
+        "poseId": "beach_sunset_07",
+        "title": "Sitting · Leaning Back",
+        "subtitle": "Perch barefoot on coastal rocks beside gentle sea foam, lean slightly back on one braced arm, and angle your knees toward the water while looking calmly at the camera.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "elegant",
+          "casual",
+          "editorial"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Perch barefoot on coastal rocks beside gentle sea foam, lean slightly back on one braced arm, and angle your knees toward the water while looking calmly at the camera.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_sunset/cleaned_photos/beauty__beach_sunset_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_sunset/outlines/outline__beach_sunset_07.webp",
+        "searchTerms": [
+          "beach",
+          "rocks",
+          "sitting",
+          "sea_foam",
+          "ocean",
+          "barefoot",
+          "outdoor",
+          "daylight",
+          "coastal"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "beach",
+        "mood": [
+          "elegant",
+          "relaxed",
+          "editorial"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1704,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Coastal Rocks & Sea Foam",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "leaning_back",
+              "rock_perch"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "elegant",
+            "relaxed",
+            "editorial"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "beach",
+            "rocks",
+            "sitting",
+            "sea_foam",
+            "ocean",
+            "barefoot",
+            "outdoor",
+            "daylight",
+            "coastal"
+          ],
+          "semanticText": "Perch barefoot on coastal rocks beside gentle sea foam, lean slightly back on one braced arm, and angle your knees toward the water while looking calmly at the camera."
+        }
+      },
+      {
+        "id": "beach_sunset__beach_sunset_08",
+        "collectionId": "beach_sunset",
+        "poseId": "beach_sunset_08",
+        "title": "Standing · Arm Behind Head",
+        "subtitle": "Stand facing the camera with the ocean horizon behind you, raise one arm gracefully behind your head to catch your hair in the breeze, and smile naturally.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid",
+          "casual"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Stand facing the camera with the ocean horizon behind you, raise one arm gracefully behind your head to catch your hair in the breeze, and smile naturally.",
+        "cameraGuidance": "Half Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_sunset/cleaned_photos/beauty__beach_sunset_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_sunset/outlines/outline__beach_sunset_08.webp",
+        "searchTerms": [
+          "beach",
+          "ocean",
+          "standing",
+          "sunny",
+          "daylight",
+          "outdoor",
+          "half_body",
+          "breeze",
+          "summer"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "cheerful",
+          "candid",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1703,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Sunny Turquoise Ocean Horizon",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "arm_behind_head",
+              "breeze_hair"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "cheerful",
+            "candid",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "beach",
+            "ocean",
+            "standing",
+            "sunny",
+            "daylight",
+            "outdoor",
+            "half_body",
+            "breeze",
+            "summer"
+          ],
+          "semanticText": "Stand facing the camera with the ocean horizon behind you, raise one arm gracefully behind your head to catch your hair in the breeze, and smile naturally."
+        }
+      }
+    ]
+  },
+  {
+    "id": "beach_breezy",
+    "title": "Breezy Beach · Solo",
+    "kind": "girl",
+    "subtitle": "6 poses · Beach",
+    "poseCount": 6,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_breezy/cleaned_photos/beauty__beach_breezy_01.webp",
+    "sortOrder": -170,
+    "poses": [
+      {
+        "id": "beach_breezy__beach_breezy_01",
+        "collectionId": "beach_breezy",
+        "poseId": "beach_breezy_01",
+        "title": "Standing · Arm Raised",
+        "subtitle": "Stand barefoot on the sandy beach facing the camera and raise one arm straight up toward the sky with a bright candid smile.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand barefoot on the sandy beach facing the camera and raise one arm straight up toward the sky with a bright candid smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_breezy/cleaned_photos/beauty__beach_breezy_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_breezy/outlines/outline__beach_breezy_01.webp",
+        "searchTerms": [
+          "beach",
+          "ocean",
+          "sand",
+          "outdoor",
+          "summer",
+          "vacation",
+          "standing",
+          "arm_raised",
+          "happy",
+          "solo",
+          "girl"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "playful",
+          "cheerful",
+          "casual"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1700,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Sunlit Sandy Shoreline",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "arm_raised",
+              "smiling"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "beach",
+            "ocean",
+            "sand",
+            "outdoor",
+            "summer",
+            "vacation",
+            "standing",
+            "arm_raised",
+            "happy",
+            "solo",
+            "girl"
+          ],
+          "semanticText": "Stand barefoot on the sandy beach facing the camera and raise one arm straight up toward the sky with a bright candid smile."
+        }
+      },
+      {
+        "id": "beach_breezy__beach_breezy_02",
+        "collectionId": "beach_breezy",
+        "poseId": "beach_breezy_02",
+        "title": "Standing · Cupping Cheeks",
+        "subtitle": "Lean slightly forward toward the lens and cup both cheeks lightly with open palms while smiling warmly against the ocean backdrop.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "romantic"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean slightly forward toward the lens and cup both cheeks lightly with open palms while smiling warmly against the ocean backdrop.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_breezy/cleaned_photos/beauty__beach_breezy_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_breezy/outlines/outline__beach_breezy_02.webp",
+        "searchTerms": [
+          "beach",
+          "ocean",
+          "outdoor",
+          "summer",
+          "half_body",
+          "cupping_cheeks",
+          "flower_pose",
+          "smile",
+          "solo",
+          "girl"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "playful",
+          "cute",
+          "warm"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1699,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Turquoise Ocean Horizon",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "cupping_cheeks",
+              "leaning_forward"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cute",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "beach",
+            "ocean",
+            "outdoor",
+            "summer",
+            "half_body",
+            "cupping_cheeks",
+            "flower_pose",
+            "smile",
+            "solo",
+            "girl"
+          ],
+          "semanticText": "Lean slightly forward toward the lens and cup both cheeks lightly with open palms while smiling warmly against the ocean backdrop."
+        }
+      },
+      {
+        "id": "beach_breezy__beach_breezy_03",
+        "collectionId": "beach_breezy",
+        "poseId": "beach_breezy_03",
+        "title": "Standing · Sand Kick",
+        "subtitle": "Balance on one bare foot and playfully kick sand outward with the other while stretching both arms wide for a candid summer shot.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Balance on one bare foot and playfully kick sand outward with the other while stretching both arms wide for a candid summer shot.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_breezy/cleaned_photos/beauty__beach_breezy_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_breezy/outlines/outline__beach_breezy_03.webp",
+        "searchTerms": [
+          "beach",
+          "sand",
+          "ocean",
+          "outdoor",
+          "summer",
+          "action",
+          "kicking",
+          "arms_wide",
+          "candid",
+          "solo"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "beach",
+        "mood": [
+          "playful",
+          "energetic",
+          "joyful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1698,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Open Beach Shoreline",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "sand_kick",
+              "arms_wide"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "energetic",
+            "joyful"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "beach",
+            "sand",
+            "ocean",
+            "outdoor",
+            "summer",
+            "action",
+            "kicking",
+            "arms_wide",
+            "candid",
+            "solo"
+          ],
+          "semanticText": "Balance on one bare foot and playfully kick sand outward with the other while stretching both arms wide for a candid summer shot."
+        }
+      },
+      {
+        "id": "beach_breezy__beach_breezy_04",
+        "collectionId": "beach_breezy",
+        "poseId": "beach_breezy_04",
+        "title": "Sitting · Cross Legged",
+        "subtitle": "Sit cross-legged on the soft sand facing the camera, prop your elbows on your knees, and gently cup your cheeks with a sweet smile.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit cross-legged on the soft sand facing the camera, prop your elbows on your knees, and gently cup your cheeks with a sweet smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_breezy/cleaned_photos/beauty__beach_breezy_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_breezy/outlines/outline__beach_breezy_04.webp",
+        "searchTerms": [
+          "beach",
+          "sand",
+          "ocean",
+          "outdoor",
+          "sitting",
+          "cross_legged",
+          "cupping_cheeks",
+          "summer",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "playful",
+          "cute",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1697,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Soft Sand Shoreline",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "cross_legged",
+              "cupping_cheeks"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cute",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "beach",
+            "sand",
+            "ocean",
+            "outdoor",
+            "sitting",
+            "cross_legged",
+            "cupping_cheeks",
+            "summer",
+            "solo"
+          ],
+          "semanticText": "Sit cross-legged on the soft sand facing the camera, prop your elbows on your knees, and gently cup your cheeks with a sweet smile."
+        }
+      },
+      {
+        "id": "beach_breezy__beach_breezy_05",
+        "collectionId": "beach_breezy",
+        "poseId": "beach_breezy_05",
+        "title": "Standing · Playful Lean",
+        "subtitle": "Shift your weight onto one foot, tilt your head slightly to the side, and let both arms swing lightly outward as your skirt catches the sea breeze.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Shift your weight onto one foot, tilt your head slightly to the side, and let both arms swing lightly outward as your skirt catches the sea breeze.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_breezy/cleaned_photos/beauty__beach_breezy_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_breezy/outlines/outline__beach_breezy_05.webp",
+        "searchTerms": [
+          "beach",
+          "sand",
+          "ocean",
+          "outdoor",
+          "standing",
+          "breeze",
+          "skirt",
+          "relaxed",
+          "summer",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "casual",
+          "playful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1696,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Breezy Coastal Shore",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "playful_lean",
+              "arms_out"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "playful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "beach",
+            "sand",
+            "ocean",
+            "outdoor",
+            "standing",
+            "breeze",
+            "skirt",
+            "relaxed",
+            "summer",
+            "solo"
+          ],
+          "semanticText": "Shift your weight onto one foot, tilt your head slightly to the side, and let both arms swing lightly outward as your skirt catches the sea breeze."
+        }
+      },
+      {
+        "id": "beach_breezy__beach_breezy_06",
+        "collectionId": "beach_breezy",
+        "poseId": "beach_breezy_06",
+        "title": "Sitting · Waving High",
+        "subtitle": "Sit casually on the sand with your legs folded to one side, brace one hand on the ground, and raise your other arm high to wave cheerfully.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit casually on the sand with your legs folded to one side, brace one hand on the ground, and raise your other arm high to wave cheerfully.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_breezy/cleaned_photos/beauty__beach_breezy_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/beach_breezy/outlines/outline__beach_breezy_06.webp",
+        "searchTerms": [
+          "beach",
+          "sand",
+          "ocean",
+          "outdoor",
+          "sitting",
+          "waving",
+          "summer",
+          "vacation",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "cheerful",
+          "playful",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1695,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Sunlit Sandy Beach",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "waving_high",
+              "seated_sand"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cheerful",
+            "playful",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "beach",
+            "sand",
+            "ocean",
+            "outdoor",
+            "sitting",
+            "waving",
+            "summer",
+            "vacation",
+            "solo"
+          ],
+          "semanticText": "Sit casually on the sand with your legs folded to one side, brace one hand on the ground, and raise your other arm high to wave cheerfully."
+        }
+      }
+    ]
+  },
+  {
+    "id": "men_coastal_sunset",
+    "title": "Men · Sunset Coast",
+    "kind": "men",
+    "subtitle": "6 poses · Coast",
+    "poseCount": 6,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_coastal_sunset/cleaned_photos/beauty__men_coastal_sunset_01.webp",
+    "sortOrder": -168,
+    "poses": [
+      {
+        "id": "men_coastal_sunset__men_coastal_sunset_01",
+        "collectionId": "men_coastal_sunset",
+        "poseId": "men_coastal_sunset_01",
+        "title": "Leaning · Railing Lean",
+        "subtitle": "Lean back casually against the coastal railing with your ankles crossed, one hand in your pocket and the other arm resting on the rail while gazing toward the sunset.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "editorial",
+          "casual",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean back casually against the coastal railing with your ankles crossed, one hand in your pocket and the other arm resting on the rail while gazing toward the sunset.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_coastal_sunset/cleaned_photos/beauty__men_coastal_sunset_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_coastal_sunset/outlines/outline__men_coastal_sunset_01.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "boyfriend",
+          "coast",
+          "beach",
+          "sunset",
+          "golden_hour",
+          "railing",
+          "leaning",
+          "outdoor",
+          "ootd"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "editorial",
+          "casual",
+          "warm"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1680,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Oceanfront Sunset Railing",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "railing_lean",
+              "look_away"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "casual",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "boyfriend",
+            "coast",
+            "beach",
+            "sunset",
+            "golden_hour",
+            "railing",
+            "leaning",
+            "outdoor",
+            "ootd"
+          ],
+          "semanticText": "Lean back casually against the coastal railing with your ankles crossed, one hand in your pocket and the other arm resting on the rail while gazing toward the sunset."
+        }
+      },
+      {
+        "id": "men_coastal_sunset__men_coastal_sunset_02",
+        "collectionId": "men_coastal_sunset",
+        "poseId": "men_coastal_sunset_02",
+        "title": "Walking · Mid Stride",
+        "subtitle": "Walk forward at an unhurried pace along the seaside boardwalk with relaxed arms and a calm glance toward the ocean horizon.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "candid",
+          "editorial",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "low_angle",
+        "howToPose": "Walk forward at an unhurried pace along the seaside boardwalk with relaxed arms and a calm glance toward the ocean horizon.",
+        "cameraGuidance": "Full Body, Slightly Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_coastal_sunset/cleaned_photos/beauty__men_coastal_sunset_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_coastal_sunset/outlines/outline__men_coastal_sunset_02.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "boyfriend",
+          "coast",
+          "beach",
+          "sunset",
+          "golden_hour",
+          "walking",
+          "boardwalk",
+          "outdoor",
+          "ootd"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "candid",
+          "editorial",
+          "casual"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1679,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Coastal Boardwalk Promenade",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "mid_stride",
+              "look_away"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "slightly_low_angle"
+          },
+          "mood": [
+            "candid",
+            "editorial",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "boyfriend",
+            "coast",
+            "beach",
+            "sunset",
+            "golden_hour",
+            "walking",
+            "boardwalk",
+            "outdoor",
+            "ootd"
+          ],
+          "semanticText": "Walk forward at an unhurried pace along the seaside boardwalk with relaxed arms and a calm glance toward the ocean horizon."
+        }
+      },
+      {
+        "id": "men_coastal_sunset__men_coastal_sunset_03",
+        "collectionId": "men_coastal_sunset",
+        "poseId": "men_coastal_sunset_03",
+        "title": "Leaning · Hand In Hair",
+        "subtitle": "Lean sideways against the railing with legs lightly crossed and run one hand naturally through your hair while keeping the other in your pocket.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "candid",
+          "editorial",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean sideways against the railing with legs lightly crossed and run one hand naturally through your hair while keeping the other in your pocket.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_coastal_sunset/cleaned_photos/beauty__men_coastal_sunset_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_coastal_sunset/outlines/outline__men_coastal_sunset_03.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "boyfriend",
+          "coast",
+          "sunset",
+          "golden_hour",
+          "railing",
+          "leaning",
+          "hand_in_hair",
+          "outdoor"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "candid",
+          "editorial",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1678,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Seaside Sunset Rail",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "hand_in_hair",
+              "hand_in_pocket"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "editorial",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "boyfriend",
+            "coast",
+            "sunset",
+            "golden_hour",
+            "railing",
+            "leaning",
+            "hand_in_hair",
+            "outdoor"
+          ],
+          "semanticText": "Lean sideways against the railing with legs lightly crossed and run one hand naturally through your hair while keeping the other in your pocket."
+        }
+      },
+      {
+        "id": "men_coastal_sunset__men_coastal_sunset_04",
+        "collectionId": "men_coastal_sunset",
+        "poseId": "men_coastal_sunset_04",
+        "title": "Standing · Over Shoulder",
+        "subtitle": "Stand facing the ocean sunset with both hands resting in your trouser pockets and turn your head smoothly back over your shoulder toward the camera.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "editorial",
+          "minimal",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand facing the ocean sunset with both hands resting in your trouser pockets and turn your head smoothly back over your shoulder toward the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_coastal_sunset/cleaned_photos/beauty__men_coastal_sunset_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_coastal_sunset/outlines/outline__men_coastal_sunset_04.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "boyfriend",
+          "coast",
+          "sunset",
+          "golden_hour",
+          "standing",
+          "over_shoulder",
+          "hands_in_pockets",
+          "outdoor"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "editorial",
+          "minimal",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1677,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Ocean Overlook Promenade",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "over_shoulder",
+              "hands_in_pockets"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "over_shoulder",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "minimal",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "boyfriend",
+            "coast",
+            "sunset",
+            "golden_hour",
+            "standing",
+            "over_shoulder",
+            "hands_in_pockets",
+            "outdoor"
+          ],
+          "semanticText": "Stand facing the ocean sunset with both hands resting in your trouser pockets and turn your head smoothly back over your shoulder toward the camera."
+        }
+      },
+      {
+        "id": "men_coastal_sunset__men_coastal_sunset_05",
+        "collectionId": "men_coastal_sunset",
+        "poseId": "men_coastal_sunset_05",
+        "title": "Sitting · Railing Perch",
+        "subtitle": "Perch casually on the wooden coastal railing, lean forward slightly with one elbow on your knee, and rest your fingers lightly at your chin.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "editorial",
+          "candid",
+          "romantic"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Perch casually on the wooden coastal railing, lean forward slightly with one elbow on your knee, and rest your fingers lightly at your chin.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_coastal_sunset/cleaned_photos/beauty__men_coastal_sunset_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_coastal_sunset/outlines/outline__men_coastal_sunset_05.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "boyfriend",
+          "coast",
+          "sunset",
+          "golden_hour",
+          "sitting",
+          "railing",
+          "hand_on_chin",
+          "outdoor"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "beach",
+        "mood": [
+          "editorial",
+          "candid",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1676,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Wooden Coastal Railing",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "railing_perch",
+              "hand_on_chin"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "candid",
+            "warm"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "men",
+            "male",
+            "boyfriend",
+            "coast",
+            "sunset",
+            "golden_hour",
+            "sitting",
+            "railing",
+            "hand_on_chin",
+            "outdoor"
+          ],
+          "semanticText": "Perch casually on the wooden coastal railing, lean forward slightly with one elbow on your knee, and rest your fingers lightly at your chin."
+        }
+      },
+      {
+        "id": "men_coastal_sunset__men_coastal_sunset_06",
+        "collectionId": "men_coastal_sunset",
+        "poseId": "men_coastal_sunset_06",
+        "title": "Leaning · Foot Up",
+        "subtitle": "Lean effortlessly back against the coastal rail with one knee bent and foot propped against the lower bar while looking calmly off-camera.",
+        "primaryLocation": "beach",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "casual",
+          "editorial",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean effortlessly back against the coastal rail with one knee bent and foot propped against the lower bar while looking calmly off-camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_coastal_sunset/cleaned_photos/beauty__men_coastal_sunset_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/men_coastal_sunset/outlines/outline__men_coastal_sunset_06.webp",
+        "searchTerms": [
+          "men",
+          "male",
+          "boyfriend",
+          "coast",
+          "sunset",
+          "golden_hour",
+          "leaning",
+          "foot_up",
+          "railing",
+          "outdoor"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "beach",
+        "mood": [
+          "casual",
+          "editorial",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1675,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "beach",
+            "landmark": "Oceanfront Railings",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "foot_up",
+              "railing_lean"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "editorial",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "men",
+            "male",
+            "boyfriend",
+            "coast",
+            "sunset",
+            "golden_hour",
+            "leaning",
+            "foot_up",
+            "railing",
+            "outdoor"
+          ],
+          "semanticText": "Lean effortlessly back against the coastal rail with one knee bent and foot propped against the lower bar while looking calmly off-camera."
+        }
+      }
+    ]
+  },
+  {
+    "id": "girl_korean_street",
+    "title": "Seoul Street · Cool",
+    "kind": "girl",
+    "subtitle": "6 poses · Street",
+    "poseCount": 6,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_street/cleaned_photos/beauty__girl_korean_street_01.webp",
+    "sortOrder": -166,
+    "poses": [
+      {
+        "id": "girl_korean_street__girl_korean_street_01",
+        "collectionId": "girl_korean_street",
+        "poseId": "girl_korean_street_01",
+        "title": "Walking · Crosswalk Stride",
+        "subtitle": "Stride casually across a city crosswalk with one hand in your jacket pocket and head tilted slightly down under your cap for an effortless street look.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "editorial",
+          "casual",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "high_angle",
+        "howToPose": "Stride casually across a city crosswalk with one hand in your jacket pocket and head tilted slightly down under your cap for an effortless street look.",
+        "cameraGuidance": "Full Body, High Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_street/cleaned_photos/beauty__girl_korean_street_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_street/outlines/outline__girl_korean_street_01.webp",
+        "searchTerms": [
+          "street",
+          "seoul",
+          "korean",
+          "ootd",
+          "crosswalk",
+          "walking",
+          "leather_jacket",
+          "cap",
+          "outdoor",
+          "urban"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "editorial",
+          "casual",
+          "candid"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1660,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Seongsu City Crosswalk",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "crosswalk_stride",
+              "look_down"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "down",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "high_angle"
+          },
+          "mood": [
+            "editorial",
+            "casual",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "street",
+            "seoul",
+            "korean",
+            "ootd",
+            "crosswalk",
+            "walking",
+            "leather_jacket",
+            "cap",
+            "outdoor",
+            "urban"
+          ],
+          "semanticText": "Stride casually across a city crosswalk with one hand in your jacket pocket and head tilted slightly down under your cap for an effortless street look."
+        }
+      },
+      {
+        "id": "girl_korean_street__girl_korean_street_02",
+        "collectionId": "girl_korean_street",
+        "poseId": "girl_korean_street_02",
+        "title": "Standing · Jacket Off Shoulder",
+        "subtitle": "Stand beside the curb with your jacket slipped casually off one shoulder and glance coolly off-camera.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "editorial",
+          "casual",
+          "minimal"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand beside the curb with your jacket slipped casually off one shoulder and glance coolly off-camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_street/cleaned_photos/beauty__girl_korean_street_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_street/outlines/outline__girl_korean_street_02.webp",
+        "searchTerms": [
+          "street",
+          "seoul",
+          "korean",
+          "ootd",
+          "standing",
+          "jacket",
+          "off_shoulder",
+          "outdoor",
+          "urban"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "editorial",
+          "casual",
+          "minimal"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1659,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Minimalist Stone Street Curb",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "jacket_off_shoulder",
+              "side_gaze"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "casual",
+            "minimal"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "street",
+            "seoul",
+            "korean",
+            "ootd",
+            "standing",
+            "jacket",
+            "off_shoulder",
+            "outdoor",
+            "urban"
+          ],
+          "semanticText": "Stand beside the curb with your jacket slipped casually off one shoulder and glance coolly off-camera."
+        }
+      },
+      {
+        "id": "girl_korean_street__girl_korean_street_03",
+        "collectionId": "girl_korean_street",
+        "poseId": "girl_korean_street_03",
+        "title": "Squatting · Street Squat",
+        "subtitle": "Squat casually on the street pavement, prop one elbow on your knee with your chin resting lightly on your fingers, and look calmly at the lens.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "editorial",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "action",
+        "cameraAngle": "low_angle",
+        "howToPose": "Squat casually on the street pavement, prop one elbow on your knee with your chin resting lightly on your fingers, and look calmly at the lens.",
+        "cameraGuidance": "Full Body, Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_street/cleaned_photos/beauty__girl_korean_street_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_street/outlines/outline__girl_korean_street_03.webp",
+        "searchTerms": [
+          "street",
+          "seoul",
+          "korean",
+          "squatting",
+          "crouching",
+          "hand_on_chin",
+          "ootd",
+          "outdoor",
+          "urban"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "street",
+        "mood": [
+          "editorial",
+          "confident",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1658,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Seoul Alley Asphalt",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "squatting",
+            "secondary": [
+              "street_squat",
+              "hand_on_chin"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "low_angle"
+          },
+          "mood": [
+            "editorial",
+            "confident",
+            "candid"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "street",
+            "seoul",
+            "korean",
+            "squatting",
+            "crouching",
+            "hand_on_chin",
+            "ootd",
+            "outdoor",
+            "urban"
+          ],
+          "semanticText": "Squat casually on the street pavement, prop one elbow on your knee with your chin resting lightly on your fingers, and look calmly at the lens."
+        }
+      },
+      {
+        "id": "girl_korean_street__girl_korean_street_04",
+        "collectionId": "girl_korean_street",
+        "poseId": "girl_korean_street_04",
+        "title": "Leaning · Wall Lean",
+        "subtitle": "Lean back against a minimalist concrete wall with ankles lightly crossed and raise one hand near the brim of your cap.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "editorial",
+          "minimal",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean back against a minimalist concrete wall with ankles lightly crossed and raise one hand near the brim of your cap.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_street/cleaned_photos/beauty__girl_korean_street_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_street/outlines/outline__girl_korean_street_04.webp",
+        "searchTerms": [
+          "street",
+          "seoul",
+          "korean",
+          "leaning",
+          "concrete_wall",
+          "cap",
+          "crossed_ankles",
+          "ootd",
+          "outdoor"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "editorial",
+          "minimal",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1657,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Minimalist Concrete Wall",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "wall_lean",
+              "cap_touch"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "minimal",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "street",
+            "seoul",
+            "korean",
+            "leaning",
+            "concrete_wall",
+            "cap",
+            "crossed_ankles",
+            "ootd",
+            "outdoor"
+          ],
+          "semanticText": "Lean back against a minimalist concrete wall with ankles lightly crossed and raise one hand near the brim of your cap."
+        }
+      },
+      {
+        "id": "girl_korean_street__girl_korean_street_05",
+        "collectionId": "girl_korean_street",
+        "poseId": "girl_korean_street_05",
+        "title": "Walking · Walking Away",
+        "subtitle": "Walk away naturally along the concrete sidewalk while letting one arm swing casually outward for a candid back-view street shot.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "casual",
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Walk away naturally along the concrete sidewalk while letting one arm swing casually outward for a candid back-view street shot.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_street/cleaned_photos/beauty__girl_korean_street_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_street/outlines/outline__girl_korean_street_05.webp",
+        "searchTerms": [
+          "street",
+          "seoul",
+          "korean",
+          "walking",
+          "back_view",
+          "sidewalk",
+          "ootd",
+          "outdoor",
+          "urban"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "casual",
+          "playful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1656,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Quiet Concrete Sidewalk",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "walking_away",
+              "back_view"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "away",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "playful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "street",
+            "seoul",
+            "korean",
+            "walking",
+            "back_view",
+            "sidewalk",
+            "ootd",
+            "outdoor",
+            "urban"
+          ],
+          "semanticText": "Walk away naturally along the concrete sidewalk while letting one arm swing casually outward for a candid back-view street shot."
+        }
+      },
+      {
+        "id": "girl_korean_street__girl_korean_street_06",
+        "collectionId": "girl_korean_street",
+        "poseId": "girl_korean_street_06",
+        "title": "Standing · Iced Coffee",
+        "subtitle": "Stand relaxed on the street corner holding an iced coffee in one hand and tucking the other into your pocket while looking off to the side.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "candid",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand relaxed on the street corner holding an iced coffee in one hand and tucking the other into your pocket while looking off to the side.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_street/cleaned_photos/beauty__girl_korean_street_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_korean_street/outlines/outline__girl_korean_street_06.webp",
+        "searchTerms": [
+          "street",
+          "seoul",
+          "korean",
+          "coffee",
+          "iced_coffee",
+          "crosswalk",
+          "standing",
+          "ootd",
+          "outdoor",
+          "urban"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "candid",
+          "editorial"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1655,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Seongsu Corner Crosswalk",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "iced_coffee",
+              "street_corner"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "candid",
+            "editorial"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "street",
+            "seoul",
+            "korean",
+            "coffee",
+            "iced_coffee",
+            "crosswalk",
+            "standing",
+            "ootd",
+            "outdoor",
+            "urban"
+          ],
+          "semanticText": "Stand relaxed on the street corner holding an iced coffee in one hand and tucking the other into your pocket while looking off to the side."
+        }
+      }
+    ]
+  },
+  {
+    "id": "girl_campus_seated",
+    "title": "Campus Ledge · Seated",
+    "kind": "girl",
+    "subtitle": "6 poses · Campus",
+    "poseCount": 6,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_campus_seated/cleaned_photos/beauty__girl_campus_seated_01.webp",
+    "sortOrder": -164,
+    "poses": [
+      {
+        "id": "girl_campus_seated__girl_campus_seated_01",
+        "collectionId": "girl_campus_seated",
+        "poseId": "girl_campus_seated_01",
+        "title": "Sitting · Diagonal Legs",
+        "subtitle": "Sit angled sideways on the ledge with your legs extended diagonally toward the lower corner and ankles lightly crossed to lengthen your frame.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "minimal",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit angled sideways on the ledge with your legs extended diagonally toward the lower corner and ankles lightly crossed to lengthen your frame.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_campus_seated/cleaned_photos/beauty__girl_campus_seated_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_campus_seated/outlines/outline__girl_campus_seated_01.webp",
+        "searchTerms": [
+          "campus",
+          "sitting",
+          "ledge",
+          "bench",
+          "diagonal_legs",
+          "sneakers",
+          "cap",
+          "outdoor",
+          "daylight",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "minimal",
+          "candid"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1640,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Mint-Green Campus Ledge",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "diagonal_legs",
+              "ankle_cross"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "minimal",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "campus",
+            "sitting",
+            "ledge",
+            "bench",
+            "diagonal_legs",
+            "sneakers",
+            "cap",
+            "outdoor",
+            "daylight",
+            "solo"
+          ],
+          "semanticText": "Sit angled sideways on the ledge with your legs extended diagonally toward the lower corner and ankles lightly crossed to lengthen your frame."
+        }
+      },
+      {
+        "id": "girl_campus_seated__girl_campus_seated_02",
+        "collectionId": "girl_campus_seated",
+        "poseId": "girl_campus_seated_02",
+        "title": "Sitting · Cap Brim Touch",
+        "subtitle": "Lean slightly back with one palm braced on the ledge, lightly hold the brim of your cap with the other hand, and stagger one foot forward.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean slightly back with one palm braced on the ledge, lightly hold the brim of your cap with the other hand, and stagger one foot forward.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_campus_seated/cleaned_photos/beauty__girl_campus_seated_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_campus_seated/outlines/outline__girl_campus_seated_02.webp",
+        "searchTerms": [
+          "campus",
+          "sitting",
+          "ledge",
+          "cap",
+          "sneakers",
+          "outdoor",
+          "daylight",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "playful",
+          "candid"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1639,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Mint-Green Campus Bleacher",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "cap_brim_touch",
+              "hand_support"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "playful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "campus",
+            "sitting",
+            "ledge",
+            "cap",
+            "sneakers",
+            "outdoor",
+            "daylight",
+            "solo"
+          ],
+          "semanticText": "Lean slightly back with one palm braced on the ledge, lightly hold the brim of your cap with the other hand, and stagger one foot forward."
+        }
+      },
+      {
+        "id": "girl_campus_seated__girl_campus_seated_03",
+        "collectionId": "girl_campus_seated",
+        "poseId": "girl_campus_seated_03",
+        "title": "Sitting · Overhead Arm",
+        "subtitle": "Plant one hand behind you on the ledge and curve the other arm lightly over the top of your cap while looking calmly downward.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Plant one hand behind you on the ledge and curve the other arm lightly over the top of your cap while looking calmly downward.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_campus_seated/cleaned_photos/beauty__girl_campus_seated_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_campus_seated/outlines/outline__girl_campus_seated_03.webp",
+        "searchTerms": [
+          "campus",
+          "sitting",
+          "ledge",
+          "cap",
+          "outdoor",
+          "daylight",
+          "sneakers",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "casual",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1638,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Mint-Green Campus Ledge",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "overhead_arm",
+              "relaxed_sit"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "down",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "campus",
+            "sitting",
+            "ledge",
+            "cap",
+            "outdoor",
+            "daylight",
+            "sneakers",
+            "solo"
+          ],
+          "semanticText": "Plant one hand behind you on the ledge and curve the other arm lightly over the top of your cap while looking calmly downward."
+        }
+      },
+      {
+        "id": "girl_campus_seated__girl_campus_seated_04",
+        "collectionId": "girl_campus_seated",
+        "poseId": "girl_campus_seated_04",
+        "title": "Sitting · Side Profile",
+        "subtitle": "Sit in clean side profile with legs neatly angled down, raise one hand lightly near your cheek, and tilt your gaze upward toward the sky.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "minimal"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "side_angle",
+        "howToPose": "Sit in clean side profile with legs neatly angled down, raise one hand lightly near your cheek, and tilt your gaze upward toward the sky.",
+        "cameraGuidance": "Full Body, Side Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_campus_seated/cleaned_photos/beauty__girl_campus_seated_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_campus_seated/outlines/outline__girl_campus_seated_04.webp",
+        "searchTerms": [
+          "campus",
+          "sitting",
+          "ledge",
+          "side_profile",
+          "gaze_up",
+          "outdoor",
+          "daylight",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "dreamy",
+          "candid",
+          "minimal"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1637,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Campus Fence Terrace",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "side_profile",
+              "gaze_up"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "side_angle"
+          },
+          "mood": [
+            "dreamy",
+            "candid",
+            "minimal"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "campus",
+            "sitting",
+            "ledge",
+            "side_profile",
+            "gaze_up",
+            "outdoor",
+            "daylight",
+            "solo"
+          ],
+          "semanticText": "Sit in clean side profile with legs neatly angled down, raise one hand lightly near your cheek, and tilt your gaze upward toward the sky."
+        }
+      },
+      {
+        "id": "girl_campus_seated__girl_campus_seated_05",
+        "collectionId": "girl_campus_seated",
+        "poseId": "girl_campus_seated_05",
+        "title": "Sitting · Shy Hands Face",
+        "subtitle": "Sit neatly angled on the ledge with knees together and lift both hands lightly to frame your cheeks with a bright cheerful smile.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit neatly angled on the ledge with knees together and lift both hands lightly to frame your cheeks with a bright cheerful smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_campus_seated/cleaned_photos/beauty__girl_campus_seated_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_campus_seated/outlines/outline__girl_campus_seated_05.webp",
+        "searchTerms": [
+          "campus",
+          "sitting",
+          "ledge",
+          "hands_on_face",
+          "cute",
+          "smile",
+          "outdoor",
+          "daylight",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "cute",
+          "cheerful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1636,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Mint-Green Campus Ledge",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "shy_hands_face",
+              "angled_legs"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cute",
+            "cheerful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "campus",
+            "sitting",
+            "ledge",
+            "hands_on_face",
+            "cute",
+            "smile",
+            "outdoor",
+            "daylight",
+            "solo"
+          ],
+          "semanticText": "Sit neatly angled on the ledge with knees together and lift both hands lightly to frame your cheeks with a bright cheerful smile."
+        }
+      },
+      {
+        "id": "girl_campus_seated__girl_campus_seated_06",
+        "collectionId": "girl_campus_seated",
+        "poseId": "girl_campus_seated_06",
+        "title": "Sitting · Front Lean",
+        "subtitle": "Sit facing the camera with knees together, stagger your sneakers slightly forward, and lean gently forward with forearms resting across your knees.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit facing the camera with knees together, stagger your sneakers slightly forward, and lean gently forward with forearms resting across your knees.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_campus_seated/cleaned_photos/beauty__girl_campus_seated_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_campus_seated/outlines/outline__girl_campus_seated_06.webp",
+        "searchTerms": [
+          "campus",
+          "sitting",
+          "ledge",
+          "hands_on_knees",
+          "sneakers",
+          "outdoor",
+          "daylight",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "friendly",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1635,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Mint-Green Campus Bleacher",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "front_lean",
+              "hands_on_knees"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "friendly",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "campus",
+            "sitting",
+            "ledge",
+            "hands_on_knees",
+            "sneakers",
+            "outdoor",
+            "daylight",
+            "solo"
+          ],
+          "semanticText": "Sit facing the camera with knees together, stagger your sneakers slightly forward, and lean gently forward with forearms resting across your knees."
+        }
+      }
+    ]
+  },
+  {
+    "id": "park_bench_sunny",
+    "title": "Park Bench · Sunny",
+    "kind": "girl",
+    "subtitle": "6 poses · Park",
+    "poseCount": 6,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/park_bench_sunny/cleaned_photos/beauty__park_bench_sunny_01.webp",
+    "sortOrder": -162,
+    "poses": [
+      {
+        "id": "park_bench_sunny__park_bench_sunny_01",
+        "collectionId": "park_bench_sunny",
+        "poseId": "park_bench_sunny_01",
+        "title": "Sitting · Hair Tuck",
+        "subtitle": "Sit angled on the wooden park bench with legs stretched diagonally and ankles crossed, raising one hand to tuck your hair behind your ear with a bright laugh.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit angled on the wooden park bench with legs stretched diagonally and ankles crossed, raising one hand to tuck your hair behind your ear with a bright laugh.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/park_bench_sunny/cleaned_photos/beauty__park_bench_sunny_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/park_bench_sunny/outlines/outline__park_bench_sunny_01.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "outdoor",
+          "riverside",
+          "trees",
+          "sitting",
+          "hair_tuck",
+          "daylight",
+          "autumn",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "warm",
+          "cheerful",
+          "candid"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1620,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Riverside Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "hair_tuck",
+              "diagonal_legs"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "warm",
+            "cheerful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "outdoor",
+            "riverside",
+            "trees",
+            "sitting",
+            "hair_tuck",
+            "daylight",
+            "autumn",
+            "solo"
+          ],
+          "semanticText": "Sit angled on the wooden park bench with legs stretched diagonally and ankles crossed, raising one hand to tuck your hair behind your ear with a bright laugh."
+        }
+      },
+      {
+        "id": "park_bench_sunny__park_bench_sunny_02",
+        "collectionId": "park_bench_sunny",
+        "poseId": "park_bench_sunny_02",
+        "title": "Sitting · Arm On Backrest",
+        "subtitle": "Lounge back comfortably on the park bench with one arm draped along the wooden backrest and legs extended diagonally while gazing calmly off-camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "candid",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lounge back comfortably on the park bench with one arm draped along the wooden backrest and legs extended diagonally while gazing calmly off-camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/park_bench_sunny/cleaned_photos/beauty__park_bench_sunny_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/park_bench_sunny/outlines/outline__park_bench_sunny_02.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "outdoor",
+          "riverside",
+          "sitting",
+          "relaxed",
+          "look_away",
+          "daylight",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "relaxed",
+          "candid",
+          "warm"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1619,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunny Riverside Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "arm_on_backrest",
+              "look_away"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "relaxed",
+            "candid",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "outdoor",
+            "riverside",
+            "sitting",
+            "relaxed",
+            "look_away",
+            "daylight",
+            "solo"
+          ],
+          "semanticText": "Lounge back comfortably on the park bench with one arm draped along the wooden backrest and legs extended diagonally while gazing calmly off-camera."
+        }
+      },
+      {
+        "id": "park_bench_sunny__park_bench_sunny_03",
+        "collectionId": "park_bench_sunny",
+        "poseId": "park_bench_sunny_03",
+        "title": "Sitting · Playful Lean",
+        "subtitle": "Lean cheerfully sideways along the park bench with one arm stretched out along the top rail and smile brightly toward the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean cheerfully sideways along the park bench with one arm stretched out along the top rail and smile brightly toward the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/park_bench_sunny/cleaned_photos/beauty__park_bench_sunny_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/park_bench_sunny/outlines/outline__park_bench_sunny_03.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "outdoor",
+          "riverside",
+          "sitting",
+          "smiling",
+          "daylight",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "joyful",
+          "warm",
+          "playful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1618,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Cobblestone Riverside Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "playful_lean",
+              "wide_smile"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "joyful",
+            "warm",
+            "playful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "outdoor",
+            "riverside",
+            "sitting",
+            "smiling",
+            "daylight",
+            "solo"
+          ],
+          "semanticText": "Lean cheerfully sideways along the park bench with one arm stretched out along the top rail and smile brightly toward the camera."
+        }
+      },
+      {
+        "id": "park_bench_sunny__park_bench_sunny_04",
+        "collectionId": "park_bench_sunny",
+        "poseId": "park_bench_sunny_04",
+        "title": "Sitting · Forward Lean",
+        "subtitle": "Sit near the front edge of the park bench leaning slightly toward the lens with your hands tucked cozily over your knees and a warm smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "casual",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit near the front edge of the park bench leaning slightly toward the lens with your hands tucked cozily over your knees and a warm smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/park_bench_sunny/cleaned_photos/beauty__park_bench_sunny_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/park_bench_sunny/outlines/outline__park_bench_sunny_04.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "outdoor",
+          "sitting",
+          "cozy",
+          "sweater",
+          "daylight",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "warm",
+          "friendly",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1617,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Tree-Lined Park Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "forward_lean",
+              "cozy_smile"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "warm",
+            "friendly",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "outdoor",
+            "sitting",
+            "cozy",
+            "sweater",
+            "daylight",
+            "solo"
+          ],
+          "semanticText": "Sit near the front edge of the park bench leaning slightly toward the lens with your hands tucked cozily over your knees and a warm smile."
+        }
+      },
+      {
+        "id": "park_bench_sunny__park_bench_sunny_05",
+        "collectionId": "park_bench_sunny",
+        "poseId": "park_bench_sunny_05",
+        "title": "Sitting · Chin Rest",
+        "subtitle": "Sit sideways on the park bench leaning gently forward, prop your chin lightly on your hand, and gaze softly at the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "candid",
+          "minimal"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit sideways on the park bench leaning gently forward, prop your chin lightly on your hand, and gaze softly at the camera.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/park_bench_sunny/cleaned_photos/beauty__park_bench_sunny_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/park_bench_sunny/outlines/outline__park_bench_sunny_05.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "outdoor",
+          "half_body",
+          "chin_rest",
+          "portrait",
+          "daylight",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "warm",
+          "candid",
+          "minimal"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1616,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Sunlit Riverside Park",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "chin_rest",
+              "sunlit_portrait"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "warm",
+            "candid",
+            "minimal"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "outdoor",
+            "half_body",
+            "chin_rest",
+            "portrait",
+            "daylight",
+            "solo"
+          ],
+          "semanticText": "Sit sideways on the park bench leaning gently forward, prop your chin lightly on your hand, and gaze softly at the camera."
+        }
+      },
+      {
+        "id": "park_bench_sunny__park_bench_sunny_06",
+        "collectionId": "park_bench_sunny",
+        "poseId": "park_bench_sunny_06",
+        "title": "Sitting · Over Shoulder",
+        "subtitle": "Sit angled toward the riverside view with one hand resting lightly on the wooden bench slats and look warmly back over your shoulder.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "romantic",
+          "editorial"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "sitting",
+        "cameraAngle": "over_shoulder",
+        "howToPose": "Sit angled toward the riverside view with one hand resting lightly on the wooden bench slats and look warmly back over your shoulder.",
+        "cameraGuidance": "Three Quarter, Over Shoulder.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/park_bench_sunny/cleaned_photos/beauty__park_bench_sunny_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/park_bench_sunny/outlines/outline__park_bench_sunny_06.webp",
+        "searchTerms": [
+          "park",
+          "bench",
+          "outdoor",
+          "riverside",
+          "sitting",
+          "over_shoulder",
+          "daylight",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "park",
+        "mood": [
+          "candid",
+          "warm",
+          "editorial"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1615,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "park",
+            "landmark": "Riverside Promenade Bench",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "over_shoulder",
+              "riverside_view"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "over_shoulder",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "over_shoulder"
+          },
+          "mood": [
+            "candid",
+            "warm",
+            "editorial"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "park",
+            "bench",
+            "outdoor",
+            "riverside",
+            "sitting",
+            "over_shoulder",
+            "daylight",
+            "solo"
+          ],
+          "semanticText": "Sit angled toward the riverside view with one hand resting lightly on the wooden bench slats and look warmly back over your shoulder."
+        }
+      }
+    ]
+  },
+  {
+    "id": "girl_standing_essentials",
+    "title": "Full-Body · Essentials",
+    "kind": "girl",
+    "subtitle": "6 poses · Full Body",
+    "poseCount": 6,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_standing_essentials/cleaned_photos/beauty__girl_standing_essentials_01.webp",
+    "sortOrder": -161,
+    "poses": [
+      {
+        "id": "girl_standing_essentials__girl_standing_essentials_01",
+        "collectionId": "girl_standing_essentials",
+        "poseId": "girl_standing_essentials_01",
+        "title": "Standing · Hair Lift",
+        "subtitle": "Stand tall with feet together, raise one hand behind your head to lightly touch your hair, and look gently off-camera with a soft smile.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "editorial",
+          "elegant"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand tall with feet together, raise one hand behind your head to lightly touch your hair, and look gently off-camera with a soft smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_standing_essentials/cleaned_photos/beauty__girl_standing_essentials_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_standing_essentials/outlines/outline__girl_standing_essentials_01.webp",
+        "searchTerms": [
+          "full_body",
+          "standing",
+          "courtyard",
+          "ootd",
+          "dress",
+          "hair_touch",
+          "outdoor",
+          "daylight",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "editorial",
+          "elegant"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1610,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Sunlit Travertine Courtyard",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hair_lift",
+              "casual_stand"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "editorial",
+            "elegant"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "full_body",
+            "standing",
+            "courtyard",
+            "ootd",
+            "dress",
+            "hair_touch",
+            "outdoor",
+            "daylight",
+            "solo"
+          ],
+          "semanticText": "Stand tall with feet together, raise one hand behind your head to lightly touch your hair, and look gently off-camera with a soft smile."
+        }
+      },
+      {
+        "id": "girl_standing_essentials__girl_standing_essentials_02",
+        "collectionId": "girl_standing_essentials",
+        "poseId": "girl_standing_essentials_02",
+        "title": "Standing · Crossed Ankles",
+        "subtitle": "Cross one ankle gracefully in front of the other on toe-tip to slim your silhouette while lifting one hand lightly near your hair.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "elegant",
+          "minimal",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Cross one ankle gracefully in front of the other on toe-tip to slim your silhouette while lifting one hand lightly near your hair.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_standing_essentials/cleaned_photos/beauty__girl_standing_essentials_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_standing_essentials/outlines/outline__girl_standing_essentials_02.webp",
+        "searchTerms": [
+          "full_body",
+          "standing",
+          "crossed_ankles",
+          "ootd",
+          "dress",
+          "courtyard",
+          "outdoor",
+          "daylight",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "elegant",
+          "minimal",
+          "editorial"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1609,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Sunlit Stone Terrace",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "crossed_ankles",
+              "hair_brush"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "elegant",
+            "minimal",
+            "editorial"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "full_body",
+            "standing",
+            "crossed_ankles",
+            "ootd",
+            "dress",
+            "courtyard",
+            "outdoor",
+            "daylight",
+            "solo"
+          ],
+          "semanticText": "Cross one ankle gracefully in front of the other on toe-tip to slim your silhouette while lifting one hand lightly near your hair."
+        }
+      },
+      {
+        "id": "girl_standing_essentials__girl_standing_essentials_03",
+        "collectionId": "girl_standing_essentials",
+        "poseId": "girl_standing_essentials_03",
+        "title": "Standing · Sky Reach",
+        "subtitle": "Balance on one foot while kicking your other heel playfully up behind you and stretch one arm high toward the sky with a bright smile.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Balance on one foot while kicking your other heel playfully up behind you and stretch one arm high toward the sky with a bright smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_standing_essentials/cleaned_photos/beauty__girl_standing_essentials_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_standing_essentials/outlines/outline__girl_standing_essentials_03.webp",
+        "searchTerms": [
+          "full_body",
+          "standing",
+          "heel_kick",
+          "arm_raised",
+          "playful",
+          "ootd",
+          "outdoor",
+          "daylight",
+          "solo"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "energetic",
+          "joyful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1608,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Bright Courtyard Terrace",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "sky_reach",
+              "heel_kick"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "energetic",
+            "joyful"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "full_body",
+            "standing",
+            "heel_kick",
+            "arm_raised",
+            "playful",
+            "ootd",
+            "outdoor",
+            "daylight",
+            "solo"
+          ],
+          "semanticText": "Balance on one foot while kicking your other heel playfully up behind you and stretch one arm high toward the sky with a bright smile."
+        }
+      },
+      {
+        "id": "girl_standing_essentials__girl_standing_essentials_04",
+        "collectionId": "girl_standing_essentials",
+        "poseId": "girl_standing_essentials_04",
+        "title": "Standing · Arms Wide",
+        "subtitle": "Stand with ankles lightly crossed and stretch both arms out diagonally like a carefree breeze while smiling brightly at the camera.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand with ankles lightly crossed and stretch both arms out diagonally like a carefree breeze while smiling brightly at the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_standing_essentials/cleaned_photos/beauty__girl_standing_essentials_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_standing_essentials/outlines/outline__girl_standing_essentials_04.webp",
+        "searchTerms": [
+          "full_body",
+          "standing",
+          "arms_wide",
+          "crossed_ankles",
+          "ootd",
+          "courtyard",
+          "outdoor",
+          "daylight",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "cheerful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1607,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Sunlit Courtyard Wall",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "arms_wide",
+              "crossed_ankles"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "full_body",
+            "standing",
+            "arms_wide",
+            "crossed_ankles",
+            "ootd",
+            "courtyard",
+            "outdoor",
+            "daylight",
+            "solo"
+          ],
+          "semanticText": "Stand with ankles lightly crossed and stretch both arms out diagonally like a carefree breeze while smiling brightly at the camera."
+        }
+      },
+      {
+        "id": "girl_standing_essentials__girl_standing_essentials_05",
+        "collectionId": "girl_standing_essentials",
+        "poseId": "girl_standing_essentials_05",
+        "title": "Standing · Skirt Flare",
+        "subtitle": "Stand neatly with feet together, hold the outer edge of your skirt hem out lightly with one hand, and look gently downward with a shy smile.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "elegant",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand neatly with feet together, hold the outer edge of your skirt hem out lightly with one hand, and look gently downward with a shy smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_standing_essentials/cleaned_photos/beauty__girl_standing_essentials_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_standing_essentials/outlines/outline__girl_standing_essentials_05.webp",
+        "searchTerms": [
+          "full_body",
+          "standing",
+          "skirt",
+          "dress",
+          "look_down",
+          "ootd",
+          "outdoor",
+          "daylight",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "cute",
+          "elegant",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1606,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Cream Stone Courtyard",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "skirt_flare",
+              "look_down"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "down",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cute",
+            "elegant",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "full_body",
+            "standing",
+            "skirt",
+            "dress",
+            "look_down",
+            "ootd",
+            "outdoor",
+            "daylight",
+            "solo"
+          ],
+          "semanticText": "Stand neatly with feet together, hold the outer edge of your skirt hem out lightly with one hand, and look gently downward with a shy smile."
+        }
+      },
+      {
+        "id": "girl_standing_essentials__girl_standing_essentials_06",
+        "collectionId": "girl_standing_essentials",
+        "poseId": "girl_standing_essentials_06",
+        "title": "Standing · Over Shoulder",
+        "subtitle": "Stand in a clean side profile with one hand resting lightly near your collarbone and your handbag held low by your hip, gazing calmly forward.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "editorial",
+          "elegant",
+          "minimal"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "side_angle",
+        "howToPose": "Stand in a clean side profile with one hand resting lightly near your collarbone and your handbag held low by your hip, gazing calmly forward.",
+        "cameraGuidance": "Full Body, Side Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_standing_essentials/cleaned_photos/beauty__girl_standing_essentials_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_standing_essentials/outlines/outline__girl_standing_essentials_06.webp",
+        "searchTerms": [
+          "full_body",
+          "standing",
+          "side_profile",
+          "handbag",
+          "ootd",
+          "outdoor",
+          "daylight",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "editorial",
+          "elegant",
+          "minimal"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1605,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Sunlit Architectural Terrace",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "over_shoulder",
+              "hand_on_chest"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "side",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "side_angle"
+          },
+          "mood": [
+            "editorial",
+            "elegant",
+            "minimal"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "full_body",
+            "standing",
+            "side_profile",
+            "handbag",
+            "ootd",
+            "outdoor",
+            "daylight",
+            "solo"
+          ],
+          "semanticText": "Stand in a clean side profile with one hand resting lightly near your collarbone and your handbag held low by your hip, gazing calmly forward."
+        }
+      }
+    ]
+  },
+  {
     "id": "coffee_minimal",
     "title": "Minimalist Café",
     "kind": "cafe",
