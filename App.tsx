@@ -259,7 +259,8 @@ function AppRootShell() {
           <OnboardingScreen onDone={handleOnboardingDone} />
         ) : (
           <ViewfinderOnboardingScreen
-            motion={onboardingVariant === 'viewfinder_motion'}
+            motion={onboardingVariant === 'viewfinder_motion' || onboardingVariant === 'live_analysis'}
+            liveAnalysis={onboardingVariant === 'live_analysis'}
             onDone={handleOnboardingDone}
           />
         )

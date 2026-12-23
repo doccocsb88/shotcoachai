@@ -1019,24 +1019,27 @@ export function SettingView({
                 style={[
                   styles.toggleRow,
                   {
+                    flexDirection: 'column',
+                    alignItems: 'stretch',
                     borderBottomColor: tokens.cardBorder,
                     borderBottomWidth: StyleSheet.hairlineWidth
                   }
                 ]}
               >
-                <View style={styles.toggleTextCol}>
+                <View style={{ gap: 2 }}>
                   <Text style={[styles.rowTitle, { color: tokens.text }]}>
                     Onboarding Flow
                   </Text>
                   <Text style={[styles.rowSubtitle, { color: tokens.muted }]}>
-                    {`Remote onboarding_version = ${remoteOnboardingVersion} (${{ 1: 'Classic', 2: 'B-03', 3: 'V3 Motion' }[remoteOnboardingVersion]})`}
+                    {`Remote onboarding_version = ${remoteOnboardingVersion} (${{ 1: 'Classic', 2: 'B-03', 3: 'V3 Motion', 4: 'V4 Live Analysis' }[remoteOnboardingVersion]})`}
                   </Text>
                 </View>
 
-                <View style={styles.debugSegmentRow}>
+                <View style={[styles.debugSegmentRow, { flexWrap: 'wrap' }]}>
                   {(
                     [
                       { id: null, label: 'Remote', toast: 'Onboarding: Remote Config' },
+                      { id: 'live_analysis', label: 'V4', toast: 'Onboarding: V4 Live Analysis' },
                       { id: 'viewfinder_motion', label: 'V3', toast: 'Onboarding: V3 Motion' },
                       { id: 'viewfinder_b03', label: 'B-03', toast: 'Onboarding: B-03 Viewfinder' },
                       { id: 'classic', label: 'Classic', toast: 'Onboarding: Classic' }

@@ -40,7 +40,10 @@ import {
   VIEWFINDER_STORIES
 } from './viewfinderOnboardingData';
 
+import { LiveAnalysisOnboarding } from './LiveAnalysisOnboarding';
+
 interface Props {
+  liveAnalysis?: boolean;
   initialStep?: number;
   /** v3: autoplayed page stories and animated photo changes. Off keeps v2 as is. */
   motion?: boolean;
@@ -77,6 +80,7 @@ function clampStep(step: number): number {
 export function ViewfinderOnboardingScreen({
   initialStep = 0,
   motion = false,
+  liveAnalysis = false,
   onDone
 }: Props) {
   const { width: windowWidth } = useWindowDimensions();
@@ -140,7 +144,7 @@ export function ViewfinderOnboardingScreen({
     const stepName = STEP_NAMES[stepIndex] ?? 'ai_coach';
     void TrackingManager.onboarding.stepView(stepIndex + 1, stepName);
 
-    if (!didMountStepAnimRef.current) {
+    if (liveAnalysis || !didMountStepAnimRef.current) {
       didMountStepAnimRef.current = true;
       return;
     }
@@ -154,7 +158,7 @@ export function ViewfinderOnboardingScreen({
     });
     stepAnimRef.current = anim;
     anim.start();
-  }, [stepAnim, stepIndex]);
+  }, [liveAnalysis, stepAnim, stepIndex]);
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -177,7 +181,7 @@ export function ViewfinderOnboardingScreen({
 
   // Each page tells its story once, on first visit; any tap hands control to the user.
   useEffect(() => {
-    if (!motion || reduceMotionSetting === null || playedStoriesRef.current.has(stepIndex)) return;
+    if (liveAnalysis || !motion || reduceMotionSetting === null || playedStoriesRef.current.has(stepIndex)) return;
     playedStoriesRef.current.add(stepIndex);
     const story = VIEWFINDER_STORIES[stepIndex];
     const select = stepIndex === 0 ? setCoachIndex : setFilmIndex;
@@ -190,7 +194,7 @@ export function ViewfinderOnboardingScreen({
       setTimeout(() => setStoryDoneStep(stepIndex), story.endMs)
     ];
     return stopStory;
-  }, [motion, reduceMotionSetting, stepIndex, stopStory]);
+  }, [liveAnalysis, motion, reduceMotionSetting, stepIndex, stopStory]);
 
   const activeCoach = VIEWFINDER_COACH_MODES[coachIndex] ?? VIEWFINDER_COACH_MODES[2];
   const activePose = VIEWFINDER_POSES[poseIndex] ?? VIEWFINDER_POSES[0];
@@ -446,6 +450,18 @@ export function ViewfinderOnboardingScreen({
       body: activeFilm.body ?? VIEWFINDER_FILM_BODY
     }
   ];
+
+  if (liveAnalysis) {
+    return (
+      <LiveAnalysisOnboarding
+        step={stepIndex}
+        reduceMotion={reduceMotionSetting !== false}
+        onBack={handleBack}
+        onSkip={handleSkip}
+        onContinue={handleAdvance}
+      />
+    );
+  }
 
   const topPadding =
     Platform.OS === 'ios'
