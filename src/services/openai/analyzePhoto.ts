@@ -1,6 +1,6 @@
 import { AnalysisResult } from '../../models/analysis';
 import { CoachPreferences } from '../../models/coachPreferences';
-import { CoachMode } from '../../core/store/analysisStore';
+import { CoachMode } from '../../models/coach';
 import { PhotoAiToolId } from '../../models/photoAiTool';
 import { analyzePhotoWithBackend } from '../api/shotCoachBackendService';
 import { analyzePhotoWithTestingMockupApi } from './testingMockupApi';

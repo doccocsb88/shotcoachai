@@ -68,8 +68,6 @@ interface AppNavigationContextValue {
   activePoseList: Pose[] | null;
   poseReferenceSession: PoseReferenceSession | null;
   selectedRecipe: PhotoRecipe | null;
-  filmSourceSheetRecipe: PhotoRecipe | null;
-  filmSourceSheetOrigin: FlowEntrySource;
   imageViewerResult: AnalysisResult | null;
   menuOpen: boolean;
   paywallOpen: boolean;
@@ -108,8 +106,6 @@ interface AppNavigationContextValue {
   openRecipeList: (source?: 'home') => void;
   openRecipeDetail: (recipe: PhotoRecipe, source?: string) => void;
   openRecipeEntry: (recipe: PhotoRecipe, source?: 'home' | 'recipe_list') => void;
-  closeFilmSourceSheet: () => void;
-  openFilmStudioWithGallery: (recipe?: PhotoRecipe, entrySource?: FlowEntrySource) => Promise<void>;
   openFilmStudioWithCamera: (recipe: PhotoRecipe, entrySource?: FlowEntrySource) => void;
   openFilmStudioFromLiveCamera: (
     recipeId: string | null,
@@ -214,8 +210,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
   const [activePoseList, setActivePoseList] = useState<Pose[] | null>(null);
   const [poseReferenceSession, setPoseReferenceSession] = useState<PoseReferenceSession | null>(null);
   const [selectedRecipe, setSelectedRecipe] = useState<PhotoRecipe | null>(null);
-  const [filmSourceSheetRecipe, setFilmSourceSheetRecipe] = useState<PhotoRecipe | null>(null);
-  const [filmSourceSheetOrigin, setFilmSourceSheetOrigin] = useState<FlowEntrySource>('recipe_list');
   const [initialCollectionPoseId, setInitialCollectionPoseId] = useState<string | null>(null);
   const [poseBrowseSource, setPoseBrowseSource] = useState<PoseBrowseSource>('home');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -238,7 +232,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
 
   useEffect(() => {
     void hydrateHistory();
-    void UserManager.refresh();
   }, [hydrateHistory]);
 
   const openPaywall = useCallback(
@@ -719,10 +712,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     [ensureNonAiFilmAllowed, openHome, selectedRecipe]
   );
 
-  const closeFilmSourceSheet = useCallback(() => {
-    setFilmSourceSheetRecipe(null);
-  }, []);
-
   const pickGalleryPhotoForFilmStudio = useCallback(
     async (recipeId?: string): Promise<PickedPhoto | null> => {
       const targetRecipeId = recipeId ?? selectedRecipe?.id ?? PHOTO_RECIPES[0].id;
@@ -740,32 +729,11 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     [ensureNonAiFilmAllowed, pickGalleryPhoto, selectedRecipe?.id]
   );
 
-  const openFilmStudioWithGallery = useCallback(
-    async (recipe?: PhotoRecipe, entrySource?: FlowEntrySource) => {
-      const targetRecipe = recipe ?? selectedRecipe ?? PHOTO_RECIPES[0];
-      const wasSheetOpen = Boolean(filmSourceSheetRecipe);
-      setFilmSourceSheetRecipe(null);
-      if (wasSheetOpen && Platform.OS === 'ios') {
-        await new Promise<void>(resolve => setTimeout(resolve, 280));
-      }
-      const picked = await pickGalleryPhotoForFilmStudio(targetRecipe.id);
-      if (!picked) {
-        return;
-      }
-      const resolvedEntry: FlowEntrySource = entrySource ?? filmSourceSheetOrigin ?? 'recipe_list';
-      setSelectedRecipe(targetRecipe);
-      void TrackingManager.studio.startFlow('photo_recipe', resolvedEntry, targetRecipe.id);
-      navigate('FilmStudio', { initialRecipeId: targetRecipe.id, source: 'gallery' });
-    },
-    [filmSourceSheetOrigin, filmSourceSheetRecipe, pickGalleryPhotoForFilmStudio, selectedRecipe]
-  );
-
   const openFilmStudioWithCamera = useCallback(
     (recipe: PhotoRecipe, entrySource?: FlowEntrySource) => {
-      setFilmSourceSheetRecipe(null);
       clearCurrent();
       setSelectedRecipe(recipe);
-      const resolvedEntry: FlowEntrySource = entrySource ?? filmSourceSheetOrigin ?? 'recipe_list';
+      const resolvedEntry: FlowEntrySource = entrySource ?? 'recipe_list';
       if (shouldUseLocalFilmEngine() && isLiveFilmCameraAvailable()) {
         void TrackingManager.studio.startFlow('photo_recipe', resolvedEntry, recipe.id);
         navigate('LiveFilmCamera', { initialRecipeId: recipe.id });
@@ -773,7 +741,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       }
       openCamera({ type: 'recipe', recipeId: recipe.id }, 'recipeList', resolvedEntry);
     },
-    [clearCurrent, filmSourceSheetOrigin, openCamera]
+    [clearCurrent, openCamera]
   );
 
   const openRecipeEntry = useCallback(
@@ -863,7 +831,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       clearCurrent();
       startTrackedCameraFlow(nextIntent, 'retake');
     },
-    [clearCurrent]
+    [clearCurrent, selectedRecipe?.id]
   );
 
   const openCurrentRecipeDetail = useCallback(() => {
@@ -989,7 +957,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       }
 
       const coachCaptureResult: AnalysisResult = {
-        analysisId: `direct_coach:${DEFAULT_COACH_MODE}`,
+        analysisId: `direct_coach:${DEFAULT_COACH_MODE}:${Date.now()}`,
         flowType: 'aiCoach',
         overallAssessment: 'Visual guidance generated by AI Coach.',
         suggestions: [
@@ -1302,7 +1270,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     void TrackingManager.paywall.dismiss(dismissMethod);
     AdsManager.markPaywallDismissed();
     setPaywallOpen(false);
-    void UserManager.refresh();
+    void UserManager.refresh({ force: true });
   }, []);
 
   const openPaywallFromSettings = useCallback(
@@ -1334,8 +1302,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       activePoseList,
       poseReferenceSession,
       selectedRecipe,
-      filmSourceSheetRecipe,
-      filmSourceSheetOrigin,
       imageViewerResult,
       menuOpen,
       paywallOpen,
@@ -1370,8 +1336,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       openRecipeList,
       openRecipeDetail,
       openRecipeEntry,
-      closeFilmSourceSheet,
-      openFilmStudioWithGallery,
       openFilmStudioWithCamera,
       openFilmStudioFromLiveCamera,
       openFilmStudioWithCurrentPhoto,
@@ -1409,8 +1373,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       activePoseList,
       poseReferenceSession,
       selectedRecipe,
-      filmSourceSheetRecipe,
-      filmSourceSheetOrigin,
       imageViewerResult,
       menuOpen,
       paywallOpen,
@@ -1445,8 +1407,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       openRecipeList,
       openRecipeDetail,
       openRecipeEntry,
-      closeFilmSourceSheet,
-      openFilmStudioWithGallery,
       openFilmStudioWithCamera,
       openFilmStudioFromLiveCamera,
       openFilmStudioWithCurrentPhoto,

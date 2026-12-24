@@ -1,8 +1,8 @@
-import { CoachMode } from '../../core/store/analysisStore';
+import { CoachMode } from '../../models/coach';
 import {
   PoseSceneAnalysisResponse,
   PoseSceneAnalyzeRequest
-} from '../../features/pose-reference/poseSceneTypes';
+} from '../../models/poseSceneTypes';
 import { AnalysisResult, CoachDirectionV2, CoachPhotoAnalysisV2, ImageQualityEvaluation, Suggestion } from '../../models/analysis';
 import { CoachPreferences } from '../../models/coachPreferences';
 import { PhotoAiToolId } from '../../models/photoAiTool';
@@ -242,7 +242,7 @@ export class ApiClient {
   ): Promise<TResponse> {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-    const signal = this.mergeSignals(controller.signal, externalSignal);
+    const { signal, cleanup: cleanupSignals } = this.mergeSignals(controller.signal, externalSignal);
     const totalStart = Date.now();
     let authMs = 0;
     let fetchMs = 0;
@@ -251,7 +251,9 @@ export class ApiClient {
 
     try {
       const authStart = Date.now();
-      const authHeaders = this.authHeadersProvider ? await this.authHeadersProvider(false) : undefined;
+      const authHeaders = this.authHeadersProvider
+        ? await this.withAbortSignal(this.authHeadersProvider(didRetry), signal)
+        : undefined;
       authMs = Date.now() - authStart;
 
       serializedBody = JSON.stringify(this.removeUndefined(body));
@@ -281,13 +283,13 @@ export class ApiClient {
           authMs,
           fetchMs
         });
-        await this.authHeadersProvider(true);
         return this.post(path, body, externalSignal, true, timeoutMs);
       }
 
       const bodyStart = Date.now();
       const rawText = await response.text();
-      const parsed = this.parseJson(rawText);
+      const parsedResult = this.parseJson(rawText);
+      const parsed = parsedResult.value;
       bodyReadMs = Date.now() - bodyStart;
 
       const totalMs = Date.now() - totalStart;
@@ -320,6 +322,13 @@ export class ApiClient {
         );
       }
 
+      if (!parsedResult.ok) {
+        throw new ShotCoachApiError(
+          'Received an invalid non-JSON response from the server.',
+          response.status
+        );
+      }
+
       return parsed as TResponse;
     } catch (error) {
       const totalMs = Date.now() - totalStart;
@@ -340,18 +349,45 @@ export class ApiClient {
       throw error;
     } finally {
       clearTimeout(timeoutId);
+      cleanupSignals();
     }
   }
 
-  private parseJson(rawText: string): unknown {
+  private withAbortSignal<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+    if (signal.aborted) {
+      const err = new Error('Aborted');
+      err.name = 'AbortError';
+      return Promise.reject(err);
+    }
+    return new Promise<T>((resolve, reject) => {
+      const onAbort = () => {
+        const err = new Error('Aborted');
+        err.name = 'AbortError';
+        reject(err);
+      };
+      signal.addEventListener('abort', onAbort, { once: true });
+      promise.then(
+        value => {
+          signal.removeEventListener('abort', onAbort);
+          resolve(value);
+        },
+        reason => {
+          signal.removeEventListener('abort', onAbort);
+          reject(reason);
+        }
+      );
+    });
+  }
+
+  private parseJson(rawText: string): { ok: boolean; value: unknown } {
     if (!rawText.trim()) {
-      return {};
+      return { ok: true, value: {} };
     }
 
     try {
-      return JSON.parse(rawText);
+      return { ok: true, value: JSON.parse(rawText) };
     } catch {
-      return {};
+      return { ok: false, value: {} };
     }
   }
 
@@ -359,13 +395,16 @@ export class ApiClient {
     return Object.fromEntries(Object.entries(value).filter(([, item]) => item !== undefined)) as T;
   }
 
-  private mergeSignals(internalSignal: AbortSignal, externalSignal?: AbortSignal): AbortSignal {
+  private mergeSignals(
+    internalSignal: AbortSignal,
+    externalSignal?: AbortSignal
+  ): { signal: AbortSignal; cleanup: () => void } {
     if (!externalSignal) {
-      return internalSignal;
+      return { signal: internalSignal, cleanup: () => {} };
     }
 
     if (externalSignal.aborted) {
-      return externalSignal;
+      return { signal: externalSignal, cleanup: () => {} };
     }
 
     const controller = new AbortController();
@@ -374,7 +413,13 @@ export class ApiClient {
     internalSignal.addEventListener('abort', abort, { once: true });
     externalSignal.addEventListener('abort', abort, { once: true });
 
-    return controller.signal;
+    return {
+      signal: controller.signal,
+      cleanup: () => {
+        internalSignal.removeEventListener('abort', abort);
+        externalSignal.removeEventListener('abort', abort);
+      }
+    };
   }
 
   private isAbortError(error: unknown): boolean {

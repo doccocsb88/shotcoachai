@@ -5,7 +5,7 @@ universe: live
 status: verified
 verified_at: 2026-12-08
 commit: fd18c2f
-description: Native stack routes, AppNavigationProvider flow state, modal overlays, and leftover PoseAssist route.
+description: Native stack routes, AppNavigationProvider flow state, and modal overlays.
 entity: src/core/navigation/RootStackNavigator.tsx
 ---
 
@@ -20,7 +20,7 @@ Typed React Navigation native stack (`RootStackParamList`, `RootStackNavigator`)
 ## Shape
 
 - `MainTabsParamList` (inside `MainTabsNavigator`): 4 bottom-tab routes `Home` (Studio), `PosesTab` (Poses), `FilmsTab` (Films), `SavedTab` (Saved), rendered with `FloatingBottomDock` as custom `tabBar`.
-- `RootStackParamList`: `MainTabs` (initial route), `Camera`, `PoseAssist` (**leftover**), `Preview`, `Analyzing`, `AnalysisResult`, `GeneratedResult`, `RecipeList` (sub-flow), `RecipeDetail`, `PoseCollection` (sub-flow), `PoseCollectionDetail`, `PoseCapturePreview`, `PoseReferenceCamera`, `PoseMatchReview`, `Paywall` (unused in stack — paywall renders as `<Modal>` in `AppNavigator.tsx`), `ImageViewer`.
+- `RootStackParamList`: `MainTabs` (initial route), `Camera`, `Preview`, `Analyzing`, `AnalysisResult`, `GeneratedResult`, `RecipeList` (sub-flow), `RecipeDetail`, `PoseCollection` (sub-flow), `PoseCollectionDetail`, `PoseCapturePreview`, `PoseReferenceCamera`, `PoseMatchReview`, `Paywall` (unused in stack — paywall renders as `<Modal>` in `AppNavigator.tsx`), `ImageViewer`.
 - `CameraIntent`: `{ type: 'coach' } | { type: 'tool'; toolId } | { type: 'recipe'; recipeId }` plus `CameraViewMode` (`'coach' | 'pose'`).
 - `routeNameToTrackingScreen()` maps both `RootStackParamList` and `MainTabsParamList` routes + `Camera` `initialMode` to GA4 screen names (`camera_coach` vs `camera_pose`).
 
@@ -31,7 +31,6 @@ Citations: `src/core/navigation/navigationTypes.ts:9-109`, `src/core/navigation/
 - **owns:** `navigationRef`, `AppNavigationContext`, `SettingView` / `PaywallScreen` / `AppWebView` overlay modals
 - **owned-by:** `AppRootShell` (`gate === 'main'`)
 - **joins:** `useAnalysisStore`, `UserManager`, `AdsManager`, `TrackingManager`, `createFlowResult`
-- **looks-like-but-is-not:** `cameraMode` in `analysisStore.ts` (`'classic' | 'pose_ai'`, **leftover** alongside `cameraViewMode`)
 
 ## If you change this
 

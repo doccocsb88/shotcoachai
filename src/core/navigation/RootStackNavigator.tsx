@@ -8,7 +8,6 @@ import { FilmStudioScreen } from '../../features/photo-recipes/FilmStudioScreen'
 import { LiveFilmCameraScreen } from '../../features/photo-recipes/LiveFilmCameraScreen';
 import { RecipeDetailScreen } from '../../features/photo-recipes/RecipeDetailScreen';
 import { RecipeListScreen } from '../../features/photo-recipes/RecipeListScreen';
-import { PoseAssistScreen } from '../../features/pose-assist/PoseAssistScreen';
 import { PoseCapturePreviewScreen } from '../../features/pose-collection/PoseCapturePreviewScreen';
 import { PoseCollectionDetailScreen } from '../../features/pose-collection/PoseCollectionDetailScreen';
 import { PoseCollectionScreen } from '../../features/pose-collection/PoseCollectionScreen';
@@ -80,11 +79,6 @@ function CameraRouteScreen() {
       intent={route.params.intent}
     />
   );
-}
-
-function PoseAssistRouteScreen() {
-  const navigation = useAppNavigation();
-  return <PoseAssistScreen onBack={goBack} onContinue={navigation.openSelectedPreviewFlow} />;
 }
 
 function PreviewRouteScreen() {
@@ -365,7 +359,6 @@ export function RootStackNavigator() {
         options={{ gestureEnabled: false, fullScreenGestureEnabled: false }}
       />
       <Stack.Screen name="Camera" component={CameraRouteScreen} options={cameraScreenStackOptions} />
-      <Stack.Screen name="PoseAssist" component={PoseAssistRouteScreen} />
       <Stack.Screen name="Preview" component={PreviewRouteScreen} />
       <Stack.Screen
         name="Analyzing"

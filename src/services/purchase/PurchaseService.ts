@@ -183,6 +183,9 @@ export const purchaseProductIds: PurchaseProductId[] = [
 
 let prewarmInFlight: Promise<void> | null = null;
 
+let purchaseInFlight: Promise<PurchaseResult> | null = null;
+let restoreInFlight: Promise<RestoreResult> | null = null;
+
 export const PurchaseService = {
   /** Whether in-app purchases are available on the current platform. */
   isAvailable,
@@ -208,12 +211,30 @@ export const PurchaseService = {
   },
 
   purchase(productId: PurchaseProductId): Promise<PurchaseResult> {
-    return requireNativePurchaseModule().purchase(productId);
+    if (purchaseInFlight) {
+      return purchaseInFlight;
+    }
+    const promise = requireNativePurchaseModule().purchase(productId);
+    purchaseInFlight = promise;
+    return promise.finally(() => {
+      if (purchaseInFlight === promise) {
+        purchaseInFlight = null;
+      }
+    });
   },
 
   restore(): Promise<RestoreResult> {
     if (!isAvailable) return Promise.resolve({ status: 'restored' as const, activeEntitlements: [] });
-    return requireNativePurchaseModule().restore();
+    if (restoreInFlight) {
+      return restoreInFlight;
+    }
+    const promise = requireNativePurchaseModule().restore();
+    restoreInFlight = promise;
+    return promise.finally(() => {
+      if (restoreInFlight === promise) {
+        restoreInFlight = null;
+      }
+    });
   },
 
   verify(): Promise<VerifyResult> {

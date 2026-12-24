@@ -32,7 +32,6 @@ export type RootStackParamList = {
     initialMode?: CameraViewMode;
     referenceImageUri?: string | null;
   };
-  PoseAssist: undefined;
   Preview: undefined;
   Analyzing: undefined;
   AnalysisResult: {
@@ -102,7 +101,6 @@ export function routeNameToTrackingScreen(
     FilmsTab: 'recipe_list',
     SavedTab: 'history',
     Camera: 'camera_coach',
-    PoseAssist: 'pose_collection',
     Preview: 'photo_preview',
     Analyzing: 'analyzing',
     AnalysisResult: 'analysis_result',

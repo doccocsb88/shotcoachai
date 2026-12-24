@@ -151,6 +151,8 @@ class ShotCoachUserManager {
   private appStateListenerRegistered = false;
   private lastVerifiedPurchaseAt = 0;
   private lastForegroundVerifyAt = 0;
+  private lastRefreshAt = 0;
+  private creditMutationEpoch = 0;
   private listeners = new Set<Listener>();
 
   getState(): UserAccessState {
@@ -165,13 +167,23 @@ class ShotCoachUserManager {
     };
   }
 
-  /** Waits for the store (up to VERIFY_TIMEOUT_MS). Use ensureReady() when the last known status will do. */
-  async refresh(): Promise<UserAccessState> {
+  /** Waits for the store (up to VERIFY_TIMEOUT_MS). Throttled unless { force: true }. */
+  async refresh(options?: { force?: boolean }): Promise<UserAccessState> {
     this.ensureListenersRegistered();
     if (this.refreshPromise) {
       return this.refreshPromise;
     }
+    const force = options?.force === true;
+    if (
+      !force &&
+      this.hydrated &&
+      Date.now() - this.lastRefreshAt < FOREGROUND_VERIFY_COOLDOWN_MS
+    ) {
+      this.syncPeriodsWithConfig();
+      return this.state;
+    }
 
+    this.lastRefreshAt = Date.now();
     this.refreshPromise = this.loadState();
     try {
       return await this.refreshPromise;
@@ -316,10 +328,14 @@ class ShotCoachUserManager {
     }
 
     if (aiChanged) {
-      void EncryptedStorage.setItem(AI_CREDIT_STATE_KEY, JSON.stringify(this.aiStored));
+      void EncryptedStorage.setItem(AI_CREDIT_STATE_KEY, JSON.stringify(this.aiStored)).catch(
+        err => console.warn('[UserManager] ai credit persist failed', err)
+      );
     }
     if (nonAiChanged) {
-      void EncryptedStorage.setItem(NON_AI_CREDIT_STATE_KEY, JSON.stringify(this.nonAiStored));
+      void EncryptedStorage.setItem(NON_AI_CREDIT_STATE_KEY, JSON.stringify(this.nonAiStored)).catch(
+        err => console.warn('[UserManager] non-ai credit persist failed', err)
+      );
     }
 
     const nextState = this.buildAccessState(
@@ -354,15 +370,18 @@ class ShotCoachUserManager {
 
   private async loadState(): Promise<UserAccessState> {
     const cfg = RemoteConfigService.getLockConfig();
+    const epochAtStart = this.creditMutationEpoch;
     const verifying = this.verifyEntitlements();
     const [aiStored, nonAiStored] = await Promise.all([
       this.loadAiCreditState(cfg),
       this.loadNonAiCreditState(cfg)
     ]);
 
-    // Applied before waiting on the store so credits consumed meanwhile are not rolled back.
-    this.aiStored = aiStored;
-    this.nonAiStored = nonAiStored;
+    // Do not overwrite credits that were consumed or reset while storage was being read.
+    if (this.creditMutationEpoch === epochAtStart) {
+      this.aiStored = aiStored;
+      this.nonAiStored = nonAiStored;
+    }
 
     const verification = await verifying;
 
@@ -423,17 +442,42 @@ class ShotCoachUserManager {
   // AI Credits
   // ---------------------------------------------------------------------------
 
+  private getEffectiveAiUsed(cfg: LockRemoteConfig): number {
+    if (cfg.ai.resetPeriod === 'daily' && this.aiStored.periodKey !== getLocalDateKey()) {
+      return 0;
+    }
+    return Math.min(this.aiStored.used, cfg.ai.limit);
+  }
+
+  private getEffectiveNonAiUsed(cfg: LockRemoteConfig): {
+    sharedUsed: number;
+    filmUsed: number;
+    poseUsed: number;
+  } {
+    if (cfg.nonAi.resetPeriod === 'daily' && this.nonAiStored.periodKey !== getLocalDateKey()) {
+      return { sharedUsed: 0, filmUsed: 0, poseUsed: 0 };
+    }
+    return {
+      sharedUsed: Math.min(this.nonAiStored.sharedUsed, cfg.nonAi.limit),
+      filmUsed: Math.min(this.nonAiStored.filmUsed, cfg.nonAi.film.limit),
+      poseUsed: Math.min(this.nonAiStored.poseUsed, cfg.nonAi.pose.limit)
+    };
+  }
+
   canUseAi(): boolean {
-    this.syncPeriodsWithConfig();
-    return this.state.isPremium || this.state.aiCreditsUsed < this.state.aiCreditsLimit;
+    if (this.state.isPremium) {
+      return true;
+    }
+    const cfg = RemoteConfigService.getLockConfig();
+    return this.getEffectiveAiUsed(cfg) < cfg.ai.limit;
   }
 
   remainingAiCredits(): number {
-    this.syncPeriodsWithConfig();
     if (this.state.isPremium) {
       return Number.POSITIVE_INFINITY;
     }
-    return Math.max(0, this.state.aiCreditsLimit - this.state.aiCreditsUsed);
+    const cfg = RemoteConfigService.getLockConfig();
+    return Math.max(0, cfg.ai.limit - this.getEffectiveAiUsed(cfg));
   }
 
   async consumeAiCredit(): Promise<UserAccessState> {
@@ -445,6 +489,7 @@ class ShotCoachUserManager {
     const cfg = RemoteConfigService.getLockConfig();
     const nextUsed = Math.min(this.aiStored.used + 1, cfg.ai.limit);
     const periodKey = cfg.ai.resetPeriod === 'daily' ? getLocalDateKey() : null;
+    this.creditMutationEpoch += 1;
     this.aiStored = { used: nextUsed, periodKey };
 
     await EncryptedStorage.setItem(AI_CREDIT_STATE_KEY, JSON.stringify(this.aiStored));
@@ -524,7 +569,6 @@ class ShotCoachUserManager {
     feature: NonAiFeature,
     options?: { recipeId?: string; poseIndexInCollection?: number }
   ): boolean {
-    this.syncPeriodsWithConfig();
     if (this.state.isPremium) {
       return true;
     }
@@ -543,33 +587,35 @@ class ShotCoachUserManager {
       return true;
     }
 
+    const effective = this.getEffectiveNonAiUsed(cfg);
     if (cfg.nonAi.poolMode === 'separate') {
       return feature === 'film'
-        ? this.state.nonAiFilmCreditsUsed < this.state.nonAiFilmCreditsLimit
-        : this.state.nonAiPoseCreditsUsed < this.state.nonAiPoseCreditsLimit;
+        ? effective.filmUsed < cfg.nonAi.film.limit
+        : effective.poseUsed < cfg.nonAi.pose.limit;
     }
 
-    return this.state.nonAiCreditsUsed < this.state.nonAiCreditsLimit;
+    return effective.sharedUsed < cfg.nonAi.limit;
   }
 
   remainingNonAiCredits(feature?: NonAiFeature): number {
-    this.syncPeriodsWithConfig();
     if (this.state.isPremium) {
       return Number.POSITIVE_INFINITY;
     }
-    if (this.state.nonAiPoolMode === 'separate') {
+    const cfg = RemoteConfigService.getLockConfig();
+    const effective = this.getEffectiveNonAiUsed(cfg);
+    if (cfg.nonAi.poolMode === 'separate') {
       if (feature === 'film') {
-        return Math.max(0, this.state.nonAiFilmCreditsLimit - this.state.nonAiFilmCreditsUsed);
+        return Math.max(0, cfg.nonAi.film.limit - effective.filmUsed);
       }
       if (feature === 'pose') {
-        return Math.max(0, this.state.nonAiPoseCreditsLimit - this.state.nonAiPoseCreditsUsed);
+        return Math.max(0, cfg.nonAi.pose.limit - effective.poseUsed);
       }
       return (
-        Math.max(0, this.state.nonAiFilmCreditsLimit - this.state.nonAiFilmCreditsUsed) +
-        Math.max(0, this.state.nonAiPoseCreditsLimit - this.state.nonAiPoseCreditsUsed)
+        Math.max(0, cfg.nonAi.film.limit - effective.filmUsed) +
+        Math.max(0, cfg.nonAi.pose.limit - effective.poseUsed)
       );
     }
-    return Math.max(0, this.state.nonAiCreditsLimit - this.state.nonAiCreditsUsed);
+    return Math.max(0, cfg.nonAi.limit - effective.sharedUsed);
   }
 
   async consumeNonAiCredit(
@@ -583,6 +629,7 @@ class ShotCoachUserManager {
     this.syncPeriodsWithConfig();
     const cfg = RemoteConfigService.getLockConfig();
     const periodKey = cfg.nonAi.resetPeriod === 'daily' ? getLocalDateKey() : null;
+    this.creditMutationEpoch += 1;
 
     this.nonAiStored = {
       sharedUsed: Math.min(this.nonAiStored.sharedUsed + 1, cfg.nonAi.limit),
@@ -691,6 +738,7 @@ class ShotCoachUserManager {
 
   async resetCredits(): Promise<UserAccessState> {
     const cfg = RemoteConfigService.getLockConfig();
+    this.creditMutationEpoch += 1;
     this.aiStored = {
       used: 0,
       periodKey: cfg.ai.resetPeriod === 'daily' ? getLocalDateKey() : null

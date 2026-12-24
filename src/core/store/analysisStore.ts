@@ -6,13 +6,22 @@ import { DEFAULT_PHOTO_AI_TOOL_ID, PhotoAiToolId } from '../../models/photoAiToo
 import {
   capHistory,
   deleteUnreferencedHistoryImages,
-  loadHistory,
+  loadHistoryWithMeta,
   persistHistory
 } from '../../services/storage/historyStorage';
 
-export type CameraMode = 'classic' | 'pose_ai';
-export type CoachMode = 'composition' | 'frame' | 'angle' | 'pose' | 'comprehensive';
-export const DEFAULT_COACH_MODE: CoachMode = 'comprehensive';
+let hydratePromise: Promise<void> | null = null;
+let persistQueue: Promise<void> = Promise.resolve();
+
+function enqueuePersistHistory(results: AnalysisResult[]): Promise<void> {
+  persistQueue = persistQueue
+    .catch(() => undefined)
+    .then(() => persistHistory(results));
+  return persistQueue;
+}
+
+export type { CoachMode } from '../../models/coach';
+export { DEFAULT_COACH_MODE } from '../../models/coach';
 
 interface AnalysisStore {
   currentPhoto?: PickedPhoto;
@@ -21,8 +30,6 @@ interface AnalysisStore {
   isAnalyzing: boolean;
   error?: string;
   historyLoaded: boolean;
-  cameraMode: CameraMode;
-  poseAiSelectedTemplateId?: string;
   selectedPhotoAiTool: PhotoAiToolId;
   selectedPhotoAiInstruction?: string;
   coachPreferences: CoachPreferences;
@@ -36,8 +43,6 @@ interface AnalysisStore {
   setRecentResults: (results: AnalysisResult[]) => void;
   hydrateHistory: () => Promise<void>;
   setError: (message?: string) => void;
-  setCameraMode: (mode: CameraMode) => void;
-  setPoseAiSelectedTemplateId: (templateId?: string) => void;
   setSelectedPhotoAiTool: (toolId: PhotoAiToolId) => void;
   setSelectedPhotoAiEdit: (toolId: PhotoAiToolId, instruction?: string) => void;
   setSelectedPhotoAiInstruction: (instruction?: string) => void;
@@ -49,7 +54,6 @@ export const useAnalysisStore = create<AnalysisStore>((set, get) => ({
   recentResults: [],
   isAnalyzing: false,
   historyLoaded: false,
-  cameraMode: 'classic',
   selectedPhotoAiTool: DEFAULT_PHOTO_AI_TOOL_ID,
   coachPreferences: DEFAULT_COACH_PREFERENCES,
 
@@ -73,7 +77,7 @@ export const useAnalysisStore = create<AnalysisStore>((set, get) => ({
     const candidates = [result, ...existing];
     const next = capHistory(candidates);
     set({ recentResults: next });
-    await persistHistory(next);
+    await enqueuePersistHistory(next);
     const evicted = candidates.filter(item => !next.includes(item));
     if (evicted.length > 0) {
       void deleteUnreferencedHistoryImages(evicted, [...next, get().currentResult]);
@@ -83,7 +87,7 @@ export const useAnalysisStore = create<AnalysisStore>((set, get) => ({
     const all = get().recentResults;
     const next = all.filter(item => item.analysisId !== analysisId);
     set({ recentResults: next });
-    await persistHistory(next);
+    await enqueuePersistHistory(next);
     void deleteUnreferencedHistoryImages(
       all.filter(item => item.analysisId === analysisId),
       [...next, get().currentResult]
@@ -91,15 +95,31 @@ export const useAnalysisStore = create<AnalysisStore>((set, get) => ({
   },
   hydrateHistory: async () => {
     if (get().historyLoaded) return;
-    const results = await loadHistory();
-    set({ recentResults: results, historyLoaded: true });
-    if (results.length > 0) {
-      await persistHistory(results);
-    }
+    if (hydratePromise) return hydratePromise;
+
+    hydratePromise = (async () => {
+      const { results, didMigrate } = await loadHistoryWithMeta();
+      const inMemory = get().recentResults;
+      let merged = results;
+      let shouldPersist = didMigrate;
+
+      if (inMemory.length > 0) {
+        const inMemoryIds = new Set(inMemory.map(item => item.analysisId));
+        merged = capHistory([...inMemory, ...results.filter(item => !inMemoryIds.has(item.analysisId))]);
+        shouldPersist = true;
+      }
+
+      set({ recentResults: merged, historyLoaded: true });
+      if (shouldPersist && merged.length > 0) {
+        await enqueuePersistHistory(merged);
+      }
+    })().finally(() => {
+      hydratePromise = null;
+    });
+
+    return hydratePromise;
   },
   setError: message => set({ error: message }),
-  setCameraMode: mode => set({ cameraMode: mode }),
-  setPoseAiSelectedTemplateId: templateId => set({ poseAiSelectedTemplateId: templateId }),
   setSelectedPhotoAiTool: toolId => set({ selectedPhotoAiTool: toolId, selectedPhotoAiInstruction: undefined }),
   setSelectedPhotoAiEdit: (toolId, instruction) =>
     set({ selectedPhotoAiTool: toolId, selectedPhotoAiInstruction: instruction }),

@@ -20,6 +20,7 @@ import { ImageSquare } from 'phosphor-react-native';
 import { DoubleBezel } from '../../components/v3/DoubleBezel';
 import { IslandButton } from '../../components/v3/IslandButton';
 import { monoFont } from '../../constants/theme';
+import { useReduceMotion } from '../../utils/useReduceMotion';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 
 const REVEAL_CYCLE_MS = 4400;
@@ -166,8 +167,9 @@ export function HomeCoachHeroCard({
     () => AppState.currentState === 'active'
   );
   const [isUserHeld, setIsUserHeld] = useState(false);
+  const reduceMotion = useReduceMotion() ?? false;
 
-  const shouldRun = isFocused && isAppActive && !isUserHeld;
+  const shouldRun = isFocused && isAppActive && !isUserHeld && !reduceMotion;
 
   const cycleAnim = useRef(new Animated.Value(0)).current;
   const progressRef = useRef(0);
@@ -426,24 +428,28 @@ export function HomeCoachHeroCard({
             pressed && styles.pressedCard
           ]}
         >
-          {/* Base Layer: Preloaded Before Snapshots */}
+          {/* Base Layer: Active + Next Before Snapshot (avoid keeping all 8 decoded) */}
           <View pointerEvents="none" style={styles.beforeLayer}>
-            {COACH_HERO_SCENARIOS.map((item, idx) => (
-              <Image
-                key={item.id}
-                source={item.before}
-                fadeDuration={0}
-                resizeMode="cover"
-                style={[
-                  styles.coverImage,
-                  scenarioFrames[idx].before,
-                  { opacity: idx === sceneIdx ? 1 : 0 }
-                ]}
-              />
-            ))}
+            {COACH_HERO_SCENARIOS.map((item, idx) => {
+              const isNext = idx === (sceneIdx + 1) % COACH_HERO_SCENARIOS.length;
+              if (idx !== sceneIdx && !isNext) return null;
+              return (
+                <Image
+                  key={item.id}
+                  source={item.before}
+                  fadeDuration={0}
+                  resizeMode="cover"
+                  style={[
+                    styles.coverImage,
+                    scenarioFrames[idx].before,
+                    { opacity: idx === sceneIdx ? 1 : 0 }
+                  ]}
+                />
+              );
+            })}
           </View>
 
-          {/* Circular Iris Reveal Layer: Preloaded AI Coach Results */}
+          {/* Circular Iris Reveal Layer: Active + Next AI Coach Result */}
           <Animated.View
             collapsable={false}
             pointerEvents="none"
@@ -455,7 +461,7 @@ export function HomeCoachHeroCard({
                 width: irisInterpolations.irisDiameter,
                 height: irisInterpolations.irisDiameter,
                 borderRadius: irisInterpolations.irisRadius,
-                opacity: irisInterpolations.irisClipOpacity
+                opacity: reduceMotion ? 1 : irisInterpolations.irisClipOpacity
               }
             ]}
           >
@@ -468,19 +474,23 @@ export function HomeCoachHeroCard({
                 height: stageSize.height
               }}
             >
-              {COACH_HERO_SCENARIOS.map((item, idx) => (
-                <Image
-                  key={item.id}
-                  source={item.after}
-                  fadeDuration={0}
-                  resizeMode="cover"
-                  style={[
-                    styles.coverImage,
-                    scenarioFrames[idx].after,
-                    { opacity: idx === sceneIdx ? 1 : 0 }
-                  ]}
-                />
-              ))}
+              {COACH_HERO_SCENARIOS.map((item, idx) => {
+                const isNext = idx === (sceneIdx + 1) % COACH_HERO_SCENARIOS.length;
+                if (idx !== sceneIdx && !isNext) return null;
+                return (
+                  <Image
+                    key={item.id}
+                    source={item.after}
+                    fadeDuration={0}
+                    resizeMode="cover"
+                    style={[
+                      styles.coverImage,
+                      scenarioFrames[idx].after,
+                      { opacity: idx === sceneIdx ? 1 : 0 }
+                    ]}
+                  />
+                );
+              })}
             </Animated.View>
           </Animated.View>
 

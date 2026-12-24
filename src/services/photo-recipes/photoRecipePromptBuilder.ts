@@ -2,7 +2,13 @@ import { PhotoRecipe } from '../../models/photoRecipe';
 import { translateRecipeParameters } from './recipeTranslator';
 
 export function buildPhotoRecipePrompt(recipe: PhotoRecipe): string {
-  const visualIntent = translateRecipeParameters(recipe.recipeParameters);
+  const recipeParameters = recipe.recipeParameters;
+  const promptPreset = recipe.promptPreset;
+  if (!recipeParameters || !promptPreset) {
+    throw new Error(`Photo recipe "${recipe.id}" is missing legacy prompt metadata.`);
+  }
+
+  const visualIntent = translateRecipeParameters(recipeParameters);
 
   return `
 Selected flow: Photo Recipes.
@@ -23,15 +29,15 @@ Preservation priority:
 
 Recipe:
 - Name: ${recipe.title}
-- Film simulation reference: ${recipe.recipeParameters.filmSimulation}
-- Mood: ${recipe.promptPreset.mood}
-- Palette: ${recipe.promptPreset.colorPalette}
-- Lighting: ${recipe.promptPreset.lighting}
-- Contrast: ${recipe.promptPreset.contrast}
-- Saturation: ${recipe.promptPreset.saturation}
-- Grain: ${recipe.promptPreset.grainDescription}
-- White balance: ${recipe.recipeParameters.whiteBalance}
-- Dynamic range: ${recipe.recipeParameters.dynamicRange}
+- Film simulation reference: ${recipeParameters.filmSimulation}
+- Mood: ${promptPreset.mood}
+- Palette: ${promptPreset.colorPalette}
+- Lighting: ${promptPreset.lighting}
+- Contrast: ${promptPreset.contrast}
+- Saturation: ${promptPreset.saturation}
+- Grain: ${promptPreset.grainDescription}
+- White balance: ${recipeParameters.whiteBalance}
+- Dynamic range: ${recipeParameters.dynamicRange}
 
 Recipe strength:
 Subtle to medium, around 35–45%.
@@ -51,7 +57,7 @@ Not allowed:
 - Do not change identity, face, body, pose, outfit, hairstyle, accessories, background, objects, crop, perspective, weather, or time of day.
 - Do not add new water, sky, clouds, objects, people, sunlight, or fantasy elements.
 - Do not apply beauty retouching, makeup, plastic skin, HDR, heavy teal grading, fake tropical colors, over-saturation, cyberpunk colors, anime, illustration, painting, or CGI.
-- ${recipe.promptPreset.negativePrompt}
+- ${promptPreset.negativePrompt}
 
 Output:
 Return the same original photo with only a realistic ${recipe.title} recipe color grade applied.

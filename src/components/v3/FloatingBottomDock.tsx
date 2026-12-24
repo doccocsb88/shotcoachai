@@ -12,6 +12,7 @@ import {
 
 import { getAccentButtonShadow } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { triggerControlHaptic } from '../../features/camera/cameraHaptics';
 
 export type V3DockTab = 'home' | 'poses' | 'films' | 'saved';
 
@@ -31,7 +32,7 @@ export function FloatingBottomDock({
   onPressShutter
 }: Props) {
   const insets = useSafeAreaInsets();
-  const { tokens, isDark } = useV3Theme();
+  const { tokens, isDark, prefHaptic } = useV3Theme();
   const bottomOffset = Math.max(insets.bottom, 12);
 
   const renderTab = (
@@ -47,7 +48,10 @@ export function FloatingBottomDock({
         key={tab}
         accessibilityRole="tab"
         accessibilityState={{ selected: active }}
-        onPress={() => onSelectTab(tab)}
+        onPress={() => {
+          triggerControlHaptic(prefHaptic);
+          onSelectTab(tab);
+        }}
         style={({ pressed }) => [styles.dockItem, pressed && styles.pressed]}
       >
         <IconComponent

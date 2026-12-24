@@ -1,6 +1,13 @@
 import * as FileSystem from 'expo-file-system/legacy';
 
 const IMAGE_DIR = `${FileSystem.documentDirectory ?? FileSystem.cacheDirectory}shotcoach-images/`;
+let imageDirSeq = 0;
+let ensureImageDirPromise: Promise<void> | null = null;
+
+function createUniqueFileSuffix(): string {
+  imageDirSeq += 1;
+  return `${Date.now()}-${imageDirSeq}-${Math.random().toString(36).slice(2, 6)}`;
+}
 
 export function resolveLocalImageUri(imageUri: string | undefined): string | undefined {
   if (!imageUri) return undefined;
@@ -22,18 +29,18 @@ export async function persistImageFile(imageUri: string, filePrefix: string): Pr
     return resolvedUri || imageUri;
   }
 
-  await ensureImageDir();
   const sourceUri = normalizeFileUri(resolvedUri);
+  if (sourceUri.startsWith(IMAGE_DIR)) {
+    return sourceUri;
+  }
+
+  await ensureImageDir();
   const info = await FileSystem.getInfoAsync(sourceUri);
   if (!info.exists) {
     return resolvedUri;
   }
 
-  if (sourceUri.startsWith(IMAGE_DIR)) {
-    return sourceUri;
-  }
-
-  const dest = `${IMAGE_DIR}${filePrefix}-${Date.now()}${inferExtension(resolvedUri)}`;
+  const dest = `${IMAGE_DIR}${filePrefix}-${createUniqueFileSuffix()}${inferExtension(resolvedUri)}`;
   await FileSystem.copyAsync({
     from: sourceUri,
     to: dest
@@ -59,7 +66,7 @@ export async function writeBase64ImageToPersistentStorage(
   filePrefix = 'ai-guide'
 ): Promise<string> {
   await ensureImageDir();
-  const fileUri = `${IMAGE_DIR}${filePrefix}-${Date.now()}.png`;
+  const fileUri = `${IMAGE_DIR}${filePrefix}-${createUniqueFileSuffix()}.png`;
 
   await FileSystem.writeAsStringAsync(fileUri, base64, {
     encoding: FileSystem.EncodingType.Base64
@@ -79,10 +86,18 @@ export function normalizeFileUri(imageUri: string): string {
 }
 
 async function ensureImageDir(): Promise<void> {
-  const info = await FileSystem.getInfoAsync(IMAGE_DIR);
-  if (!info.exists) {
-    await FileSystem.makeDirectoryAsync(IMAGE_DIR, { intermediates: true });
+  if (!ensureImageDirPromise) {
+    ensureImageDirPromise = (async () => {
+      const info = await FileSystem.getInfoAsync(IMAGE_DIR);
+      if (!info.exists) {
+        await FileSystem.makeDirectoryAsync(IMAGE_DIR, { intermediates: true });
+      }
+    })().catch(error => {
+      ensureImageDirPromise = null;
+      throw error;
+    });
   }
+  return ensureImageDirPromise;
 }
 
 function inferExtension(imageUri: string): string {

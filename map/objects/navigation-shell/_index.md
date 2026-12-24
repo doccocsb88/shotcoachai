@@ -2,5 +2,5 @@
 # Navigation-shell
 
 - [AppGate Shell](app-gate-shell.md) - Root launch gate (loading -> onboarding -> onboarding_paywall -> main) and splash synchronization. (verified)
-- [Root Navigation](root-navigation.md) - Native stack routes, AppNavigationProvider flow state, modal overlays, and leftover PoseAssist route. (verified)
+- [Root Navigation](root-navigation.md) - Native stack routes, AppNavigationProvider flow state, and modal overlays. (verified)
 - [Studio Theme](studio-theme.md) - Version 3 hardware-finish theme tokens, Zustand palette store, and UI component primitives. (verified)

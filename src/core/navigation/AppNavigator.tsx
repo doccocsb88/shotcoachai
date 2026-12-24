@@ -5,7 +5,6 @@ import { enableScreens } from 'react-native-screens';
 
 import { AppWebView } from '../../components/common/AppWebView';
 import { PaywallScreen } from '../../features/paywall/PaywallScreen';
-import { FilmPhotoSourceSheet } from '../../features/photo-recipes/components/FilmPhotoSourceSheet';
 import { SettingView } from '../../features/settings/SettingView';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
@@ -116,23 +115,6 @@ function NavigationOverlays({ onResetFlow }: { onResetFlow?: () => void | Promis
           triggerItemId={navigation.paywallTriggerItemId}
         />
       </Modal>
-      <FilmPhotoSourceSheet
-        recipe={navigation.filmSourceSheetRecipe}
-        isPremium={accessState.isPremium}
-        onClose={navigation.closeFilmSourceSheet}
-        onChooseLibrary={recipe =>
-          void navigation.openFilmStudioWithGallery(recipe, navigation.filmSourceSheetOrigin)
-        }
-        onShootCamera={recipe =>
-          navigation.openFilmStudioWithCamera(recipe, navigation.filmSourceSheetOrigin)
-        }
-        onInspectSpecs={recipe => {
-          const detailSource =
-            navigation.filmSourceSheetOrigin === 'home_recipe' ? 'home' : 'recipe_list';
-          navigation.closeFilmSourceSheet();
-          navigation.openRecipeDetail(recipe, detailSource);
-        }}
-      />
     </>
   );
 }

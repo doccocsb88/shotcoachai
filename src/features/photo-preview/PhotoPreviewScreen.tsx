@@ -126,11 +126,11 @@ export function PhotoPreviewScreen({
 
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
-    void UserManager.refresh();
     return unsubscribe;
   }, []);
 
   const toolStripRef = useRef<ScrollView | null>(null);
+  const runInFlightRef = useRef(false);
   const toolPillLayoutsRef = useRef<Partial<Record<PhotoAiToolId, { x: number; width: number }>>>({});
   const toolStripWidthRef = useRef(0);
   const previewTrackedRef = useRef(false);
@@ -209,14 +209,20 @@ export function PhotoPreviewScreen({
   };
 
   const handleConsentContinue = async () => {
-    void TrackingManager.studio.consentDecision(
-      flowMode === 'coach' ? 'ai_coach_critique' : 'darkroom_tool',
-      'accepted'
-    );
-    await setAiProcessingConsent();
-    setHasAiProcessingConsent(true);
-    setConsentVisible(false);
-    onAnalyze();
+    if (runInFlightRef.current) return;
+    runInFlightRef.current = true;
+    try {
+      void TrackingManager.studio.consentDecision(
+        flowMode === 'coach' ? 'ai_coach_critique' : 'darkroom_tool',
+        'accepted'
+      );
+      await setAiProcessingConsent();
+      setHasAiProcessingConsent(true);
+      setConsentVisible(false);
+      onAnalyze();
+    } finally {
+      runInFlightRef.current = false;
+    }
   };
 
   const handleSelectToolPill = (tool: PhotoAiTool) => {
@@ -251,53 +257,59 @@ export function PhotoPreviewScreen({
   };
 
   const handlePrimaryRun = async () => {
-    await UserManager.ensureReady();
+    if (runInFlightRef.current) return;
+    runInFlightRef.current = true;
+    try {
+      await UserManager.ensureReady();
 
-    if (!UserManager.canUseAi()) {
-      const limit = getAiCreditLimit();
-      void TrackingManager.gate.hit(
-        'ai_credit_limit',
-        'photo_preview',
-        flowMode === 'tool' ? activeDirectTool.id : 'ai_coach',
-        UserManager.getState().aiCreditsUsed
-      );
-      Alert.alert(
-        'Unlock unlimited AI studio',
-        `Free users get ${limit} AI studio credits. Upgrade to ShotCoach PRO for unlimited AI edits & coaching.`,
-        [
-          {
-            text: 'Not now',
-            style: 'cancel',
-            onPress: () => {
-              void TrackingManager.gate.action('ai_credit_limit', 'dismiss');
+      if (!UserManager.canUseAi()) {
+        const limit = getAiCreditLimit();
+        void TrackingManager.gate.hit(
+          'ai_credit_limit',
+          'photo_preview',
+          flowMode === 'tool' ? activeDirectTool.id : 'ai_coach',
+          UserManager.getState().aiCreditsUsed
+        );
+        Alert.alert(
+          'Unlock unlimited AI studio',
+          `Free users get ${limit} AI studio credits. Upgrade to ShotCoach PRO for unlimited AI edits & coaching.`,
+          [
+            {
+              text: 'Not now',
+              style: 'cancel',
+              onPress: () => {
+                void TrackingManager.gate.action('ai_credit_limit', 'dismiss');
+              }
+            },
+            {
+              text: 'Upgrade',
+              onPress: () => {
+                void TrackingManager.gate.action('ai_credit_limit', 'upgrade');
+                onOpenPaywall(flowMode === 'tool' ? activeDirectTool.id : undefined);
+              }
             }
-          },
-          {
-            text: 'Upgrade',
-            onPress: () => {
-              void TrackingManager.gate.action('ai_credit_limit', 'upgrade');
-              onOpenPaywall(flowMode === 'tool' ? activeDirectTool.id : undefined);
-            }
-          }
-        ]
+          ]
+        );
+        return;
+      }
+
+      if (flowMode === 'coach') {
+        setSelectedTool('ai_coach');
+        setSelectedInstruction(undefined);
+        await runWithConsent();
+        return;
+      }
+
+      const cleanInstruction = buildDirectEditInstruction(
+        activeDirectTool,
+        instruction,
+        selectedQuickSuggestion
       );
-      return;
+      setSelectedEdit(activeDirectTool.id, cleanInstruction);
+      await runWithConsent();
+    } finally {
+      runInFlightRef.current = false;
     }
-
-    if (flowMode === 'coach') {
-      setSelectedTool('ai_coach');
-      setSelectedInstruction(undefined);
-      void runWithConsent();
-      return;
-    }
-
-    const cleanInstruction = buildDirectEditInstruction(
-      activeDirectTool,
-      instruction,
-      selectedQuickSuggestion
-    );
-    setSelectedEdit(activeDirectTool.id, cleanInstruction);
-    void runWithConsent();
   };
 
   const renderTopBar = (showChange: boolean) => (

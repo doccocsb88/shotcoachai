@@ -40,19 +40,39 @@ export async function deleteUnreferencedHistoryImages(
   await deletePersistedImages(orphans);
 }
 
-export async function loadHistory(): Promise<AnalysisResult[]> {
+export async function loadHistoryWithMeta(): Promise<{
+  results: AnalysisResult[];
+  didMigrate: boolean;
+}> {
   const raw = await AsyncStorage.getItem(HISTORY_KEY);
-  if (!raw) return [];
+  if (!raw) return { results: [], didMigrate: false };
   try {
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    
+    if (!Array.isArray(parsed)) return { results: [], didMigrate: false };
+
+    let didMigrate = false;
     // Fix changing iOS simulator/device UUIDs
-    const resolved = parsed.map(result => resolveHistoryImageUris(result));
-    return normalizeLoadedHistory(resolved);
-  } catch {
-    return [];
+    const resolved = parsed.map(result => {
+      const next = resolveHistoryImageUris(result);
+      if (
+        result &&
+        (next.originalImageUri !== result.originalImageUri ||
+          next.generatedImageUri !== result.generatedImageUri)
+      ) {
+        didMigrate = true;
+      }
+      return next;
+    });
+    return normalizeLoadedHistory(resolved, didMigrate);
+  } catch (error) {
+    console.warn('[historyStorage] failed to parse saved history:', error);
+    return { results: [], didMigrate: false };
   }
+}
+
+export async function loadHistory(): Promise<AnalysisResult[]> {
+  const { results } = await loadHistoryWithMeta();
+  return results;
 }
 
 function resolveHistoryImageUris(result: any): any {
@@ -147,10 +167,15 @@ export async function persistHistory(results: AnalysisResult[]): Promise<void> {
   await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(capHistory(results)));
 }
 
-async function normalizeLoadedHistory(results: AnalysisResult[]): Promise<AnalysisResult[]> {
+async function normalizeLoadedHistory(
+  results: AnalysisResult[],
+  initialDidMigrate = false
+): Promise<{ results: AnalysisResult[]; didMigrate: boolean }> {
+  let didMigrate = initialDidMigrate;
   const normalized = results.flatMap((rawResult, index) => {
     const result = normalizeHistoryShape(rawResult, index);
     if (!result) {
+      didMigrate = true;
       return [];
     }
 
@@ -159,6 +184,7 @@ async function normalizeLoadedHistory(results: AnalysisResult[]): Promise<Analys
       return [result];
     }
 
+    didMigrate = true;
     const sourceAnalysisId = result.sourceAnalysisId ?? result.analysisId;
     return generations.map(entry => {
       const historyResult: AnalysisResult = {
@@ -181,8 +207,27 @@ async function normalizeLoadedHistory(results: AnalysisResult[]): Promise<Analys
   const withImages = capHistory(normalized).filter(
     result => Boolean(result.originalImageUri || result.generatedImageUri)
   );
+  if (withImages.length !== results.length) {
+    didMigrate = true;
+  }
 
-  return Promise.all(withImages.map(persistHistoryResultImages));
+  const settled = await Promise.allSettled(withImages.map(persistHistoryResultImages));
+  const persisted = settled.map((outcome, index) => {
+    const fallback = withImages[index];
+    if (outcome.status === 'fulfilled') {
+      if (
+        outcome.value.originalImageUri !== fallback.originalImageUri ||
+        outcome.value.generatedImageUri !== fallback.generatedImageUri
+      ) {
+        didMigrate = true;
+      }
+      return outcome.value;
+    }
+    console.warn('[historyStorage] failed to persist history item images:', outcome.reason);
+    return fallback;
+  });
+
+  return { results: persisted, didMigrate };
 }
 
 async function persistHistoryResultImages(result: AnalysisResult): Promise<AnalysisResult> {

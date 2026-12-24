@@ -37,7 +37,6 @@ export function AnalysisResultScreen({
 
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
-    void UserManager.refresh();
     return unsubscribe;
   }, []);
 

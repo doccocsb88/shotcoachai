@@ -14,11 +14,7 @@ import { toSafeActionMessage } from '../../services/errors/appError';
 import { saveImageToLibrary, shareImage } from '../../services/share/shareGuide';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { toTrackingFlowType } from '../../services/tracking/trackingFlow';
-
-const SAFE_MEDIA_ERROR_MESSAGES = [
-  'Photo library permission was denied.',
-  'Sharing is not available on this device.'
-] as const;
+import { SAFE_MEDIA_ERROR_MESSAGES } from '../../utils/mediaFileUtils';
 
 interface Props {
   result: AnalysisResult;

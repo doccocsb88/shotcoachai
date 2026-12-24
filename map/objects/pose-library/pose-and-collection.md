@@ -20,8 +20,7 @@ Pose guide catalog (`Pose`, `PoseCollection`, `PoseQuery`) used for browsing cur
 ## Shape
 
 - Live model & hydration: `Pose` / `PoseQuery` (`src/models/pose.ts`), `PoseCollection` / `PoseCollectionEntry` (`poseCollectionTypes.ts`), `poseCollectionCatalog.ts` (hydrates `POSE_COLLECTIONS` with `poseAssetMap`), and `poseLibrary.ts` (`queryPoses`, `getFeaturedPoses`, `searchGlobalPoses`).
-- **Leftover**: `PoseAssistScreen.tsx` + `poseImageSource.ts` (hardcoded `001..077` blurred JPG map) + `pose_collection_seed.json` (1124-line seed array).
-- **Ghost (0 references in `src/`)**: `poseCatalog.ts`, `poseCatalogYoungWomen.ts`, and standalone `PoseDetailScreen.tsx` (only referenced by its own `PoseDetailScreenHeader.tsx`; live browsing goes through `PoseCollectionDetailScreen` -> `CameraScreen`).
+- **Leftover**: `pose_collection_seed.json` (used by `scripts/download_and_blur_pose_images.py`).
 
 Citations: `src/models/pose.ts:20-57`, `src/features/pose-collection/poseCollectionTypes.ts:5-25`, `src/features/pose-collection/poseCollectionCatalog.ts:24-95`, `src/features/pose-collection/poseLibrary.ts:4-95`
 
@@ -30,7 +29,6 @@ Citations: `src/models/pose.ts:20-57`, `src/features/pose-collection/poseCollect
 - **owns:** `POSE_LOCATION_TABS`, `PoseQuery`, `HydratedPoseCollection`
 - **owned-by:** `AppNavigationProvider` (`selectedPose`, `cameraViewMode`)
 - **joins:** `src/features/pose-collection/generated/poseCollectionsData.ts`, `src/features/pose-collection/generated/poseAssetMap.ts`
-- **looks-like-but-is-not:** `poseCatalog.ts` / `poseCatalogYoungWomen.ts` / `PoseDetailScreen.tsx` (**ghost** files — do not wire new UI against them)
 
 ## If you change this
 

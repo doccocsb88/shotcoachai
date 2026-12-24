@@ -101,7 +101,6 @@ export function HomeScreen({
 
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
-    void UserManager.refresh();
     return unsubscribe;
   }, []);
 
@@ -197,7 +196,7 @@ export function HomeScreen({
                 <View style={[styles.brandDot, { backgroundColor: tokens.accent }]} />
               </View>
               <Text style={[styles.brandSubtitle, { color: tokens.muted }]}>
-                OPTICAL AI · v3.0
+                OPTICAL AI
               </Text>
             </View>
           </View>

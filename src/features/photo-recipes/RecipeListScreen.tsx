@@ -1,5 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  FlatList,
+  type ListRenderItem,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View
+} from 'react-native';
 import { useScrollToTop } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BookmarkSimple } from 'phosphor-react-native';
@@ -49,7 +58,6 @@ export function RecipeListScreen({
 
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
-    void UserManager.refresh();
     return unsubscribe;
   }, []);
 
@@ -57,6 +65,21 @@ export function RecipeListScreen({
   const savedCount = useMemo(
     () => PHOTO_RECIPES.filter(r => savedIdSet.has(r.id)).length,
     [savedIdSet]
+  );
+
+  const keyExtractor = useCallback((item: PhotoRecipe) => item.id, []);
+  const renderRecipeItem = useCallback<ListRenderItem<PhotoRecipe>>(
+    ({ item }) => (
+      <RecipeCard
+        recipe={item}
+        isLocked={UserManager.shouldShowRecipeProBadge(item.id, isLocalEngine)}
+        isSaved={savedIdSet.has(item.id)}
+        onPress={() => onSelectRecipe(item)}
+        onToggleSave={toggleSaved}
+        style={styles.gridItem}
+      />
+    ),
+    [isLocalEngine, onSelectRecipe, savedIdSet, toggleSaved]
   );
 
   const filterTabs = useMemo<Array<{ id: RecipeFilterTab; label: string }>>(
@@ -155,8 +178,12 @@ export function RecipeListScreen({
         <FlatList
           ref={listRef}
           data={filteredRecipes}
-          keyExtractor={item => item.id}
+          keyExtractor={keyExtractor}
           numColumns={2}
+          initialNumToRender={8}
+          maxToRenderPerBatch={8}
+          windowSize={7}
+          removeClippedSubviews={Platform.OS === 'android'}
           columnWrapperStyle={styles.recipeGridRow}
           ListEmptyComponent={
             activeCat === 'saved' ? (
@@ -193,16 +220,7 @@ export function RecipeListScreen({
               </View>
             ) : null
           }
-          renderItem={({ item }) => (
-            <RecipeCard
-              recipe={item}
-              isLocked={UserManager.shouldShowRecipeProBadge(item.id, isLocalEngine)}
-              isSaved={savedIdSet.has(item.id)}
-              onPress={() => onSelectRecipe(item)}
-              onToggleSave={toggleSaved}
-              style={styles.gridItem}
-            />
-          )}
+          renderItem={renderRecipeItem}
           style={styles.scroll}
           contentContainerStyle={[styles.content, { paddingBottom: bottomPad }]}
           keyboardShouldPersistTaps="handled"

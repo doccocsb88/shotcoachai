@@ -22,7 +22,7 @@ Walkable edit graph over `shotcoachai` (`main` @ `fd18c2f`): nouns (`objects/`),
 | **Saved** tab | `History` (`HistoryScreen`, `src/services/storage/historyStorage.ts`) | `live` |
 | **Darkroom** (GA4 `darkroom_tool`) | `PhotoAiTool` (`editingTool`, `src/models/photoAiTool.ts`, `src/features/photo-preview/`) | `live` |
 | `src/services/openai/` | Thin wrappers over `shotCoachBackendService.ts` (`analyzePhoto.ts`, `generateImage.ts`) + 4 unreferenced legacy files | `leftover` / `ghost` |
-| Camera mode | `CameraViewMode` (`'coach' \| 'pose'` in `navigationTypes.ts`, live) vs `CameraMode` (`'classic' \| 'pose_ai'` in `analysisStore.ts`, leftover) | `live` / `leftover` |
+| Camera mode | `CameraViewMode` (`'coach' \| 'pose'` in `navigationTypes.ts`, live) | `live` |
 
 ## Route by question
 

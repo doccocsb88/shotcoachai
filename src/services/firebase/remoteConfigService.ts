@@ -38,11 +38,16 @@ export const DEFAULT_FILM_RECIPE_ENGINE: FilmRecipeEngineMode = 'local';
 
 export type PaywallRemoteConfigType = 'direct' | 'store' | (string & {});
 
+export type PaywallDesignVariant = 'v1' | 'v2';
+
+export const DEFAULT_PAYWALL_DESIGN: PaywallDesignVariant = 'v2';
+
 export interface PaywallRemoteConfig {
   name: string;
   trackingName: string;
   items: string[];
   type: PaywallRemoteConfigType;
+  design: PaywallDesignVariant;
   enabled: boolean;
 }
 
@@ -51,6 +56,7 @@ export const DEFAULT_PAYWALL_CONFIG: PaywallRemoteConfig = {
   trackingName: 'default',
   items: ['yearly1', 'monthly2', 'weekly2'],
   type: 'direct',
+  design: DEFAULT_PAYWALL_DESIGN,
   enabled: true
 };
 
@@ -232,7 +238,8 @@ export function parseAdsConfig(raw: string): AdsRemoteConfig {
       maxPerSession: resolveNonNegativeInt(parsed.maxPerSession, DEFAULT_ADS_CONFIG.maxPerSession),
       placements
     };
-  } catch {
+  } catch (error) {
+    console.warn('[Firebase][RemoteConfig] invalid ads_config JSON:', error);
     return {
       ...DEFAULT_ADS_CONFIG,
       placements: cloneDefaultAdsPlacements()
@@ -315,9 +322,21 @@ export function parseLockConfig(raw: string): LockRemoteConfig {
         }
       }
     };
-  } catch {
+  } catch (error) {
+    console.warn('[Firebase][RemoteConfig] invalid lock_config JSON:', error);
     return DEFAULT_LOCK_CONFIG;
   }
+}
+
+function resolvePaywallDesignField(raw: unknown): PaywallDesignVariant {
+  if (raw === 1) return 'v1';
+  if (raw === 2) return 'v2';
+  if (typeof raw === 'string') {
+    const normalized = raw.trim().toLowerCase();
+    if (normalized === 'v1' || normalized === '1') return 'v1';
+    if (normalized === 'v2' || normalized === '2') return 'v2';
+  }
+  return DEFAULT_PAYWALL_DESIGN;
 }
 
 function normalizePaywallConfigObject(candidate: unknown): PaywallRemoteConfig | null {
@@ -360,12 +379,14 @@ function normalizePaywallConfigObject(candidate: unknown): PaywallRemoteConfig |
     typeof record.type === 'string' && record.type.trim()
       ? record.type.trim()
       : DEFAULT_PAYWALL_CONFIG.type;
+  const design = resolvePaywallDesignField(record.design ?? record.variant ?? record.version);
 
   return {
     name,
     trackingName,
     items,
     type,
+    design,
     enabled: true
   };
 }
@@ -389,7 +410,8 @@ export function parsePaywallConfig(raw: string): PaywallRemoteConfig {
     }
 
     return normalizePaywallConfigObject(parsed) ?? DEFAULT_PAYWALL_CONFIG;
-  } catch {
+  } catch (error) {
+    console.warn('[Firebase][RemoteConfig] invalid paywall_config JSON:', error);
     return DEFAULT_PAYWALL_CONFIG;
   }
 }
@@ -406,15 +428,34 @@ try {
 
 class RemoteConfigManager {
   private configured = false;
+  private hasCompletedInitialFetch = false;
+  private activationGeneration = 0;
   private readyPromise: Promise<void> | null = null;
+  private cachedPaywall: { gen: number; raw: string; value: PaywallRemoteConfig } | null = null;
+  private cachedAds: { gen: number; raw: string; value: AdsRemoteConfig } | null = null;
+  private cachedLock: { gen: number; raw: string; value: LockRemoteConfig } | null = null;
+
+  private invalidateCaches(): void {
+    this.activationGeneration += 1;
+    this.cachedPaywall = null;
+    this.cachedAds = null;
+    this.cachedLock = null;
+  }
 
   async ensureReady(options?: { forceFetch?: boolean }): Promise<void> {
     if (!remoteConfigInstance) {
       return;
     }
 
-    if (this.readyPromise && !options?.forceFetch) {
-      return this.readyPromise;
+    if (options?.forceFetch) {
+      this.hasCompletedInitialFetch = false;
+    } else {
+      if (this.readyPromise) {
+        return this.readyPromise;
+      }
+      if (this.hasCompletedInitialFetch) {
+        return;
+      }
     }
 
     const instance = remoteConfigInstance;
@@ -432,22 +473,34 @@ class RemoteConfigManager {
           [REMOTE_CONFIG_KEYS.LOCK_CONFIG]: JSON.stringify(DEFAULT_LOCK_CONFIG)
         });
         this.configured = true;
+        this.invalidateCaches();
       }
 
       let timeoutId: ReturnType<typeof setTimeout> | null = null;
       try {
+        const fetchTask = fetchAndActivate(instance).then(
+          activated => {
+            if (activated) {
+              this.invalidateCaches();
+            }
+            return activated;
+          },
+          error => {
+            console.warn('[Firebase][RemoteConfig] fetchAndActivate failed:', error);
+            return false;
+          }
+        );
         await Promise.race([
-          fetchAndActivate(instance),
+          fetchTask,
           new Promise<boolean>(resolve => {
             timeoutId = setTimeout(() => resolve(false), REMOTE_CONFIG_FETCH_TIMEOUT_MS);
           })
         ]);
-      } catch (error) {
-        console.warn('[Firebase][RemoteConfig] fetchAndActivate failed:', error);
       } finally {
         if (timeoutId) {
           clearTimeout(timeoutId);
         }
+        this.hasCompletedInitialFetch = true;
       }
     };
 
@@ -489,10 +542,19 @@ class RemoteConfigManager {
 
     try {
       const raw = getValue(remoteConfigInstance, REMOTE_CONFIG_KEYS.PAYWALL_CONFIG).asString();
-      return parsePaywallConfig(raw);
+      if (this.cachedPaywall && this.cachedPaywall.gen === this.activationGeneration && this.cachedPaywall.raw === raw) {
+        return this.cachedPaywall.value;
+      }
+      const value = parsePaywallConfig(raw);
+      this.cachedPaywall = { gen: this.activationGeneration, raw, value };
+      return value;
     } catch {
       return DEFAULT_PAYWALL_CONFIG;
     }
+  }
+
+  getPaywallDesign(): PaywallDesignVariant {
+    return this.getPaywallConfig().design;
   }
 
   getPaywallProductIds(): PurchaseProductId[] {
@@ -533,7 +595,12 @@ class RemoteConfigManager {
 
     try {
       const raw = getValue(remoteConfigInstance, REMOTE_CONFIG_KEYS.ADS_CONFIG).asString();
-      return parseAdsConfig(raw);
+      if (this.cachedAds && this.cachedAds.gen === this.activationGeneration && this.cachedAds.raw === raw) {
+        return this.cachedAds.value;
+      }
+      const value = parseAdsConfig(raw);
+      this.cachedAds = { gen: this.activationGeneration, raw, value };
+      return value;
     } catch {
       return DEFAULT_ADS_CONFIG;
     }
@@ -546,7 +613,12 @@ class RemoteConfigManager {
 
     try {
       const raw = getValue(remoteConfigInstance, REMOTE_CONFIG_KEYS.LOCK_CONFIG).asString();
-      return parseLockConfig(raw);
+      if (this.cachedLock && this.cachedLock.gen === this.activationGeneration && this.cachedLock.raw === raw) {
+        return this.cachedLock.value;
+      }
+      const value = parseLockConfig(raw);
+      this.cachedLock = { gen: this.activationGeneration, raw, value };
+      return value;
     } catch {
       return DEFAULT_LOCK_CONFIG;
     }

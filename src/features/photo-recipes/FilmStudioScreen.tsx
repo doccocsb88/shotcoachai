@@ -1,5 +1,3 @@
-import * as FileSystem from 'expo-file-system/legacy';
-import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
@@ -37,7 +35,8 @@ import { useNavBarTopInset } from '../../constants/layout';
 import { getAccentButtonShadow, monoFont } from '../../constants/theme';
 import { createPhotoRecipeResult } from '../../core/navigation/createFlowResult';
 import { useAnalysisStore } from '../../core/store/analysisStore';
-import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useStudioThemeStore, useV3Theme } from '../../core/store/studioThemeStore';
+import { triggerControlHaptic } from '../camera/cameraHaptics';
 import {
   createGeneratedHistoryResult,
   mergeSuggestionGeneration,
@@ -56,15 +55,13 @@ import { RecipeDetailScreen } from './RecipeDetailScreen';
 import { FilmIntensitySlider } from './components/FilmIntensitySlider';
 import { FilmStudioStrip } from './components/FilmStudioStrip';
 
+import { deleteFileQuietly, SAFE_MEDIA_ERROR_MESSAGES } from '../../utils/mediaFileUtils';
+
 const PREVIEW_MAX_EDGE = 1280;
 const EXPORT_MAX_EDGE = 3840;
 const MAX_PREVIEW_CACHE_ENTRIES = 16;
 const SLOW_SPINNER_DELAY_MS = 180;
 const INTENSITY_DEBOUNCE_MS = 45;
-const SAFE_MEDIA_ERROR_MESSAGES = [
-  'Photo library permission was denied.',
-  'Sharing is not available on this device.'
-] as const;
 
 interface Props {
   initialRecipeId: string | null;
@@ -74,11 +71,6 @@ interface Props {
   onRetakeCamera: (activeRecipeId: string | null) => void;
   onPickNewPhoto: (recipeId?: string) => Promise<PickedPhoto | null>;
   onOpenPaywall: (recipeId: string) => void;
-}
-
-function deleteFileQuietly(uri: string | null | undefined): void {
-  if (!uri || !uri.startsWith('file://')) return;
-  void FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => undefined);
 }
 
 /**
@@ -162,7 +154,6 @@ export function FilmStudioScreen({
 
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
-    void UserManager.refresh();
     return unsubscribe;
   }, []);
 
@@ -396,7 +387,7 @@ export function FilmStudioScreen({
 
   const handleToggleCompareMode = useCallback(() => {
     if (!activeRecipe) return;
-    void Haptics.selectionAsync().catch(() => undefined);
+    triggerControlHaptic(useStudioThemeStore.getState().prefHaptic);
     setHoldingOriginal(false);
     setCompareMode(prev => (prev === 'hold' ? 'split' : 'hold'));
   }, [activeRecipe]);
@@ -606,6 +597,7 @@ export function FilmStudioScreen({
                   : 'Switch to split before and after mode'
               }
               accessibilityRole="button"
+              hitSlop={8}
               disabled={!activeRecipe}
               onPress={handleToggleCompareMode}
               style={({ pressed }) => [
@@ -634,6 +626,7 @@ export function FilmStudioScreen({
             <Pressable
               accessibilityLabel="Toggle film strength slider"
               accessibilityRole="button"
+              hitSlop={8}
               disabled={!activeRecipe}
               onPress={handleToggleIntensity}
               style={({ pressed }) => [

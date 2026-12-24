@@ -1,5 +1,4 @@
 import { CameraType, CameraView, useCameraPermissions } from 'expo-camera';
-import * as FileSystem from 'expo-file-system/legacy';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as MediaLibrary from 'expo-media-library';
@@ -63,7 +62,7 @@ import { OverlayOpacitySlider } from '../pose-collection/components/OverlayOpaci
 import { getPosesForCollection } from '../pose-collection/poseCollectionCatalog';
 import { prefetchCollectionPoses } from '../pose-collection/poseImageCache';
 import { logCameraLifecycle, logCameraLifecycleError } from './cameraLifecycleLog';
-import { CameraAngleCoachHud } from './CameraAngleCoachHud';
+import { CameraAngleCoachOverlay } from './CameraAngleCoachOverlay';
 import { triggerControlHaptic, triggerShutterHaptic } from './cameraHaptics';
 import { OpticalApertureLoadingHud } from './OpticalApertureLoadingHud';
 import {
@@ -72,20 +71,14 @@ import {
 } from './PoseGuideControls';
 import { useCameraAppLifecycle } from './useCameraAppLifecycle';
 import { useCameraIconRotation } from './useCameraIconRotation';
-import { useCameraOrientationCoach } from './useCameraOrientationCoach';
+import { deleteFileQuietly, SAFE_MEDIA_ERROR_MESSAGES } from '../../utils/mediaFileUtils';
 import { useCameraReadyWatchdog } from './useCameraReadyWatchdog';
 
 const USE_DIRECT_COACH_FLOW = true;
 const DEFAULT_OVERLAY_OPACITY = 0.8;
 const DEFAULT_COACH_GHOST_OPACITY = 0.4;
 const CAMERA_SENSOR_BG = '#06080C';
-const SAFE_MEDIA_ERROR_MESSAGES = ['Photo library permission was denied.'] as const;
 const supportsNativeLensSelection = Platform.OS === 'android';
-
-function deleteFileQuietly(uri: string | null | undefined): void {
-  if (!uri || !uri.startsWith('file://')) return;
-  void FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => undefined);
-}
 
 interface Props {
   onBack: () => void;
@@ -131,8 +124,6 @@ export function CameraScreen({
   const { tokens, prefGrid, prefHaptic, showToast } = useV3Theme();
 
   const setCurrentPhoto = useAnalysisStore(state => state.setCurrentPhoto);
-  const cameraMode = useAnalysisStore(state => state.cameraMode);
-  const setPoseAiSelectedTemplateId = useAnalysisStore(state => state.setPoseAiSelectedTemplateId);
   const setCurrentResult = useAnalysisStore(state => state.setCurrentResult);
   const addRecentResult = useAnalysisStore(state => state.addRecentResult);
   const coachPreferences = useAnalysisStore(state => state.coachPreferences);
@@ -289,7 +280,6 @@ export function CameraScreen({
 
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
-    void UserManager.refresh();
     return unsubscribe;
   }, []);
 
@@ -317,14 +307,6 @@ export function CameraScreen({
       setIsCoachGhostOverlay(false);
     }
   }, [coachReferencePreviewUri]);
-
-  const orientationCoach = useCameraOrientationCoach({
-    enabled: isAngleCoachEnabled && cameraPreviewEnabled && !isAnalyzing && !isGeneratingImage,
-    targetAngle: isPoseMode && pose ? pose.cameraAngle : null,
-    cameraFacing: cameraFacing === 'front' ? 'front' : 'back',
-    physicalOrientation,
-    hapticsEnabled: prefHaptic
-  });
 
   const collectionPoses = useMemo(() => {
     if (poseList && poseList.length > 0) {
@@ -1076,9 +1058,7 @@ export function CameraScreen({
         message: error instanceof Error ? error.message : String(error)
       });
       console.error(error);
-      if (fromGallery) {
-        Alert.alert('AI Coach failed', toGuideImageMessage(error));
-      }
+      Alert.alert('AI Coach failed', toGuideImageMessage(error));
     } finally {
       if (coachFlowAbortRef.current === abortController) {
         coachFlowAbortRef.current = null;
@@ -1116,9 +1096,6 @@ export function CameraScreen({
       hasReference: hasCoachReference
     });
     setCurrentPhoto(picked);
-    if (cameraMode === 'pose_ai') {
-      setPoseAiSelectedTemplateId(undefined);
-    }
 
     if (isCoachIntent) {
       await handleCoachPhotoFlow(picked, { fromGallery: true });
@@ -1154,9 +1131,6 @@ export function CameraScreen({
       hasReference: hasCoachReference
     });
     setCurrentPhoto(picked);
-    if (cameraMode === 'pose_ai') {
-      setPoseAiSelectedTemplateId(undefined);
-    }
 
     if (isCoachIntent) {
       await handleCoachPhotoFlow(picked);
@@ -1434,13 +1408,14 @@ export function CameraScreen({
             />
           ) : null}
 
-          {/* Camera Angle & Horizon Coach HUD */}
-          <CameraAngleCoachHud
-            evaluation={
-              isAngleCoachEnabled && !isAnalyzing && !isGeneratingImage
-                ? orientationCoach.evaluation
-                : null
-            }
+          {/* Camera Angle & Horizon Coach HUD (isolated to avoid 15Hz CameraScreen re-renders) */}
+          <CameraAngleCoachOverlay
+            enabled={isAngleCoachEnabled && cameraPreviewEnabled && !isAnalyzing && !isGeneratingImage}
+            showHud={isAngleCoachEnabled && !isAnalyzing && !isGeneratingImage}
+            targetAngle={isPoseMode && pose ? pose.cameraAngle : null}
+            cameraFacing={cameraFacing === 'front' ? 'front' : 'back'}
+            physicalOrientation={physicalOrientation}
+            hapticsEnabled={prefHaptic}
             top={vfTop}
             bottom={vfBottom}
             showPitchGauge={isPoseMode && Boolean(pose)}
@@ -1540,6 +1515,7 @@ export function CameraScreen({
                     : 'Show angle & horizon guide'
                 }
                 accessibilityRole="button"
+                hitSlop={8}
                 onPress={handleToggleAngleCoach}
                 style={({ pressed }) => [
                   styles.smallGlassCircleBtn,
@@ -1562,6 +1538,7 @@ export function CameraScreen({
               <Pressable
                 accessibilityLabel={flashMode === 'on' ? 'Turn flash off' : 'Turn flash on'}
                 accessibilityRole="button"
+                hitSlop={8}
                 onPress={handleToggleFlash}
                 style={({ pressed }) => [
                   styles.smallGlassCircleBtn,
@@ -1584,6 +1561,7 @@ export function CameraScreen({
               <Pressable
                 accessibilityLabel="Switch front/back camera"
                 accessibilityRole="button"
+                hitSlop={8}
                 disabled={isCapturing}
                 onPress={swapCamera}
                 style={({ pressed }) => [styles.smallGlassCircleBtn, pressed && styles.pressed]}

@@ -70,13 +70,11 @@ const STUDIO_RENDER_HUD_STEPS: readonly OpticalApertureStepSpec[] = [
   { id: 3, label: 'Studio Render', activeTag: 'GEN' }
 ];
 
+import { SAFE_MEDIA_ERROR_MESSAGES } from '../../utils/mediaFileUtils';
+
 const IMAGE_GENERATION_TIMEOUT_MS = 95_000;
 const GENERATE_EDIT_ERROR_MESSAGE =
   "We couldn't create your AI edit right now. Please check your connection and try again.";
-const SAFE_MEDIA_ERROR_MESSAGES = [
-  'Photo library permission was denied.',
-  'Sharing is not available on this device.'
-] as const;
 
 type DirectBackendToolId = Exclude<PhotoAiToolId, 'ai_coach' | 'photo_recipe'>;
 
@@ -125,6 +123,7 @@ export function GeneratedResultScreen({
   const [busy, setBusy] = useState(false);
   const [recipeSheetVisible, setRecipeSheetVisible] = useState(false);
   const [tipSheetVisible, setTipSheetVisible] = useState(false);
+  const actionInFlightRef = useRef(false);
   const activeGenerationKeyRef = useRef<string | null>(null);
   const generationAbortRef = useRef<AbortController | null>(null);
 
@@ -235,6 +234,7 @@ export function GeneratedResultScreen({
       void TrackingManager.studio.genStart(trackingFlowType, trackingItemId, isRetry);
 
       let uri: string;
+      let usedLocalFilmEngine = false;
       if (flowType === 'aiCoach' && result.analysisId.startsWith('direct_coach:')) {
         const coachMode = result.analysisId.split(':')[1] as never;
         const { DirectCoachService } = require('../../services/coach/DirectCoachService');
@@ -251,6 +251,7 @@ export function GeneratedResultScreen({
         );
       } else if (flowType === 'photoRecipe' && recipe) {
         if (shouldUseLocalFilmEngine()) {
+          usedLocalFilmEngine = true;
           uri = await withTimeout(
             applyRecipeLocally({
               recipe,
@@ -314,9 +315,10 @@ export function GeneratedResultScreen({
       });
 
       if (
-        (isDirectToolResult && directToolId) ||
-        (isPhotoRecipeResult && recipeId) ||
-        (flowType === 'aiCoach' && result.analysisId.startsWith('direct_coach:'))
+        !usedLocalFilmEngine &&
+        ((isDirectToolResult && directToolId) ||
+          (isPhotoRecipeResult && recipeId) ||
+          (flowType === 'aiCoach' && result.analysisId.startsWith('direct_coach:')))
       ) {
         await UserManager.consumeAiCredit();
       }
@@ -374,7 +376,8 @@ export function GeneratedResultScreen({
   };
 
   const handleSave = async () => {
-    if (!generatedImageUri || isGenerating) return;
+    if (!generatedImageUri || isGenerating || busy || actionInFlightRef.current) return;
+    actionInFlightRef.current = true;
     let saved = false;
     try {
       setBusy(true);
@@ -394,6 +397,7 @@ export function GeneratedResultScreen({
       );
     } finally {
       setBusy(false);
+      actionInFlightRef.current = false;
     }
     if (saved) {
       const showedRating = await RatingManager.tryPromptAfterDelight({
@@ -416,7 +420,8 @@ export function GeneratedResultScreen({
   };
 
   const handleShare = async () => {
-    if (!generatedImageUri || isGenerating) return;
+    if (!generatedImageUri || isGenerating || busy || actionInFlightRef.current) return;
+    actionInFlightRef.current = true;
     let shared = false;
     try {
       setBusy(true);
@@ -435,6 +440,7 @@ export function GeneratedResultScreen({
       );
     } finally {
       setBusy(false);
+      actionInFlightRef.current = false;
     }
     if (shared) {
       const showedRating = await RatingManager.tryPromptAfterDelight({
@@ -796,6 +802,9 @@ export function GeneratedResultScreen({
                   {selectedSuggestion?.title ?? 'Studio Notes'}
                 </Text>
                 <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Close"
+                  hitSlop={8}
                   onPress={() => setTipSheetVisible(false)}
                   style={({ pressed }) => [
                     styles.tipCloseBtn,

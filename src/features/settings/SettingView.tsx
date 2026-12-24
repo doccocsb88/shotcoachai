@@ -47,6 +47,8 @@ import {
   type OpticalPrefKey,
   useV3Theme
 } from '../../core/store/studioThemeStore';
+import { toSafeActionMessage } from '../../services/errors/appError';
+import { triggerControlHaptic } from '../camera/cameraHaptics';
 import {
   type AppIconId,
   getAppIconOption
@@ -60,6 +62,7 @@ import {
   refreshPrivacyOptionsRequired
 } from '../../services/ads/mobileAds';
 import {
+  type PaywallDesignVariant,
   type PaywallRemoteConfig,
   RemoteConfigService
 } from '../../services/firebase/remoteConfigService';
@@ -73,6 +76,10 @@ import {
   type OnboardingVariant,
   setOnboardingVariantOverride
 } from '../../services/storage/onboardingStorage';
+import {
+  getPaywallDesignOverride,
+  setPaywallDesignOverride
+} from '../../services/storage/paywallStorage';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { isDebugUsageEnvironment } from '../../services/user/usageLimits';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
@@ -149,6 +156,8 @@ export function SettingView({
     Platform.OS === 'ios' || Platform.OS === 'android'
   );
   const [onboardingOverride, setOnboardingOverride] = useState<OnboardingVariant | null>(null);
+  const [paywallDesignOverride, setPaywallDesignOverrideState] =
+    useState<PaywallDesignVariant | null>(null);
   const [remoteOnboardingVersion, setRemoteOnboardingVersion] = useState(() =>
     RemoteConfigService.getOnboardingVersion()
   );
@@ -163,18 +172,19 @@ export function SettingView({
     let mounted = true;
     const unsubscribe = UserManager.subscribe(setAccessState);
     if (visible) {
-      void UserManager.refresh();
       setRemoteOnboardingVersion(RemoteConfigService.getOnboardingVersion());
       setRemotePaywallConfig(RemoteConfigService.getPaywallConfig());
       void Promise.all([
         AppIconService.isSupported(),
         AppIconService.getCurrentAppIcon(),
-        getOnboardingVariantOverride()
-      ]).then(([supported, currentIcon, savedOverride]) => {
+        getOnboardingVariantOverride(),
+        getPaywallDesignOverride()
+      ]).then(([supported, currentIcon, savedOverride, savedPaywallOverride]) => {
         if (!mounted) return;
         setAppIconSupported(supported);
         setActiveIconId(currentIcon);
         setOnboardingOverride(savedOverride);
+        setPaywallDesignOverrideState(savedPaywallOverride);
       });
       void refreshPrivacyOptionsRequired().then(required => {
         if (mounted) {
@@ -254,6 +264,40 @@ export function SettingView({
   const adsSnapshot = AdsManager.getDebugSnapshot();
   const lockConfig = RemoteConfigService.getLockConfig();
   const showDebugSection = isDebugUsageEnvironment();
+  const [restoringPurchases, setRestoringPurchases] = useState(false);
+
+  const handleRestorePurchases = async () => {
+    if (restoringPurchases) return;
+    setRestoringPurchases(true);
+    void TrackingManager.paywall.restoreStart();
+    try {
+      const result = await PurchaseService.restore();
+      if (result.activeEntitlements.length > 0) {
+        UserManager.applyEntitlements(result.activeEntitlements);
+        await UserManager.refresh({ force: true });
+        void TrackingManager.paywall.restoreResult('restored', {
+          entitlementCount: result.activeEntitlements.length,
+          activePlanId: UserManager.getState().activePlanId
+        });
+        showToast('Purchases restored ✓');
+        Alert.alert('Purchases restored', 'Your active ShotCoach Pro purchase is restored.');
+      } else {
+        void TrackingManager.paywall.restoreResult('empty', { entitlementCount: 0 });
+        Alert.alert(
+          'No purchases found',
+          'No active ShotCoach Pro purchase was found for this account.'
+        );
+      }
+    } catch (error) {
+      void TrackingManager.paywall.restoreResult('failed', { error });
+      Alert.alert(
+        'Restore failed',
+        toSafeActionMessage(error, 'Could not restore purchases. Please try again.')
+      );
+    } finally {
+      setRestoringPurchases(false);
+    }
+  };
 
   const handleResetCredits = async () => {
     try {
@@ -327,6 +371,13 @@ export function SettingView({
       onPress: () => {
         void TrackingManager.settings.action('manage_subscription');
         void openSubscriptionManager();
+      }
+    },
+    {
+      label: restoringPurchases ? 'Restoring Purchases…' : 'Restore Purchases',
+      icon: ArrowCounterClockwise,
+      onPress: () => {
+        void handleRestorePurchases();
       }
     },
     {
@@ -673,8 +724,11 @@ export function SettingView({
 
                   <Pressable
                     accessibilityRole="switch"
+                    accessibilityLabel={item.title}
                     accessibilityState={{ checked }}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     onPress={() => {
+                      triggerControlHaptic(prefValues.prefHaptic);
                       void togglePref(item.key);
                       void TrackingManager.settings.prefToggled(item.key, !checked);
                     }}
@@ -859,7 +913,7 @@ export function SettingView({
                 accessibilityRole="button"
                 onPress={() => {
                   void RemoteConfigService.ensureReady({ forceFetch: true })
-                    .then(() => UserManager.refresh())
+                    .then(() => UserManager.refresh({ force: true }))
                     .then(() => {
                       setRemoteOnboardingVersion(RemoteConfigService.getOnboardingVersion());
                       setRemotePaywallConfig(RemoteConfigService.getPaywallConfig());
@@ -1089,7 +1143,10 @@ export function SettingView({
                   styles.toggleRow,
                   {
                     borderBottomColor: tokens.cardBorder,
-                    borderBottomWidth: StyleSheet.hairlineWidth
+                    borderBottomWidth: StyleSheet.hairlineWidth,
+                    flexDirection: 'column',
+                    alignItems: 'stretch',
+                    gap: 8
                   }
                 ]}
               >
@@ -1098,8 +1155,74 @@ export function SettingView({
                     Paywall Plans
                   </Text>
                   <Text style={[styles.rowSubtitle, { color: tokens.muted }]}>
-                    {`Remote paywall_configV2 = ${remotePaywallConfig.name} (${remotePaywallConfig.items.join(', ')})`}
+                    {`Remote paywall_configV2 = ${remotePaywallConfig.name} (${remotePaywallConfig.design.toUpperCase()} · ${remotePaywallConfig.items.join(', ')})`}
                   </Text>
+                </View>
+
+                <View style={[styles.debugSegmentRow, { flexWrap: 'wrap' }]}>
+                  {(
+                    [
+                      { id: null, label: 'Remote', toast: 'Paywall: Remote Config' },
+                      { id: 'v2', label: 'V2', toast: 'Paywall: V2 Cinematic Dark' },
+                      { id: 'v1', label: 'V1', toast: 'Paywall: V1 Classic' }
+                    ] as const
+                  ).map(option => {
+                    const active = paywallDesignOverride === option.id;
+                    return (
+                      <Pressable
+                        key={option.label}
+                        accessibilityRole="radio"
+                        accessibilityState={{ checked: active }}
+                        onPress={() => {
+                          setPaywallDesignOverrideState(option.id);
+                          void setPaywallDesignOverride(option.id);
+                          showToast(option.toast);
+                        }}
+                        style={({ pressed }) => [
+                          styles.debugActionPill,
+                          active
+                            ? {
+                                backgroundColor: tokens.accentSoft,
+                                borderColor: tokens.accentBorder
+                              }
+                            : {
+                                backgroundColor: tokens.chipBg,
+                                borderColor: tokens.chipBorder
+                              },
+                          pressed && styles.pressed
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.debugActionText,
+                            { color: active ? tokens.accentText : tokens.muted }
+                          ]}
+                        >
+                          {option.label}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Preview Paywall"
+                    onPress={() => {
+                      onOpenPaywall('settings_row');
+                    }}
+                    style={({ pressed }) => [
+                      styles.debugActionPill,
+                      {
+                        backgroundColor: tokens.chipBg,
+                        borderColor: tokens.chipBorder
+                      },
+                      pressed && styles.pressed
+                    ]}
+                  >
+                    <Text style={[styles.debugActionText, { color: tokens.text }]}>
+                      Preview
+                    </Text>
+                  </Pressable>
                 </View>
               </View>
 

@@ -1,14 +1,15 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   FlatList,
-  Image,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
   useWindowDimensions,
   View
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useScrollToTop } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -205,6 +206,8 @@ export function HistoryScreen({
             filteredResults.length > 0 ? (
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel={isEditMode ? 'Done selecting' : 'Select photos'}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 onPress={handleToggleEditMode}
                 style={({ pressed }) => [
                   styles.selectPill,
@@ -305,6 +308,10 @@ export function HistoryScreen({
               data={filteredResults}
               keyExtractor={item => item.analysisId}
               numColumns={COLUMN_COUNT}
+              initialNumToRender={12}
+              maxToRenderPerBatch={12}
+              windowSize={7}
+              removeClippedSubviews={Platform.OS === 'android'}
               contentContainerStyle={[
                 styles.list,
                 { paddingBottom: dockClearance + (isEditMode ? 54 : 0) }
@@ -320,8 +327,8 @@ export function HistoryScreen({
                   onAccent={tokens.onAccent}
                   isEditMode={isEditMode}
                   isSelected={selectedIds.has(item.analysisId)}
-                  onToggleSelection={() => toggleSelection(item.analysisId)}
-                  onOpen={() => onOpenResult(item)}
+                  onToggleSelection={toggleSelection}
+                  onOpen={onOpenResult}
                 />
               )}
             />
@@ -351,7 +358,7 @@ export function HistoryScreen({
   );
 }
 
-function HistoryGridItem({
+const HistoryGridItem = memo(function HistoryGridItem({
   item,
   cardWidth,
   borderColor,
@@ -369,8 +376,8 @@ function HistoryGridItem({
   onAccent: string;
   isEditMode: boolean;
   isSelected: boolean;
-  onToggleSelection: () => void;
-  onOpen: () => void;
+  onToggleSelection: (analysisId: string) => void;
+  onOpen: (result: AnalysisResult) => void;
 }) {
   const thumbnailUri = item.generatedImageUri ?? item.originalImageUri;
   const tag = getHistoryCardTag(item);
@@ -378,7 +385,9 @@ function HistoryGridItem({
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={isEditMode ? onToggleSelection : onOpen}
+      accessibilityLabel={isEditMode ? `${tag}, ${isSelected ? 'selected' : 'not selected'}` : `Open ${tag}`}
+      accessibilityState={isEditMode ? { selected: isSelected } : undefined}
+      onPress={() => (isEditMode ? onToggleSelection(item.analysisId) : onOpen(item))}
       style={({ pressed }) => [
         styles.card,
         {
@@ -389,7 +398,14 @@ function HistoryGridItem({
         pressed && styles.pressed
       ]}
     >
-      <Image source={{ uri: thumbnailUri }} style={styles.cardImage} resizeMode="cover" />
+      <Image
+        source={{ uri: thumbnailUri }}
+        style={styles.cardImage}
+        contentFit="cover"
+        cachePolicy="memory-disk"
+        recyclingKey={item.analysisId}
+        transition={100}
+      />
 
       <LinearGradient
         colors={['transparent', 'rgba(0,0,0,0.82)']}
@@ -415,7 +431,7 @@ function HistoryGridItem({
       </Text>
     </Pressable>
   );
-}
+});
 
 const styles = StyleSheet.create({
   container: {

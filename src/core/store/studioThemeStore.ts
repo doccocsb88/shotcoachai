@@ -50,6 +50,7 @@ async function saveStudioPrefs(prefs: PersistedStudioPrefs): Promise<void> {
 }
 
 let toastTimeoutId: ReturnType<typeof setTimeout> | null = null;
+let hydratePrefsPromise: Promise<void> | null = null;
 
 export const useStudioThemeStore = create<StudioThemeStore>((set, get) => ({
   palette: 'silver_cobalt',
@@ -61,25 +62,31 @@ export const useStudioThemeStore = create<StudioThemeStore>((set, get) => ({
 
   hydrateStudioPrefs: async () => {
     if (get().hydrated) return;
-    try {
-      const raw = await AsyncStorage.getItem(STUDIO_PREFS_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<PersistedStudioPrefs>;
-        const nextPalette = isValidPalette(parsed.palette) ? parsed.palette : 'silver_cobalt';
-        set({
-          palette: nextPalette,
-          prefGrid: typeof parsed.prefGrid === 'boolean' ? parsed.prefGrid : true,
-          prefHaptic: typeof parsed.prefHaptic === 'boolean' ? parsed.prefHaptic : true,
-          hydrated: true
-        });
-        void TrackingManager.identity.setUserProperties({ app_theme: nextPalette });
-        return;
+    if (hydratePrefsPromise) return hydratePrefsPromise;
+    hydratePrefsPromise = (async () => {
+      try {
+        const raw = await AsyncStorage.getItem(STUDIO_PREFS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as Partial<PersistedStudioPrefs>;
+          const nextPalette = isValidPalette(parsed.palette) ? parsed.palette : 'silver_cobalt';
+          set({
+            palette: nextPalette,
+            prefGrid: typeof parsed.prefGrid === 'boolean' ? parsed.prefGrid : true,
+            prefHaptic: typeof parsed.prefHaptic === 'boolean' ? parsed.prefHaptic : true,
+            hydrated: true
+          });
+          void TrackingManager.identity.setUserProperties({ app_theme: nextPalette });
+          return;
+        }
+      } catch {
+        // Fallback to defaults
       }
-    } catch {
-      // Fallback to defaults
-    }
-    set({ hydrated: true });
-    void TrackingManager.identity.setUserProperties({ app_theme: get().palette });
+      set({ hydrated: true });
+      void TrackingManager.identity.setUserProperties({ app_theme: get().palette });
+    })().finally(() => {
+      hydratePrefsPromise = null;
+    });
+    return hydratePrefsPromise;
   },
 
   setPalette: async palette => {

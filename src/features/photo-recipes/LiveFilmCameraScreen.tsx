@@ -1,5 +1,4 @@
 import { useCameraPermissions } from 'expo-camera';
-import * as FileSystem from 'expo-file-system/legacy';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as MediaLibrary from 'expo-media-library';
 import { StatusBar } from 'expo-status-bar';
@@ -80,12 +79,7 @@ import {
 
 const CAMERA_BG = '#06080C';
 const EXPORT_MAX_EDGE = 3840;
-const SAFE_MEDIA_ERROR_MESSAGES = ['Photo library permission was denied.'] as const;
-
-function deleteFileQuietly(uri: string | null | undefined): void {
-  if (!uri || !uri.startsWith('file://')) return;
-  void FileSystem.deleteAsync(uri, { idempotent: true }).catch(() => undefined);
-}
+import { deleteFileQuietly, SAFE_MEDIA_ERROR_MESSAGES } from '../../utils/mediaFileUtils';
 
 interface Props {
   initialRecipeId: string | null;
@@ -197,7 +191,6 @@ export function LiveFilmCameraScreen({
 
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
-    void UserManager.refresh();
     return unsubscribe;
   }, []);
 
@@ -889,6 +882,7 @@ export function LiveFilmCameraScreen({
             <Pressable
               accessibilityLabel={`Flash mode ${flash}`}
               accessibilityRole="button"
+              hitSlop={8}
               disabled={facing === 'front'}
               onPress={handleCycleFlash}
               style={({ pressed }) => [
@@ -905,6 +899,7 @@ export function LiveFilmCameraScreen({
             <Pressable
               accessibilityLabel={showGrid ? 'Hide 3x3 grid' : 'Show 3x3 grid'}
               accessibilityRole="button"
+              hitSlop={8}
               onPress={handleToggleGrid}
               style={({ pressed }) => [
                 styles.hudCircleBtn,
@@ -927,6 +922,7 @@ export function LiveFilmCameraScreen({
             <Pressable
               accessibilityLabel="Flip camera"
               accessibilityRole="button"
+              hitSlop={8}
               onPress={handleFlipCamera}
               style={({ pressed }) => [
                 styles.hudCircleBtn,

@@ -1,4 +1,4 @@
-import * as Haptics from 'expo-haptics';
+import { memo } from 'react';
 import {
   GestureResponderEvent,
   Image,
@@ -21,6 +21,7 @@ import {
 import { monoFont } from '../../../constants/theme';
 import { useV3Theme } from '../../../core/store/studioThemeStore';
 import { PhotoRecipe } from '../../../models/photoRecipe';
+import { triggerControlHaptic } from '../../camera/cameraHaptics';
 
 interface Props {
   recipe: PhotoRecipe;
@@ -35,7 +36,7 @@ interface Props {
  * Version 3 35mm Film Card:
  * Monospace stock header + PRO/emerald dot + sample frame with 3 swatches + DR/Tone footer.
  */
-export function RecipeCard({
+function RecipeCardInner({
   recipe,
   isLocked = false,
   isSaved = false,
@@ -43,7 +44,7 @@ export function RecipeCard({
   onToggleSave,
   style
 }: Props) {
-  const { tokens, cardShadow } = useV3Theme();
+  const { tokens, cardShadow, prefHaptic } = useV3Theme();
   const title = getRecipeDisplayTitle(recipe);
   const stock = getRecipeStockLabel(recipe).toUpperCase();
   const dr = getRecipeDynamicRange(recipe);
@@ -52,7 +53,7 @@ export function RecipeCard({
 
   const handleBookmarkPress = (event: GestureResponderEvent) => {
     event.stopPropagation();
-    void Haptics.selectionAsync().catch(() => undefined);
+    triggerControlHaptic(prefHaptic);
     onToggleSave?.(recipe.id);
   };
 
@@ -166,6 +167,8 @@ export function RecipeCard({
     </Pressable>
   );
 }
+
+export const RecipeCard = memo(RecipeCardInner);
 
 const styles = StyleSheet.create({
   card: {

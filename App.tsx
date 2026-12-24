@@ -33,6 +33,10 @@ import {
   resolveOnboardingVariant,
   setOnboardingComplete
 } from './src/services/storage/onboardingStorage';
+import {
+  hydratePaywallDesignOverride,
+  resolvePaywallDesignSync
+} from './src/services/storage/paywallStorage';
 import { PaywallDismissMethod, TrackingManager } from './src/services/tracking/TrackingManager';
 import { UserManager } from './src/services/user/UserManager';
 import { withTimeout } from './src/utils/async';
@@ -118,25 +122,28 @@ function AppRootShell() {
     let cancelled = false;
 
     const run = async () => {
-      void useStudioThemeStore.getState().hydrateStudioPrefs();
-      await new Promise<void>(resolve => {
-        setTimeout(resolve, 1050);
-      });
-      if (cancelled) return;
       try {
+        // Kick off Firebase Auth/AppCheck in the background; AI calls await it lazily.
+        void withTimeout(FirebaseSession.ensureReady(), FIREBASE_BOOT_TIMEOUT_MS).catch(error => {
+          console.warn('[FirebaseSession] bootstrap failed', error);
+        });
+
         const [onboardingComplete] = await Promise.all([
           getOnboardingComplete(),
-          RemoteConfigService.ensureReady().catch(error => {
-            console.warn('[RemoteConfig] bootstrap failed', error);
+          new Promise<void>(resolve => {
+            setTimeout(resolve, 650);
           }),
-          useStudioThemeStore.getState().hydrateStudioPrefs(),
+          RemoteConfigService.ensureReady()
+            .catch(error => {
+              console.warn('[RemoteConfig] bootstrap failed', error);
+            })
+            .then(() =>
+              UserManager.ensureReady().catch(error => {
+                console.warn('[UserManager] bootstrap failed', error);
+              })
+            ),
           hydratePoseCatalogFromCache().catch(() => {}),
-          withTimeout(FirebaseSession.ensureReady(), FIREBASE_BOOT_TIMEOUT_MS).catch(error => {
-            console.warn('[FirebaseSession] bootstrap failed', error);
-          }),
-          UserManager.ensureReady().catch(error => {
-            console.warn('[UserManager] bootstrap failed', error);
-          }),
+          hydratePaywallDesignOverride().catch(() => {}),
           RatingManager.ensureHydrated().catch(error => {
             console.warn('[RatingManager] bootstrap failed', error);
           })
@@ -223,7 +230,7 @@ function AppRootShell() {
     AdsManager.markPaywallDismissed();
     setLaunchPaywallSource(null);
     setGate('main');
-    void UserManager.refresh();
+    void UserManager.refresh({ force: true });
   }, []);
 
   const handleResetFlow = useCallback(async () => {
@@ -245,15 +252,20 @@ function AppRootShell() {
 
   const isViewfinderOnboarding =
     gate === 'onboarding' && onboardingVariant !== 'classic';
-  const shellBg = isViewfinderOnboarding
-    ? isDark
-      ? tokens.bg
-      : V3_THEMES.gunmetal_cyan.bg
-    : tokens.bg;
+  const isPaywallV2 =
+    gate === 'onboarding_paywall' &&
+    resolvePaywallDesignSync(RemoteConfigService.getPaywallDesign()) === 'v2';
+  const shellBg = isPaywallV2
+    ? '#090A09'
+    : isViewfinderOnboarding
+      ? isDark
+        ? tokens.bg
+        : V3_THEMES.gunmetal_cyan.bg
+      : tokens.bg;
 
   return (
     <View style={[styles.shell, { backgroundColor: shellBg }]}>
-      <StatusBar style={isViewfinderOnboarding || isDark ? 'light' : 'dark'} />
+      <StatusBar style={isViewfinderOnboarding || isPaywallV2 || isDark ? 'light' : 'dark'} />
       {gate === 'onboarding' ? (
         onboardingVariant === 'classic' ? (
           <OnboardingScreen onDone={handleOnboardingDone} />

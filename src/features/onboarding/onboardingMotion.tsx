@@ -1,6 +1,5 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import {
-  AccessibilityInfo,
   Animated,
   Easing,
   Image,
@@ -8,29 +7,10 @@ import {
   StyleSheet
 } from 'react-native';
 
+export { useReduceMotion } from '../../utils/useReduceMotion';
+
 const REVEAL_MS = 750;
 const EDGE = 2;
-
-/** `null` until the OS setting is known, so nothing autoplays before we may animate. */
-export function useReduceMotion(): boolean | null {
-  const [reduceMotion, setReduceMotion] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    AccessibilityInfo.isReduceMotionEnabled()
-      .catch(() => false)
-      .then(enabled => {
-        if (active) setReduceMotion(enabled);
-      });
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
-    return () => {
-      active = false;
-      subscription.remove();
-    };
-  }, []);
-
-  return reduceMotion;
-}
 
 type RevealMode = 'scan' | 'wipe' | 'fade';
 

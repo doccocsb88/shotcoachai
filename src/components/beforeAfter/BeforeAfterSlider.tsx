@@ -50,6 +50,15 @@ export function BeforeAfterSlider({
     return Math.min(SPLIT_MAX, Math.max(SPLIT_MIN, ratio));
   }, []);
 
+  const splitPercent = Math.round(splitRatio * 100);
+  const handleAccessibilityAction = useCallback(
+    (event: { nativeEvent: { actionName: string } }) => {
+      const delta = event.nativeEvent.actionName === 'increment' ? 0.1 : -0.1;
+      setSplitRatio(prev => clampSplit(prev + delta));
+    },
+    [clampSplit]
+  );
+
   const updateSplitFromLocation = useCallback(
     (locationX: number) => {
       const w = layout.width;
@@ -78,6 +87,12 @@ export function BeforeAfterSlider({
 
   return (
     <View
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel="Before and after comparison"
+      accessibilityValue={{ min: 5, max: 95, now: splitPercent, text: `${splitPercent}% before` }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={handleAccessibilityAction}
       style={styles.comparisonRoot}
       onLayout={e => {
         const { width, height } = e.nativeEvent.layout;

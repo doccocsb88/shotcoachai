@@ -111,7 +111,6 @@ export function PoseReferenceCameraScreen({
   useEffect(() => {
     isMountedRef.current = true;
     const unsubscribe = UserManager.subscribe(setAccessState);
-    void UserManager.refresh();
     return () => {
       isMountedRef.current = false;
       analyzeAbortRef.current?.abort();

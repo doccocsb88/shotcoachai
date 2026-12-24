@@ -224,6 +224,9 @@ class AdsManagerImpl {
     }) as never);
 
     this.interstitial.addAdEventListener(AdEventType.ERROR, error => {
+      if (this.isShowing) {
+        return;
+      }
       if (__DEV__) {
         console.warn('Ad error:', error);
       }
@@ -330,6 +333,8 @@ class AdsManagerImpl {
       const ad = this.interstitial!;
       let settled = false;
       let openTimer: ReturnType<typeof setTimeout> | null = null;
+      let closeSafetyTimer: ReturnType<typeof setTimeout> | null = null;
+      const SHOW_CLOSE_SAFETY_TIMEOUT_MS = 90_000;
 
       const clearOpenTimer = () => {
         if (openTimer) {
@@ -338,8 +343,16 @@ class AdsManagerImpl {
         }
       };
 
+      const clearCloseSafetyTimer = () => {
+        if (closeSafetyTimer) {
+          clearTimeout(closeSafetyTimer);
+          closeSafetyTimer = null;
+        }
+      };
+
       const cleanup = () => {
         clearOpenTimer();
+        clearCloseSafetyTimer();
         unsubscribeOpened();
         unsubscribeClosed();
         unsubscribeError();
@@ -372,6 +385,12 @@ class AdsManagerImpl {
 
       const unsubscribeOpened = ad.addAdEventListener(AdEventType.OPENED, () => {
         clearOpenTimer();
+        clearCloseSafetyTimer();
+        closeSafetyTimer = setTimeout(() => {
+          trackSkip('close_timeout');
+          resetFailedAd();
+          finish();
+        }, SHOW_CLOSE_SAFETY_TIMEOUT_MS);
         this.sessionShowCount += 1;
         void TrackingManager.ads.interstitialShown(placement, trackingParams);
       });

@@ -53,7 +53,7 @@ function CoachTake({ top, height, reduceMotion, restart }: Props & { restart: ()
   const player = useVideoPlayer(reduceMotion ? null : clip, video => {
     video.muted = true;
     video.audioMixingMode = 'mixWithOthers';
-    video.timeUpdateEventInterval = 0.05;
+    video.timeUpdateEventInterval = 0.15;
   });
 
   useEffect(() => {
@@ -109,9 +109,9 @@ function CoachTake({ top, height, reduceMotion, restart }: Props & { restart: ()
     <>
       <View style={StyleSheet.absoluteFill} pointerEvents="none" accessible accessibilityRole="image"
         accessibilityLabel={showResult && !before ? 'Retake under the flowers' : 'AI Coach portrait demo'}>
-        {!still && <VideoView style={StyleSheet.absoluteFill} player={player} surfaceType="textureView"
+        {!still && !captured && <VideoView style={StyleSheet.absoluteFill} player={player} surfaceType="textureView"
           contentFit="cover" nativeControls={false} onFirstFrameRender={() => setVisible(true)} />}
-        {still ? (
+        {still || captured ? (
           <Image source={showResult ? result : testShot} style={s.image} fadeDuration={0} />
         ) : !visible && <Image source={poster} style={s.image} fadeDuration={0} />}
         {comparing && <Image source={testShot} style={s.image} fadeDuration={0} />}

@@ -1,9 +1,9 @@
-import * as Haptics from 'expo-haptics';
 import { useCallback, useRef, useState } from 'react';
 import { LayoutChangeEvent, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { monoFont, radius } from '../../../constants/theme';
-import { useV3Theme } from '../../../core/store/studioThemeStore';
+import { useStudioThemeStore, useV3Theme } from '../../../core/store/studioThemeStore';
+import { triggerControlHaptic } from '../../camera/cameraHaptics';
 
 const THUMB_SIZE = 20;
 const THUMB_RADIUS = THUMB_SIZE / 2;
@@ -105,7 +105,7 @@ export function FilmIntensitySlider({
 
   const handleReset = () => {
     if (latestValueRef.current >= 0.995) return;
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+    triggerControlHaptic(useStudioThemeStore.getState().prefHaptic);
     latestValueRef.current = 1;
     onChange(1);
     onSlidingComplete?.(1);

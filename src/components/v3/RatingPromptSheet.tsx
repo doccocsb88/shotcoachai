@@ -7,12 +7,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DoubleBezel } from './DoubleBezel';
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { RatingManager, RatingPromptRequest } from '../../services/rating/RatingManager';
+import { useReduceMotion } from '../../utils/useReduceMotion';
 
 const APP_ICON_SOURCE = require('../../../assets/app-icon.png');
 
 export function RatingPromptSheet() {
   const insets = useSafeAreaInsets();
   const { tokens, isDark } = useV3Theme();
+  const reduceMotion = useReduceMotion() ?? false;
   const [request, setRequest] = useState<RatingPromptRequest | null>(() =>
     RatingManager.getActiveRequest()
   );
@@ -35,6 +37,12 @@ export function RatingPromptSheet() {
   useEffect(() => {
     if (request) {
       setMounted(true);
+      if (reduceMotion) {
+        backdropOpacity.setValue(1);
+        sheetOpacity.setValue(1);
+        sheetTranslateY.setValue(0);
+        return;
+      }
       backdropOpacity.setValue(0);
       sheetTranslateY.setValue(44);
       sheetOpacity.setValue(0);
@@ -63,6 +71,12 @@ export function RatingPromptSheet() {
 
     if (!mounted) return;
 
+    if (reduceMotion) {
+      setMounted(false);
+      renderedRequestRef.current = null;
+      return;
+    }
+
     Animated.parallel([
       Animated.timing(backdropOpacity, {
         toValue: 0,
@@ -85,7 +99,7 @@ export function RatingPromptSheet() {
         renderedRequestRef.current = null;
       }
     });
-  }, [backdropOpacity, mounted, request, sheetOpacity, sheetTranslateY]);
+  }, [backdropOpacity, mounted, reduceMotion, request, sheetOpacity, sheetTranslateY]);
 
   const activeData = request ?? renderedRequestRef.current;
   if (!mounted || !activeData) {
@@ -364,7 +378,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderCurve: 'continuous',
     borderRadius: 13,
-    height: 38,
+    height: 44,
     justifyContent: 'center'
   },
   ghostBtnText: {

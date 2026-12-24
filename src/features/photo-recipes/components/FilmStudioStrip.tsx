@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useRef } from 'react';
 import {
   FlatList,
@@ -17,7 +16,8 @@ import {
   type RecipeFilterTab
 } from '../../../components/v3/recipeUiHelpers';
 import { monoFont } from '../../../constants/theme';
-import { useV3Theme } from '../../../core/store/studioThemeStore';
+import { useStudioThemeStore, useV3Theme } from '../../../core/store/studioThemeStore';
+import { triggerControlHaptic } from '../../camera/cameraHaptics';
 import { PhotoRecipe } from '../../../models/photoRecipe';
 import { shouldUseLocalFilmEngine } from '../../../services/photo-recipes/localFilmRecipeService';
 import { UserManager } from '../../../services/user/UserManager';
@@ -208,7 +208,7 @@ export function FilmStudioStrip({
             <Pressable
               accessibilityRole="button"
               onPress={() => {
-                void Haptics.selectionAsync().catch(() => undefined);
+                triggerControlHaptic(useStudioThemeStore.getState().prefHaptic);
                 toggleSaved(activeRecipeId);
                 showToast('Saved current film');
               }}
@@ -234,7 +234,7 @@ export function FilmStudioStrip({
                 accessibilityState={{ selected: isOriginal }}
                 onPress={() => {
                   if (isOriginal) return;
-                  void Haptics.selectionAsync().catch(() => undefined);
+                  triggerControlHaptic(useStudioThemeStore.getState().prefHaptic);
                   onClearRecipe();
                 }}
                 style={({ pressed }) => [
@@ -319,18 +319,16 @@ export function FilmStudioStrip({
                   onPress={() => {
                     if (isActive) {
                       if (onClearRecipe) {
-                        void Haptics.selectionAsync().catch(() => undefined);
+                        triggerControlHaptic(useStudioThemeStore.getState().prefHaptic);
                         onClearRecipe();
                       }
                       return;
                     }
-                    void Haptics.selectionAsync().catch(() => undefined);
+                    triggerControlHaptic(useStudioThemeStore.getState().prefHaptic);
                     onSelectRecipe(item);
                   }}
                   onLongPress={() => {
-                    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(
-                      () => undefined
-                    );
+                    triggerControlHaptic(useStudioThemeStore.getState().prefHaptic);
                     const nextSaved = toggleSaved(item.id);
                     showToast(nextSaved ? `Saved "${title}"` : `Removed "${title}" from Saved`);
                   }}

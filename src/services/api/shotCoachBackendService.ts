@@ -1,5 +1,5 @@
-import { CoachMode } from '../../core/store/analysisStore';
-import { PoseSceneAnalysisResponse } from '../../features/pose-reference/poseSceneTypes';
+import { CoachMode } from '../../models/coach';
+import { PoseSceneAnalysisResponse } from '../../models/poseSceneTypes';
 import { AnalysisResult, ImageQualityEvaluation } from '../../models/analysis';
 import { CoachPreferences } from '../../models/coachPreferences';
 import { PhotoAiToolId } from '../../models/photoAiTool';

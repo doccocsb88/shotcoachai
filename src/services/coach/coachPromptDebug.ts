@@ -1,4 +1,4 @@
-import { CoachMode } from '../../core/store/analysisStore';
+import { CoachMode } from '../../models/coach';
 import { CoachPreferences } from '../../models/coachPreferences';
 import { shouldDebugOpenAIFlow } from '../openai/debugOpenAIFlow';
 

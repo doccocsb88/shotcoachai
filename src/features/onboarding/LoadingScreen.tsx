@@ -426,7 +426,7 @@ export function LoadingScreen({ onReady, exiting = false, onExitComplete }: Prop
           }
         ]}
       >
-        v3.0
+        OPTICAL AI
       </Text>
     </Animated.View>
   );

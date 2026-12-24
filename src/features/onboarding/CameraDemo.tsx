@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated, AppState, Easing, Image, Pressable, StyleSheet, Text, View
 } from 'react-native';
+import { Asset } from 'expo-asset';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { Check, Eye, EyeSlash, FlipHorizontal } from 'phosphor-react-native';
@@ -44,7 +45,7 @@ function FilmClip({ onLook, onEnd, paused }: { onLook: (index: number) => void; 
   const player = useVideoPlayer(lantern, video => {
     video.muted = true;
     video.audioMixingMode = 'mixWithOthers';
-    video.timeUpdateEventInterval = 0.05;
+    video.timeUpdateEventInterval = 0.15;
   });
   useEffect(() => {
     if (paused) { player.pause(); return; }
@@ -126,6 +127,8 @@ function DemoScene({ posing, reduceMotion, active, width, height, top, restart }
   const [mirrored, mirror] = useState(false);
   const [opacity, setOpacity] = useState(0.8);
   const [strengths, setStrengths] = useState<Record<number, number>>({});
+  const [autoStrengthActive, setAutoStrengthActive] = useState(false);
+  const strengthAnim = useRef(new Animated.Value(1)).current;
   const pan = useRef(new Animated.Value(0)).current;
   const auto = !reduceMotion && !manual && !captured;
   const picking = posing && auto && !guideReady;
@@ -135,6 +138,13 @@ function DemoScene({ posing, reduceMotion, active, width, height, top, restart }
   const frameHeight = height - 112;
   const span = Math.max(0, (frameHeight - width) / 2);
   const holdFrame = useCallback(() => { select(2); setHeld(true); }, []);
+
+  useEffect(() => {
+    const modules = posing
+      ? poses.flatMap(p => [p.image, p.outline])
+      : films.map(f => f.image);
+    void Asset.loadAsync(modules).catch(() => undefined);
+  }, [posing]);
 
   // Reframe the square R2 photo behind a fixed guide. This is not a pose detector.
   useEffect(() => {
@@ -150,18 +160,31 @@ function DemoScene({ posing, reduceMotion, active, width, height, top, restart }
       const timer = setTimeout(() => setCaptured(true), 4300);
       return () => { move.stop(); clearTimeout(reveal); clearTimeout(timer); };
     }
-    // Adjust the held frame, then keep the same film and strength on the result.
-    const start = Date.now();
-    const timer = setInterval(() => {
-      const t = Math.min(1, (Date.now() - start) / 1150);
-      setStrengths({ 2: 1 - 0.32 * Easing.inOut(Easing.cubic)(t) });
-      if (t === 1) clearInterval(timer);
-    }, 33);
+    // Adjust the held frame with native opacity animation, then commit final value once.
+    strengthAnim.setValue(1);
+    setAutoStrengthActive(true);
+    const fade = Animated.timing(strengthAnim, {
+      toValue: 0.68,
+      duration: 1150,
+      easing: Easing.inOut(Easing.cubic),
+      useNativeDriver: true
+    });
+    fade.start(({ finished }) => {
+      if (finished) {
+        setStrengths(prev => ({ ...prev, 2: 0.68 }));
+        setAutoStrengthActive(false);
+      }
+    });
     const shutter = setTimeout(() => setCaptured(true), 1900);
-    return () => { clearInterval(timer); clearTimeout(shutter); };
-  }, [active, auto, pan, showClip, posing, reduceMotion]);
+    return () => {
+      fade.stop();
+      setAutoStrengthActive(false);
+      clearTimeout(shutter);
+    };
+  }, [active, auto, pan, showClip, posing, reduceMotion, strengthAnim]);
 
   function takeControl() {
+    setAutoStrengthActive(false);
     if (!manual) {
       if (posing) pan.setValue(0);
       else select(filmIndex);
@@ -205,8 +228,16 @@ function DemoScene({ posing, reduceMotion, active, width, height, top, restart }
         ) : (
           <>
             <Image source={films[0].image} fadeDuration={0} style={s.fill} />
-            {filmIndex !== 0 && <Image source={films[filmIndex].image} fadeDuration={0}
-              style={[s.fill, { opacity: strength }]} />}
+            {filmIndex !== 0 && (
+              <Animated.Image
+                source={films[filmIndex].image}
+                fadeDuration={0}
+                style={[
+                  s.fill,
+                  { opacity: autoStrengthActive && filmIndex === 2 ? strengthAnim : strength }
+                ]}
+              />
+            )}
           </>
         )}
         {posing && <LinearGradient colors={['#090A0900', '#090A09']} style={[s.fade, { top: photoTop + photo.height - 104 }]} />}

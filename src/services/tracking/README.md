@@ -22,6 +22,7 @@ Register in **GA4 Admin → Data display → Custom definitions → Event parame
 - `gate_type` (`capture_limit` | `pose_match_limit` | `ai_credit_limit` | `non_ai_credit_limit` | `locked_tool` | `locked_recipe` | `locked_direction`)
 - `paywall_source` (`onboarding` | `app_open` | `home_pro_pill` | `capture_limit_camera` | `capture_limit_gallery` | `pose_match_limit` | `ai_credit_limit` | `non_ai_credit_limit` | `film_capture_limit` | `pose_capture_limit` | `locked_tool` | `locked_recipe` | `locked_direction` | `settings_banner` | `settings_row` | `deferred`)
 - `paywall_type` (`DirectStore` | `Store`)
+- `paywall_design` (`v1` | `v2`)
 - `trigger_item_id`
 - `plan_variant` (`weekly` | `monthly` | `monthly_trial` | `yearly` | `lifetime`)
 - `billing_stage` (`connect` | `query_subs` | `query_inapp` | `launch` | `purchase` | `verify` | `restore` | `ack` | `manage`)

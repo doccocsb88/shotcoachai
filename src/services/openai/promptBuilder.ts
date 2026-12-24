@@ -1,7 +1,7 @@
 import { CoachDirectionV2, CoachPhotoAnalysisV2 } from '../../models/analysis';
 import { CoachPreferences } from '../../models/coachPreferences';
 import { getPhotoAiTool, PhotoAiToolId } from '../../models/photoAiTool';
-import { CoachMode } from '../../core/store/analysisStore';
+import { CoachMode } from '../../models/coach';
 import { CAMERA_ANGLE_REFERENCE } from '../coach/cameraAngleReference';
 import { buildCoachPersonalizationBlock } from '../coach/coachPersonalizationBlock';
 import { COMPOSITION_REFERENCE } from '../coach/compositionReference';

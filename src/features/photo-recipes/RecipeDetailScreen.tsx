@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,6 +21,7 @@ import {
 import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont, radius } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { triggerControlHaptic } from '../camera/cameraHaptics';
 import { PhotoRecipe } from '../../models/photoRecipe';
 import {
   parseExposureCompensation,
@@ -57,7 +57,7 @@ export function RecipeDetailScreen({
   onClose
 }: Props) {
   const insets = useSafeAreaInsets();
-  const { tokens, cardShadow, controlShadow } = useV3Theme();
+  const { tokens, cardShadow, controlShadow, prefHaptic } = useV3Theme();
   const [_accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
   const savedIds = useRecipeSavedStore(state => state.savedIds);
   const hydrateSaved = useRecipeSavedStore(state => state.hydrate);
@@ -69,16 +69,15 @@ export function RecipeDetailScreen({
 
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
-    void UserManager.refresh();
     return unsubscribe;
   }, []);
 
   const isSaved = savedIds.includes(recipe.id);
 
   const handleToggleSave = useCallback(() => {
-    void Haptics.selectionAsync().catch(() => undefined);
+    triggerControlHaptic(prefHaptic);
     toggleSaved(recipe.id);
-  }, [recipe.id, toggleSaved]);
+  }, [prefHaptic, recipe.id, toggleSaved]);
 
   const title = getRecipeDisplayTitle(recipe);
   const stock = getRecipeStockLabel(recipe);
@@ -182,6 +181,9 @@ export function RecipeDetailScreen({
             </Pressable>
 
             <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+              hitSlop={8}
               onPress={onClose ?? onBack}
               style={({ pressed }) => [
                 styles.closeButton,

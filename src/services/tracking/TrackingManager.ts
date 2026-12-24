@@ -66,6 +66,7 @@ type FeatureFlowContext = {
 type PaywallSessionContext = {
   source: PaywallSource;
   paywallType: string;
+  paywallDesign?: 'v1' | 'v2';
   triggerItemId?: string;
   openedAtMs: number;
   productsLoaded: boolean;
@@ -556,11 +557,13 @@ export const TrackingManager = {
       source: PaywallSource,
       paywallType: string,
       triggerItemId?: string,
-      paywallName?: string
+      paywallName?: string,
+      paywallDesign?: 'v1' | 'v2'
     ) {
       paywallSession = {
         source,
         paywallType,
+        paywallDesign,
         triggerItemId,
         openedAtMs: Date.now(),
         productsLoaded: false,
@@ -571,6 +574,7 @@ export const TrackingManager = {
       return firebaseTrackEvent('paywall_view', {
         paywall_source: source,
         paywall_type: paywallType,
+        ...(paywallDesign ? { paywall_design: paywallDesign } : {}),
         ...(triggerItemId ? { trigger_item_id: triggerItemId } : {}),
         ...(paywallName ? { paywall_name: paywallName } : {}),
         store: storeAffiliation()
@@ -783,6 +787,7 @@ export const TrackingManager = {
       return firebaseTrackEvent('paywall_dismiss', {
         paywall_source: session.source,
         paywall_type: session.paywallType,
+        ...(session.paywallDesign ? { paywall_design: session.paywallDesign } : {}),
         dismiss_method: method,
         time_on_paywall_sec: timeOnPaywallSec,
         products_loaded: session.productsLoaded

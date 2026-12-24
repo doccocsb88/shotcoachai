@@ -22,8 +22,8 @@ Handling both synchronous purchase returns (`PaywallScreen`) and async `ShotCoac
 
 ## Steps
 
-1. A gated action checks `UserManager` (`canStartCapture`, `canUseAiTool`, `canUseRecipe`, `canUseSuggestion`), logs `TrackingManager.gate.hit(...)`, and opens `PaywallScreen` (or launch/settings triggers open it directly) (`src/core/navigation/AppNavigationProvider.tsx`, `src/features/paywall/PaywallScreen.tsx`).
-2. `PaywallScreen` fetches SKUs via `PurchaseService.getProducts()`, aligns them to configured plans, and logs `productsLoaded` or `productsFailed` (`src/features/paywall/PaywallScreen.tsx`).
+1. A gated action checks `UserManager` (`canStartCapture`, `canUseAiTool`, `canUseRecipe`, `canUseSuggestion`), logs `TrackingManager.gate.hit(...)`, and opens `PaywallScreen` (or launch/settings triggers open it directly). `PaywallScreen` dispatches between `PaywallV1View` and `PaywallV2View` based on `RemoteConfigService.getPaywallDesign()` (`paywall_configV2.design`, default `'v2'`) or the debug override in `paywallStorage.ts`. Both views share `usePaywallController` and `paywallPlanUtils.ts` (`src/core/navigation/AppNavigationProvider.tsx`, `src/features/paywall/PaywallScreen.tsx`, `src/features/paywall/usePaywallController.ts`).
+2. `usePaywallController` fetches SKUs via `PurchaseService.getProducts()`, aligns them to configured plans, and logs `paywall_view` (including `paywall_design`) plus `productsLoaded` or `productsFailed` (`src/features/paywall/usePaywallController.ts`).
 3. On CTA tap, `purchasePlan()` logs `checkoutStart`, awaits `PurchaseService.purchase(id)`, and branches:
    - `'purchased'`: logs `purchaseCompleted` (deduped by order ID) and calls `UserManager.applyEntitlements(...)` when active entitlements are returned (falling back to `UserManager.markPremiumActive(...)`);
    - `'already_owned'` (including iOS StoreKit `.userCancelled` when active verified entitlements exist): applies returned `activeEntitlements`, calls `UserManager.refresh()`, and only shows unlocked UI when `UserManager.getState().isPremium` is `true` (otherwise prompts user to Restore / check store account);
@@ -42,11 +42,13 @@ Handling both synchronous purchase returns (`PaywallScreen`) and async `ShotCoac
 
 | Surface | Role |
 |---|---|
-| `PaywallScreen` | fetches products, runs purchase/restore UI |
+| `PaywallScreen` | A/B dispatcher resolving `v1`/`v2` via `paywall_configV2.design` & debug override |
+| `PaywallV1View`, `PaywallV2View` | V1 V3-themed carousel paywall and V2 cinematic dark contextual-hero paywall |
+| `usePaywallController`, `paywallPlanUtils` | shared StoreKit/Play Billing fetch, plan math, purchase/restore flow & GA4 events |
 | `PurchaseService` | invokes `NativeModules.PurchaseModule` |
 | `UserManager`, `TrackingManager` | updates entitlement state, syncs GA4 properties & commerce events |
 
 ## See
 
 - Objects: [purchase-service](../objects/monetization-growth/purchase-service.md), [user-access-state](../objects/monetization-growth/user-access-state.md), [tracking-manager](../objects/monetization-growth/tracking-manager.md)
-- Sources: [PaywallScreen.tsx](../../src/features/paywall/PaywallScreen.tsx), [PurchaseService.ts](../../src/services/purchase/PurchaseService.ts), [UserManager.ts](../../src/services/user/UserManager.ts)
+- Sources: [PaywallScreen.tsx](../../src/features/paywall/PaywallScreen.tsx), [PaywallV1View.tsx](../../src/features/paywall/PaywallV1View.tsx), [PaywallV2View.tsx](../../src/features/paywall/PaywallV2View.tsx), [usePaywallController.ts](../../src/features/paywall/usePaywallController.ts), [PurchaseService.ts](../../src/services/purchase/PurchaseService.ts), [UserManager.ts](../../src/services/user/UserManager.ts)

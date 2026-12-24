@@ -19,15 +19,15 @@ Keeps transient capture/edit state decoupled from React Navigation params so mul
 
 ## Shape
 
-- Live fields: `currentPhoto`, `currentResult`, `recentResults` (capped at 20 on `addRecentResult`), `isAnalyzing`, `error`, `historyLoaded`, `selectedPhotoAiTool`, `selectedPhotoAiInstruction`, `coachPreferences`.
+- Live fields: `currentPhoto`, `currentResult`, `recentResults` (capped per flow type in `historyStorage.ts`), `isAnalyzing`, `error`, `historyLoaded`, `selectedPhotoAiTool`, `selectedPhotoAiInstruction`, `coachPreferences`.
 - Selecting a new photo (`setCurrentPhoto`) or `clearCurrent()` resets `selectedPhotoAiTool` to `DEFAULT_PHOTO_AI_TOOL_ID` (`'ai_coach'`) and clears `selectedPhotoAiInstruction`.
-- Leftover fields still present: `cameraMode` (`'classic' | 'pose_ai'`, used in `CameraScreen.tsx`) and `poseAiSelectedTemplateId` (used only by leftover `PoseAssistScreen.tsx`), separate from `AppNavigationProvider`'s live `cameraViewMode` (`'coach' | 'pose'`).
+- `CoachMode` and `DEFAULT_COACH_MODE` now live in `src/models/coach.ts` (re-exported here for backwards compatibility).
 
 Citations: `src/core/store/analysisStore.ts:8-93`
 
 ## Connected to
 
-- **owns:** `CoachMode`, `DEFAULT_COACH_MODE`, `CameraMode` (leftover)
+- **owns:** re-exports `CoachMode`, `DEFAULT_COACH_MODE` (canonical in `src/models/coach.ts`)
 - **owned-by:** app-wide singleton store
 - **joins:** `AnalysisResult`, `PhotoAiTool`, `CoachPreferences`, `historyStorage` (`hydrateHistory`, `persistHistory`)
 - **looks-like-but-is-not:** `useStudioThemeStore` (UI theme/toast store) and `AppNavigationProvider` (`cameraViewMode`, `selectedPose`, `selectedRecipe`)

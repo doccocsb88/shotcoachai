@@ -455,7 +455,7 @@ export function ViewfinderOnboardingScreen({
     return (
       <LiveAnalysisOnboarding
         step={stepIndex}
-        reduceMotion={reduceMotionSetting !== false}
+        reduceMotion={reduceMotionSetting}
         onBack={handleBack}
         onSkip={handleSkip}
         onContinue={handleAdvance}
@@ -875,7 +875,7 @@ export function ViewfinderOnboardingScreen({
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Continue"
+          accessibilityLabel={stepIndex === VIEWFINDER_STEP_COUNT - 1 ? 'Get Started' : 'Continue'}
           onPress={handleAdvance}
           style={({ pressed }) => [
             styles.shutterRing,
