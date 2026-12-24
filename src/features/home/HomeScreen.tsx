@@ -35,7 +35,7 @@ import { useNavBarTopInset } from '../../constants/layout';
 import { monoFont } from '../../constants/theme';
 import { CameraIntent } from '../../core/navigation/navigationTypes';
 import { useV3Theme } from '../../core/store/studioThemeStore';
-import { useI18n } from '../../i18n';
+import { type TranslateFn, useI18n } from '../../i18n';
 import {
   getLocalizedPhotoAiToolShortTitle,
   getLocalizedPhotoAiToolSubtitle,
@@ -51,13 +51,14 @@ import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { RecipeCard } from '../photo-recipes/components/RecipeCard';
 import { useRecipeSavedStore } from '../photo-recipes/recipeSavedStore';
 import { PoseAssetImage } from '../pose-collection/components/PoseAssetImage';
-import { getFeaturedPoses, queryPoses } from '../pose-collection/poseLibrary';
 import { usePoseSavedStore } from '../pose-collection/poseSavedStore';
 import { HomeCoachHeroCard } from './HomeCoachHeroCard';
-
-const ENHANCE_AFTER_IMG = require('../../../assets/onboarding/coach-result.jpg');
-const COMPOSE_PREVIEW_IMG = require('../../../assets/home/coach-cafe-after.webp');
-const CLEANUP_PREVIEW_IMG = require('../../../assets/home/coach-street-after.webp');
+import {
+  getLocalizedDarkroomMedia,
+  getLocalizedFeaturedRecipes,
+  getLocalizedHomePoses,
+  HomePoseFilterId
+} from './homeLocalizedContent';
 
 const RAIL_TOOL_ICONS: Partial<Record<PhotoAiToolId, PhosphorIcon>> = {
   light_color: Sun,
@@ -68,8 +69,6 @@ const RAIL_TOOL_ICONS: Partial<Record<PhotoAiToolId, PhosphorIcon>> = {
   smooth_skin: Sparkle,
   restore_color: Palette
 };
-
-type HomePoseFilterId = 'all' | 'couple' | 'solo' | 'beach' | 'street';
 
 const POSE_FILTER_PILLS: Array<{ id: HomePoseFilterId; label: string }> = [
   { id: 'all', label: 'All' },
@@ -89,9 +88,44 @@ const RAIL_TOOL_IDS: PhotoAiToolId[] = [
   'restore_color'
 ];
 
-function formatPoseMeta(pose: Pose): string {
-  const framing = pose.framing.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-  const angle = pose.cameraAngle.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+function titleCaseEnum(value: string): string {
+  return value.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function formatPoseMeta(pose: Pose, t: TranslateFn): string {
+  let framing: string;
+  switch (pose.framing) {
+    case 'close_up':
+      framing = t('poses.frameCloseUp');
+      break;
+    case 'half_body':
+      framing = t('poses.frameHalfBody');
+      break;
+    case 'three_quarter':
+      framing = t('poses.frameThreeQuarter');
+      break;
+    case 'full_body':
+      framing = t('poses.frameFullBody');
+      break;
+    default:
+      framing = titleCaseEnum(pose.framing);
+  }
+
+  let angle: string;
+  switch (pose.cameraAngle) {
+    case 'eye_level':
+      angle = t('poses.angleEyeLevel');
+      break;
+    case 'low_angle':
+      angle = t('poses.angleLowAngle');
+      break;
+    case 'high_angle':
+      angle = t('poses.angleHighAngle');
+      break;
+    default:
+      angle = titleCaseEnum(pose.cameraAngle);
+  }
+
   return `${framing} · ${angle}`;
 }
 
@@ -121,7 +155,7 @@ export function HomeScreen({
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const navBarTopInset = useNavBarTopInset();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { tokens } = useV3Theme();
 
   const [accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
@@ -147,27 +181,16 @@ export function HomeScreen({
   }, []);
 
   const isLargeScreen = Platform.OS === 'ios' ? width >= 768 : width >= 600;
+  const darkroomMedia = useMemo(() => getLocalizedDarkroomMedia(locale), [locale]);
   const featuredRecipes = useMemo(
-    () => PHOTO_RECIPES.slice(0, isLargeScreen ? 6 : 5),
-    [isLargeScreen]
+    () => getLocalizedFeaturedRecipes(locale, isLargeScreen ? 6 : 5),
+    [isLargeScreen, locale]
   );
-  const baseFeaturedPoses = useMemo(() => getFeaturedPoses(8), []);
 
-  const filteredHomePoses = useMemo(() => {
-    const allPoses = queryPoses({});
-    let filtered = allPoses;
-    if (homePoseFilter === 'couple') {
-      filtered = allPoses.filter(p => p.subjectCount === 2);
-    } else if (homePoseFilter === 'solo') {
-      filtered = allPoses.filter(p => p.subjectCount === 1);
-    } else if (homePoseFilter === 'beach') {
-      filtered = allPoses.filter(p => p.primaryLocation === 'beach');
-    } else if (homePoseFilter === 'street') {
-      filtered = allPoses.filter(p => p.primaryLocation === 'street');
-    }
-    const sourceList = filtered.length >= 4 ? filtered : baseFeaturedPoses;
-    return sourceList.slice(0, isLargeScreen ? 6 : 4);
-  }, [baseFeaturedPoses, homePoseFilter, isLargeScreen]);
+  const filteredHomePoses = useMemo(
+    () => getLocalizedHomePoses(locale, homePoseFilter, isLargeScreen ? 6 : 4),
+    [homePoseFilter, isLargeScreen, locale]
+  );
 
   const leftColumnPoses = useMemo(
     () => filteredHomePoses.filter((_, idx) => idx % 2 === 0),
@@ -292,7 +315,9 @@ export function HomeScreen({
                 ]}
               >
                 <ExpoImage
-                  source={ENHANCE_AFTER_IMG}
+                  key={`darkroom-${locale}-enhance`}
+                  recyclingKey={`darkroom-${locale}-enhance`}
+                  source={darkroomMedia.enhance}
                   contentFit="cover"
                   contentPosition={{ top: '20%' }}
                   style={StyleSheet.absoluteFill}
@@ -313,7 +338,7 @@ export function HomeScreen({
                   ]}
                 >
                   <Text style={[styles.oneTapPillText, { color: tokens.onAccent }]}>
-                    1-TAP
+                    {t('home.oneTapBadge')}
                   </Text>
                 </View>
 
@@ -339,7 +364,9 @@ export function HomeScreen({
                   ]}
                 >
                   <ExpoImage
-                    source={COMPOSE_PREVIEW_IMG}
+                    key={`darkroom-${locale}-compose`}
+                    recyclingKey={`darkroom-${locale}-compose`}
+                    source={darkroomMedia.compose}
                     contentFit="cover"
                     contentPosition={{ top: '28%' }}
                     style={styles.bentoSmallBg}
@@ -376,7 +403,9 @@ export function HomeScreen({
                   ]}
                 >
                   <ExpoImage
-                    source={CLEANUP_PREVIEW_IMG}
+                    key={`darkroom-${locale}-cleanup`}
+                    recyclingKey={`darkroom-${locale}-cleanup`}
+                    source={darkroomMedia.cleanup}
                     contentFit="cover"
                     contentPosition={{ top: '24%' }}
                     style={styles.bentoSmallBg}
@@ -627,7 +656,7 @@ function HomePoseGuideCard({
   showGuides: boolean;
   onPress: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const kindBadge = pose.subjectCount === 2 ? t('home.poseFilter.couple') : t('home.poseFilter.solo');
 
   return (
@@ -672,7 +701,7 @@ function HomePoseGuideCard({
             {pose.title}
           </Text>
           <Text numberOfLines={1} style={styles.poseGuideSub}>
-            {formatPoseMeta(pose)}
+            {formatPoseMeta(pose, t)}
           </Text>
         </View>
       </View>

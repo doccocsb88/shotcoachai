@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   AppState,
   Easing,
-  ImageSourcePropType,
   Platform,
   Pressable,
   ScrollView,
@@ -23,62 +22,9 @@ import { useV3Theme } from '../../core/store/studioThemeStore';
 import { useI18n } from '../../i18n';
 import { useReduceMotion } from '../../utils/useReduceMotion';
 import { triggerControlHaptic } from '../camera/cameraHaptics';
+import { getLocalizedCoachHeroScenarios } from './homeLocalizedContent';
 
 const AUTO_CYCLE_MS = 4800;
-
-interface CoachHeroScenario {
-  id: 'hoian' | 'cafe' | 'street' | 'couple';
-  short: string;
-  badge: string;
-  beforeNote: string;
-  afterNote: string;
-  contentPositionTop: string;
-  before: ImageSourcePropType;
-  after: ImageSourcePropType;
-}
-
-const COACH_HERO_SCENARIOS: CoachHeroScenario[] = [
-  {
-    id: 'hoian',
-    short: 'Hoi An',
-    badge: 'POSE + 3/4 ANGLE',
-    beforeNote: 'Stiff straight posture · flat angle',
-    afterNote: 'Same spot — 3/4 shoulder turn & natural framing',
-    contentPositionTop: '22%',
-    before: require('../../../assets/onboarding/coach-test.jpg'),
-    after: require('../../../assets/onboarding/coach-result.jpg')
-  },
-  {
-    id: 'cafe',
-    short: 'Cafe',
-    badge: 'WINDOW LIGHT',
-    beforeNote: 'Dead-center stiff sit · empty table',
-    afterNote: 'Closer rule-of-thirds & warm window pose',
-    contentPositionTop: '25%',
-    before: require('../../../assets/home/coach-cafe-before.webp'),
-    after: require('../../../assets/home/coach-cafe-after.webp')
-  },
-  {
-    id: 'street',
-    short: 'Street',
-    badge: 'CANDID STRIDE',
-    beforeNote: 'Flat tourist stance · arms down',
-    afterNote: 'Natural candid stride · lower camera angle',
-    contentPositionTop: '28%',
-    before: require('../../../assets/home/coach-street-before.webp'),
-    after: require('../../../assets/home/coach-street-after.webp')
-  },
-  {
-    id: 'couple',
-    short: 'Couple',
-    badge: 'INTERACTION',
-    beforeNote: 'Stiff front stare · arms at sides',
-    afterNote: 'Candid laughter & natural interaction',
-    contentPositionTop: '14%',
-    before: require('../../../assets/home/coach-couple-before.webp'),
-    after: require('../../../assets/home/coach-couple-after.webp')
-  }
-];
 
 export interface HomeCoachHeroCardProps {
   onStartCoach: () => void;
@@ -95,7 +41,8 @@ export function HomeCoachHeroCard({
   onStartCoach,
   onImportCoach
 }: HomeCoachHeroCardProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const scenarios = useMemo(() => getLocalizedCoachHeroScenarios(locale), [locale]);
   const { width: windowWidth } = useWindowDimensions();
   const isFocused = useIsFocused();
   const { tokens, prefHaptic } = useV3Theme();
@@ -144,11 +91,11 @@ export function HomeCoachHeroCard({
       return;
     }
     const timer = setInterval(() => {
-      setSceneIdx(prev => (prev + 1) % COACH_HERO_SCENARIOS.length);
+      setSceneIdx(prev => (prev + 1) % scenarios.length);
       setShowAfter(true);
     }, AUTO_CYCLE_MS);
     return () => clearInterval(timer);
-  }, [isAppActive, isFocused, isHolding, reduceMotion, userInteracted]);
+  }, [isAppActive, isFocused, isHolding, reduceMotion, scenarios.length, userInteracted]);
 
   const handleToggleProof = useCallback(() => {
     triggerControlHaptic(prefHaptic);
@@ -196,7 +143,7 @@ export function HomeCoachHeroCard({
     onStartCoach();
   }, [onStartCoach]);
 
-  const scenario = COACH_HERO_SCENARIOS[sceneIdx] ?? COACH_HERO_SCENARIOS[0];
+  const scenario = scenarios[sceneIdx] ?? scenarios[0];
   const scenarioShort = t(`home.hero.${scenario.id}.short` as const);
   const scenarioBadge = t(`home.hero.${scenario.id}.badge` as const);
   const scenarioBefore = t(`home.hero.${scenario.id}.before` as const);
@@ -225,8 +172,8 @@ export function HomeCoachHeroCard({
         >
           {/* Base Before Image */}
           <ExpoImage
-            key={`before-${scenario.id}`}
-            recyclingKey={`before-${scenario.id}`}
+            key={`before-${locale}-${scenario.id}`}
+            recyclingKey={`before-${locale}-${scenario.id}`}
             source={scenario.before}
             contentFit="cover"
             contentPosition={{ top: scenario.contentPositionTop }}
@@ -240,8 +187,8 @@ export function HomeCoachHeroCard({
             style={[StyleSheet.absoluteFill, { opacity: afterOpacity }]}
           >
             <ExpoImage
-              key={`after-${scenario.id}`}
-              recyclingKey={`after-${scenario.id}`}
+              key={`after-${locale}-${scenario.id}`}
+              recyclingKey={`after-${locale}-${scenario.id}`}
               source={scenario.after}
               contentFit="cover"
               contentPosition={{ top: scenario.contentPositionTop }}
@@ -315,7 +262,7 @@ export function HomeCoachHeroCard({
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.sceneRow}
           >
-            {COACH_HERO_SCENARIOS.map((item, idx) => {
+            {scenarios.map((item, idx) => {
               const active = idx === sceneIdx;
               const itemShort = t(`home.hero.${item.id}.short` as const);
               return (

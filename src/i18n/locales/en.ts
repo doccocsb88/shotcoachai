@@ -432,6 +432,7 @@ export const en = {
   'home.hero.afterPill': 'After',
   'home.hero.beforePill': 'Before',
   'home.section.darkroom': 'AI Darkroom',
+  'home.oneTapBadge': '1-TAP',
   'home.section.darkroomSub': 'One-tap studio edits',
   'home.section.films': '35mm Film Lab',
   'home.section.filmsSub': '{{count}} live analog recipes',
@@ -875,6 +876,9 @@ export const en = {
   'poses.catIndoor': 'Indoor',
   'poses.catGroup': 'Group',
   'poses.catOther': 'Other',
+  'poses.angleEyeLevel': 'Eye Level',
+  'poses.angleLowAngle': 'Low Angle',
+  'poses.angleHighAngle': 'High Angle',
   'paywall.billingUnavailableAndroid':
     'Google Play Billing is unavailable on this device. Sign in to Google Play Store and try again.'
 } as const;
