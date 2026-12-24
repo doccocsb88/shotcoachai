@@ -15,11 +15,12 @@ import { Image as ExpoImage } from 'expo-image';
 import { useIsFocused } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ImageSquare } from 'phosphor-react-native';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
 
 import { IslandButton } from '../../components/v3/IslandButton';
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
-import { useI18n } from '../../i18n';
+import { useI18n, type SupportedLocale, type TranslateFn } from '../../i18n';
 import { useReduceMotion } from '../../utils/useReduceMotion';
 import { triggerControlHaptic } from '../camera/cameraHaptics';
 import { getLocalizedCoachHeroScenarios } from './homeLocalizedContent';
@@ -195,6 +196,9 @@ export function HomeCoachHeroCard({
               style={StyleSheet.absoluteFill}
               transition={transitionMs}
             />
+            {scenario.id === 'cafe' ? (
+              <CafeCompositionOverlay accentColor={tokens.accent} locale={locale} t={t} />
+            ) : null}
           </Animated.View>
 
           <LinearGradient
@@ -321,6 +325,236 @@ export function HomeCoachHeroCard({
             {t('common.import')}
           </Text>
         </Pressable>
+      </View>
+    </View>
+  );
+}
+
+interface ArrowSpec {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  head: string;
+}
+
+interface CafeGuideLayout {
+  subjectCircle: { cx: number; cy: number; r: number };
+  subjectArrow: ArrowSpec;
+  leadingLine: { x1: number; y1: number; x2: number; y2: number };
+  leadingArrow: ArrowSpec;
+  windowArrow: ArrowSpec;
+  windowTag: { left: `${number}%`; top: `${number}%` };
+  leadingTag: { left: `${number}%`; top: `${number}%` };
+  subjectTag: { right: `${number}%`; top: `${number}%` };
+}
+
+const CAFE_GUIDE_LAYOUT: Record<SupportedLocale, CafeGuideLayout> = {
+  en: {
+    subjectCircle: { cx: 246, cy: 98, r: 38 },
+    subjectArrow: {
+      x1: 300,
+      y1: 72,
+      x2: 277,
+      y2: 81,
+      head: 'M282 82.8 L277 81 L279.6 76.4'
+    },
+    leadingLine: { x1: 125, y1: 170, x2: 166, y2: 144 },
+    leadingArrow: {
+      x1: 160,
+      y1: 128,
+      x2: 148,
+      y2: 150,
+      head: 'M153.2 147.8 L148 150 L147.4 144.4'
+    },
+    windowArrow: {
+      x1: 72,
+      y1: 72,
+      x2: 92,
+      y2: 62,
+      head: 'M86.5 61.1 L92 62 L89.5 66.8'
+    },
+    windowTag: { left: '3.8%', top: '21.5%' },
+    leadingTag: { left: '37%', top: '42.8%' },
+    subjectTag: { right: '3.5%', top: '20.2%' }
+  },
+  ja: {
+    subjectCircle: { cx: 242, cy: 81, r: 39 },
+    subjectArrow: {
+      x1: 294,
+      y1: 81,
+      x2: 281,
+      y2: 81,
+      head: 'M286 78.2 L281 81 L286 83.8'
+    },
+    leadingLine: { x1: 136, y1: 170, x2: 158, y2: 159 },
+    leadingArrow: {
+      x1: 136,
+      y1: 147,
+      x2: 142,
+      y2: 164,
+      head: 'M144.6 158.6 L142 164 L137.4 161.2'
+    },
+    windowArrow: {
+      x1: 76,
+      y1: 68,
+      x2: 103,
+      y2: 70,
+      head: 'M98.2 66.6 L103 70 L97.8 72.8'
+    },
+    windowTag: { left: '3.5%', top: '22.5%' },
+    leadingTag: { left: '26.5%', top: '49%' },
+    subjectTag: { right: '3.2%', top: '28%' }
+  },
+  ko: {
+    subjectCircle: { cx: 248, cy: 83, r: 39 },
+    subjectArrow: {
+      x1: 296,
+      y1: 83,
+      x2: 287,
+      y2: 83,
+      head: 'M291.8 80.2 L287 83 L291.8 85.8'
+    },
+    leadingLine: { x1: 136, y1: 170, x2: 164, y2: 156 },
+    leadingArrow: {
+      x1: 136,
+      y1: 147,
+      x2: 142,
+      y2: 164,
+      head: 'M144.6 158.6 L142 164 L137.4 161.2'
+    },
+    windowArrow: {
+      x1: 76,
+      y1: 68,
+      x2: 104,
+      y2: 70,
+      head: 'M99.2 66.6 L104 70 L98.8 72.8'
+    },
+    windowTag: { left: '3.5%', top: '22.5%' },
+    leadingTag: { left: '25.5%', top: '49%' },
+    subjectTag: { right: '3.2%', top: '28%' }
+  }
+};
+
+function CafeCompositionOverlay({
+  accentColor,
+  locale,
+  t
+}: {
+  accentColor: string;
+  locale: SupportedLocale;
+  t: TranslateFn;
+}) {
+  const layout = CAFE_GUIDE_LAYOUT[locale] ?? CAFE_GUIDE_LAYOUT.en;
+  const isCjk = locale === 'ja' || locale === 'ko';
+  const titleStyle = isCjk ? [styles.guideTagTitle, styles.guideTagTitleCjk] : styles.guideTagTitle;
+  const subStyle = isCjk ? [styles.guideTagSub, styles.guideTagSubCjk] : styles.guideTagSub;
+
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Svg
+        width="100%"
+        height="100%"
+        viewBox="0 0 358 244"
+        preserveAspectRatio="xMidYMid slice"
+        style={StyleSheet.absoluteFill}
+      >
+        {/* Rule-of-Thirds Hairline Grid */}
+        <Line x1="119.3" y1="0" x2="119.3" y2="244" stroke="rgba(255,255,255,0.28)" strokeWidth={0.8} />
+        <Line x1="238.7" y1="0" x2="238.7" y2="244" stroke="rgba(255,255,255,0.28)" strokeWidth={0.8} />
+        <Line x1="0" y1="81.3" x2="358" y2="81.3" stroke="rgba(255,255,255,0.28)" strokeWidth={0.8} />
+        <Line x1="0" y1="162.7" x2="358" y2="162.7" stroke="rgba(255,255,255,0.28)" strokeWidth={0.8} />
+
+        {/* Subject Focus Circle on Right-Third Power Point */}
+        <Circle
+          cx={layout.subjectCircle.cx}
+          cy={layout.subjectCircle.cy}
+          r={layout.subjectCircle.r}
+          fill="none"
+          stroke="rgba(255,255,255,0.9)"
+          strokeWidth={1.3}
+        />
+
+        {/* Subject Callout Arrow */}
+        <Line
+          x1={layout.subjectArrow.x1}
+          y1={layout.subjectArrow.y1}
+          x2={layout.subjectArrow.x2}
+          y2={layout.subjectArrow.y2}
+          stroke="rgba(255,255,255,0.92)"
+          strokeWidth={1.25}
+        />
+        <Path
+          d={layout.subjectArrow.head}
+          fill="none"
+          stroke="rgba(255,255,255,0.92)"
+          strokeWidth={1.25}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+
+        {/* Diagonal Leading Line Highlight */}
+        <Line
+          x1={layout.leadingLine.x1}
+          y1={layout.leadingLine.y1}
+          x2={layout.leadingLine.x2}
+          y2={layout.leadingLine.y2}
+          stroke={accentColor}
+          strokeWidth={1.8}
+          strokeLinecap="round"
+        />
+        <Line
+          x1={layout.leadingArrow.x1}
+          y1={layout.leadingArrow.y1}
+          x2={layout.leadingArrow.x2}
+          y2={layout.leadingArrow.y2}
+          stroke={accentColor}
+          strokeWidth={1.25}
+        />
+        <Path
+          d={layout.leadingArrow.head}
+          fill="none"
+          stroke={accentColor}
+          strokeWidth={1.25}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+
+        {/* Window Side-Light Callout Arrow */}
+        <Line
+          x1={layout.windowArrow.x1}
+          y1={layout.windowArrow.y1}
+          x2={layout.windowArrow.x2}
+          y2={layout.windowArrow.y2}
+          stroke="rgba(255,255,255,0.88)"
+          strokeWidth={1.25}
+        />
+        <Path
+          d={layout.windowArrow.head}
+          fill="none"
+          stroke="rgba(255,255,255,0.88)"
+          strokeWidth={1.25}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Svg>
+
+      {/* Crisp Native Vector Text Labels */}
+      <View style={[styles.guideTag, layout.windowTag]}>
+        <Text style={titleStyle}>{t('home.hero.cafe.guide.windowTitle')}</Text>
+        <Text style={subStyle}>{t('home.hero.cafe.guide.windowSub')}</Text>
+      </View>
+
+      <View style={[styles.guideTag, layout.leadingTag]}>
+        <Text style={titleStyle}>{t('home.hero.cafe.guide.leadingTitle')}</Text>
+        <Text style={subStyle}>{t('home.hero.cafe.guide.leadingSub')}</Text>
+      </View>
+
+      <View style={[styles.guideTag, layout.subjectTag]}>
+        <Text style={titleStyle}>{t('home.hero.cafe.guide.subjectTitle')}</Text>
+        <Text style={[subStyle, { color: accentColor }]}>
+          {t('home.hero.cafe.guide.subjectSub')}
+        </Text>
       </View>
     </View>
   );
@@ -474,6 +708,40 @@ const styles = StyleSheet.create({
   importButtonText: {
     fontSize: 13.5,
     fontWeight: '700'
+  },
+  guideTag: {
+    backgroundColor: 'rgba(6, 8, 10, 0.62)',
+    borderRadius: 5,
+    paddingHorizontal: 5.5,
+    paddingVertical: 2.5,
+    position: 'absolute'
+  },
+  guideTagTitle: {
+    color: 'rgba(255, 255, 255, 0.96)',
+    fontFamily: monoFont,
+    fontSize: 8.5,
+    fontWeight: '800',
+    letterSpacing: 0.3,
+    lineHeight: 10
+  },
+  guideTagTitleCjk: {
+    fontFamily: undefined,
+    fontSize: 9,
+    letterSpacing: 0.1,
+    lineHeight: 11
+  },
+  guideTagSub: {
+    color: 'rgba(255, 255, 255, 0.80)',
+    fontFamily: monoFont,
+    fontSize: 7.5,
+    fontWeight: '600',
+    lineHeight: 9.5
+  },
+  guideTagSubCjk: {
+    fontFamily: undefined,
+    fontSize: 7.8,
+    letterSpacing: 0.1,
+    lineHeight: 10
   },
   pressed: {
     opacity: 0.78,
