@@ -36,6 +36,7 @@ import { startTrackedCameraFlow, toTrackingFlowType } from '../../services/track
 import { getAiCreditLimit } from '../../services/user/usageLimits';
 import { UserManager } from '../../services/user/UserManager';
 import { DEFAULT_COACH_MODE, useAnalysisStore } from '../store/analysisStore';
+import { t } from '../../i18n';
 import {
   createDirectToolResult,
   createPhotoRecipeResult,
@@ -256,18 +257,18 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
         const limit = getAiCreditLimit();
         void TrackingManager.gate.hit('ai_credit_limit', sourceScreen, itemId, state.aiCreditsUsed);
         Alert.alert(
-          'Unlock unlimited AI studio',
-          `Free users get ${limit} AI studio credits. Upgrade to ShotCoach PRO for unlimited AI coaching & edits.`,
+          t('gate.aiTitle'),
+          t('gate.aiBody', { limit }),
           [
             {
-              text: 'Not now',
+              text: t('common.notNow'),
               style: 'cancel',
               onPress: () => {
                 void TrackingManager.gate.action('ai_credit_limit', 'dismiss');
               }
             },
             {
-              text: 'Upgrade',
+              text: t('common.upgrade'),
               onPress: () => {
                 void TrackingManager.gate.action('ai_credit_limit', 'upgrade');
                 openPaywall('DirectStore', paywallSourceArg, itemId);
@@ -293,7 +294,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
         const used =
           state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsUsed : state.nonAiCreditsUsed;
         const gateType = isLockedMode ? 'locked_recipe' : 'non_ai_credit_limit';
-        const periodLabel = state.nonAiResetPeriod === 'daily' ? ' today' : '';
+        const periodLabel = state.nonAiResetPeriod === 'daily' ? t('gate.todaySuffix') : '';
         void TrackingManager.gate.hit(gateType, sourceScreen, recipeId, used);
 
         if (isLockedMode) {
@@ -302,18 +303,18 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
         }
 
         Alert.alert(
-          'Film credits used up',
-          `You've used all ${limit} free studio captures${periodLabel}. Upgrade to ShotCoach PRO for unlimited Film Studio captures.`,
+          t('gate.filmTitle'),
+          t('gate.filmBody', { limit, period: periodLabel }),
           [
             {
-              text: 'Not now',
+              text: t('common.notNow'),
               style: 'cancel',
               onPress: () => {
                 void TrackingManager.gate.action(gateType, 'dismiss');
               }
             },
             {
-              text: 'Upgrade',
+              text: t('common.upgrade'),
               onPress: () => {
                 void TrackingManager.gate.action(gateType, 'upgrade');
                 openPaywall('Store', 'film_capture_limit', recipeId);
@@ -341,7 +342,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
         void TrackingManager.studio.photoRejected('permission_denied');
-        Alert.alert('Permission needed', 'Please allow photo library access to import an image.');
+        Alert.alert(t('errors.permissionNeededTitle'), t('errors.photoLibraryImportBody'));
         return null;
       }
     }
@@ -360,7 +361,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     const asset = result.assets[0];
     if (asset.width < 512 || asset.height < 512) {
       void TrackingManager.studio.photoRejected('too_small');
-      Alert.alert('Image too small', 'Please choose a photo at least 512px wide and tall.');
+      Alert.alert(t('errors.imageTooSmallTitle'), t('errors.imageTooSmallBody'));
       return null;
     }
 
@@ -874,18 +875,18 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       }
 
       Alert.alert(
-        'AI Processing Notice',
-        'To apply Film Recipes, the selected photo and recipe parameters will be securely sent to OpenAI for processing.',
+        t('consent.title'),
+        t('consent.recipeBody'),
         [
           {
-            text: 'Cancel',
+            text: t('common.cancel'),
             style: 'cancel',
             onPress: () => {
               void TrackingManager.studio.consentDecision('photo_recipe', 'declined');
             }
           },
           {
-            text: 'Continue',
+            text: t('common.continue'),
             onPress: () => {
               void TrackingManager.studio.consentDecision('photo_recipe', 'accepted');
               void setAiProcessingConsent().then(() => startRecipeGeneration(recipe));
@@ -1128,7 +1129,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
 
   const openPoseFromBrowse = useCallback(async (pose: Pose, source: PoseBrowseSource = 'collection') => {
     if (!pose.overlayImage) {
-      Alert.alert('Guide coming soon', 'This pose overlay is not available yet.');
+      Alert.alert(t('gate.poseComingSoonTitle'), t('gate.poseComingSoonBody'));
       return;
     }
     await AdsManager.showInterstitialIfAppropriate('pose_entry', {
@@ -1171,7 +1172,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     async (poses: Pose[], initialPose?: Pose) => {
       const validPoses = poses.filter(entry => Boolean(entry.overlayImage));
       if (validPoses.length === 0) {
-        Alert.alert('No guides available', 'None of the matched poses have a camera guide overlay yet.');
+        Alert.alert(t('gate.noGuidesTitle'), t('gate.noGuidesBody'));
         return;
       }
 

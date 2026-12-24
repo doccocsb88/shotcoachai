@@ -1,3 +1,5 @@
+import { type TranslateFn } from '../i18n';
+
 export type PhotoAiToolId =
   | 'ai_coach'
   | 'enhance_photo'
@@ -277,4 +279,105 @@ export function getPhotoAiTool(id: PhotoAiToolId): PhotoAiTool {
 
 export function getQuickSuggestionLabel(tool: PhotoAiTool, suggestion: string): string {
   return tool.quickSuggestionLabels?.[suggestion] ?? suggestion;
+}
+
+const QUICK_SUGGESTION_KEY_MAP: Record<string, Parameters<TranslateFn>[0]> = {
+  'Better pose': 'qs.betterPose',
+  'Improve framing': 'qs.improveFraming',
+  'Lighting advice': 'qs.lightingAdvice',
+  'Professional look': 'qs.proLook',
+  'Natural detail': 'qs.natural',
+  'Sharper photo': 'qs.sharper',
+  'Rule of Thirds': 'qs.ruleOfThirds',
+  Symmetrical: 'qs.symmetrical',
+  'Subject Focus': 'qs.subjectFocus',
+  'Centered Portrait': 'qs.centeredPortrait',
+  'Cinematic Framing': 'qs.cinematicFraming',
+  'Social Media Ready': 'qs.socialMediaReady',
+  'Travel Photography': 'qs.travelPhotography',
+  'Professional Portrait': 'qs.professionalPortrait',
+  'Brighten shadows': 'qs.liftShadows',
+  'Fix white balance': 'qs.whiteBalance',
+  'Warmer tone': 'qs.warmTone',
+  'More vibrant': 'qs.vibrant',
+  'Natural skin tone': 'qs.naturalSkin',
+  'Restore faded color': 'qs.reviveFade',
+  'Sharper face': 'qs.sharperFace',
+  'Reduce blur': 'qs.reduceBlur',
+  'More detail': 'qs.moreDetail',
+  'Cleaner background': 'qs.cleaner',
+  'Background balance': 'qs.balanced',
+  'Subtle separation': 'qs.softDepth',
+  'Studio background': 'qs.studio',
+  'Beach sunset': 'qs.beachSunset',
+  'City street': 'qs.cityStreet',
+  'People in background': 'qs.peopleInBackground',
+  'Trash can': 'qs.trashCan',
+  'Power lines': 'qs.powerLines',
+  Cars: 'qs.cars',
+  'Other object': 'qs.otherObject',
+  'Expand left and right': 'qs.leftRight',
+  'More sky': 'qs.moreSky',
+  'More room around subject': 'qs.moreRoom',
+  'Light Touch': 'qs.lightTouch',
+  'Natural Skin': 'qs.natural',
+  'Under-eye Softening': 'qs.underEye'
+};
+
+export function getLocalizedPhotoAiToolTitle(id: PhotoAiToolId, t: TranslateFn): string {
+  if (id === 'photo_recipe') return t('films.studioTitle');
+  return t(`tool.${id}.title` as const);
+}
+
+export function getLocalizedPhotoAiToolShortTitle(id: PhotoAiToolId, t: TranslateFn): string {
+  if (id === 'photo_recipe') return t('tab.films');
+  return t(`tool.${id}.short` as const);
+}
+
+export function getLocalizedPhotoAiToolSubtitle(id: PhotoAiToolId, t: TranslateFn): string {
+  if (id === 'photo_recipe') return t('films.title');
+  return t(`tool.${id}.subtitle` as const);
+}
+
+export function getLocalizedPhotoAiToolDetail(id: PhotoAiToolId, t: TranslateFn): string {
+  if (id === 'photo_recipe') return t('films.title');
+  return t(`tool.${id}.detail` as const);
+}
+
+export function getLocalizedPhotoAiToolCta(id: PhotoAiToolId, t: TranslateFn): string {
+  if (id === 'photo_recipe') return t('common.continue');
+  return t(`tool.${id}.cta` as const);
+}
+
+export function getLocalizedPhotoAiToolBadge(
+  tool: PhotoAiTool,
+  t: TranslateFn
+): string | undefined {
+  if (tool.id === 'ai_coach') return t('tool.ai_coach.badge');
+  return tool.badge;
+}
+
+export function getLocalizedPhotoAiToolPlaceholder(
+  id: PhotoAiToolId,
+  t: TranslateFn
+): string | undefined {
+  if (id === 'ai_coach' || id === 'photo_recipe') return undefined;
+  return t(`tool.${id}.placeholder` as const);
+}
+
+export function getLocalizedQuickSuggestionLabel(
+  tool: PhotoAiTool,
+  suggestion: string,
+  t: TranslateFn
+): string {
+  const key = QUICK_SUGGESTION_KEY_MAP[suggestion];
+  if (key) return t(key);
+  return getQuickSuggestionLabel(tool, suggestion);
+}
+
+export function getLocalizedToolCategoryTitle(
+  category: PhotoAiToolCategory,
+  t: TranslateFn
+): string {
+  return t(`toolCat.${category}` as const);
 }

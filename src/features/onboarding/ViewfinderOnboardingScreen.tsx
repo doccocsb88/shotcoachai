@@ -19,6 +19,7 @@ import Svg, { G, Line, Path } from 'react-native-svg';
 
 import { monoFont, V3_THEMES } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { triggerControlHaptic, triggerShutterHaptic } from '../camera/cameraHaptics';
 import {
@@ -85,7 +86,24 @@ export function ViewfinderOnboardingScreen({
 }: Props) {
   const { width: windowWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const { tokens: appTokens, isDark: appIsDark, prefHaptic } = useV3Theme();
+  const getCoachTitle = (idx: number) =>
+    idx === 0
+      ? t('onboarding.vf.coach.original.title')
+      : idx === 1
+        ? t('onboarding.vf.coach.pose.title')
+        : t('onboarding.vf.coach.full.title');
+  const getCoachBody = (idx: number, isMotion: boolean) =>
+    idx === 0
+      ? isMotion
+        ? t('onboarding.vf.coach.original.motionBody')
+        : t('onboarding.vf.coach.original.body')
+      : idx === 1
+        ? isMotion
+          ? t('onboarding.vf.coach.pose.motionBody')
+          : t('onboarding.vf.coach.pose.body')
+        : t('onboarding.vf.coach.full.body');
   const tokens = appIsDark ? appTokens : V3_THEMES.gunmetal_cyan;
 
   const [stepIndex, setStepIndex] = useState<number>(() => clampStep(initialStep));
@@ -443,11 +461,11 @@ export function ViewfinderOnboardingScreen({
       title: activeCoach.title,
       body: (motion && activeCoach.motionBody) || activeCoach.body
     },
-    { key: 'pose', title: VIEWFINDER_POSE_COPY.title, body: VIEWFINDER_POSE_COPY.body },
+    { key: 'pose', title: t('onboarding.vf.poseTitle'), body: t('onboarding.vf.poseBody') },
     {
       key: 'film',
       title: activeFilm.title ?? activeFilm.label,
-      body: activeFilm.body ?? VIEWFINDER_FILM_BODY
+      body: activeFilm.body ?? t('onboarding.vf.filmBody')
     }
   ];
 
@@ -477,11 +495,11 @@ export function ViewfinderOnboardingScreen({
         {stepIndex > 0 ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Back"
+            accessibilityLabel={t('common.back')}
             onPress={handleBack}
             style={({ pressed }) => [styles.headerBtn, pressed && styles.pressedScale]}
           >
-            <Text style={[styles.headerBtnText, { color: tokens.text }]}>Back</Text>
+            <Text style={[styles.headerBtnText, { color: tokens.text }]}>{t('common.back')}</Text>
           </Pressable>
         ) : (
           <Text style={[styles.brandText, { color: tokens.text }]}>ShotCoach</Text>
@@ -496,11 +514,11 @@ export function ViewfinderOnboardingScreen({
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Skip"
+          accessibilityLabel={t('onboarding.skip')}
           onPress={handleSkip}
           style={({ pressed }) => [styles.headerBtn, styles.headerBtnRight, pressed && styles.pressedScale]}
         >
-          <Text style={[styles.headerBtnText, { color: tokens.text }]}>Skip</Text>
+          <Text style={[styles.headerBtnText, { color: tokens.text }]}>{t('onboarding.skip')}</Text>
         </Pressable>
       </View>
 
@@ -657,7 +675,9 @@ export function ViewfinderOnboardingScreen({
                 pressed && styles.pressedScale
               ]}
             >
-              <Text style={[styles.outlineSwitchLabel, { color: tokens.text }]}>OUTLINE</Text>
+              <Text style={[styles.outlineSwitchLabel, { color: tokens.text }]}>
+                {t('onboarding.demo.outline')}
+              </Text>
               <View
                 style={[
                   styles.outlineTrack,
@@ -875,7 +895,11 @@ export function ViewfinderOnboardingScreen({
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={stepIndex === VIEWFINDER_STEP_COUNT - 1 ? 'Get Started' : 'Continue'}
+          accessibilityLabel={
+            stepIndex === VIEWFINDER_STEP_COUNT - 1
+              ? t('onboarding.getStarted')
+              : t('common.continue')
+          }
           onPress={handleAdvance}
           style={({ pressed }) => [
             styles.shutterRing,

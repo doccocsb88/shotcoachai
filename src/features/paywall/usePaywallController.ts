@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Platform } from 'react-native';
 
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { toSafeActionMessage } from '../../services/errors/appError';
 import {
   type PaywallDesignVariant,
@@ -45,6 +46,7 @@ export function usePaywallController({
   source = 'default',
   design
 }: UsePaywallControllerParams) {
+  const { t, intlLocale } = useI18n();
   const { prefHaptic, showToast } = useV3Theme();
 
   const isMountedRef = useRef(true);
@@ -100,7 +102,7 @@ export function usePaywallController({
       setStoreUnavailableMessage(
         resolvedProducts.length === 0
           ? !__DEV__
-            ? 'Plans are not available right now. Please check your connection and try again.'
+            ? t('paywall.storeMissingBody')
             : Platform.OS === 'ios'
               ? 'No StoreKit products were returned. Run from Xcode with Shot Coach AI.storekit enabled to test local purchases.'
               : 'No Google Play products were returned. Check Play Console subscription/in-app setup and test track.'
@@ -114,8 +116,8 @@ export function usePaywallController({
       setProductsLoaded(true);
       setStoreUnavailableMessage(
         Platform.OS === 'android' && parsed.billingCode === 'BILLING_UNAVAILABLE'
-          ? 'Google Play Billing is unavailable on this device. Sign in to Google Play Store and try again.'
-          : toSafeActionMessage(error, 'Could not load store products right now.')
+          ? t('paywall.billingUnavailableAndroid')
+          : toSafeActionMessage(error, t('paywall.loadError'))
       );
     }
   }, [configuredProductIds]);
@@ -178,8 +180,8 @@ export function usePaywallController({
         ? { amount: weeklyProduct.priceAmount, currencyCode: weeklyProduct.currencyCode }
         : null;
 
-    return orderedProducts.map(product => buildDisplayPlan(product, weeklyRefPrice));
-  }, [activeProductIds, productById]);
+    return orderedProducts.map(product => buildDisplayPlan(product, weeklyRefPrice, t, intlLocale));
+  }, [activeProductIds, intlLocale, productById, t]);
 
   useEffect(() => {
     if (
@@ -288,8 +290,8 @@ export function usePaywallController({
         void TrackingManager.paywall.purchaseFailed(plan.product.id, error);
         if (isMountedRef.current) {
           Alert.alert(
-            'Purchase failed',
-            toSafeActionMessage(error, 'Could not complete purchase. Please try again.')
+            t('common.error'),
+            toSafeActionMessage(error, t('paywall.purchaseError'))
           );
         }
       } finally {
@@ -318,29 +320,26 @@ export function usePaywallController({
           entitlementCount: result.activeEntitlements.length,
           activePlanId: UserManager.getState().activePlanId
         });
-        showToast('Purchases restored ✓');
+        showToast(t('settings.restoreSuccessToast'));
         if (paywallType === 'DirectStore') {
           Alert.alert(
-            'Purchases restored',
-            'Your active ShotCoach Pro purchase is restored.',
-            [{ text: 'Continue', onPress: () => onBack() }]
+            t('paywall.restoreSuccessTitle'),
+            t('paywall.restoreSuccessBody'),
+            [{ text: t('common.continue'), onPress: () => onBack() }]
           );
         } else {
-          Alert.alert('Purchases restored', 'Your active ShotCoach Pro purchase is restored.');
+          Alert.alert(t('paywall.restoreSuccessTitle'), t('paywall.restoreSuccessBody'));
         }
       } else {
         void TrackingManager.paywall.restoreResult('empty', { entitlementCount: 0 });
-        Alert.alert(
-          'No purchases found',
-          'No active ShotCoach Pro purchase was found for this account.'
-        );
+        Alert.alert(t('paywall.restoreEmptyTitle'), t('paywall.restoreEmptyBody'));
       }
     } catch (error) {
       void TrackingManager.paywall.restoreResult('failed', { error });
       if (isMountedRef.current) {
         Alert.alert(
-          'Restore failed',
-          toSafeActionMessage(error, 'Could not restore purchases. Please try again.')
+          t('settings.restoreFailedTitle'),
+          toSafeActionMessage(error, t('paywall.restoreError'))
         );
       }
     } finally {
@@ -352,25 +351,20 @@ export function usePaywallController({
   }, [onBack, paywallType, processing, showToast]);
 
   const remainingAi = UserManager.remainingAiCredits();
-  const freeDismissLabel =
-    Number.isFinite(remainingAi) && remainingAi > 0
-      ? source === 'onboarding'
-        ? `Continue with ${remainingAi} Free AI ${remainingAi === 1 ? 'Scan' : 'Scans'}`
-        : `Continue with ${remainingAi} Free AI ${remainingAi === 1 ? 'Scan' : 'Scans'} Left`
-      : 'Maybe Later';
+  const freeDismissLabel = t('paywall.continueFree');
 
   const selectedHasTrial = selectedPlan ? isTrialProduct(selectedPlan.product) : false;
   const selectedTrialDays = selectedPlan ? getTrialDays(selectedPlan.product) : 0;
   const ctaTitle =
     selectedHasTrial && selectedTrialDays > 0
-      ? `Start ${selectedTrialDays}-Day Free Trial`
+      ? t('paywall.ctaStartTrial')
       : selectedPlan
-        ? `Continue · ${selectedPlan.product.displayPrice}`
-        : 'Continue';
+        ? `${t('paywall.ctaContinuePro')} · ${selectedPlan.product.displayPrice}`
+        : t('paywall.ctaContinuePro');
 
   const reassuranceLine = useMemo(
-    () => buildBillingReassurance(selectedPlan),
-    [selectedPlan]
+    () => buildBillingReassurance(selectedPlan, t),
+    [selectedPlan, t]
   );
 
   return {

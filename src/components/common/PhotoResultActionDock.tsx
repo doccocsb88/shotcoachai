@@ -11,6 +11,7 @@ import {
 import { getAccentButtonShadow } from '../../constants/theme';
 import { OpticalApertureSpinner } from './OpticalApertureSpinner';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 
 export type PhotoResultActionDockVariant = 'light' | 'immersive';
 
@@ -44,6 +45,7 @@ export function PhotoResultActionDock({
   onShare
 }: Props) {
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const { tokens, controlShadow } = useV3Theme();
   const isImmersive = variant === 'immersive';
 
@@ -113,16 +115,16 @@ export function PhotoResultActionDock({
       ]}
     >
       <View style={styles.row}>
-        {renderMachinedBtn('Retake', ArrowCounterClockwise, onRetake, retakeBlocked)}
+        {renderMachinedBtn(t('common.retake'), ArrowCounterClockwise, onRetake, retakeBlocked)}
 
         {secondaryLabel && onSecondaryPress
           ? renderMachinedBtn(secondaryLabel, Sliders, onSecondaryPress, busy)
           : null}
 
-        {renderMachinedBtn('Share', Export, onShare, shareBlocked)}
+        {renderMachinedBtn(t('common.share'), Export, onShare, shareBlocked)}
 
         <Pressable
-          accessibilityLabel="Save photo"
+          accessibilityLabel={t('dock.saveA11y')}
           accessibilityRole="button"
           disabled={saveBlocked}
           onPress={onSave}
@@ -151,7 +153,9 @@ export function PhotoResultActionDock({
           ) : (
             <>
               <Check size={18} color={tokens.onAccent} weight="bold" />
-              <Text style={[styles.saveLabel, { color: tokens.onAccent }]}>Save</Text>
+              <Text style={[styles.saveLabel, { color: tokens.onAccent }]}>
+                {t('common.save')}
+              </Text>
             </>
           )}
         </Pressable>

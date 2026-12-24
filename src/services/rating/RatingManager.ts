@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as StoreReview from 'expo-store-review';
 import { Linking, Platform } from 'react-native';
 
+import { t, type TranslationKey } from '../../i18n';
 import { AdsManager } from '../ads/AdsManager';
 import { RatingTrigger, TrackingManager } from '../tracking/TrackingManager';
 import { UserManager } from '../user/UserManager';
@@ -23,6 +24,7 @@ export type RatingPromptRequest = {
   trigger: RatingTrigger;
   photoUri?: string;
   actionBadge: string;
+  actionBadgeKey?: TranslationKey;
   caption: string;
   flowType?: string;
   itemId?: string;
@@ -113,17 +115,21 @@ function parsePersistedState(raw: string | null): PersistedRatingState {
   }
 }
 
-function actionBadgeForTrigger(trigger: DelightTrigger): string {
+function actionBadgeKeyForTrigger(trigger: DelightTrigger): TranslationKey {
   switch (trigger) {
     case 'result_save':
-      return 'SAVED TO LIBRARY';
+      return 'rating.badgeSaved';
     case 'result_share':
-      return 'SHARED PHOTO';
+      return 'rating.badgeShared';
     case 'pose_save':
-      return 'POSE SAVED';
+      return 'rating.badgePoseSaved';
     case 'pose_share':
-      return 'POSE SHARED';
+      return 'rating.badgePoseShared';
   }
+}
+
+function actionBadgeForTrigger(trigger: DelightTrigger): string {
+  return t(actionBadgeKeyForTrigger(trigger));
 }
 
 function buildTrackingParams(input: { flowType?: string; itemId?: string }): Record<string, unknown> {
@@ -331,7 +337,8 @@ class RatingManagerImpl {
       trigger: effectiveTrigger,
       photoUri: input.photoUri,
       actionBadge: actionBadgeForTrigger(input.trigger),
-      caption: input.caption?.trim() || 'ShotCoach Studio Photo',
+      actionBadgeKey: actionBadgeKeyForTrigger(input.trigger),
+      caption: input.caption?.trim() || t('rating.defaultCaption'),
       flowType: input.flowType,
       itemId: input.itemId
     };
@@ -408,8 +415,9 @@ class RatingManagerImpl {
     this.clearPendingTimer();
     const req: RatingPromptRequest = {
       trigger: 'debug_preview',
-      actionBadge: 'SAVED TO LIBRARY',
-      caption: 'Studio Enhanced Shot'
+      actionBadge: t('rating.badgeDefault'),
+      actionBadgeKey: 'rating.badgeDefault',
+      caption: t('rating.defaultCaption')
     };
     this.setActiveRequest(req);
     void TrackingManager.rating.promptShown(req.trigger, 'optical_delight_sheet');

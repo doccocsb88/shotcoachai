@@ -9,6 +9,7 @@ import { Check, Eye, EyeSlash, FlipHorizontal } from 'phosphor-react-native';
 
 import { DemoGradient, DemoShutter } from './DemoCameraControls';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { triggerControlHaptic, triggerShutterHaptic } from '../camera/cameraHaptics';
 
@@ -116,6 +117,7 @@ export function CameraDemo(props: Props) {
 
 function DemoScene({ posing, reduceMotion, active, width, height, top, restart }:
   Props & { active: boolean; restart: () => void }) {
+  const { t } = useI18n();
   const { prefHaptic } = useV3Theme();
   const items = posing ? poses : films;
   const [index, select] = useState(0);
@@ -203,8 +205,19 @@ function DemoScene({ posing, reduceMotion, active, width, height, top, restart }
   }
 
   const compactBadge = posing && (index !== 0 || frameHeight < (top + 48) * 4);
-  const status = captured ? 'Your photo' : picking ? 'Pick a pose' : posing ? (hidden ? 'Guide hidden' : 'Line up the pose') :
-    showClip ? items[selected].label : selected === 0 ? 'Pick a film' : 'Adjust strength';
+  const status = captured
+    ? t('onboarding.demo.yourPhoto')
+    : picking
+      ? t('onboarding.demo.pickPose')
+      : posing
+        ? hidden
+          ? t('onboarding.demo.guideHidden')
+          : t('onboarding.demo.lineUpPose')
+        : showClip
+          ? items[selected].label
+          : selected === 0
+            ? t('onboarding.demo.pickFilm')
+            : t('onboarding.demo.adjustStrength');
   const strength = strengths[filmIndex] ?? 1;
   const frameSize = Math.max(width, frameHeight);
   const translateX = pan.interpolate({ inputRange: [0, 1], outputRange: [0, -Math.min(span + frameSize * 0.05, width * 0.14)] });
@@ -253,7 +266,7 @@ function DemoScene({ posing, reduceMotion, active, width, height, top, restart }
           <View style={s.controls}>
             {posing ? (
               <>
-                {!hidden && <Level label="Outline" min={0.15} value={opacity}
+                {!hidden && <Level label={t('onboarding.demo.outline')} min={0.15} value={opacity}
                   onChange={v => { takeControl(); setOpacity(v); }} />}
                 {!hidden && <Pressable accessibilityRole="switch" accessibilityLabel="Mirror guide"
                   accessibilityState={{ checked: mirrored }} style={s.icon}
@@ -271,7 +284,7 @@ function DemoScene({ posing, reduceMotion, active, width, height, top, restart }
                 </Pressable>
               </>
             ) : filmIndex !== 0 && (
-              <Level label="Strength" min={0} value={strength} onChange={v => {
+              <Level label={t('onboarding.demo.strength')} min={0} value={strength} onChange={v => {
                 takeControl();
                 setStrengths(prev => ({ ...prev, [filmIndex]: v }));
               }} />
@@ -293,7 +306,13 @@ function DemoScene({ posing, reduceMotion, active, width, height, top, restart }
           ))}
           <View style={{ marginLeft: 12 }}>
             <DemoShutter replay={captured}
-              label={captured ? (reduceMotion ? 'Try again' : 'Replay demo') : 'Simulate shutter'}
+              label={
+                captured
+                  ? reduceMotion
+                    ? t('onboarding.demo.tryAgain')
+                    : t('onboarding.demo.replay')
+                  : t('onboarding.demo.simShutter')
+              }
               onPress={() => {
                 if (captured) { restart(); return; }
                 triggerShutterHaptic(prefHaptic);

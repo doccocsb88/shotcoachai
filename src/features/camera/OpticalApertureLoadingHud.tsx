@@ -3,6 +3,7 @@ import { Check } from 'phosphor-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useI18n } from '../../i18n';
 import { OpticalApertureSpinner } from '../../components/common/OpticalApertureSpinner';
 import { monoFont } from '../../constants/theme';
 
@@ -66,6 +67,7 @@ export function OpticalApertureLoadingHud({
 }: OpticalApertureLoadingHudProps) {
   const [shouldRender, setShouldRender] = useState(visible);
   const [isCompleting, setIsCompleting] = useState(false);
+  const { t } = useI18n();
   const [elapsedMs, setElapsedMs] = useState(0);
 
   const cancelledRef = useRef(false);
@@ -376,7 +378,7 @@ export function OpticalApertureLoadingHud({
               onPress={handleCancelPress}
               style={({ pressed }) => [styles.cancelBtn, pressed && styles.cancelBtnPressed]}
             >
-              <Text style={styles.cancelBtnText}>Cancel</Text>
+              <Text style={styles.cancelBtnText}>{t('common.cancel')}</Text>
             </Pressable>
           ) : null}
         </View>

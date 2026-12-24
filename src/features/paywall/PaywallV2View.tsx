@@ -25,13 +25,14 @@ import { triggerControlHaptic, triggerShutterHaptic } from '../camera/cameraHapt
 import { OpticalApertureLoadingHud } from '../camera/OpticalApertureLoadingHud';
 import {
   formatPlanTitle,
+  getPurchaseHudSteps,
+  getRestoreHudSteps,
   type PaywallScreenProps,
   periodSuffix,
-  PURCHASE_HUD_STEPS,
-  resolveBillingPeriodUnit,
-  RESTORE_HUD_STEPS
+  resolveBillingPeriodUnit
 } from './paywallPlanUtils';
-import { PAYWALL_V2_FEATURES, resolvePaywallV2Hero } from './paywallV2Content';
+import { getPaywallV2Features, resolvePaywallV2Hero } from './paywallV2Content';
+import { useI18n } from '../../i18n';
 import { usePaywallController } from './usePaywallController';
 
 const BG = '#090A09';
@@ -87,7 +88,9 @@ export function PaywallV2View(props: PaywallScreenProps) {
     handleRestore
   } = usePaywallController({ ...props, design: 'v2' });
 
-  const hero = useMemo(() => resolvePaywallV2Hero(paywallSource), [paywallSource]);
+  const { t } = useI18n();
+  const hero = useMemo(() => resolvePaywallV2Hero(paywallSource, t), [paywallSource, t]);
+  const features = useMemo(() => getPaywallV2Features(t), [t]);
   const [proofActive, setProofActive] = useState(true);
 
   const topInset =
@@ -290,7 +293,7 @@ export function PaywallV2View(props: PaywallScreenProps) {
             ]}
           >
             <View style={styles.featureGrid}>
-              {PAYWALL_V2_FEATURES.map(feature => (
+              {features.map(feature => (
                 <View key={feature} style={styles.featureItem}>
                   <View style={styles.featureCheckCircle}>
                     <Check color={LIME} size={10} weight="bold" />
@@ -312,22 +315,21 @@ export function PaywallV2View(props: PaywallScreenProps) {
             {!productsLoaded ? (
               <View style={styles.statusCard}>
                 <OpticalApertureSpinner color={LIME} size={32} />
-                <Text style={styles.statusTitle}>Loading plans…</Text>
+                <Text style={styles.statusTitle}>{t('common.loading')}</Text>
                 <Text style={styles.statusBody}>
                   {Platform.OS === 'ios'
-                    ? 'Fetching live localized pricing from the App Store.'
-                    : 'Fetching live localized pricing from Google Play.'}
+                    ? t('paywall.fetchingIos')
+                    : t('paywall.fetchingAndroid')}
                 </Text>
               </View>
             ) : displayPlans.length === 0 ? (
               <View style={styles.statusCard}>
-                <Text style={styles.statusTitle}>Store products unavailable</Text>
+                <Text style={styles.statusTitle}>{t('paywall.storeMissingTitle')}</Text>
                 <Text style={styles.statusBody}>
-                  {storeUnavailableMessage ??
-                    `Store did not return configured products: ${activeProductIds.join(', ')}`}
+                  {storeUnavailableMessage ?? t('paywall.storeMissingBody')}
                 </Text>
                 <Pressable
-                  accessibilityLabel="Try again loading store products"
+                  accessibilityLabel={t('common.retry')}
                   accessibilityRole="button"
                   onPress={() => {
                     void loadStoreProducts();
@@ -337,14 +339,14 @@ export function PaywallV2View(props: PaywallScreenProps) {
                     pressed && styles.pressed
                   ]}
                 >
-                  <Text style={styles.retryBtnText}>Try Again</Text>
+                  <Text style={styles.retryBtnText}>{t('common.retry')}</Text>
                 </Pressable>
               </View>
             ) : (
               displayPlans.map(plan => {
                 const selected = plan.product.id === selectedProductId;
                 const unit = resolveBillingPeriodUnit(plan.product);
-                const secondaryPrice = plan.subPriceLabel ?? periodSuffix(unit);
+                const secondaryPrice = plan.subPriceLabel ?? periodSuffix(unit, t);
                 return (
                   <Pressable
                     key={plan.product.id}
@@ -436,24 +438,17 @@ export function PaywallV2View(props: PaywallScreenProps) {
           {/* App Store / Google Play Auto-Renewal Fine Print */}
           <View style={styles.termsBlock}>
             <Text style={styles.termsText}>
-              Subscribed users have unlimited access to all ShotCoach Pro features. Payment
-              will be charged to your{' '}
-              {Platform.OS === 'ios' ? 'Apple ID account' : 'Google Play account'} at
-              purchase confirmation.
+              {Platform.OS === 'ios'
+                ? t('paywall.legalChargeIos')
+                : t('paywall.legalChargeAndroid')}
             </Text>
+            <Text style={styles.termsText}>{t('paywall.legalRenew')}</Text>
             <Text style={styles.termsText}>
-              Subscription automatically renews within 24 hours prior to the end of the
-              current subscription period.
+              {Platform.OS === 'ios'
+                ? t('paywall.legalManageIos')
+                : t('paywall.legalManageAndroid')}
             </Text>
-            <Text style={styles.termsText}>
-              Subscription may be managed and auto-renewal may be turned off by going to{' '}
-              {Platform.OS === 'ios' ? 'the Settings application' : 'the Google Play Store'}{' '}
-              after purchase.
-            </Text>
-            <Text style={styles.termsText}>
-              Any unused portion of a free trial period, if offered, will be forfeited when
-              you purchase a subscription, where applicable.
-            </Text>
+            <Text style={styles.termsText}>{t('paywall.legalTrialForfeit')}</Text>
           </View>
         </View>
       </ScrollView>
@@ -542,7 +537,7 @@ export function PaywallV2View(props: PaywallScreenProps) {
               }}
               style={({ pressed }) => [styles.linkHit, pressed && styles.pressed]}
             >
-              <Text style={styles.linkText}>Restore</Text>
+              <Text style={styles.linkText}>{t('paywall.restore')}</Text>
             </Pressable>
             <Text style={styles.linkDot}>·</Text>
             <Pressable
@@ -551,12 +546,12 @@ export function PaywallV2View(props: PaywallScreenProps) {
               onPress={() =>
                 setLegalDocument({
                   documentKey: 'termsOfUse',
-                  title: 'Terms of Use'
+                  title: t('legal.termsOfUse')
                 })
               }
               style={({ pressed }) => [styles.linkHit, pressed && styles.pressed]}
             >
-              <Text style={styles.linkText}>Terms of Use</Text>
+              <Text style={styles.linkText}>{t('legal.termsOfUse')}</Text>
             </Pressable>
             <Text style={styles.linkDot}>·</Text>
             <Pressable
@@ -565,12 +560,12 @@ export function PaywallV2View(props: PaywallScreenProps) {
               onPress={() =>
                 setLegalDocument({
                   documentKey: 'privacyPolicy',
-                  title: 'Privacy Policy'
+                  title: t('legal.privacyPolicy')
                 })
               }
               style={({ pressed }) => [styles.linkHit, pressed && styles.pressed]}
             >
-              <Text style={styles.linkText}>Privacy Policy</Text>
+              <Text style={styles.linkText}>{t('legal.privacyPolicy')}</Text>
             </Pressable>
           </View>
         </View>
@@ -599,7 +594,7 @@ export function PaywallV2View(props: PaywallScreenProps) {
         isGeneratingImage={processing}
         readyHeadline={restoring ? 'Purchases restored' : 'Pro unlocked'}
         skipCompletionFlash
-        steps={restoring ? RESTORE_HUD_STEPS : PURCHASE_HUD_STEPS}
+        steps={restoring ? getRestoreHudSteps(t) : getPurchaseHudSteps(t)}
         successColor={LIME}
         visible={processing}
       />

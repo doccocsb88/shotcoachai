@@ -38,9 +38,14 @@ import { useNavBarTopInset } from '../../constants/layout';
 import { getAccentButtonShadow, monoFont } from '../../constants/theme';
 import { useAnalysisStore } from '../../core/store/analysisStore';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import {
+  getLocalizedPhotoAiToolCta,
+  getLocalizedPhotoAiToolPlaceholder,
+  getLocalizedPhotoAiToolShortTitle,
+  getLocalizedPhotoAiToolTitle,
+  getLocalizedQuickSuggestionLabel,
   getPhotoAiTool,
-  getQuickSuggestionLabel,
   PHOTO_AI_TOOLS,
   PhotoAiTool,
   PhotoAiToolId
@@ -106,6 +111,7 @@ export function PhotoPreviewScreen({
 }: Props) {
   const insets = useSafeAreaInsets();
   const topInset = useNavBarTopInset();
+  const { t } = useI18n();
   const { tokens, cardShadow, controlShadow } = useV3Theme();
 
   const photo = useAnalysisStore(state => state.currentPhoto);
@@ -271,18 +277,18 @@ export function PhotoPreviewScreen({
           UserManager.getState().aiCreditsUsed
         );
         Alert.alert(
-          'Unlock unlimited AI studio',
-          `Free users get ${limit} AI studio credits. Upgrade to ShotCoach PRO for unlimited AI edits & coaching.`,
+          t('gate.aiTitle'),
+          t('gate.aiBody', { limit }),
           [
             {
-              text: 'Not now',
+              text: t('common.notNow'),
               style: 'cancel',
               onPress: () => {
                 void TrackingManager.gate.action('ai_credit_limit', 'dismiss');
               }
             },
             {
-              text: 'Upgrade',
+              text: t('common.upgrade'),
               onPress: () => {
                 void TrackingManager.gate.action('ai_credit_limit', 'upgrade');
                 onOpenPaywall(flowMode === 'tool' ? activeDirectTool.id : undefined);
@@ -315,7 +321,7 @@ export function PhotoPreviewScreen({
   const renderTopBar = (showChange: boolean) => (
     <View style={[styles.topBar, { paddingTop: topInset + 4 }]}>
       <Pressable
-        accessibilityLabel="Go back"
+        accessibilityLabel={t('common.back')}
         accessibilityRole="button"
         hitSlop={8}
         onPress={onBack}
@@ -334,7 +340,7 @@ export function PhotoPreviewScreen({
 
       <View pointerEvents="none" style={[styles.topBarTitleWrap, { top: topInset + 4 }]}>
         <Text numberOfLines={1} style={[styles.topBarTitle, { color: tokens.text }]}>
-          Studio
+          {t('preview.title')}
         </Text>
       </View>
 
@@ -354,7 +360,7 @@ export function PhotoPreviewScreen({
           ]}
         >
           <Text style={[styles.changePillText, { color: tokens.text }]}>
-            Change
+            {t('preview.changePhoto')}
           </Text>
         </Pressable>
       ) : (
@@ -370,9 +376,9 @@ export function PhotoPreviewScreen({
           {renderTopBar(false)}
           <View style={styles.emptyState}>
             <Text style={[styles.emptyStateText, { color: tokens.muted }]}>
-              No photo selected
+              {t('common.error')}
             </Text>
-            <PrimaryButton title="Back" onPress={onBack} variant="secondary" />
+            <PrimaryButton title={t('common.back')} onPress={onBack} variant="secondary" />
           </View>
         </View>
       </Screen>
@@ -384,14 +390,17 @@ export function PhotoPreviewScreen({
   const useEqualPresetRow =
     presets.length > 0 &&
     presets.length <= 3 &&
-    presets.every(preset => getQuickSuggestionLabel(activeDirectTool, preset).length <= 14);
+    presets.every(
+      preset => getLocalizedQuickSuggestionLabel(activeDirectTool, preset, t).length <= 14
+    );
+  const localizedActiveTitle = getLocalizedPhotoAiToolTitle(activeDirectTool.id, t);
   const primaryTitle = isAiLocked
     ? flowMode === 'coach'
-      ? 'Unlock AI Coach'
-      : `Unlock ${activeDirectTool.title}`
+      ? t('tool.ai_coach.cta')
+      : localizedActiveTitle
     : flowMode === 'coach'
-      ? 'Analyze with AI Coach'
-      : activeDirectTool.cta;
+      ? t('tool.ai_coach.cta')
+      : getLocalizedPhotoAiToolCta(activeDirectTool.id, t);
 
   const renderPrimaryCta = () => (
     <Pressable
@@ -450,7 +459,7 @@ export function PhotoPreviewScreen({
             <View style={styles.identityRow}>
               <Shield size={14} color={tokens.muted} weight="regular" />
               <Text style={[styles.identityText, { color: tokens.muted }]}>
-                Identity Safe
+                {t('preview.identitySafe')}
               </Text>
             </View>
           </View>
@@ -472,7 +481,7 @@ export function PhotoPreviewScreen({
             <View style={styles.coachWorkbenchBody}>
               <View style={styles.workbenchHeaderRow}>
                 <Text style={[styles.coachTitle, { color: tokens.text }]}>
-                  Comprehensive Shot Analysis
+                  {t('tool.ai_coach.title')}
                 </Text>
                 <View
                   style={[
@@ -484,18 +493,21 @@ export function PhotoPreviewScreen({
                   ]}
                 >
                   <Text style={[styles.statusPillText, { color: tokens.accentText }]}>
-                    3 PREVIEWS
+                    {t('preview.threePreviews')}
                   </Text>
                 </View>
               </View>
 
               <Text style={[styles.coachDesc, { color: tokens.muted }]}>
-                Scores your framing, lighting, and posture, then generates 3 practical re-shoot or
-                retouch directions while keeping your exact identity.
+                {t('preview.coachDesc')}
               </Text>
 
               <View style={styles.coachTagsRow}>
-                {['Framing Score', 'Pose Balance', 'Light Direction'].map(tag => (
+                {[
+                  t('preview.tagFraming'),
+                  t('preview.tagPose'),
+                  t('preview.tagLight')
+                ].map(tag => (
                   <View
                     key={tag}
                     style={[
@@ -525,7 +537,7 @@ export function PhotoPreviewScreen({
                 style={({ pressed }) => [styles.recipesLinkBtn, pressed && styles.pressed]}
               >
                 <Text style={[styles.recipesLinkText, { color: tokens.accentText }]}>
-                  Or Try Optical Film Recipe
+                  {t('preview.orTryFilm', { film: t('preview.filmShortcut') })}
                 </Text>
                 <ArrowRight size={13} color={tokens.accentText} weight="bold" />
               </Pressable>
@@ -561,7 +573,7 @@ export function PhotoPreviewScreen({
                   style={({ pressed }) => [styles.recipesLinkBtn, pressed && styles.pressed]}
                 >
                   <Text style={[styles.recipesLinkText, { color: tokens.accentText }]}>
-                    Film Recipes
+                    {t('preview.filmShortcut')}
                   </Text>
                   <ArrowRight size={13} color={tokens.accentText} weight="bold" />
                 </Pressable>
@@ -614,7 +626,7 @@ export function PhotoPreviewScreen({
                             }
                           ]}
                         >
-                          {tool.shortTitle}
+                          {getLocalizedPhotoAiToolShortTitle(tool.id, t)}
                         </Text>
                         {active ? (
                           <View
@@ -679,7 +691,7 @@ export function PhotoPreviewScreen({
                               }
                             ]}
                           >
-                            {getQuickSuggestionLabel(activeDirectTool, preset)}
+                            {getLocalizedQuickSuggestionLabel(activeDirectTool, preset, t)}
                           </Text>
                         </Pressable>
                       );
@@ -729,7 +741,7 @@ export function PhotoPreviewScreen({
                               }
                             ]}
                           >
-                            {getQuickSuggestionLabel(activeDirectTool, preset)}
+                            {getLocalizedQuickSuggestionLabel(activeDirectTool, preset, t)}
                           </Text>
                         </Pressable>
                       );
@@ -752,7 +764,10 @@ export function PhotoPreviewScreen({
                 <TextInput
                   maxLength={200}
                   onChangeText={handleInstructionChange}
-                  placeholder="Add fine-tune note (optional)..."
+                  placeholder={
+                    getLocalizedPhotoAiToolPlaceholder(activeDirectTool.id, t) ??
+                    t('preview.customNoteLabel')
+                  }
                   placeholderTextColor={tokens.tertiary}
                   returnKeyType="done"
                   style={[styles.noteInput, { color: tokens.text }]}

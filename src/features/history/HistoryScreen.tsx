@@ -23,8 +23,12 @@ import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont } from '../../constants/theme';
 import { useAnalysisStore } from '../../core/store/analysisStore';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { type TranslateFn, useI18n } from '../../i18n';
 import { AnalysisResult, FlowType, getFlowType } from '../../models/analysis';
-import { getPhotoAiTool, PhotoAiToolId } from '../../models/photoAiTool';
+import {
+  getLocalizedPhotoAiToolShortTitle,
+  PhotoAiToolId
+} from '../../models/photoAiTool';
 import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 
@@ -85,23 +89,23 @@ const COLUMN_COUNT = 3;
 const GRID_SPACING = 8;
 const GRID_PADDING = 16;
 
-function getHistoryCardTag(item: AnalysisResult): string {
+function getHistoryCardTag(item: AnalysisResult, t: TranslateFn): string {
   const flow = getFlowType(item);
   const rawId = item.sourceAnalysisId ?? item.analysisId;
   if (flow === 'photoRecipe' && rawId.startsWith('recipe:')) {
     const recId = rawId.split(':')[1];
     const rec = recId ? getPhotoRecipe(recId) : undefined;
     if (rec) return getRecipeStockLabel(rec).toUpperCase();
-    return 'FILM STOCK';
+    return t('history.typeFilm').toUpperCase();
   }
   if (flow === 'editingTool' && rawId.startsWith('direct:')) {
     const toolId = rawId.split(':')[1] as PhotoAiToolId | undefined;
-    if (toolId) return getPhotoAiTool(toolId).shortTitle.toUpperCase();
-    return 'DARKROOM';
+    if (toolId) return getLocalizedPhotoAiToolShortTitle(toolId, t).toUpperCase();
+    return t('history.typeEdit').toUpperCase();
   }
   if (flow === 'poseGuide') {
     const title = item.suggestions[0]?.title?.trim();
-    return title ? title.toUpperCase() : 'POSE GUIDE';
+    return title ? title.toUpperCase() : t('tab.poses').toUpperCase();
   }
   const score =
     item.coachAnalysisV2?.scores?.overall_aesthetic_score ??
@@ -111,12 +115,12 @@ function getHistoryCardTag(item: AnalysisResult): string {
     return `${pct} PTS`;
   }
   if (rawId.startsWith('direct_coach:shot')) {
-    return 'COACH SHOT';
+    return t('history.typeCoach').toUpperCase();
   }
   if (rawId.startsWith('direct_coach:')) {
-    return 'COACH REF';
+    return t('history.typeCoach').toUpperCase();
   }
-  return 'AI COACH';
+  return t('history.typeCoach').toUpperCase();
 }
 
 export function HistoryScreen({
@@ -132,6 +136,7 @@ export function HistoryScreen({
   useScrollToTop(listRef);
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const { tokens, showToast } = useV3Theme();
 
   const recentResults = useAnalysisStore(state => state.recentResults);
@@ -170,12 +175,12 @@ export function HistoryScreen({
   const confirmDelete = useCallback(() => {
     const count = selectedIds.size;
     Alert.alert(
-      'Delete selected items?',
-      `Are you sure you want to delete ${count} item${count === 1 ? '' : 's'}?`,
+      t('result.deleteTitle'),
+      t('result.deleteBody'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('result.delete'),
           style: 'destructive',
           onPress: () => {
             selectedIds.forEach(id => {
@@ -184,12 +189,12 @@ export function HistoryScreen({
             void TrackingManager.history.itemsDeleted(count);
             setIsEditMode(false);
             setSelectedIds(new Set());
-            showToast(`Deleted ${count} item${count === 1 ? '' : 's'}`);
+            showToast(t('history.count', { count: Math.max(0, filteredResults.length - count) }));
           }
         }
       ]
     );
-  }, [selectedIds, removeRecentResult, showToast]);
+  }, [selectedIds, removeRecentResult, showToast, t, filteredResults.length]);
 
   const dockClearance = hasBottomDock
     ? Math.max(insets.bottom, 12) + 98
@@ -199,14 +204,14 @@ export function HistoryScreen({
     <Screen scroll={false}>
       <View style={[styles.container, { backgroundColor: tokens.bg }]}>
         <SubHeader
-          title="Saved Studio"
-          subtitle="RECENT CAPTURES & EDITS"
+          title={t('history.title')}
+          subtitle={t('history.subtitle')}
           onBack={onBack}
           rightSlot={
             filteredResults.length > 0 ? (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={isEditMode ? 'Done selecting' : 'Select photos'}
+                accessibilityLabel={isEditMode ? t('common.done') : t('history.clearAll')}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                 onPress={handleToggleEditMode}
                 style={({ pressed }) => [
@@ -219,22 +224,22 @@ export function HistoryScreen({
                 ]}
               >
                 <Text style={[styles.selectPillText, { color: tokens.accentText }]}>
-                  {isEditMode ? 'Done' : 'Select'}
+                  {isEditMode ? t('common.done') : t('result.editAgain')}
                 </Text>
               </Pressable>
             ) : undefined
           }
         />
 
-        {/* 3 Category Segmented Tabs */}
+        {/* Category Segmented Tabs */}
         <View style={styles.tabWrap}>
           <SegmentedSwitch<FlowType>
             value={activeTab}
             options={[
-              { value: 'aiCoach', label: 'AI Coach' },
-              { value: 'poseGuide', label: 'Poses' },
-              { value: 'editingTool', label: 'Darkroom' },
-              { value: 'photoRecipe', label: 'Films' }
+              { value: 'aiCoach', label: t('history.filterCoach') },
+              { value: 'poseGuide', label: t('tab.poses') },
+              { value: 'editingTool', label: t('history.filterEdits') },
+              { value: 'photoRecipe', label: t('history.filterFilms') }
             ]}
             onChange={next => {
               setActiveTab(next);
@@ -265,11 +270,11 @@ export function HistoryScreen({
                 </View>
 
                 <Text style={[styles.emptyTitle, { color: tokens.text }]}>
-                  {EMPTY_STATE_CONFIG[activeTab].title}
+                  {t('history.emptyTitle')}
                 </Text>
 
                 <Text style={[styles.emptyBody, { color: tokens.muted }]}>
-                  {EMPTY_STATE_CONFIG[activeTab].body}
+                  {t('history.emptyBody')}
                 </Text>
 
                 {(() => {
@@ -281,6 +286,15 @@ export function HistoryScreen({
                         : activeTab === 'editingTool'
                           ? onOpenDarkroom
                           : onOpenFilms;
+
+                  const ctaLabel =
+                    activeTab === 'aiCoach'
+                      ? t('history.ctaCoach')
+                      : activeTab === 'poseGuide'
+                        ? t('history.ctaPoses')
+                        : activeTab === 'editingTool'
+                          ? t('history.ctaDarkroom')
+                          : t('history.ctaFilms');
 
                   if (!ctaAction) return null;
 
@@ -295,7 +309,7 @@ export function HistoryScreen({
                       ]}
                     >
                       <Text style={[styles.emptyCtaText, { color: tokens.onAccent }]}>
-                        {EMPTY_STATE_CONFIG[activeTab].ctaLabel}
+                        {ctaLabel}
                       </Text>
                     </Pressable>
                   );
@@ -348,7 +362,7 @@ export function HistoryScreen({
               ]}
             >
               <Text style={styles.deleteBtnText}>
-                Delete Selected ({selectedIds.size})
+                {`${t('result.delete')} (${selectedIds.size})`}
               </Text>
             </Pressable>
           </View>
@@ -380,7 +394,8 @@ const HistoryGridItem = memo(function HistoryGridItem({
   onOpen: (result: AnalysisResult) => void;
 }) {
   const thumbnailUri = item.generatedImageUri ?? item.originalImageUri;
-  const tag = getHistoryCardTag(item);
+  const { t } = useI18n();
+  const tag = getHistoryCardTag(item, t);
 
   return (
     <Pressable

@@ -1,0 +1,8 @@
+{
+  "CFBundleDisplayName": "AI Photo Coach",
+  "NSCameraUsageDescription": "Allow AI Photo Coach to take photos for analysis.",
+  "NSMotionUsageDescription": "Allow AI Photo Coach to access device motion sensors to guide camera tilt and horizon leveling.",
+  "NSPhotoLibraryAddUsageDescription": "Allow AI Photo Coach to save guide images.",
+  "NSPhotoLibraryUsageDescription": "Allow AI Photo Coach to pick photos for analysis.",
+  "NSUserTrackingUsageDescription": "This identifier will be used to deliver personalized ads and measure ad performance."
+}

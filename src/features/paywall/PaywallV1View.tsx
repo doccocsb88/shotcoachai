@@ -30,11 +30,12 @@ import { OpticalApertureLoadingHud } from '../camera/OpticalApertureLoadingHud';
 import { PAYWALL_HERO_SLIDES } from '../onboarding/onboardingData';
 import {
   formatPlanTitle,
-  type PaywallScreenProps,
-  PRO_BENEFITS,
-  PURCHASE_HUD_STEPS,
-  RESTORE_HUD_STEPS
+  getProBenefits,
+  getPurchaseHudSteps,
+  getRestoreHudSteps,
+  type PaywallScreenProps
 } from './paywallPlanUtils';
+import { useI18n } from '../../i18n';
 import { usePaywallController } from './usePaywallController';
 
 const HERO_SLIDE_INTERVAL_MS = 3200;
@@ -44,6 +45,7 @@ export function PaywallV1View(props: PaywallScreenProps) {
   const { width, height } = useWindowDimensions();
   const topInset = useNavBarTopInset();
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const { tokens, isDark, cardShadow } = useV3Theme();
   const reduceMotion = useReduceMotion() ?? false;
 
@@ -397,7 +399,7 @@ export function PaywallV1View(props: PaywallScreenProps) {
             cardShadow
           ]}
         >
-          {PRO_BENEFITS.map(benefit => (
+          {getProBenefits(t).map(benefit => (
             <View key={benefit} style={styles.benefitRow}>
               <View
                 style={[
@@ -440,12 +442,12 @@ export function PaywallV1View(props: PaywallScreenProps) {
             >
               <OpticalApertureSpinner size={34} color={tokens.accent} />
               <Text style={[styles.statusTitle, { color: tokens.text }]}>
-                Loading plans…
+                {t('common.loading')}
               </Text>
               <Text style={[styles.statusBody, { color: tokens.muted }]}>
                 {Platform.OS === 'ios'
-                  ? 'Fetching live localized pricing from the App Store.'
-                  : 'Fetching live localized pricing from Google Play.'}
+                  ? t('paywall.fetchingIos')
+                  : t('paywall.fetchingAndroid')}
               </Text>
             </View>
           ) : displayPlans.length === 0 ? (
@@ -460,15 +462,14 @@ export function PaywallV1View(props: PaywallScreenProps) {
               ]}
             >
               <Text style={[styles.statusTitle, { color: tokens.text }]}>
-                Store products unavailable
+                {t('paywall.storeMissingTitle')}
               </Text>
               <Text style={[styles.statusBody, { color: tokens.muted }]}>
-                {storeUnavailableMessage ??
-                  `Store did not return configured products: ${activeProductIds.join(', ')}`}
+                {storeUnavailableMessage ?? t('paywall.storeMissingBody')}
               </Text>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Try again loading store products"
+                accessibilityLabel={t('common.retry')}
                 disabled={!productsLoaded}
                 onPress={() => {
                   void loadStoreProducts();
@@ -483,7 +484,7 @@ export function PaywallV1View(props: PaywallScreenProps) {
                 ]}
               >
                 <Text style={[styles.retryButtonText, { color: tokens.accent }]}>
-                  Try Again
+                  {t('common.retry')}
                 </Text>
               </Pressable>
             </View>
@@ -656,7 +657,7 @@ export function PaywallV1View(props: PaywallScreenProps) {
             hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
             onPress={() =>
               setLegalDocument({
-                title: 'Terms of Use',
+                title: t('legal.termsOfUse'),
                 documentKey: 'termsOfUse'
               })
             }
@@ -673,7 +674,7 @@ export function PaywallV1View(props: PaywallScreenProps) {
                 { color: tokens.muted }
               ]}
             >
-              Terms of Use
+              {t('legal.termsOfUse')}
             </Text>
           </Pressable>
           <Text style={[styles.linkDot, { color: tokens.muted }]}>·</Text>
@@ -682,7 +683,7 @@ export function PaywallV1View(props: PaywallScreenProps) {
             hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
             onPress={() =>
               setLegalDocument({
-                title: 'Privacy Policy',
+                title: t('legal.privacyPolicy'),
                 documentKey: 'privacyPolicy'
               })
             }
@@ -699,7 +700,7 @@ export function PaywallV1View(props: PaywallScreenProps) {
                 { color: tokens.muted }
               ]}
             >
-              Privacy Policy
+              {t('legal.privacyPolicy')}
             </Text>
           </Pressable>
           <Text style={[styles.linkDot, { color: tokens.muted }]}>·</Text>
@@ -723,30 +724,27 @@ export function PaywallV1View(props: PaywallScreenProps) {
                 { color: tokens.muted }
               ]}
             >
-              Restore
+              {t('paywall.restore')}
             </Text>
           </Pressable>
         </View>
 
         <View style={styles.termsBlock}>
           <Text style={[styles.termsText, { color: tokens.muted }]}>
-            Subscribed users have unlimited access to all ShotCoach Pro features. Payment will be
-            charged to your{' '}
-            {Platform.OS === 'ios' ? 'Apple ID account' : 'Google Play account'} at purchase
-            confirmation.
+            {Platform.OS === 'ios'
+              ? t('paywall.legalChargeIos')
+              : t('paywall.legalChargeAndroid')}
           </Text>
           <Text style={[styles.termsText, { color: tokens.muted }]}>
-            Subscription automatically renews within 24 hours prior to the end of the current
-            subscription period.
+            {t('paywall.legalRenew')}
           </Text>
           <Text style={[styles.termsText, { color: tokens.muted }]}>
-            Subscription may be managed and auto-renewal may be turned off by going to{' '}
-            {Platform.OS === 'ios' ? 'the Settings application' : 'the Google Play Store'} after
-            purchase.
+            {Platform.OS === 'ios'
+              ? t('paywall.legalManageIos')
+              : t('paywall.legalManageAndroid')}
           </Text>
           <Text style={[styles.termsText, { color: tokens.muted }]}>
-            Any unused portion of a free trial period, if offered, will be forfeited when you
-            purchase a subscription, where applicable.
+            {t('paywall.legalTrialForfeit')}
           </Text>
         </View>
       </ScrollView>
@@ -768,7 +766,7 @@ export function PaywallV1View(props: PaywallScreenProps) {
         accentSoft={tokens.accentSoft}
         accentBorder={tokens.accentBorder}
         successColor={tokens.success}
-        steps={restoring ? RESTORE_HUD_STEPS : PURCHASE_HUD_STEPS}
+        steps={restoring ? getRestoreHudSteps(t) : getPurchaseHudSteps(t)}
         analyzingHeadline={restoring ? 'Checking store receipts…' : 'Connecting to store…'}
         generatingHeadline={restoring ? 'Restoring purchases…' : 'Processing purchase…'}
         readyHeadline={restoring ? 'Purchases restored' : 'Pro unlocked'}

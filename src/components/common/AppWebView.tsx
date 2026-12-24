@@ -7,6 +7,7 @@ import { WebView } from 'react-native-webview';
 
 import { LEGAL_DOCUMENT_MODULES, LEGAL_URLS, type LegalDocumentKey } from '../../constants/legal';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { ScreenNavBar } from './ScreenNavBar';
 
 interface AppWebViewProps {
@@ -42,6 +43,7 @@ async function resolveBundledLegalContent(documentKey: LegalDocumentKey): Promis
 
 export function AppWebView({ title, documentKey, url, visible, onClose }: AppWebViewProps) {
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const { tokens } = useV3Theme();
   const [contentSource, setContentSource] = useState<WebViewContent | null>(null);
   const fallbackTriggeredRef = useRef(false);
@@ -84,7 +86,7 @@ export function AppWebView({ title, documentKey, url, visible, onClose }: AppWeb
   return (
     <Modal animationType="slide" visible={visible} onRequestClose={onClose}>
       <View style={[styles.root, { backgroundColor: tokens.bg, paddingBottom: insets.bottom }]}>
-        <ScreenNavBar title={title} leadingLabel="Back" onLeadingPress={onClose} />
+        <ScreenNavBar title={title} leadingLabel={t('common.back')} onLeadingPress={onClose} />
         {contentSource ? (
           <WebView
             allowFileAccess

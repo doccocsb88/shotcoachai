@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { SubHeader } from '../v3/SubHeader';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 
 interface Props {
   title: string;
@@ -22,6 +23,7 @@ export function ScreenNavBar({
   trailingColor,
   onTrailingPress
 }: Props) {
+  const { t } = useI18n();
   const { tokens } = useV3Theme();
   const isDone = leadingLabel.toLowerCase() === 'done';
 
@@ -69,7 +71,7 @@ export function ScreenNavBar({
             ]}
           >
             <Text style={[styles.trailingLabel, { color: tokens.text }]}>
-              Done
+              {t('common.done')}
             </Text>
           </Pressable>
         ) : undefined

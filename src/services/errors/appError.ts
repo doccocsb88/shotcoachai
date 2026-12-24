@@ -1,3 +1,5 @@
+import { t } from '../../i18n';
+
 export class AppError extends Error {
   code: string;
 
@@ -7,17 +9,10 @@ export class AppError extends Error {
   }
 }
 
-const DEFAULT_ANALYSIS_ERROR_MESSAGE =
-  "We couldn't complete the optical analysis. Your photo is untouched—please check your connection and try again.";
-
-const DEFAULT_GENERATION_ERROR_MESSAGE =
-  "We couldn't create your AI edit right now. Please check your connection and try again.";
-
-const NETWORK_OFFLINE_ERROR_MESSAGE =
-  'Could not reach ShotCoach servers. Please check your internet connection and try again.';
-
-const SERVER_BUSY_ERROR_MESSAGE =
-  'ShotCoach servers are busy right now. Please wait a moment and try again.';
+const SAFE_MEDIA_MESSAGE_KEYS = {
+  'Photo library permission was denied.': 'errors.photoLibraryDenied',
+  'Sharing is not available on this device.': 'errors.sharingUnavailable'
+} as const;
 
 export function toUserMessage(error: unknown): string {
   const debugMessage = toDebugMessage(error);
@@ -38,8 +33,12 @@ export function toSafeActionMessage(
 ): string {
   const debugMessage = toDebugMessage(error);
   const rawMessage = error instanceof Error ? error.message.trim() : '';
-  const baseMessage =
-    rawMessage && allowedUserMessages.includes(rawMessage) ? rawMessage : fallbackMessage;
+  const isAllowed = Boolean(rawMessage && allowedUserMessages.includes(rawMessage));
+  const translatedAllowed =
+    isAllowed && rawMessage in SAFE_MEDIA_MESSAGE_KEYS
+      ? t(SAFE_MEDIA_MESSAGE_KEYS[rawMessage as keyof typeof SAFE_MEDIA_MESSAGE_KEYS])
+      : rawMessage;
+  const baseMessage = isAllowed ? translatedAllowed : fallbackMessage;
   return appendDebug(baseMessage, debugMessage);
 }
 
@@ -52,34 +51,34 @@ export function shouldShowDebugErrors(): boolean {
 
 function resolveAnalysisBaseMessage(error: unknown): string {
   if (isTimeoutError(error)) {
-    return 'Analysis took longer than expected. Your photo is untouched and ready to retry.';
+    return t('errors.analysisTimeout');
   }
 
   if (isNetworkOfflineError(error)) {
-    return NETWORK_OFFLINE_ERROR_MESSAGE;
+    return t('errors.networkOffline');
   }
 
   if (isServerBusyError(error)) {
-    return SERVER_BUSY_ERROR_MESSAGE;
+    return t('errors.serverBusy');
   }
 
-  return DEFAULT_ANALYSIS_ERROR_MESSAGE;
+  return t('errors.analysisDefault');
 }
 
 function resolveGenerationBaseMessage(error: unknown): string {
   if (isTimeoutError(error)) {
-    return 'AI image generation took longer than expected. Please try again.';
+    return t('errors.generationTimeout');
   }
 
   if (isNetworkOfflineError(error)) {
-    return NETWORK_OFFLINE_ERROR_MESSAGE;
+    return t('errors.networkOffline');
   }
 
   if (isServerBusyError(error)) {
-    return SERVER_BUSY_ERROR_MESSAGE;
+    return t('errors.serverBusy');
   }
 
-  return DEFAULT_GENERATION_ERROR_MESSAGE;
+  return t('errors.generationDefault');
 }
 
 function isTimeoutError(error: unknown): boolean {

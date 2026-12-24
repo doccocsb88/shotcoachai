@@ -20,6 +20,7 @@ import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont } from '../../constants/theme';
 import { useAnalysisStore } from '../../core/store/analysisStore';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import {
   AnalysisResult,
   createGeneratedHistoryResult,
@@ -114,6 +115,7 @@ export function GeneratedResultScreen({
   openedFromHistory = false,
   canReturnToAnalysis = true
 }: Props) {
+  const { t } = useI18n();
   const { tokens, cardShadow, showToast } = useV3Theme();
 
   const [isGenerating, setIsGenerating] = useState(false);
@@ -389,11 +391,11 @@ export function GeneratedResultScreen({
         trackingItemId,
         openedFromHistory
       );
-      showToast('Saved high-res photo to Library ✓');
+      showToast(t('result.savedToast'));
     } catch (error) {
       Alert.alert(
-        'Save failed',
-        toSafeActionMessage(error, 'Could not save this image.', SAFE_MEDIA_ERROR_MESSAGES)
+        t('common.error'),
+        toSafeActionMessage(error, t('errors.saveImageFailed'), SAFE_MEDIA_ERROR_MESSAGES)
       );
     } finally {
       setBusy(false);
@@ -435,8 +437,8 @@ export function GeneratedResultScreen({
       );
     } catch (error) {
       Alert.alert(
-        'Share failed',
-        toSafeActionMessage(error, 'Could not share this image.', SAFE_MEDIA_ERROR_MESSAGES)
+        t('common.error'),
+        toSafeActionMessage(error, t('errors.shareImageFailed'), SAFE_MEDIA_ERROR_MESSAGES)
       );
     } finally {
       setBusy(false);
@@ -578,11 +580,11 @@ export function GeneratedResultScreen({
     <Screen scroll={false}>
       <View style={[styles.root, { backgroundColor: tokens.bg }]}>
         <SubHeader
-          title="Studio Result"
+          title={t('result.analysisTitle')}
           subtitle={
             isGenerating
-              ? 'RENDERING STUDIO GRADE...'
-              : 'DRAG TO COMPARE BEFORE / AFTER'
+              ? t('result.generating')
+              : t('slider.a11yLabel')
           }
           onBack={onBack}
           backDisabled={headerActionsDisabled}
@@ -661,7 +663,7 @@ export function GeneratedResultScreen({
                     ]}
                   >
                     <Text style={[styles.errorTitle, { color: tokens.text }]}>
-                      Studio render interrupted
+                      {t('result.renderInterrupted')}
                     </Text>
                     <Text
                       style={[styles.errorBody, { color: tokens.muted }]}
@@ -684,7 +686,7 @@ export function GeneratedResultScreen({
                         ]}
                       >
                         <Text style={[styles.closeErrText, { color: tokens.text }]}>
-                          Close
+                          {t('common.close')}
                         </Text>
                       </Pressable>
 
@@ -699,7 +701,7 @@ export function GeneratedResultScreen({
                         ]}
                       >
                         <Text style={[styles.retryBtnText, { color: tokens.onAccent }]}>
-                          Retry
+                          {t('common.retry')}
                         </Text>
                       </Pressable>
                     </View>
@@ -717,10 +719,10 @@ export function GeneratedResultScreen({
                 numberOfLines={1}
                 style={[styles.appliedText, { color: tokens.text }]}
               >
-                Applied: {appliedLabel}
+                {appliedLabel}
               </Text>
               <Text style={[styles.identityMeta, { color: tokens.muted }]}>
-                Identity 100% Preserved
+                {t('result.identityPreserved')}
               </Text>
             </Pressable>
           </DoubleBezel>

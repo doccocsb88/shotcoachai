@@ -12,6 +12,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BookmarkSimple, Camera } from 'phosphor-react-native';
 
 import { monoFont } from '../../../constants/theme';
+import { useI18n } from '../../../i18n';
 import { useV3Theme } from '../../../core/store/studioThemeStore';
 import { PoseAsset } from '../../../models/pose';
 import { formatCollectionSubtitle } from '../poseCollectionCatalog';
@@ -61,6 +62,7 @@ function CollectionCardInner({
   onQuickShoot,
   style
 }: Props) {
+  const { t } = useI18n();
   const { tokens, cardShadow } = useV3Theme();
 
   const metaLine = framingMeta
@@ -201,7 +203,7 @@ function CollectionCardInner({
             />
           ) : null}
           <View style={styles.dualPanePill}>
-            <Text style={styles.dualPanePillText}>Pose 01</Text>
+            <Text style={styles.dualPanePillText}>{t('poses.poseNumber')}</Text>
           </View>
         </View>
 
@@ -332,7 +334,9 @@ function CollectionCardInner({
             ]}
           >
             <Camera size={15} color={tokens.onAccent} weight="bold" />
-            <Text style={[styles.shootButtonText, { color: tokens.onAccent }]}>Shoot</Text>
+            <Text style={[styles.shootButtonText, { color: tokens.onAccent }]}>
+              {t('poses.shoot')}
+            </Text>
           </Pressable>
         ) : null}
       </View>

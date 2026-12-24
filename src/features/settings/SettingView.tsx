@@ -82,6 +82,7 @@ import {
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { isDebugUsageEnvironment } from '../../services/user/usageLimits';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
+import { useI18n, type LanguagePreference, type SupportedLocale } from '../../i18n';
 import { AppIconPickerScreen } from './AppIconPickerScreen';
 
 const APP_STORE_ID = '6773058480';
@@ -111,23 +112,66 @@ const PALETTE_IDS: V3PaletteId[] = [
 
 const OPTICAL_TOGGLES: Array<{
   key: OpticalPrefKey;
-  title: string;
-  subtitle: string;
+  titleKey: 'settings.prefGridTitle' | 'settings.prefHapticTitle';
+  subtitleKey: 'settings.prefGridSub' | 'settings.prefHapticSub';
   icon: PhosphorIcon;
 }> = [
   {
     key: 'prefGrid',
-    title: 'Rule-of-Thirds Optical Grid',
-    subtitle: 'Show reticle & level lines in camera',
+    titleKey: 'settings.prefGridTitle',
+    subtitleKey: 'settings.prefGridSub',
     icon: GridNine
   },
   {
     key: 'prefHaptic',
-    title: 'Machined Shutter Haptics',
-    subtitle: 'Tactile feedback on horizon lock',
+    titleKey: 'settings.prefHapticTitle',
+    subtitleKey: 'settings.prefHapticSub',
     icon: Vibrate
   }
 ];
+
+const LANGUAGE_OPTIONS: Array<{
+  id: LanguagePreference;
+  labelKey: 'settings.languageAuto' | 'settings.languageEn' | 'settings.languageJa' | 'settings.languageKo';
+}> = [
+  { id: 'system', labelKey: 'settings.languageAuto' },
+  { id: 'en', labelKey: 'settings.languageEn' },
+  { id: 'ja', labelKey: 'settings.languageJa' },
+  { id: 'ko', labelKey: 'settings.languageKo' }
+];
+
+function getThemeShortLabelKey(
+  paletteId: V3PaletteId
+):
+  | 'settings.theme.obsidian_lime'
+  | 'settings.theme.silver_cobalt'
+  | 'settings.theme.pewter_crimson'
+  | 'settings.theme.gunmetal_cyan'
+  | 'settings.theme.carbon_emerald' {
+  switch (paletteId) {
+    case 'obsidian_lime':
+      return 'settings.theme.obsidian_lime';
+    case 'silver_cobalt':
+      return 'settings.theme.silver_cobalt';
+    case 'pewter_crimson':
+      return 'settings.theme.pewter_crimson';
+    case 'gunmetal_cyan':
+      return 'settings.theme.gunmetal_cyan';
+    case 'carbon_emerald':
+      return 'settings.theme.carbon_emerald';
+  }
+}
+
+function getSystemLocaleName(locale: SupportedLocale): string {
+  switch (locale) {
+    case 'ja':
+      return '日本語';
+    case 'ko':
+      return '한국어';
+    default:
+      return 'English';
+  }
+}
 
 export function SettingView({
   visible,
@@ -137,6 +181,7 @@ export function SettingView({
   onResetFlow,
   children
 }: Props) {
+  const { t, preference, systemLocale, setLanguagePreference } = useI18n();
   const {
     palette,
     tokens,
@@ -219,7 +264,7 @@ export function SettingView({
           // Show one user-facing failure after fallback fails too.
         }
       }
-      Alert.alert('Could not open link', 'Please try again later.');
+      Alert.alert(t('errors.openLinkTitle'), t('errors.openLinkBody'));
     }
   };
 
@@ -250,7 +295,7 @@ export function SettingView({
         ? APP_STORE_URL
         : 'https://play.google.com/store/apps/details?id=co.q7labs.shotcoachai';
     await Share.share({
-      message: `Try ShotCoach AI for photo and pose coaching.\n${url}`,
+      message: t('settings.shareMessage', { url }),
       url
     });
   };
@@ -279,20 +324,17 @@ export function SettingView({
           entitlementCount: result.activeEntitlements.length,
           activePlanId: UserManager.getState().activePlanId
         });
-        showToast('Purchases restored ✓');
-        Alert.alert('Purchases restored', 'Your active ShotCoach Pro purchase is restored.');
+        showToast(t('settings.restoreSuccessToast'));
+        Alert.alert(t('settings.restoreSuccessTitle'), t('settings.restoreSuccessBody'));
       } else {
         void TrackingManager.paywall.restoreResult('empty', { entitlementCount: 0 });
-        Alert.alert(
-          'No purchases found',
-          'No active ShotCoach Pro purchase was found for this account.'
-        );
+        Alert.alert(t('settings.restoreEmptyTitle'), t('settings.restoreEmptyBody'));
       }
     } catch (error) {
       void TrackingManager.paywall.restoreResult('failed', { error });
       Alert.alert(
-        'Restore failed',
-        toSafeActionMessage(error, 'Could not restore purchases. Please try again.')
+        t('settings.restoreFailedTitle'),
+        toSafeActionMessage(error, t('settings.restoreFailedBody'))
       );
     } finally {
       setRestoringPurchases(false);
@@ -327,7 +369,7 @@ export function SettingView({
       await openPrivacyOptionsForm();
       setShowPrivacyOptions(isPrivacyOptionsRequired());
     } catch {
-      Alert.alert('Privacy Preferences', 'Could not open privacy preferences right now.');
+      Alert.alert(t('settings.privacyErrorTitle'), t('settings.privacyErrorBody'));
     }
   };
 
@@ -351,13 +393,15 @@ export function SettingView({
   };
 
   const supportRows: Array<{
+    key: string;
     label: string;
     icon: PhosphorIcon;
     accent?: boolean;
     onPress: () => void;
   }> = [
     {
-      label: 'ShotCoach PRO Store',
+      key: 'store',
+      label: t('settings.rowStore'),
       icon: Crown,
       accent: true,
       onPress: () => {
@@ -366,7 +410,8 @@ export function SettingView({
       }
     },
     {
-      label: 'Manage Subscription',
+      key: 'manage_sub',
+      label: t('settings.rowManageSub'),
       icon: CreditCard,
       onPress: () => {
         void TrackingManager.settings.action('manage_subscription');
@@ -374,17 +419,19 @@ export function SettingView({
       }
     },
     {
-      label: restoringPurchases ? 'Restoring Purchases…' : 'Restore Purchases',
+      key: 'restore',
+      label: restoringPurchases ? t('settings.rowRestoring') : t('settings.rowRestore'),
       icon: ArrowCounterClockwise,
       onPress: () => {
         void handleRestorePurchases();
       }
     },
     {
+      key: 'rate',
       label:
         Platform.OS === 'ios'
-          ? 'Rate ShotCoach on App Store'
-          : 'Rate ShotCoach on Google Play',
+          ? t('settings.rowRateIos')
+          : t('settings.rowRateAndroid'),
       icon: Star,
       onPress: () => {
         void TrackingManager.settings.action('review');
@@ -392,7 +439,8 @@ export function SettingView({
       }
     },
     {
-      label: 'Share with Friends',
+      key: 'share',
+      label: t('settings.rowShare'),
       icon: ShareNetwork,
       onPress: () => {
         void TrackingManager.settings.action('share');
@@ -400,7 +448,8 @@ export function SettingView({
       }
     },
     {
-      label: 'Contact Studio Support',
+      key: 'contact',
+      label: t('settings.rowContact'),
       icon: EnvelopeSimple,
       onPress: () => {
         void TrackingManager.settings.action('contact');
@@ -410,7 +459,8 @@ export function SettingView({
     ...(showPrivacyOptions
       ? [
           {
-            label: 'Privacy & Ad Preferences',
+            key: 'privacy_options',
+            label: t('settings.rowPrivacyOptions'),
             icon: ShieldCheck,
             onPress: () => {
               void handleOpenPrivacyOptions();
@@ -419,23 +469,25 @@ export function SettingView({
         ]
       : []),
     {
-      label: 'Privacy Policy',
+      key: 'privacy_policy',
+      label: t('legal.privacyPolicy'),
       icon: ShieldCheck,
       onPress: () => {
         void TrackingManager.settings.action('privacy_policy');
         onOpenLegal({
-          title: 'Privacy Policy',
+          title: t('legal.privacyPolicy'),
           documentKey: 'privacyPolicy'
         });
       }
     },
     {
-      label: 'Terms of Use',
+      key: 'terms_of_use',
+      label: t('legal.termsOfUse'),
       icon: FileText,
       onPress: () => {
         void TrackingManager.settings.action('terms_of_use');
         onOpenLegal({
-          title: 'Terms of Use',
+          title: t('legal.termsOfUse'),
           documentKey: 'termsOfUse'
         });
       }
@@ -473,8 +525,8 @@ export function SettingView({
         ) : (
           <>
             <SubHeader
-              title="Studio Settings"
-              subtitle="APPEARANCE & CAMERA PREFS"
+              title={t('settings.title')}
+              subtitle={t('settings.subtitle')}
               onBack={onClose}
             />
 
@@ -507,23 +559,23 @@ export function SettingView({
                 </Text>
                 <View style={styles.proLimeBadge}>
                   <Text style={styles.proLimeBadgeText}>
-                    {accessState.isPremium ? 'PRO ACTIVE' : 'PRO'}
+                    {accessState.isPremium ? t('common.proActive') : t('common.pro')}
                   </Text>
                 </View>
                 {!accessState.isPremium ? (
                   <Text style={styles.proQuotaText}>
-                    {`${remainingAi} AI · ${remainingNonAi} FREE`}
+                    {t('settings.proQuota', { ai: remainingAi, nonAi: remainingNonAi })}
                   </Text>
                 ) : null}
               </View>
 
               <Text style={styles.proBannerTitle}>
                 {accessState.isPremium
-                  ? 'ShotCoach PRO Studio'
-                  : 'Upgrade to ShotCoach PRO'}
+                  ? t('settings.proBannerTitleActive')
+                  : t('settings.proBannerTitleFree')}
               </Text>
               <Text style={styles.proBannerSub}>
-                Unlimited AI Coach, {PHOTO_RECIPES.length} Film Stocks &amp; 4K Upscale.
+                {t('settings.proBannerSub', { count: PHOTO_RECIPES.length })}
               </Text>
             </View>
 
@@ -531,6 +583,85 @@ export function SettingView({
               <ArrowRight size={15} color="#090A09" weight="bold" />
             </View>
           </Pressable>
+
+          {/* Language Selector */}
+          <View
+            style={[
+              styles.machinedCard,
+              {
+                backgroundColor: tokens.card,
+                borderColor: tokens.cardBorder
+              },
+              !isDark && cardShadow
+            ]}
+          >
+            <View style={styles.finishHeader}>
+              <Text style={[styles.cardSectionTitle, { color: tokens.text }]}>
+                {t('settings.languageTitle')}
+              </Text>
+              {preference === 'system' ? (
+                <Text style={[styles.liveSyncText, { color: tokens.muted }]}>
+                  {t('settings.languageSystemSub', { lang: getSystemLocaleName(systemLocale) })}
+                </Text>
+              ) : null}
+            </View>
+
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              {LANGUAGE_OPTIONS.map(opt => {
+                const active = preference === opt.id;
+                const label = t(opt.labelKey);
+                return (
+                  <Pressable
+                    key={opt.id}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: active }}
+                    onPress={() => {
+                      triggerControlHaptic(prefHaptic);
+                      void setLanguagePreference(opt.id);
+                      const resolvedName =
+                        opt.id === 'system'
+                          ? getSystemLocaleName(systemLocale)
+                          : getSystemLocaleName(opt.id);
+                      const toastMsg =
+                        opt.id === 'ja'
+                          ? '言語：日本語'
+                          : opt.id === 'ko'
+                            ? '언어: 한국어'
+                            : opt.id === 'en'
+                              ? 'Language: English'
+                              : t('settings.languageToast', { lang: resolvedName });
+                      showToast(toastMsg);
+                    }}
+                    style={({ pressed }) => [
+                      {
+                        flex: 1,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        minHeight: 38,
+                        borderRadius: 12,
+                        borderWidth: active ? 1.5 : 1,
+                        paddingHorizontal: 6,
+                        backgroundColor: active ? tokens.accentSoft : tokens.chipBg,
+                        borderColor: active ? tokens.accent : tokens.chipBorder
+                      },
+                      pressed && styles.pressed
+                    ]}
+                  >
+                    <Text
+                      numberOfLines={1}
+                      style={{
+                        fontSize: 12,
+                        fontWeight: active ? '800' : '600',
+                        color: active ? tokens.accentText : tokens.text
+                      }}
+                    >
+                      {label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
 
           {/* 5-THEME CAMERA BODY FINISH PICKER */}
           <View
@@ -547,11 +678,11 @@ export function SettingView({
               <View style={styles.finishHeaderTitleRow}>
                 <Palette size={15} color={tokens.accentText} weight="bold" />
                 <Text style={[styles.cardSectionTitle, { color: tokens.text }]}>
-                  Camera Body Finish (5 Themes)
+                  {t('settings.finishTitle')}
                 </Text>
               </View>
               <Text style={[styles.liveSyncText, { color: tokens.accentText }]}>
-                Live Sync
+                {t('settings.finishLiveSync')}
               </Text>
             </View>
 
@@ -559,7 +690,7 @@ export function SettingView({
               {PALETTE_IDS.map(pid => {
                 const p = V3_PALETTE_META[pid];
                 const active = palette === pid;
-                const shortLabel = p.short.split(' ')[0];
+                const shortLabel = t(getThemeShortLabelKey(pid));
                 return (
                   <Pressable
                     key={pid}
@@ -569,7 +700,7 @@ export function SettingView({
                     onPress={() => {
                       void setPalette(pid);
                       void TrackingManager.settings.themeChanged(pid);
-                      showToast(`Finish: ${p.short}`);
+                      showToast(t('settings.finishToast', { name: shortLabel }));
                     }}
                     style={({ pressed }) => [
                       styles.finishOption,
@@ -646,13 +777,13 @@ export function SettingView({
 
                 <View style={styles.toggleTextCol}>
                   <Text style={[styles.rowTitle, { color: tokens.text }]}>
-                    App Icon
+                    {t('settings.appIcon')}
                   </Text>
                   <Text
                     numberOfLines={1}
                     style={[styles.rowSubtitle, { color: tokens.muted }]}
                   >
-                    {activeAppIcon.title}
+                    {t(`appIcon.item.${activeAppIcon.id}.title` as const)}
                   </Text>
                 </View>
 
@@ -676,6 +807,8 @@ export function SettingView({
               const checked = prefValues[item.key];
               const isLast = idx === OPTICAL_TOGGLES.length - 1;
               const IconComponent = item.icon;
+              const title = t(item.titleKey);
+              const subtitle = t(item.subtitleKey);
               return (
                 <View
                   key={item.key}
@@ -710,16 +843,16 @@ export function SettingView({
 
                   <View style={styles.toggleTextCol}>
                     <Text style={[styles.rowTitle, { color: tokens.text }]}>
-                      {item.title}
+                      {title}
                     </Text>
                     <Text style={[styles.rowSubtitle, { color: tokens.muted }]}>
-                      {item.subtitle}
+                      {subtitle}
                     </Text>
                   </View>
 
                   <Pressable
                     accessibilityRole="switch"
-                    accessibilityLabel={item.title}
+                    accessibilityLabel={title}
                     accessibilityState={{ checked }}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     onPress={() => {
@@ -765,7 +898,7 @@ export function SettingView({
               const IconComponent = row.icon;
               return (
                 <Pressable
-                  key={row.label}
+                  key={row.key}
                   accessibilityRole="button"
                   onPress={row.onPress}
                   style={({ pressed }) => [

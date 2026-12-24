@@ -20,6 +20,7 @@ import { ImageSquare } from 'phosphor-react-native';
 import { IslandButton } from '../../components/v3/IslandButton';
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { useReduceMotion } from '../../utils/useReduceMotion';
 import { triggerControlHaptic } from '../camera/cameraHaptics';
 
@@ -94,6 +95,7 @@ export function HomeCoachHeroCard({
   onStartCoach,
   onImportCoach
 }: HomeCoachHeroCardProps) {
+  const { t } = useI18n();
   const { width: windowWidth } = useWindowDimensions();
   const isFocused = useIsFocused();
   const { tokens, prefHaptic } = useV3Theme();
@@ -195,6 +197,10 @@ export function HomeCoachHeroCard({
   }, [onStartCoach]);
 
   const scenario = COACH_HERO_SCENARIOS[sceneIdx] ?? COACH_HERO_SCENARIOS[0];
+  const scenarioShort = t(`home.hero.${scenario.id}.short` as const);
+  const scenarioBadge = t(`home.hero.${scenario.id}.badge` as const);
+  const scenarioBefore = t(`home.hero.${scenario.id}.before` as const);
+  const scenarioAfter = t(`home.hero.${scenario.id}.after` as const);
   const transitionMs = reduceMotion ? 0 : 180;
 
   return (
@@ -209,8 +215,8 @@ export function HomeCoachHeroCard({
         ]}
       >
         <Pressable
-          accessibilityLabel={`Shoot with AI Coach, ${scenario.short} example`}
-          accessibilityHint="Tap to open camera or hold to compare before and after"
+          accessibilityLabel={t('home.hero.a11yLabel', { scene: scenarioShort })}
+          accessibilityHint={t('home.hero.a11yHint')}
           accessibilityRole="button"
           onPress={handleStagePress}
           onPressIn={handlePressIn}
@@ -267,13 +273,15 @@ export function HomeCoachHeroCard({
         <View pointerEvents="box-none" style={styles.topRow}>
           <View pointerEvents="none" style={styles.badgePill}>
             <Text numberOfLines={1} style={styles.badgeText}>
-              {showAfter ? scenario.badge : 'ORIGINAL'}
+              {showAfter ? scenarioBadge : t('home.hero.originalBadge')}
             </Text>
           </View>
 
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={showAfter ? 'Show original photo' : 'Show coached photo'}
+            accessibilityLabel={
+              showAfter ? t('home.hero.showOriginalA11y') : t('home.hero.showCoachedA11y')
+            }
             hitSlop={8}
             onPress={handleToggleProof}
             style={({ pressed }) => [
@@ -290,14 +298,16 @@ export function HomeCoachHeroCard({
                 { backgroundColor: showAfter ? tokens.accent : '#94A3B8' }
               ]}
             />
-            <Text style={styles.proofText}>{showAfter ? 'After' : 'Before'}</Text>
+            <Text style={styles.proofText}>
+              {showAfter ? t('home.hero.afterPill') : t('home.hero.beforePill')}
+            </Text>
           </Pressable>
         </View>
 
         {/* Bottom Overlay: Caption + 4 Scene Selector Pills */}
         <View pointerEvents="box-none" style={styles.bottomOverlay}>
           <Text pointerEvents="none" numberOfLines={2} style={styles.caption}>
-            {showAfter ? scenario.afterNote : scenario.beforeNote}
+            {showAfter ? scenarioAfter : scenarioBefore}
           </Text>
 
           <ScrollView
@@ -307,12 +317,13 @@ export function HomeCoachHeroCard({
           >
             {COACH_HERO_SCENARIOS.map((item, idx) => {
               const active = idx === sceneIdx;
+              const itemShort = t(`home.hero.${item.id}.short` as const);
               return (
                 <Pressable
                   key={item.id}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: active }}
-                  accessibilityLabel={`Preview ${item.short} example`}
+                  accessibilityLabel={t('home.hero.previewSceneA11y', { scene: itemShort })}
                   onPress={() => handleSelectScene(idx)}
                   style={({ pressed }) => [
                     styles.scenePill,
@@ -331,7 +342,7 @@ export function HomeCoachHeroCard({
                       { color: active ? tokens.onAccent : 'rgba(255,255,255,0.9)' }
                     ]}
                   >
-                    {item.short}
+                    {itemShort}
                   </Text>
                 </Pressable>
               );
@@ -343,7 +354,7 @@ export function HomeCoachHeroCard({
       {/* Split CTA Row: Shoot with Coach + Import */}
       <View style={styles.ctaRow}>
         <View style={styles.primaryCol}>
-          <IslandButton compact title="Shoot with Coach" onPress={onStartCoach} />
+          <IslandButton compact title={t('home.hero.shootCta')} onPress={onStartCoach} />
         </View>
 
         <Pressable
@@ -360,7 +371,7 @@ export function HomeCoachHeroCard({
         >
           <ImageSquare size={16} color={tokens.text} weight="bold" />
           <Text style={[styles.importButtonText, { color: tokens.text }]}>
-            Import
+            {t('common.import')}
           </Text>
         </Pressable>
       </View>

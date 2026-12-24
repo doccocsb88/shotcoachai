@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 
 import { type LegalDocumentKey } from '../../constants/legal';
+import { t as globalT, type TranslateFn } from '../../i18n';
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import {
   type PurchaseProduct,
@@ -41,6 +42,35 @@ export type WeeklyPriceReference = {
   amount: number;
   currencyCode: string;
 };
+
+export function getPurchaseHudSteps(t: TranslateFn): readonly OpticalApertureStepSpec[] {
+  return [
+    {
+      id: 1,
+      label: Platform.OS === 'ios' ? t('paywall.hudConnectIos') : t('paywall.hudConnectAndroid'),
+      activeTag: 'SYNC'
+    },
+    { id: 2, label: t('paywall.hudVerifySub'), activeTag: 'AUTH' },
+    { id: 3, label: t('paywall.hudUnlockPro'), activeTag: 'PRO' }
+  ];
+}
+
+export function getRestoreHudSteps(t: TranslateFn): readonly OpticalApertureStepSpec[] {
+  return [
+    { id: 1, label: t('paywall.hudCheckReceipts'), activeTag: 'SCAN' },
+    { id: 2, label: t('paywall.hudVerifyEnt'), activeTag: 'AUTH' },
+    { id: 3, label: t('paywall.hudSyncPro'), activeTag: 'SYNC' }
+  ];
+}
+
+export function getProBenefits(t: TranslateFn): string[] {
+  return [
+    t('paywall.benefit1'),
+    t('paywall.benefit2'),
+    t('paywall.benefit3', { count: PHOTO_RECIPES.length }),
+    t('paywall.benefit4')
+  ];
+}
 
 export const PURCHASE_HUD_STEPS: readonly OpticalApertureStepSpec[] = [
   {
@@ -95,17 +125,21 @@ export function resolveBillingPeriodUnit(product: PurchaseProduct): 'week' | 'mo
   return null;
 }
 
-export function periodSuffix(unit: 'week' | 'month' | 'year' | null): string {
-  if (unit === 'week') return '/wk';
-  if (unit === 'month') return '/mo';
-  if (unit === 'year') return '/yr';
+export function periodSuffix(
+  unit: 'week' | 'month' | 'year' | null,
+  t: TranslateFn = globalT
+): string {
+  if (unit === 'week') return t('paywall.period.week');
+  if (unit === 'month') return t('paywall.period.month');
+  if (unit === 'year') return t('paywall.period.year');
   return '';
 }
 
 export function formatCurrencyAmount(
   amount: number,
   currencyCode: string,
-  referenceDisplayPrice?: string
+  referenceDisplayPrice?: string,
+  intlLocale?: string
 ): string | null {
   if (referenceDisplayPrice) {
     const match = /^([^\d\s.,-]+)\s*\d[\d,]*\.\d{2}$/.exec(referenceDisplayPrice.trim());
@@ -114,7 +148,7 @@ export function formatCurrencyAmount(
     }
   }
   try {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat(intlLocale, {
       style: 'currency',
       currency: currencyCode,
       currencyDisplay: 'narrowSymbol',
@@ -140,12 +174,14 @@ export function isLifetimeProduct(product: PurchaseProduct): boolean {
 
 export function buildDisplayPlan(
   product: PurchaseProduct,
-  weeklyRefPrice: WeeklyPriceReference | null
+  weeklyRefPrice: WeeklyPriceReference | null,
+  t: TranslateFn = globalT,
+  intlLocale?: string
 ): DisplayPlan {
   if (isLifetimeProduct(product)) {
     return {
       product,
-      description: 'One-time payment · Full access forever'
+      description: t('paywall.plan.lifetimeDesc')
     };
   }
 
@@ -182,24 +218,25 @@ export function buildDisplayPlan(
     const formattedMonthly = formatCurrencyAmount(
       product.priceAmount / 12,
       product.currencyCode,
-      product.displayPrice
+      product.displayPrice,
+      intlLocale
     );
     if (formattedMonthly) {
-      subPriceLabel = `${formattedMonthly}/mo`;
+      subPriceLabel = `${formattedMonthly}${t('paywall.period.month')}`;
     }
   }
 
   let badge: string | undefined;
   let savingsBadge: string | undefined;
   if (hasTrial && trialDays > 0) {
-    badge = `${trialDays}-DAY FREE TRIAL`;
+    badge = t('paywall.plan.trialBadge', { days: trialDays });
     if (periodUnit === 'year' && savePercent) {
-      savingsBadge = `SAVE ${savePercent}%`;
+      savingsBadge = t('paywall.plan.saveBadge', { pct: savePercent });
     }
   } else if (periodUnit === 'year') {
-    badge = savePercent ? `SAVE ${savePercent}%` : 'BEST VALUE';
+    badge = savePercent ? t('paywall.plan.saveBadge', { pct: savePercent }) : t('paywall.plan.bestValue');
   } else if (periodUnit === 'month' && savePercent) {
-    badge = `SAVE ${savePercent}%`;
+    badge = t('paywall.plan.saveBadge', { pct: savePercent });
   }
 
   if (hasTrial && trialDays > 0 && periodUnit) {
@@ -208,7 +245,10 @@ export function buildDisplayPlan(
       badge,
       savingsBadge,
       subPriceLabel,
-      description: `Renews at ${product.displayPrice}/${periodUnit} after trial`
+      description: t('paywall.plan.renewsTrial', {
+        price: product.displayPrice,
+        unit: t(`paywall.unit.${periodUnit}` as const)
+      })
     };
   }
   if (periodUnit) {
@@ -217,7 +257,9 @@ export function buildDisplayPlan(
       badge,
       savingsBadge,
       subPriceLabel,
-      description: `Renews every ${periodUnit} · Cancel anytime`
+      description: t('paywall.plan.renewsPeriod', {
+        unit: t(`paywall.unit.${periodUnit}` as const)
+      })
     };
   }
   return {
@@ -225,26 +267,37 @@ export function buildDisplayPlan(
     badge,
     savingsBadge,
     subPriceLabel,
-    description: product.description || `Renews at ${product.displayPrice}`
+    description: product.description || t('paywall.plan.renewsGeneric', { price: product.displayPrice })
   };
 }
 
-export function buildBillingReassurance(plan: DisplayPlan | undefined): string {
+export function buildBillingReassurance(
+  plan: DisplayPlan | undefined,
+  t: TranslateFn = globalT
+): string {
   if (!plan) {
-    return 'Cancel anytime. No hidden fees.';
+    return t('paywall.reassure.default');
   }
   if (isLifetimeProduct(plan.product)) {
-    return 'One-time purchase. Full ShotCoach Pro access forever.';
+    return t('paywall.reassure.lifetime');
   }
   const hasTrial = isTrialProduct(plan.product);
   const trialDays = getTrialDays(plan.product);
   const unit = resolveBillingPeriodUnit(plan.product);
   if (hasTrial && trialDays > 0 && unit) {
-    return `Free for ${trialDays} days, then ${plan.product.displayPrice}/${unit}. Cancel anytime.`;
+    return t('paywall.reassure.trial', {
+      days: trialDays,
+      price: plan.product.displayPrice,
+      unit: t(`paywall.unit.${unit}` as const)
+    });
   }
   if (unit) {
     const storeLabel = Platform.OS === 'ios' ? 'App Store' : 'Google Play';
-    return `Billed ${plan.product.displayPrice}/${unit}. Cancel anytime in ${storeLabel}.`;
+    return t('paywall.reassure.period', {
+      price: plan.product.displayPrice,
+      unit: t(`paywall.unit.${unit}` as const),
+      store: storeLabel
+    });
   }
-  return 'Cancel anytime. No hidden fees.';
+  return t('paywall.reassure.default');
 }

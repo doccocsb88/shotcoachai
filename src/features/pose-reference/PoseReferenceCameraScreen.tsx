@@ -30,6 +30,7 @@ import { Screen } from '../../components/common/Screen';
 import { useNavBarTopInset } from '../../constants/layout';
 import { monoFont, radius } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { analyzePoseSceneWithBackend } from '../../services/api/shotCoachBackendService';
 import { toGuideImageMessage } from '../../services/errors/appError';
 import {
@@ -87,6 +88,7 @@ export function PoseReferenceCameraScreen({
   const cameraRef = useRef<CameraView>(null);
   const topInset = useNavBarTopInset();
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const { tokens, prefGrid, prefHaptic } = useV3Theme();
 
   const [cameraPermission, requestCameraPermission, getCameraPermission] = useCameraPermissions();
@@ -210,7 +212,7 @@ export function PoseReferenceCameraScreen({
 
         setIsAnalyzing(false);
         void TrackingManager.studio.poseReferenceMatchFail(error, Date.now() - startedAt);
-        Alert.alert('Scene Analysis Failed', toGuideImageMessage(error), [
+        Alert.alert(t('poses.refFailedTitle'), toGuideImageMessage(error), [
           { text: 'Dismiss', style: 'cancel' },
           {
             text: 'Retry',
@@ -244,7 +246,7 @@ export function PoseReferenceCameraScreen({
 
       if (!photo?.uri) {
         void TrackingManager.studio.photoRejected('capture_failed', 'pose_reference');
-        Alert.alert('Capture failed', 'Could not capture scene photo. Please try again.');
+        Alert.alert(t('camera.captureFailedTitle'), t('camera.captureFailedBody'));
         return;
       }
 
@@ -260,7 +262,7 @@ export function PoseReferenceCameraScreen({
         message: error instanceof Error ? error.message : String(error)
       });
       void TrackingManager.studio.photoRejected('capture_failed', 'pose_reference');
-      Alert.alert('Capture failed', 'Could not capture scene photo. Please try again.');
+      Alert.alert(t('camera.captureFailedTitle'), t('camera.captureFailedBody'));
     } finally {
       if (isMountedRef.current) {
         setIsCapturing(false);
@@ -286,7 +288,7 @@ export function PoseReferenceCameraScreen({
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
         void TrackingManager.studio.photoRejected('permission_denied', 'pose_reference');
-        Alert.alert('Permission needed', 'Please allow photo access to choose a test image.');
+        Alert.alert(t('errors.permissionNeededTitle'), t('errors.photoLibraryImportBody'));
         return;
       }
     }
@@ -430,9 +432,9 @@ export function PoseReferenceCameraScreen({
                 >
                   <CameraSlash size={28} color={tokens.accent} weight="bold" />
                 </View>
-                <Text style={styles.permissionTitle}>Camera Permission Required</Text>
+                <Text style={styles.permissionTitle}>{t('camera.permissionTitle')}</Text>
                 <Text style={styles.permissionSubtitle}>
-                  Allow camera access to scan your scene and match the best pose guides.
+                  {t('camera.permHintPoseMatch')}
                 </Text>
                 <Pressable
                   accessibilityRole="button"
@@ -446,14 +448,14 @@ export function PoseReferenceCameraScreen({
                   ]}
                 >
                   <Text style={[styles.permissionButtonText, { color: tokens.onAccent }]}>
-                    Open Settings
+                    {t('camera.openSettings')}
                   </Text>
                 </Pressable>
               </View>
             </View>
           ) : !isCameraRuntimeActive ? (
             <View style={styles.cameraFallback}>
-              <Text style={styles.cameraFallbackText}>Resuming optical sensor…</Text>
+              <Text style={styles.cameraFallbackText}>{t('camera.resumingSensor')}</Text>
             </View>
           ) : (
             <CameraView
@@ -499,9 +501,9 @@ export function PoseReferenceCameraScreen({
             isGeneratingImage={false}
             autoAdvanceAllSteps
             steps={POSE_MATCH_LOADING_STEPS}
-            analyzingHeadline="Analyzing scene…"
-            generatingHeadline="Matching pose guides…"
-            readyHeadline="Pose guides ready"
+            analyzingHeadline={t('poses.refAnalyzing')}
+            generatingHeadline={t('poses.refMatching')}
+            readyHeadline={t('poses.refReady')}
             cancelAccessibilityLabel="Cancel scene analysis"
             accentColor={tokens.accent}
             accentSoft={tokens.accentSoft}
@@ -527,7 +529,7 @@ export function PoseReferenceCameraScreen({
 
             <View style={styles.modeBadgePill}>
               <Sparkle size={14} color={tokens.accent} weight="fill" />
-              <Text style={styles.modeBadgeText}>AI POSE MATCH</Text>
+              <Text style={styles.modeBadgeText}>{t('poses.refBadge')}</Text>
             </View>
 
             <View style={styles.topRightActions}>
@@ -676,10 +678,10 @@ export function PoseReferenceCameraScreen({
                 >
                   <Crown size={18} color={tokens.onAccent} weight="fill" />
                   <Text style={[styles.unlockShutterText, { color: tokens.onAccent }]}>
-                    Unlock PRO
+                    {t('poses.refUnlockPro')}
                   </Text>
                 </Pressable>
-                <Text style={styles.unlockShutterSub}>Unlimited AI scene scans</Text>
+                <Text style={styles.unlockShutterSub}>{t('poses.refUnlimitedScans')}</Text>
               </View>
             ) : (
               <>

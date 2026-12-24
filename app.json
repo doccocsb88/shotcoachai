@@ -11,6 +11,11 @@
     "assetBundlePatterns": [
       "**/*"
     ],
+    "locales": {
+      "en": "./locales/en.json",
+      "ja": "./locales/ja.json",
+      "ko": "./locales/ko.json"
+    },
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
@@ -25,6 +30,11 @@
       "infoPlist": {
         "RCTNewArchEnabled": false,
         "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleLocalizations": [
+          "en",
+          "ja",
+          "ko"
+        ],
         "NSMotionUsageDescription": "Allow AI Photo Coach to access device motion sensors to guide camera tilt and horizon leveling."
       }
     },

@@ -3,6 +3,7 @@ import { LayoutChangeEvent, PanResponder, StyleSheet, Text, View } from 'react-n
 
 import { monoFont, radius } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 
 const MIN_OPACITY = 0.15;
 const MAX_OPACITY = 1.0;
@@ -30,6 +31,7 @@ function opacityFromRatio(ratio: number): number {
 }
 
 export function SilhouetteOpacitySlider({ value, outlinesOn, onChange }: Props) {
+  const { t } = useI18n();
   const { tokens } = useV3Theme();
   const trackWrapRef = useRef<View>(null);
   const trackMetricsRef = useRef({ pageX: 0, width: 0 });
@@ -87,7 +89,9 @@ export function SilhouetteOpacitySlider({ value, outlinesOn, onChange }: Props) 
   return (
     <View style={styles.row}>
       <Text style={[styles.label, { color: tokens.muted }]}>
-        {`SILHOUETTE ${outlinesOn ? `${Math.round(clampOpacity(value) * 100)}%` : 'OFF'}`}
+        {t('onboarding.silhouetteLabel', {
+          value: outlinesOn ? `${Math.round(clampOpacity(value) * 100)}%` : t('common.off')
+        })}
       </Text>
 
       <View

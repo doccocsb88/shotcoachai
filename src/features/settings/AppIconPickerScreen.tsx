@@ -26,6 +26,7 @@ import {
 } from '../../services/app-icon/appIconCatalog';
 import { AppIconService } from '../../services/app-icon/AppIconService';
 import { toSafeActionMessage } from '../../services/errors/appError';
+import { useI18n } from '../../i18n';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 
 interface Props {
@@ -56,12 +57,20 @@ export function AppIconPickerScreen({
   onSelectSuccess,
   onBack
 }: Props) {
+  const { t } = useI18n();
   const { tokens, cardShadow, showToast } = useV3Theme();
   const insets = useSafeAreaInsets();
   const [switchingId, setSwitchingId] = useState<AppIconId | null>(null);
 
   const activeOption = getAppIconOption(activeIconId);
   const nativeReady = AppIconService.hasNativeModule();
+
+  const getLocalizedIconCopy = (id: AppIconId) => ({
+    title: t(`appIcon.item.${id}.title` as const),
+    subtitle: t(`appIcon.item.${id}.sub` as const)
+  });
+
+  const activeCopy = getLocalizedIconCopy(activeOption.id);
 
   const handleSelectIcon = async (option: AppIconOption) => {
     if (switchingId || option.id === activeIconId) {
@@ -73,11 +82,11 @@ export function AppIconPickerScreen({
       const applied = await AppIconService.setAppIcon(option.id);
       void TrackingManager.settings.appIconChanged(applied);
       onSelectSuccess(applied);
-      showToast(`App Icon: ${option.title}`);
+      showToast(t('appIcon.toast', { title: getLocalizedIconCopy(option.id).title }));
     } catch (error) {
       Alert.alert(
-        'App Icon Change Failed',
-        toSafeActionMessage(error, 'Could not change the app icon right now.')
+        t('appIcon.failTitle'),
+        toSafeActionMessage(error, t('appIcon.failBody'))
       );
     } finally {
       setSwitchingId(null);
@@ -87,8 +96,8 @@ export function AppIconPickerScreen({
   return (
     <View style={[styles.root, { backgroundColor: tokens.bg }]}>
       <SubHeader
-        title="App Icon"
-        subtitle="HOME SCREEN IDENTITY"
+        title={t('appIcon.title')}
+        subtitle={t('appIcon.subtitle')}
         onBack={() => {
           void TrackingManager.screen.view('settings');
           onBack();
@@ -128,20 +137,20 @@ export function AppIconPickerScreen({
               ]}
             >
               <Text style={[styles.activePillText, { color: tokens.accentText }]}>
-                ACTIVE
+                {t('appIcon.activeBadge')}
               </Text>
             </View>
 
             <Text numberOfLines={1} style={[styles.heroTitle, { color: tokens.text }]}>
-              {activeOption.title}
+              {activeCopy.title}
             </Text>
             <Text numberOfLines={2} style={[styles.heroSubtitle, { color: tokens.muted }]}>
-              {activeOption.subtitle}
+              {activeCopy.subtitle}
             </Text>
             <Text style={[styles.heroCategory, { color: tokens.tertiary }]}>
               {activeOption.category === 'pose_coach'
-                ? 'POSE & LIVE COACH'
-                : 'OPTICAL HARDWARE'}
+                ? t('appIcon.sectionPoseTitle')
+                : t('appIcon.sectionOpticalTitle')}
             </Text>
           </View>
         </DoubleBezel>
@@ -158,10 +167,10 @@ export function AppIconPickerScreen({
             ]}
           >
             <Text style={[styles.nativeNoticeTitle, { color: tokens.accentText }]}>
-              NATIVE REBUILD REQUIRED
+              {t('appIcon.heroActiveLabel')}
             </Text>
             <Text style={[styles.nativeNoticeText, { color: tokens.muted }]}>
-              Rebuild the native app once (npm run ios or npm run android) so Home Screen icon switching can take effect.
+              {t('appIcon.simulatorNotice')}
             </Text>
           </View>
         ) : null}
@@ -175,10 +184,14 @@ export function AppIconPickerScreen({
             <View key={section.category} style={styles.sectionBlock}>
               <View style={styles.sectionHeader}>
                 <Text style={[styles.sectionTitle, { color: tokens.text }]}>
-                  {section.title}
+                  {section.category === 'pose_coach'
+                    ? t('appIcon.sectionPoseTitle')
+                    : t('appIcon.sectionOpticalTitle')}
                 </Text>
                 <Text style={[styles.sectionSubtitle, { color: tokens.muted }]}>
-                  {section.subtitle}
+                  {section.category === 'pose_coach'
+                    ? t('appIcon.sectionPoseSub')
+                    : t('appIcon.sectionOpticalSub')}
                 </Text>
               </View>
 
@@ -186,6 +199,7 @@ export function AppIconPickerScreen({
                 {items.map(item => {
                   const isActive = item.id === activeIconId;
                   const isSwitching = switchingId === item.id;
+                  const itemCopy = getLocalizedIconCopy(item.id);
                   return (
                     <Pressable
                       key={item.id}
@@ -244,7 +258,7 @@ export function AppIconPickerScreen({
                                   { color: tokens.muted }
                                 ]}
                               >
-                                Default
+                                {t('appIcon.defaultBadge')}
                               </Text>
                             </View>
                           ) : null}
@@ -259,13 +273,13 @@ export function AppIconPickerScreen({
                             { color: isActive ? tokens.accentText : tokens.text }
                           ]}
                         >
-                          {item.title}
+                          {itemCopy.title}
                         </Text>
                         <Text
                           numberOfLines={2}
                           style={[styles.cardSubtitle, { color: tokens.muted }]}
                         >
-                          {item.subtitle}
+                          {itemCopy.subtitle}
                         </Text>
                       </View>
                     </Pressable>
@@ -278,8 +292,8 @@ export function AppIconPickerScreen({
 
         <Text style={[styles.footerNote, { color: tokens.tertiary }]}>
           {Platform.OS === 'ios'
-            ? 'iOS displays a system confirmation dialog when your Home Screen icon changes.'
-            : 'Android launchers may take a few seconds to refresh your Home Screen icon.'}
+            ? t('appIcon.footnoteIos')
+            : t('appIcon.footnoteAndroid')}
         </Text>
       </ScrollView>
     </View>

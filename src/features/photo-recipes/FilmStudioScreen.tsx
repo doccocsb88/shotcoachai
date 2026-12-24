@@ -36,6 +36,7 @@ import { getAccentButtonShadow, monoFont } from '../../constants/theme';
 import { createPhotoRecipeResult } from '../../core/navigation/createFlowResult';
 import { useAnalysisStore } from '../../core/store/analysisStore';
 import { useStudioThemeStore, useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { triggerControlHaptic } from '../camera/cameraHaptics';
 import {
   createGeneratedHistoryResult,
@@ -89,6 +90,7 @@ export function FilmStudioScreen({
 }: Props) {
   const insets = useSafeAreaInsets();
   const topInset = useNavBarTopInset();
+  const { t } = useI18n();
   const { tokens, controlShadow, showToast } = useV3Theme();
   const addRecentResult = useAnalysisStore(state => state.addRecentResult);
 
@@ -161,7 +163,7 @@ export function FilmStudioScreen({
     if (!prevIsPremiumRef.current && accessState.isPremium) {
       if (pendingProActionRef.current) {
         pendingProActionRef.current = null;
-        showToast('PRO unlocked — ready to save!');
+        showToast(t('common.proActive'));
       }
     }
     prevIsPremiumRef.current = accessState.isPremium;
@@ -283,7 +285,7 @@ export function FilmStudioScreen({
           intensity,
           message: error instanceof Error ? error.message : String(error)
         });
-        showToast('Could not render film preview');
+        showToast(t('common.error'));
       }
     },
     [buildCacheKey, clearSlowSpinner, showToast, sourcePhoto]
@@ -691,7 +693,7 @@ export function FilmStudioScreen({
 
               {activeRecipe && compareMode === 'hold' && holdingOriginal ? (
                 <View pointerEvents="none" style={styles.originalBadge}>
-                  <Text style={styles.originalBadgeText}>ORIGINAL</Text>
+                  <Text style={styles.originalBadgeText}>{t('films.original').toUpperCase()}</Text>
                 </View>
               ) : null}
 
@@ -714,7 +716,7 @@ export function FilmStudioScreen({
                   ]}
                 >
                   <Crown size={11} color="#FBBF24" weight="fill" />
-                  <Text style={styles.proPreviewText}>PRO PREVIEW</Text>
+                  <Text style={styles.proPreviewText}>{t('films.proPreview')}</Text>
                 </Pressable>
               ) : null}
 

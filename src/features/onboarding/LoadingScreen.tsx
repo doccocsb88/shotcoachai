@@ -6,6 +6,7 @@ import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg'
 
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 
 interface Props {
   /** Invoked after the first layout + animation frame so the native splash can hide cleanly. */
@@ -26,6 +27,7 @@ const DIAL_TICKS = Array.from({ length: DIAL_TICK_COUNT }, (_, idx) => idx);
  * followed by AI sparkle pop, typographic lockup, and mechanical 0.0° horizon dial.
  */
 export function LoadingScreen({ onReady, exiting = false, onExitComplete }: Props) {
+  const { t } = useI18n();
   const { tokens, isDark, cardShadow } = useV3Theme();
   const insets = useSafeAreaInsets();
   const [horizonLocked, setHorizonLocked] = useState(false);
@@ -327,7 +329,7 @@ export function LoadingScreen({ onReady, exiting = false, onExitComplete }: Prop
             <Text style={[styles.wordmarkDot, { color: tokens.accent }]}>.</Text>
           </View>
           <Text style={[styles.subtitle, { color: tokens.tertiary }]}>
-            AI PHOTO COACH
+            {t('onboarding.aiPhotoCoachCaps')}
           </Text>
         </Animated.View>
       </View>
@@ -411,7 +413,7 @@ export function LoadingScreen({ onReady, exiting = false, onExitComplete }: Prop
             ]}
           />
           <Text style={[styles.readoutText, { color: tokens.muted }]}>
-            {horizonLocked ? 'HORIZON 0.0°' : 'ALIGNING'}
+            {horizonLocked ? t('onboarding.loadingHorizon') : t('onboarding.loadingAligning')}
           </Text>
         </View>
       </Animated.View>

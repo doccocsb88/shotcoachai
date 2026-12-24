@@ -20,6 +20,7 @@ import {
 } from '../../components/v3/recipeUiHelpers';
 import { SubHeader } from '../../components/v3/SubHeader';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { PhotoRecipe } from '../../models/photoRecipe';
 import { shouldUseLocalFilmEngine } from '../../services/photo-recipes/localFilmRecipeService';
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
@@ -43,6 +44,7 @@ export function RecipeListScreen({
   const listRef = useRef<FlatList<PhotoRecipe>>(null);
   useScrollToTop(listRef);
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const { tokens, cardShadow } = useV3Theme();
   const [_accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
   const [activeCat, setActiveCat] = useState<RecipeFilterTab>('all');
@@ -84,15 +86,18 @@ export function RecipeListScreen({
 
   const filterTabs = useMemo<Array<{ id: RecipeFilterTab; label: string }>>(
     () => [
-      { id: 'all', label: `All ${PHOTO_RECIPES.length}` },
-      { id: 'saved', label: savedCount > 0 ? `Saved ${savedCount}` : 'Saved' },
-      { id: 'daylight', label: 'Daylight' },
-      { id: 'portrait', label: 'Portrait' },
-      { id: 'street', label: 'Street' },
-      { id: 'night', label: 'Night' },
-      { id: 'mono', label: 'B&W' }
+      { id: 'all', label: t('films.tabAllCount', { count: PHOTO_RECIPES.length }) },
+      {
+        id: 'saved',
+        label: savedCount > 0 ? t('films.tabSavedCount', { count: savedCount }) : t('films.filterSaved')
+      },
+      { id: 'daylight', label: t('films.tabDaylight') },
+      { id: 'portrait', label: t('films.tabPortrait') },
+      { id: 'street', label: t('films.tabStreet') },
+      { id: 'night', label: t('films.tabNight') },
+      { id: 'mono', label: t('films.tabMono') }
     ],
-    [savedCount]
+    [savedCount, t]
   );
 
   const filteredRecipes = useMemo(
@@ -108,8 +113,8 @@ export function RecipeListScreen({
     <Screen scroll={false}>
       <View style={[styles.root, { backgroundColor: tokens.bg }]}>
         <SubHeader
-          title="Film Simulations"
-          subtitle={`${PHOTO_RECIPES.length} OPTICAL PROFILES`}
+          title={t('films.title')}
+          subtitle={t('films.subtitle', { count: PHOTO_RECIPES.length })}
           onBack={onBack}
         />
 
@@ -199,10 +204,10 @@ export function RecipeListScreen({
               >
                 <BookmarkSimple size={28} color={tokens.muted} weight="bold" />
                 <Text style={[styles.emptyTitle, { color: tokens.text }]}>
-                  No saved films yet
+                  {t('films.emptySavedTitle')}
                 </Text>
                 <Text style={[styles.emptyBody, { color: tokens.muted }]}>
-                  Tap the bookmark icon on any film simulation to save it for quick access here and in the camera.
+                  {t('films.emptySavedBody')}
                 </Text>
                 <Pressable
                   accessibilityRole="button"
@@ -214,7 +219,7 @@ export function RecipeListScreen({
                   ]}
                 >
                   <Text style={[styles.emptyButtonText, { color: tokens.onAccent }]}>
-                    Browse All Films
+                    {t('films.browseAll')}
                   </Text>
                 </Pressable>
               </View>

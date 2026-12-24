@@ -20,6 +20,8 @@ import { IslandButton } from '../../components/v3/IslandButton';
 import { useNavBarTopInset } from '../../constants/layout';
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
+import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import {
   COACH_MODES,
@@ -55,7 +57,16 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
   const { width: windowWidth } = useWindowDimensions();
   const topInset = useNavBarTopInset();
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const { tokens } = useV3Theme();
+  const localizedStepCopy = ONBOARDING_STEP_COPY.map((item, idx) => ({
+    ...item,
+    title: t(`onboarding.step${idx + 1}.title` as 'onboarding.step1.title'),
+    subtitle:
+      idx === 2
+        ? t('onboarding.step3.subtitle', { count: PHOTO_RECIPES.length })
+        : t(`onboarding.step${idx + 1}.subtitle` as 'onboarding.step1.subtitle')
+  }));
 
   const [stepIndex, setStepIndex] = useState<number>(() => clampStep(initialStep));
   const [coachMode, setCoachMode] = useState<CoachModeId>('full');
@@ -263,7 +274,7 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
         <View style={styles.topLeftGroup}>
           {stepIndex > 0 ? (
             <Pressable
-              accessibilityLabel="Back"
+              accessibilityLabel={t('common.back')}
               accessibilityRole="button"
               hitSlop={6}
               onPress={handleBack}
@@ -320,7 +331,7 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
             pressed && styles.pressed
           ]}
         >
-          <Text style={[styles.skipText, { color: tokens.text }]}>Skip</Text>
+          <Text style={[styles.skipText, { color: tokens.text }]}>{t('onboarding.skip')}</Text>
         </Pressable>
       </View>
 
@@ -470,7 +481,7 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
                     { color: outlinesOn ? tokens.onAccent : '#FFFFFF' }
                   ]}
                 >
-                  {outlinesOn ? 'OUTLINES ON' : 'OUTLINES OFF'}
+                  {outlinesOn ? t('onboarding.outlinesOn') : t('onboarding.outlinesOff')}
                 </Text>
               </Pressable>
 
@@ -557,7 +568,7 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
                 ]}
               >
                 <Text style={[styles.hudTagText, { color: '#FFFFFF' }]}>
-                  IDENTITY LOCKED
+                  {t('onboarding.identityLocked')}
                 </Text>
               </View>
 
@@ -640,7 +651,7 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
               }
             ]}
           >
-            {ONBOARDING_STEP_COPY.map((item, idx) => (
+            {localizedStepCopy.map((item, idx) => (
               <View
                 key={item.stepLabel}
                 accessibilityElementsHidden={stepIndex !== idx}
@@ -687,7 +698,7 @@ export function OnboardingScreen({ initialStep = 0, onDone }: Props) {
           </View>
 
           <IslandButton
-            title="Continue"
+            title={t('common.continue')}
             onPress={handleContinue}
             style={styles.ctaButton}
           />

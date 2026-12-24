@@ -10,6 +10,7 @@ import { AppNavigator } from './src/core/navigation/AppNavigator';
 import { type LaunchPaywallSource } from './src/core/navigation/navigationTypes';
 import { V3_THEMES } from './src/constants/theme';
 import { useStudioThemeStore, useV3Theme } from './src/core/store/studioThemeStore';
+import { useLanguageStore } from './src/i18n';
 import { LoadingScreen } from './src/features/onboarding/LoadingScreen';
 import { OnboardingScreen } from './src/features/onboarding/OnboardingScreen';
 import { ViewfinderOnboardingScreen } from './src/features/onboarding/ViewfinderOnboardingScreen';
@@ -91,13 +92,13 @@ function AppRootShell() {
       hideNativeSplash();
     }, 350);
 
-    void useStudioThemeStore
-      .getState()
-      .hydrateStudioPrefs()
-      .finally(() => {
-        themeHydratedRef.current = true;
-        tryHideNativeSplash();
-      });
+    void Promise.all([
+      useStudioThemeStore.getState().hydrateStudioPrefs(),
+      useLanguageStore.getState().hydrateLanguagePref()
+    ]).finally(() => {
+      themeHydratedRef.current = true;
+      tryHideNativeSplash();
+    });
 
     return () => {
       clearTimeout(fallbackTimer);

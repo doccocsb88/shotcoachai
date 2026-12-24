@@ -1,6 +1,7 @@
 import { type ImageSourcePropType } from 'react-native';
 
 import { PHOTO_RECIPES } from '../../services/photo-recipes/photoRecipeLibrary';
+import { type TranslateFn } from '../../i18n';
 import { type PaywallSource } from '../../services/tracking/TrackingManager';
 
 const COACH_RESULT = require('../../../assets/onboarding/coach-result.jpg');
@@ -24,24 +25,34 @@ export interface PaywallV2HeroSpec {
   slideTag: string;
 }
 
-export const PAYWALL_V2_FEATURES = [
-  'Unlimited AI Coach',
-  '500+ Pose Guides',
-  `All ${PHOTO_RECIPES.length} Film Stocks`,
-  '100% Ad-Free Studio'
-] as const;
+export function getPaywallV2Features(t: TranslateFn): readonly string[] {
+  return [
+    t('paywall.v2.feat1'),
+    t('paywall.v2.feat2'),
+    t('paywall.v2.feat3', { count: PHOTO_RECIPES.length }),
+    t('paywall.v2.feat4')
+  ];
+}
 
-export function resolvePaywallV2Hero(paywallSource?: PaywallSource): PaywallV2HeroSpec {
+export function resolvePaywallV2Hero(
+  paywallSource?: PaywallSource,
+  t?: TranslateFn
+): PaywallV2HeroSpec {
+  const tr: TranslateFn = t ?? ((key, params) => {
+    const { t: globalT } = require('../../i18n') as typeof import('../../i18n');
+    return globalT(key, params);
+  });
+
   if (paywallSource === 'locked_recipe' || paywallSource === 'film_capture_limit') {
     return {
       contextKey: 'film',
-      tag: `PRO FILM LAB · ${PHOTO_RECIPES.length} STOCKS`,
-      headline: 'Shoot every film stock.',
-      subline: 'Unlimited analog recipes, intensity control & live looks.',
+      tag: tr('paywall.v2.film.tag', { count: PHOTO_RECIPES.length }),
+      headline: tr('paywall.v2.film.headline'),
+      subline: tr('paywall.v2.film.subline'),
       afterImage: LANTERN_BLUEHOUR,
       beforeImage: LANTERN_ORIGINAL,
-      toggleActiveLabel: 'Blue Hour',
-      toggleInactiveLabel: 'Original',
+      toggleActiveLabel: tr('paywall.v2.film.on'),
+      toggleInactiveLabel: tr('paywall.v2.film.off'),
       contentPositionTop: '12%',
       slideTag: 'v2_film_bluehour'
     };
@@ -54,13 +65,13 @@ export function resolvePaywallV2Hero(paywallSource?: PaywallSource): PaywallV2He
   ) {
     return {
       contextKey: 'pose',
-      tag: 'LIVE SILHOUETTES · 500+ POSES',
-      headline: 'Never feel awkward on camera.',
-      subline: '500+ solo, couple & travel guides overlaid live in viewfinder.',
+      tag: tr('paywall.v2.pose.tag'),
+      headline: tr('paywall.v2.pose.headline'),
+      subline: tr('paywall.v2.pose.subline'),
       afterImage: GUIDE_BALI,
       outlineImage: GUIDE_BALI_LINE,
-      toggleActiveLabel: 'Guide ON',
-      toggleInactiveLabel: 'Guide OFF',
+      toggleActiveLabel: tr('paywall.v2.pose.on'),
+      toggleInactiveLabel: tr('paywall.v2.pose.off'),
       contentPositionTop: '10%',
       slideTag: 'v2_pose_bali'
     };
@@ -69,13 +80,13 @@ export function resolvePaywallV2Hero(paywallSource?: PaywallSource): PaywallV2He
   if (paywallSource === 'locked_tool') {
     return {
       contextKey: 'darkroom',
-      tag: 'AI DARKROOM · PRO TOOLS',
-      headline: 'Studio edits in one tap.',
-      subline: 'Unlock every AI edit tool, natural retouching & full-res saves.',
+      tag: tr('paywall.v2.darkroom.tag'),
+      headline: tr('paywall.v2.darkroom.headline'),
+      subline: tr('paywall.v2.darkroom.subline'),
       afterImage: COACH_RESULT,
       beforeImage: COACH_TEST,
-      toggleActiveLabel: 'Pro Edit',
-      toggleInactiveLabel: 'Original',
+      toggleActiveLabel: tr('paywall.v2.darkroom.on'),
+      toggleInactiveLabel: tr('paywall.v2.darkroom.off'),
       contentPositionTop: '14%',
       slideTag: 'v2_darkroom_edit'
     };
@@ -89,15 +100,15 @@ export function resolvePaywallV2Hero(paywallSource?: PaywallSource): PaywallV2He
 
   return {
     contextKey: 'coach',
-    tag: isLimitReached ? 'UNLIMITED AI COACH' : 'SHOTCOACH PRO',
+    tag: isLimitReached ? tr('paywall.v2.coach.tagLimit') : tr('paywall.v2.coach.tagDefault'),
     headline: isLimitReached
-      ? 'Keep shooting\nwithout limits.'
-      : 'Every shot,\neffortlessly framed.',
-    subline: `Unlimited AI Coach, 500+ pose guides & ${PHOTO_RECIPES.length} film stocks.`,
+      ? tr('paywall.v2.coach.headlineLimit')
+      : tr('paywall.v2.coach.headlineDefault'),
+    subline: tr('paywall.v2.coach.subline', { count: PHOTO_RECIPES.length }),
     afterImage: COACH_RESULT,
     beforeImage: COACH_TEST,
-    toggleActiveLabel: 'After',
-    toggleInactiveLabel: 'Before',
+    toggleActiveLabel: tr('paywall.v2.coach.on'),
+    toggleInactiveLabel: tr('paywall.v2.coach.off'),
     contentPositionTop: '14%',
     slideTag: isLimitReached ? 'v2_coach_limit' : 'v2_coach_default'
   };

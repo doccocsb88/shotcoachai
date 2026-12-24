@@ -9,6 +9,7 @@ import { DoubleBezel } from '../../components/v3/DoubleBezel';
 import { useNavBarTopInset } from '../../constants/layout';
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { AnalysisResult, getFlowType } from '../../models/analysis';
 import { toSafeActionMessage } from '../../services/errors/appError';
 import { saveImageToLibrary, shareImage } from '../../services/share/shareGuide';
@@ -25,6 +26,7 @@ export function ImageResultView({ result, onBack }: Props) {
   const [isSaving, setIsSaving] = useState(false);
   const navBarTopInset = useNavBarTopInset();
   const safeAreaInsets = useSafeAreaInsets();
+  const { t } = useI18n();
   const { tokens, isDark, cardShadow, showToast } = useV3Theme();
   const viewedRef = useRef<string | null>(null);
 
@@ -50,8 +52,8 @@ export function ImageResultView({ result, onBack }: Props) {
       void TrackingManager.studio.resultAction('share', flowType, itemId, true);
     } catch (e: unknown) {
       Alert.alert(
-        'Error',
-        toSafeActionMessage(e, 'Could not share image.', SAFE_MEDIA_ERROR_MESSAGES)
+        t('common.error'),
+        toSafeActionMessage(e, t('errors.shareImageFailed'), SAFE_MEDIA_ERROR_MESSAGES)
       );
     }
   };
@@ -62,11 +64,11 @@ export function ImageResultView({ result, onBack }: Props) {
     try {
       await saveImageToLibrary(imageUri);
       void TrackingManager.studio.resultAction('save', flowType, itemId, true);
-      showToast('Saved high-res photo to Library ✓');
+      showToast(t('result.savedToast'));
     } catch (e: unknown) {
       Alert.alert(
-        'Error',
-        toSafeActionMessage(e, 'Could not save image.', SAFE_MEDIA_ERROR_MESSAGES)
+        t('common.error'),
+        toSafeActionMessage(e, t('errors.saveImageFailed'), SAFE_MEDIA_ERROR_MESSAGES)
       );
     } finally {
       setIsSaving(false);
@@ -96,7 +98,7 @@ export function ImageResultView({ result, onBack }: Props) {
 
         <View style={styles.titleBlock}>
           <Text numberOfLines={1} style={[styles.title, { color: tokens.text }]}>
-            Saved Archive
+            {t('result.imageViewerTitle')}
           </Text>
           <Text style={[styles.subtitle, { color: tokens.muted }]}>
             {hasBeforeAfter
@@ -151,7 +153,9 @@ export function ImageResultView({ result, onBack }: Props) {
           ]}
         >
           <Export color={tokens.text} size={18} weight="bold" />
-          <Text style={[styles.secondaryBtnText, { color: tokens.text }]}>Share</Text>
+          <Text style={[styles.secondaryBtnText, { color: tokens.text }]}>
+            {t('common.share')}
+          </Text>
         </Pressable>
 
         <Pressable
@@ -164,7 +168,7 @@ export function ImageResultView({ result, onBack }: Props) {
         >
           <Check color={tokens.onAccent} size={18} weight="bold" />
           <Text style={[styles.primaryBtnText, { color: tokens.onAccent }]}>
-            Save to Library
+            {t('result.saveToLibrary')}
           </Text>
         </Pressable>
       </View>

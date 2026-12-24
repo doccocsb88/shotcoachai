@@ -8,6 +8,7 @@ import { DoubleBezel } from '../../components/v3/DoubleBezel';
 import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { AnalysisResult, getStoredGenerationUri } from '../../models/analysis';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
@@ -32,6 +33,7 @@ export function AnalysisResultScreen({
   onSelectSuggestion
 }: Props) {
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const { tokens, cardShadow } = useV3Theme();
   const [_accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
 
@@ -84,8 +86,8 @@ export function AnalysisResultScreen({
     <Screen scroll={false}>
       <View style={[styles.root, { backgroundColor: tokens.bg }]}>
         <SubHeader
-          title="AI Coach Report"
-          subtitle={`${result.suggestions.length} DIRECTIONS READY`}
+          title={t('result.analysisTitle')}
+          subtitle={t('result.directionsTitle')}
           onBack={onBack}
           rightSlot={
             <Pressable
@@ -100,7 +102,9 @@ export function AnalysisResultScreen({
                 pressed && styles.pressed
               ]}
             >
-              <Text style={[styles.donePillText, { color: tokens.text }]}>Done</Text>
+              <Text style={[styles.donePillText, { color: tokens.text }]}>
+                {t('common.done')}
+              </Text>
             </Pressable>
           }
         />
@@ -126,7 +130,7 @@ export function AnalysisResultScreen({
               <View style={styles.scoreSummaryCol}>
                 <View style={styles.overallRow}>
                   <Text style={[styles.overallLabel, { color: tokens.accentText }]}>
-                    OVERALL SCORE
+                    {t('result.overallScore')}
                   </Text>
                   <Text style={[styles.overallValue, { color: tokens.text }]}>
                     {overallScore}
@@ -189,7 +193,7 @@ export function AnalysisResultScreen({
           {/* 3 Creative Directions */}
           <View style={styles.directionsSection}>
             <Text style={[styles.sectionTitle, { color: tokens.text }]}>
-              Choose a Creative Direction
+              {t('result.chooseDirection')}
             </Text>
 
             {result.suggestions.map((suggestion, index) => {

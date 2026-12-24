@@ -7,6 +7,7 @@ import { DoubleBezel } from '../../components/v3/DoubleBezel';
 import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { Pose } from '../../models/pose';
 import { AdsManager } from '../../services/ads/AdsManager';
 import { toSafeActionMessage } from '../../services/errors/appError';
@@ -23,6 +24,7 @@ interface Props {
 }
 
 export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: Props) {
+  const { t } = useI18n();
   const { tokens, showToast } = useV3Theme();
   const [busy, setBusy] = useState(false);
   const viewedRef = useRef<string | null>(null);
@@ -47,11 +49,11 @@ export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: P
       await saveImageToLibrary(photoUri);
       saved = true;
       void TrackingManager.studio.resultAction('save', 'pose_guide', pose.id, false);
-      showToast('Saved photo to Library ✓');
+      showToast(t('camera.savedToast'));
     } catch (error) {
       Alert.alert(
-        'Save failed',
-        toSafeActionMessage(error, 'Could not save this photo.', SAFE_MEDIA_ERROR_MESSAGES)
+        t('common.error'),
+        toSafeActionMessage(error, t('errors.savePhotoFailed'), SAFE_MEDIA_ERROR_MESSAGES)
       );
     } finally {
       setBusy(false);
@@ -80,8 +82,8 @@ export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: P
       void TrackingManager.studio.resultAction('share', 'pose_guide', pose.id, false);
     } catch (error) {
       Alert.alert(
-        'Share failed',
-        toSafeActionMessage(error, 'Could not share this photo.', SAFE_MEDIA_ERROR_MESSAGES)
+        t('common.error'),
+        toSafeActionMessage(error, t('errors.sharePhotoFailed'), SAFE_MEDIA_ERROR_MESSAGES)
       );
     } finally {
       setBusy(false);
@@ -104,8 +106,8 @@ export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: P
     <Screen scroll={false}>
       <View style={[styles.root, { backgroundColor: tokens.bg }]}>
         <SubHeader
-          title="Pose Capture"
-          subtitle="SILHOUETTE MATCHED FRAME"
+          title={t('poses.capturePreviewTitle')}
+          subtitle={t('poses.subtitle')}
           onBack={onBack}
         />
 
@@ -115,7 +117,7 @@ export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: P
               <Image source={{ uri: photoUri }} style={styles.image} resizeMode="cover" />
               <View style={[styles.poseBadge, { backgroundColor: tokens.accent }]}>
                 <Text style={[styles.poseBadgeText, { color: tokens.onAccent }]}>
-                  POSE LOCK
+                  {t('poses.poseLock')}
                 </Text>
               </View>
             </View>
@@ -124,7 +126,7 @@ export function PoseCapturePreviewScreen({ pose, photoUri, onBack, onRetake }: P
                 {pose.title}
               </Text>
               <Text style={[styles.metaRight, { color: tokens.muted }]}>
-                Full Resolution
+                {t('poses.fullResolution')}
               </Text>
             </View>
           </DoubleBezel>

@@ -21,6 +21,7 @@ import {
 import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont, radius } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { triggerControlHaptic } from '../camera/cameraHaptics';
 import { PhotoRecipe } from '../../models/photoRecipe';
 import {
@@ -57,6 +58,7 @@ export function RecipeDetailScreen({
   onClose
 }: Props) {
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const { tokens, cardShadow, controlShadow, prefHaptic } = useV3Theme();
   const [_accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
   const savedIds = useRecipeSavedStore(state => state.savedIds);
@@ -273,7 +275,7 @@ export function RecipeDetailScreen({
         {/* 2x3 Optical Camera Dial Spec Grid */}
         <View style={styles.dialSection}>
           <Text style={[styles.dialSectionHeader, { color: tokens.muted }]}>
-            OPTICAL DIAL PARAMETERS
+            {t('films.dialParams')}
           </Text>
 
           <View style={styles.dialGrid}>
@@ -325,8 +327,7 @@ export function RecipeDetailScreen({
             <Check size={13} color={tokens.accentText} weight="bold" />
           </View>
           <Text style={[styles.safetyCopy, { color: tokens.muted }]}>
-            Preserves face identity, outfit, pose, and lens geometry — grades color &amp; grain
-            only.
+            {t('films.identityNote')}
           </Text>
         </View>
 
@@ -356,7 +357,7 @@ export function RecipeDetailScreen({
             <View style={styles.primaryCtaCol}>
               <IslandButton
                 compact
-                title={isLocked ? 'Unlock Recipe' : 'Shoot with Look'}
+                title={isLocked ? t('common.upgrade') : t('films.shootWithRecipe')}
                 onPress={handleShootPress}
               />
             </View>

@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DoubleBezel } from './DoubleBezel';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { RatingManager, RatingPromptRequest } from '../../services/rating/RatingManager';
 import { useReduceMotion } from '../../utils/useReduceMotion';
 
@@ -13,6 +14,7 @@ const APP_ICON_SOURCE = require('../../../assets/app-icon.png');
 
 export function RatingPromptSheet() {
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const { tokens, isDark } = useV3Theme();
   const reduceMotion = useReduceMotion() ?? false;
   const [request, setRequest] = useState<RatingPromptRequest | null>(() =>
@@ -131,7 +133,7 @@ export function RatingPromptSheet() {
         >
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Dismiss rating prompt"
+            accessibilityLabel={t('rating.dismissA11y')}
             style={StyleSheet.absoluteFill}
             onPress={() => {
               void RatingManager.dismissPrompt();
@@ -201,22 +203,22 @@ export function RatingPromptSheet() {
                   >
                     <CheckCircle size={12} color={tokens.success} weight="fill" />
                     <Text style={[styles.badgeText, { color: tokens.success }]}>
-                      {activeData.actionBadge}
+                      {activeData.actionBadgeKey ? t(activeData.actionBadgeKey) : activeData.actionBadge}
                     </Text>
                   </View>
 
                   <Text numberOfLines={1} style={[styles.captionText, { color: tokens.muted }]}>
-                    {`${activeData.caption} · Full Resolution`}
+                    {t('rating.fullResSuffix', { caption: activeData.caption })}
                   </Text>
                 </View>
               </View>
 
               <View style={styles.copyBlock}>
                 <Text style={[styles.titleText, { color: tokens.text }]}>
-                  Love how this shot turned out?
+                  {t('rating.title')}
                 </Text>
                 <Text style={[styles.subtitleText, { color: tokens.muted }]}>
-                  A quick rating helps more photographers discover ShotCoach AI.
+                  {t('rating.subtitle')}
                 </Text>
               </View>
 
@@ -234,7 +236,7 @@ export function RatingPromptSheet() {
                 >
                   <Star size={16} color={tokens.onAccent} weight="fill" />
                   <Text style={[styles.primaryBtnText, { color: tokens.onAccent }]}>
-                    Rate ShotCoach AI
+                    {t('rating.cta')}
                   </Text>
                 </Pressable>
 
@@ -249,7 +251,7 @@ export function RatingPromptSheet() {
                   ]}
                 >
                   <Text style={[styles.ghostBtnText, { color: tokens.muted }]}>
-                    Maybe later
+                    {t('rating.later')}
                   </Text>
                 </Pressable>
               </View>

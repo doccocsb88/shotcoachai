@@ -15,6 +15,7 @@ import { Screen } from '../../components/common/Screen';
 import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { Pose } from '../../models/pose';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { triggerControlHaptic } from '../camera/cameraHaptics';
@@ -44,6 +45,7 @@ export function PoseMatchReviewScreen({
   onConfirmPoses
 }: Props) {
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const { tokens, cardShadow, prefHaptic } = useV3Theme();
 
   const [subjectOverride, setSubjectOverride] = useState<PoseSubjectOverride>(
@@ -108,8 +110,8 @@ export function PoseMatchReviewScreen({
     <Screen scroll={false}>
       <View style={[styles.root, { backgroundColor: tokens.bg }]}>
         <SubHeader
-          title="Matched Poses"
-          subtitle={`${evaluation.items.length} VALID ${evaluation.items.length === 1 ? 'GUIDE' : 'GUIDES'}`}
+          title={t('poses.refReviewTitle')}
+          subtitle={t('poses.posesCount', { count: evaluation.items.length })}
           onBack={onBack}
           rightSlot={
             <Pressable
@@ -127,7 +129,9 @@ export function PoseMatchReviewScreen({
               ]}
             >
               <ArrowCounterClockwise size={14} color={tokens.text} weight="bold" />
-              <Text style={[styles.retakeText, { color: tokens.text }]}>Retake</Text>
+              <Text style={[styles.retakeText, { color: tokens.text }]}>
+                {t('common.retake')}
+              </Text>
             </Pressable>
           }
         />
@@ -154,7 +158,7 @@ export function PoseMatchReviewScreen({
               <View style={styles.summaryTitleRow}>
                 <Sparkle size={14} color={tokens.accent} weight="fill" />
                 <Text style={[styles.summaryEyebrow, { color: tokens.accentText }]}>
-                  AI SCENE MATCH
+                  {t('poses.refSceneMatchBadge')}
                 </Text>
               </View>
               <Text style={[styles.summaryText, { color: tokens.text }]} numberOfLines={3}>
@@ -176,7 +180,9 @@ export function PoseMatchReviewScreen({
               cardShadow
             ]}
           >
-            <Text style={[styles.sectionLabel, { color: tokens.text }]}>Subject &amp; Tags</Text>
+            <Text style={[styles.sectionLabel, { color: tokens.text }]}>
+              {t('poses.refSubjectTags')}
+            </Text>
 
             <View style={styles.subjectRow}>
               {SUBJECT_FILTER_OPTIONS.map(option => {
@@ -284,10 +290,10 @@ export function PoseMatchReviewScreen({
               ]}
             >
               <Text style={[styles.emptyTitle, { color: tokens.text }]}>
-                No poses reached 60% match
+                {t('poses.refNo60Title')}
               </Text>
               <Text style={[styles.emptySubtitle, { color: tokens.muted }]}>
-                Try switching back to Auto, re-enabling tags, or taking another scene photo.
+                {t('poses.refNo60Body')}
               </Text>
               <View style={styles.emptyActions}>
                 {subjectOverride !== 'auto' || disabledTags.length > 0 ? (
@@ -305,7 +311,7 @@ export function PoseMatchReviewScreen({
                     ]}
                   >
                     <Text style={[styles.emptyBtnText, { color: tokens.onAccent }]}>
-                      Reset Filters
+                      {t('poses.filterReset')}
                     </Text>
                   </Pressable>
                 ) : null}
@@ -322,7 +328,7 @@ export function PoseMatchReviewScreen({
                   ]}
                 >
                   <Text style={[styles.emptyBtnText, { color: tokens.text }]}>
-                    Retake Photo
+                    {t('poses.refRetakePhoto')}
                   </Text>
                 </Pressable>
               </View>

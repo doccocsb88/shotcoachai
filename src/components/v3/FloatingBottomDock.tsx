@@ -12,6 +12,7 @@ import {
 
 import { getAccentButtonShadow } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { triggerControlHaptic } from '../../features/camera/cameraHaptics';
 
 export type V3DockTab = 'home' | 'poses' | 'films' | 'saved';
@@ -32,6 +33,7 @@ export function FloatingBottomDock({
   onPressShutter
 }: Props) {
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const { tokens, isDark, prefHaptic } = useV3Theme();
   const bottomOffset = Math.max(insets.bottom, 12);
 
@@ -60,6 +62,7 @@ export function FloatingBottomDock({
           weight={active ? 'fill' : 'regular'}
         />
         <Text
+          numberOfLines={1}
           style={[
             styles.dockLabel,
             { color, fontWeight: active ? '800' : '600' }
@@ -116,20 +119,20 @@ export function FloatingBottomDock({
                 }
               ]}
             >
-              {renderTab('home', 'Studio', House)}
-              {renderTab('poses', 'Poses', UserFocus)}
+              {renderTab('home', t('tab.studio'), House)}
+              {renderTab('poses', t('tab.poses'), UserFocus)}
 
               <View style={styles.shutterSlot} pointerEvents="box-none">
                 <View style={styles.shutterPlaceholder} />
               </View>
 
-              {renderTab('films', 'Films', FilmStrip)}
-              {renderTab('saved', 'Saved', ClockCounterClockwise)}
+              {renderTab('films', t('tab.films'), FilmStrip)}
+              {renderTab('saved', t('tab.saved'), ClockCounterClockwise)}
             </BlurView>
           </View>
 
           <Pressable
-            accessibilityLabel="Launch Live Camera"
+            accessibilityLabel={t('tab.launchCamera')}
             accessibilityRole="button"
             onPress={onPressShutter}
             style={({ pressed }) => [

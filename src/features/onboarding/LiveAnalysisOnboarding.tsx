@@ -4,6 +4,7 @@ import { ArrowRight, CaretLeft } from 'phosphor-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CameraDemo } from './CameraDemo';
 import { VIEWFINDER_STEP_COUNT } from './viewfinderOnboardingData';
+import { useI18n } from '../../i18n';
 
 const lime = '#C6FF3D';
 
@@ -18,6 +19,7 @@ interface Props {
 export function LiveAnalysisOnboarding({
   step, reduceMotion, onSkip, onBack, onContinue
 }: Props) {
+  const { t } = useI18n();
   const { top, bottom } = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const topInset =
@@ -27,10 +29,16 @@ export function LiveAnalysisOnboarding({
   const isLastStep = step >= VIEWFINDER_STEP_COUNT - 1;
   const coach = step === 0;
   const posing = step === 1;
-  const title = coach ? 'See what you miss.' : posing ? 'Match the pose.' : 'Find your film.';
-  const body = coach ? 'Take a test shot. Use the AI reference to adjust your angle and pose, then shoot again.' :
-    posing ? 'Line up with the pose guide and shoot. The outline stays out of your photo.' :
-      'Preview a film, adjust its strength, then shoot with that look.';
+  const title = coach
+    ? t('onboarding.live.titleCoach')
+    : posing
+      ? t('onboarding.live.titlePose')
+      : t('onboarding.live.titleFilm');
+  const body = coach
+    ? t('onboarding.live.bodyCoach')
+    : posing
+      ? t('onboarding.live.bodyPose')
+      : t('onboarding.live.bodyFilm');
   const footerReserve = compact ? 236 : 252;
   const heroHeight = Math.max(
     280,
@@ -47,13 +55,13 @@ export function LiveAnalysisOnboarding({
         )}
         <View style={[s.header, { top: topInset + 2 }]}>
           {coach ? <Text style={s.brand}>ShotCoach<Text style={{ color: lime }}>.</Text></Text> : (
-            <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={s.action}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={onBack} style={s.action}>
               <CaretLeft color="white" weight="bold" size={19} />
-              <Text style={s.label}>Back</Text>
+              <Text style={s.label}>{t('common.back')}</Text>
             </Pressable>
           )}
-          <Pressable accessibilityRole="button" accessibilityLabel="Skip" onPress={onSkip} style={s.action}>
-            <Text style={s.label}>Skip</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={t('onboarding.skip')} onPress={onSkip} style={s.action}>
+            <Text style={s.label}>{t('onboarding.skip')}</Text>
           </Pressable>
         </View>
       </View>
@@ -68,7 +76,9 @@ export function LiveAnalysisOnboarding({
         </View>
         <Pressable accessibilityRole="button" onPress={onContinue}
           style={({ pressed }) => [s.cta, pressed && { opacity: 0.84 }]}>
-          <Text style={s.ctaText}>{isLastStep ? 'Get Started' : 'Continue'}</Text>
+          <Text style={s.ctaText}>
+            {isLastStep ? t('onboarding.getStarted') : t('common.continue')}
+          </Text>
           <ArrowRight color="#101407" size={22} weight="bold" />
         </Pressable>
       </View>

@@ -43,6 +43,7 @@ import { monoFont, radius } from '../../constants/theme';
 import { createPhotoRecipeResult } from '../../core/navigation/createFlowResult';
 import { useAnalysisStore } from '../../core/store/analysisStore';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import {
   createGeneratedHistoryResult,
   mergeSuggestionGeneration,
@@ -114,6 +115,7 @@ export function LiveFilmCameraScreen({
 }: Props) {
   const insets = useSafeAreaInsets();
   const topInset = useNavBarTopInset();
+  const { t } = useI18n();
   const { tokens, prefGrid, prefHaptic, showToast } = useV3Theme();
   const addRecentResult = useAnalysisStore(state => state.addRecentResult);
 
@@ -665,7 +667,7 @@ export function LiveFilmCameraScreen({
       return (
         <View style={[styles.permissionBox, { paddingTop: vfTop, paddingBottom: vfBottom }]}>
           <OpticalApertureSpinner size={24} color="#FFFFFF" showOuterRing={false} />
-          <Text style={styles.permissionSub}>Preparing optical viewfinder…</Text>
+          <Text style={styles.permissionSub}>{t('camera.preparingViewfinder')}</Text>
         </View>
       );
     }
@@ -676,7 +678,7 @@ export function LiveFilmCameraScreen({
           <View style={[styles.permissionIcon, { backgroundColor: tokens.accentSoft, borderColor: tokens.accentBorder }]}>
             <CameraSlash size={28} color={tokens.accent} weight="bold" />
           </View>
-          <Text style={styles.permissionTitle}>Camera Permission Required</Text>
+          <Text style={styles.permissionTitle}>{t('camera.permissionTitle')}</Text>
           <Text style={styles.permissionSub}>
             Allow camera access to preview all {PHOTO_RECIPES.length} analog film looks in real time.
           </Text>

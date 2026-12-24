@@ -20,6 +20,7 @@ import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont } from '../../constants/theme';
 import { useAnalysisStore } from '../../core/store/analysisStore';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { AnalysisResult } from '../../models/analysis';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { UserManager } from '../../services/user/UserManager';
@@ -44,6 +45,7 @@ const SCAN_STAGE_HEIGHT = 248;
 
 export function AnalyzingScreen({ onComplete, onBack, onCancel }: Props) {
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const { tokens, cardShadow } = useV3Theme();
 
   const photo = useAnalysisStore(state => state.currentPhoto);
@@ -149,15 +151,15 @@ export function AnalyzingScreen({ onComplete, onBack, onCancel }: Props) {
       <Screen scroll={false}>
         <View style={[styles.root, { backgroundColor: tokens.bg }]}>
           <SubHeader
-            title="Optical Analysis"
-            subtitle="NO FRAME LOADED"
+            title={t('analyzing.title')}
+            subtitle={t('analyzing.subtitle')}
             onBack={onBack}
           />
           <View style={styles.emptyWrap}>
             <Text style={[styles.emptyTitle, { color: tokens.text }]}>
-              No photo selected
+              {t('common.error')}
             </Text>
-            <PrimaryButton title="Back" onPress={onBack} variant="secondary" />
+            <PrimaryButton title={t('common.back')} onPress={onBack} variant="secondary" />
           </View>
         </View>
       </Screen>
@@ -183,8 +185,8 @@ export function AnalyzingScreen({ onComplete, onBack, onCancel }: Props) {
         ]}
       >
         <SubHeader
-          title="Optical Analysis"
-          subtitle={error ? 'CONNECTION INTERRUPTED' : 'PROCESSING FRAME'}
+          title={t('analyzing.title')}
+          subtitle={error ? t('analyzing.failedTitle') : t('analyzing.subtitle')}
           onBack={() => {
             setError(undefined);
             onBack();
@@ -240,7 +242,7 @@ export function AnalyzingScreen({ onComplete, onBack, onCancel }: Props) {
               ]}
             >
               <Text style={[styles.errorTitle, { color: tokens.text }]}>
-                Connection interrupted
+                {t('analyzing.failedTitle')}
               </Text>
               <ScrollView
                 style={styles.errorBodyScroll}
@@ -248,8 +250,7 @@ export function AnalyzingScreen({ onComplete, onBack, onCancel }: Props) {
                 showsVerticalScrollIndicator={false}
               >
                 <Text style={[styles.errorBody, { color: tokens.muted }]} selectable>
-                  {error ||
-                    "We couldn't complete the optical analysis. Your photo is untouched and ready to retry."}
+                  {error || t('errors.analysisDefault')}
                 </Text>
               </ScrollView>
 
@@ -270,7 +271,7 @@ export function AnalyzingScreen({ onComplete, onBack, onCancel }: Props) {
                   ]}
                 >
                   <Text style={[styles.secondaryHalfText, { color: tokens.text }]}>
-                    Back to Photo
+                    {t('common.back')}
                   </Text>
                 </Pressable>
 
@@ -284,7 +285,7 @@ export function AnalyzingScreen({ onComplete, onBack, onCancel }: Props) {
                   ]}
                 >
                   <Text style={[styles.primaryHalfText, { color: tokens.onAccent }]}>
-                    Retry Scan
+                    {t('common.retry')}
                   </Text>
                 </Pressable>
               </View>
@@ -298,7 +299,7 @@ export function AnalyzingScreen({ onComplete, onBack, onCancel }: Props) {
                 }}
               >
                 <Text style={[styles.cancelLink, { color: tokens.muted }]}>
-                  Return to Studio Home
+                  {t('tab.studio')}
                 </Text>
               </Pressable>
             </View>
@@ -373,8 +374,8 @@ export function AnalyzingScreen({ onComplete, onBack, onCancel }: Props) {
               </View>
 
               <ForegroundToast
-                message="Running Optical AI Coach…"
-                subtitle="Keep ShotCoach open while your 3 directions are synthesized."
+                message={t('analyzing.title')}
+                subtitle={t('analyzing.footerHint')}
               />
             </>
           )}

@@ -14,6 +14,7 @@ import { BookmarkSimple, Check, UserFocus } from 'phosphor-react-native';
 import { Screen } from '../../components/common/Screen';
 import { SubHeader } from '../../components/v3/SubHeader';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { Pose } from '../../models/pose';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { PoseCard } from './components/PoseCard';
@@ -64,6 +65,7 @@ export function PoseCollectionDetailScreen({
   onOpenPose
 }: Props) {
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const { tokens, controlShadow } = useV3Theme();
   const { collections } = usePoseCatalog();
   const collection = useMemo(
@@ -185,8 +187,10 @@ export function PoseCollectionDetailScreen({
     return (
       <Screen scroll={false}>
         <View style={[styles.root, { backgroundColor: tokens.bg }]}>
-          <SubHeader title="Collection" onBack={onBack} />
-          <Text style={[styles.emptyText, { color: tokens.muted }]}>Collection not found.</Text>
+          <SubHeader title={t('poses.collectionsTab')} onBack={onBack} />
+          <Text style={[styles.emptyText, { color: tokens.muted }]}>
+            {t('poses.collectionNotFound')}
+          </Text>
         </View>
       </Screen>
     );
@@ -282,7 +286,19 @@ export function PoseCollectionDetailScreen({
                           { color: selected ? tokens.onAccent : tokens.muted }
                         ]}
                       >
-                        {chip.label}
+                        {chip.id === 'all'
+                          ? t('common.all')
+                          : chip.id === 'standing'
+                            ? t('poses.posStanding')
+                            : chip.id === 'sitting'
+                              ? t('poses.posSitting')
+                              : chip.id === 'walking'
+                                ? t('poses.posWalking')
+                                : chip.id === 'leaning'
+                                  ? t('poses.posLeaning')
+                                  : chip.id === 'full_body'
+                                    ? t('poses.frameFullBody')
+                                    : t('poses.diffEasy')}
                       </Text>
                     </View>
                   </Pressable>
@@ -319,7 +335,9 @@ export function PoseCollectionDetailScreen({
                     pressed && styles.pressed
                   ]}
                 >
-                  <Text style={[styles.miniPillText, { color: tokens.text }]}>Reset</Text>
+                  <Text style={[styles.miniPillText, { color: tokens.text }]}>
+                    {t('common.reset')}
+                  </Text>
                 </Pressable>
               ) : null}
 
@@ -386,12 +404,12 @@ export function PoseCollectionDetailScreen({
           ListEmptyComponent={
             <View style={styles.emptyWrap}>
               <Text style={[styles.emptyText, { color: tokens.muted }]}>
-                No poses match this filter.
+                {t('poses.noMatchFilter')}
               </Text>
               {hasActiveChip ? (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel="Show all poses"
+                  accessibilityLabel={t('poses.showAllPoses')}
                   onPress={handleResetFilter}
                   style={({ pressed }) => [
                     styles.emptyCta,
@@ -400,7 +418,7 @@ export function PoseCollectionDetailScreen({
                   ]}
                 >
                   <Text style={[styles.emptyCtaText, { color: tokens.onAccent }]}>
-                    Show All Poses
+                    {t('poses.showAllPoses')}
                   </Text>
                 </Pressable>
               ) : null}

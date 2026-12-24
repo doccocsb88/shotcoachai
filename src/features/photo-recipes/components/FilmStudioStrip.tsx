@@ -16,6 +16,7 @@ import {
   type RecipeFilterTab
 } from '../../../components/v3/recipeUiHelpers';
 import { monoFont } from '../../../constants/theme';
+import { useI18n } from '../../../i18n';
 import { useStudioThemeStore, useV3Theme } from '../../../core/store/studioThemeStore';
 import { triggerControlHaptic } from '../../camera/cameraHaptics';
 import { PhotoRecipe } from '../../../models/photoRecipe';
@@ -51,6 +52,7 @@ export function FilmStudioStrip({
   onClearRecipe,
   darkSurface = false
 }: Props) {
+  const { t } = useI18n();
   const { tokens, showToast } = useV3Theme();
   const itemStride = ITEM_STRIDE;
   const textColor = darkSurface ? '#FFFFFF' : tokens.text;
@@ -195,12 +197,10 @@ export function FilmStudioStrip({
             <BookmarkSimple size={16} color={mutedColor} weight="bold" />
             <View style={styles.emptyStripCopy}>
               <Text numberOfLines={1} style={[styles.emptyStripTitle, { color: textColor }]}>
-                No saved films yet
+                {t('films.emptySavedTitle')}
               </Text>
               <Text numberOfLines={1} style={[styles.emptyStripSub, { color: mutedColor }]}>
-                {activeRecipeId
-                  ? 'Tap Save Current or bookmark in Films'
-                  : 'Bookmark films in Films or long-press any card'}
+                {t('films.emptySavedBody')}
               </Text>
             </View>
           </View>
@@ -210,7 +210,7 @@ export function FilmStudioStrip({
               onPress={() => {
                 triggerControlHaptic(useStudioThemeStore.getState().prefHaptic);
                 toggleSaved(activeRecipeId);
-                showToast('Saved current film');
+                showToast(t('films.savedCurrentToast'));
               }}
               style={({ pressed }) => [
                 styles.saveCurrentBtn,
@@ -219,7 +219,7 @@ export function FilmStudioStrip({
               ]}
             >
               <Text style={[styles.saveCurrentText, { color: tokens.onAccent }]}>
-                Save Current
+                {t('films.saveCurrent')}
               </Text>
             </Pressable>
           ) : null}

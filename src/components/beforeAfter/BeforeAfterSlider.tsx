@@ -9,6 +9,7 @@ import {
 
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import {
   OpticalApertureLoadingHud,
   type OpticalApertureStepSpec
@@ -16,12 +17,6 @@ import {
 
 const SPLIT_MIN = 0.05;
 const SPLIT_MAX = 0.95;
-
-const BEFORE_AFTER_LOADING_STEPS: readonly OpticalApertureStepSpec[] = [
-  { id: 1, label: 'Identity Lock', activeTag: 'LOCK' },
-  { id: 2, label: 'Tone & Lighting', activeTag: 'GRADE' },
-  { id: 3, label: 'Final Composite', activeTag: 'RENDER' }
-];
 
 export interface BeforeAfterSliderProps {
   beforeUri: string;
@@ -36,7 +31,16 @@ export function BeforeAfterSlider({
   isLoadingAfter,
   preserveSplitOnAfterChange = false
 }: BeforeAfterSliderProps) {
+  const { t } = useI18n();
   const { tokens } = useV3Theme();
+  const loadingSteps = useMemo<readonly OpticalApertureStepSpec[]>(
+    () => [
+      { id: 1, label: t('slider.stepIdentity'), activeTag: 'LOCK' },
+      { id: 2, label: t('slider.stepTone'), activeTag: 'GRADE' },
+      { id: 3, label: t('slider.stepComposite'), activeTag: 'RENDER' }
+    ],
+    [t]
+  );
   const [layout, setLayout] = useState({ width: 0, height: 0 });
   const [splitRatio, setSplitRatio] = useState(0.54);
 
@@ -89,8 +93,13 @@ export function BeforeAfterSlider({
     <View
       accessible
       accessibilityRole="adjustable"
-      accessibilityLabel="Before and after comparison"
-      accessibilityValue={{ min: 5, max: 95, now: splitPercent, text: `${splitPercent}% before` }}
+      accessibilityLabel={t('slider.a11yLabel')}
+      accessibilityValue={{
+        min: 5,
+        max: 95,
+        now: splitPercent,
+        text: t('slider.a11yValue', { percent: splitPercent })
+      }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={handleAccessibilityAction}
       style={styles.comparisonRoot}
@@ -144,7 +153,7 @@ export function BeforeAfterSlider({
 
           {/* BEFORE / AFTER Monospace Pills */}
           <View style={[styles.badgePill, styles.badgeBefore]} pointerEvents="none">
-            <Text style={styles.badgeBeforeText}>BEFORE</Text>
+            <Text style={styles.badgeBeforeText}>{t('common.before')}</Text>
           </View>
           <View
             style={[
@@ -154,7 +163,9 @@ export function BeforeAfterSlider({
             ]}
             pointerEvents="none"
           >
-            <Text style={[styles.badgeAfterText, { color: tokens.onAccent }]}>AFTER</Text>
+            <Text style={[styles.badgeAfterText, { color: tokens.onAccent }]}>
+              {t('common.after')}
+            </Text>
           </View>
 
           <OpticalApertureLoadingHud
@@ -167,11 +178,11 @@ export function BeforeAfterSlider({
             accentSoft={tokens.accentSoft}
             accentBorder={tokens.accentBorder}
             successColor={tokens.success}
-            steps={BEFORE_AFTER_LOADING_STEPS}
-            analyzingHeadline="Preparing studio grade…"
-            generatingHeadline="Rendering studio grade…"
-            readyHeadline="Studio grade ready"
-            footerLabel="RAW PIPELINE"
+            steps={loadingSteps}
+            analyzingHeadline={t('slider.preparing')}
+            generatingHeadline={t('slider.rendering')}
+            readyHeadline={t('slider.ready')}
+            footerLabel={t('slider.footer')}
           />
 
           {/* Vertical Divider Line + Handle */}

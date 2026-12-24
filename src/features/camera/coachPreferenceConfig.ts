@@ -4,6 +4,7 @@ import {
   CoachGender,
   CoachSceneContext
 } from '../../models/coachPreferences';
+import { t as globalT, type TranslateFn } from '../../i18n';
 
 export type CoachPreferenceOption<T extends string> = {
   id: T;
@@ -47,18 +48,30 @@ const optionLabel = <T extends string>(
   value?: T
 ): string | undefined => options.find(option => option.id === value)?.label;
 
-export function getSceneContextLabel(value?: CoachSceneContext): string | undefined {
-  return optionLabel(SCENE_CONTEXT_OPTIONS, value);
+export function getSceneContextLabel(
+  value?: CoachSceneContext,
+  t: TranslateFn = globalT
+): string | undefined {
+  return value ? t(`coachPref.scene.${value}` as const) : undefined;
 }
 
-export function getGenderLabel(value?: CoachGender): string | undefined {
-  return optionLabel(GENDER_OPTIONS, value);
+export function getGenderLabel(
+  value?: CoachGender,
+  t: TranslateFn = globalT
+): string | undefined {
+  return value ? t(`coachPref.gender.${value}` as const) : undefined;
 }
 
-export function getAgeRangeLabel(value?: CoachAgeRange): string | undefined {
-  return optionLabel(AGE_RANGE_OPTIONS, value);
+export function getAgeRangeLabel(
+  value?: CoachAgeRange,
+  t: TranslateFn = globalT
+): string | undefined {
+  return value ? t(`coachPref.age.${value}` as const) : undefined;
 }
 
-export function getEditIntensityLabel(value?: CoachEditIntensity): string | undefined {
-  return optionLabel(EDIT_INTENSITY_OPTIONS, value);
+export function getEditIntensityLabel(
+  value?: CoachEditIntensity,
+  t: TranslateFn = globalT
+): string | undefined {
+  return value ? t(`coachPref.intensity.${value}` as const) : undefined;
 }

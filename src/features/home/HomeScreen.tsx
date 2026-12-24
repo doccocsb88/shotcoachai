@@ -35,7 +35,13 @@ import { useNavBarTopInset } from '../../constants/layout';
 import { monoFont } from '../../constants/theme';
 import { CameraIntent } from '../../core/navigation/navigationTypes';
 import { useV3Theme } from '../../core/store/studioThemeStore';
-import { getPhotoAiTool, PhotoAiToolId } from '../../models/photoAiTool';
+import { useI18n } from '../../i18n';
+import {
+  getLocalizedPhotoAiToolShortTitle,
+  getLocalizedPhotoAiToolSubtitle,
+  getLocalizedPhotoAiToolTitle,
+  PhotoAiToolId
+} from '../../models/photoAiTool';
 import { PhotoRecipe } from '../../models/photoRecipe';
 import { Pose } from '../../models/pose';
 import { shouldUseLocalFilmEngine } from '../../services/photo-recipes/localFilmRecipeService';
@@ -115,6 +121,7 @@ export function HomeScreen({
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const navBarTopInset = useNavBarTopInset();
+  const { t } = useI18n();
   const { tokens } = useV3Theme();
 
   const [accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
@@ -216,7 +223,7 @@ export function HomeScreen({
             </Pressable>
 
             <Pressable
-              accessibilityLabel="Open Studio Settings"
+              accessibilityLabel={t('home.settingsA11y')}
               accessibilityRole="button"
               onPress={() => {
                 void TrackingManager.home.click('menu');
@@ -260,13 +267,15 @@ export function HomeScreen({
           {/* Visual AI Darkroom Bento */}
           <View style={styles.sectionBlock}>
             <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: tokens.text }]}>AI Darkroom</Text>
+              <Text style={[styles.sectionTitle, { color: tokens.text }]}>
+                {t('home.section.darkroom')}
+              </Text>
               <Pressable
                 hitSlop={8}
                 onPress={() => openDarkroomTool('enhance_photo')}
               >
                 <Text style={[styles.sectionLink, { color: tokens.accentText }]}>
-                  10 tools →
+                  {`${t('home.seeAll')} →`}
                 </Text>
               </Pressable>
             </View>
@@ -309,9 +318,11 @@ export function HomeScreen({
                 </View>
 
                 <View style={styles.bentoOverlayText}>
-                  <Text style={styles.bentoMainTitle}>Enhance Pro</Text>
+                  <Text style={styles.bentoMainTitle}>
+                    {getLocalizedPhotoAiToolTitle('enhance_photo', t)}
+                  </Text>
                   <Text numberOfLines={1} style={styles.bentoMainSub}>
-                    Clarity &amp; light recovery
+                    {getLocalizedPhotoAiToolSubtitle('enhance_photo', t)}
                   </Text>
                 </View>
               </Pressable>
@@ -346,8 +357,12 @@ export function HomeScreen({
                     style={StyleSheet.absoluteFill}
                   />
                   <View style={styles.bentoSmallText}>
-                    <Text style={styles.bentoSmallTitle}>Compose</Text>
-                    <Text style={styles.bentoSmallKicker}>Reframe 1/3</Text>
+                    <Text style={styles.bentoSmallTitle}>
+                      {getLocalizedPhotoAiToolShortTitle('better_composition', t)}
+                    </Text>
+                    <Text numberOfLines={1} style={styles.bentoSmallKicker}>
+                      {getLocalizedPhotoAiToolSubtitle('better_composition', t)}
+                    </Text>
                   </View>
                 </Pressable>
 
@@ -376,8 +391,12 @@ export function HomeScreen({
                     <Eraser size={11} color="#FFFFFF" weight="bold" />
                   </View>
                   <View style={styles.bentoSmallText}>
-                    <Text style={styles.bentoSmallTitle}>Clean Up</Text>
-                    <Text style={styles.bentoSmallKicker}>Erase objects</Text>
+                    <Text style={styles.bentoSmallTitle}>
+                      {getLocalizedPhotoAiToolShortTitle('remove_object', t)}
+                    </Text>
+                    <Text numberOfLines={1} style={styles.bentoSmallKicker}>
+                      {getLocalizedPhotoAiToolSubtitle('remove_object', t)}
+                    </Text>
                   </View>
                 </Pressable>
               </View>
@@ -390,7 +409,6 @@ export function HomeScreen({
               contentContainerStyle={styles.toolRail}
             >
               {RAIL_TOOL_IDS.map(id => {
-                const tool = getPhotoAiTool(id);
                 const ToolIcon = RAIL_TOOL_ICONS[id] ?? Sparkle;
                 return (
                   <Pressable
@@ -408,7 +426,7 @@ export function HomeScreen({
                   >
                     <ToolIcon size={14} color={tokens.accentText} weight="bold" />
                     <Text style={[styles.toolRailChipText, { color: tokens.text }]}>
-                      {tool.shortTitle}
+                      {getLocalizedPhotoAiToolShortTitle(id, t)}
                     </Text>
                   </Pressable>
                 );
@@ -420,7 +438,7 @@ export function HomeScreen({
           <View style={styles.sectionBlock}>
             <View style={styles.sectionHeader}>
               <Text style={[styles.sectionTitle, { color: tokens.text }]}>
-                Film Simulations
+                {t('home.section.films')}
               </Text>
               <Pressable
                 hitSlop={8}
@@ -430,7 +448,7 @@ export function HomeScreen({
                 }}
               >
                 <Text style={[styles.sectionLink, { color: tokens.accentText }]}>
-                  All {PHOTO_RECIPES.length} →
+                  {`${t('home.seeAll')} (${PHOTO_RECIPES.length}) →`}
                 </Text>
               </Pressable>
             </View>
@@ -461,12 +479,12 @@ export function HomeScreen({
           <View style={styles.sectionBlock}>
             <View style={styles.sectionHeader}>
               <Text style={[styles.sectionTitle, { color: tokens.text }]}>
-                Live Pose Guides
+                {t('home.section.poses')}
               </Text>
               <View style={styles.poseHeaderRight}>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={showGuides ? 'Hide pose outlines' : 'Show pose outlines'}
+                  accessibilityLabel={showGuides ? t('onboarding.demo.hideGuide') : t('onboarding.demo.showGuide')}
                   onPress={toggleShowGuides}
                   style={({ pressed }) => [
                     styles.guidesTogglePill,
@@ -493,7 +511,7 @@ export function HomeScreen({
                       { color: showGuides ? tokens.accentText : tokens.muted }
                     ]}
                   >
-                    {showGuides ? 'Guides ON' : 'Guides OFF'}
+                    {showGuides ? t('onboarding.demo.guideOn') : t('onboarding.demo.guideOff')}
                   </Text>
                 </Pressable>
 
@@ -505,7 +523,7 @@ export function HomeScreen({
                   }}
                 >
                   <Text style={[styles.sectionLink, { color: tokens.accentText }]}>
-                    All →
+                    {`${t('home.seeAll')} →`}
                   </Text>
                 </Pressable>
               </View>
@@ -549,7 +567,7 @@ export function HomeScreen({
                         }
                       ]}
                     >
-                      {pill.label}
+                      {t(`home.poseFilter.${pill.id}` as const)}
                     </Text>
                   </Pressable>
                 );
@@ -609,7 +627,8 @@ function HomePoseGuideCard({
   showGuides: boolean;
   onPress: () => void;
 }) {
-  const kindBadge = pose.subjectCount === 2 ? 'Couple' : 'Solo';
+  const { t } = useI18n();
+  const kindBadge = pose.subjectCount === 2 ? t('home.poseFilter.couple') : t('home.poseFilter.solo');
 
   return (
     <Pressable

@@ -38,6 +38,7 @@ import { monoFont, radius } from '../../constants/theme';
 import { CameraIntent, CameraViewMode } from '../../core/navigation/navigationTypes';
 import { DEFAULT_COACH_MODE, useAnalysisStore } from '../../core/store/analysisStore';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import {
   AnalysisResult,
   createGeneratedHistoryResult,
@@ -121,6 +122,7 @@ export function CameraScreen({
   const { width, height } = useWindowDimensions();
   const topInset = useNavBarTopInset();
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const { tokens, prefGrid, prefHaptic, showToast } = useV3Theme();
 
   const setCurrentPhoto = useAnalysisStore(state => state.setCurrentPhoto);
@@ -416,8 +418,8 @@ export function CameraScreen({
       await Linking.openSettings();
     } catch {
       Alert.alert(
-        'Settings unavailable',
-        'Please open Settings and allow camera access for ShotCoach AI.'
+        t('camera.permissionTitle'),
+        t('camera.permissionBody')
       );
     }
   };
@@ -431,18 +433,18 @@ export function CameraScreen({
       accessState.aiCreditsUsed
     );
     Alert.alert(
-      'Unlock unlimited AI studio',
-      `Free users get ${aiLimit} AI studio credits. Upgrade to ShotCoach Pro for unlimited AI coaching & shooting.`,
+      t('gate.aiTitle'),
+      t('gate.aiBody', { limit: aiLimit }),
       [
         {
-          text: 'Not now',
+          text: t('common.notNow'),
           style: 'cancel',
           onPress: () => {
             void TrackingManager.gate.action('ai_credit_limit', 'dismiss');
           }
         },
         {
-          text: 'Upgrade',
+          text: t('common.upgrade'),
           onPress: () => {
             void TrackingManager.gate.action('ai_credit_limit', 'upgrade');
             onOpenPaywall('ai_credit_limit');
@@ -460,7 +462,7 @@ export function CameraScreen({
     const used =
       state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsUsed : state.nonAiCreditsUsed;
     const gateType = isLockedMode ? 'locked_recipe' : 'non_ai_credit_limit';
-    const periodLabel = state.nonAiResetPeriod === 'daily' ? ' today' : '';
+    const periodLabel = state.nonAiResetPeriod === 'daily' ? t('gate.todaySuffix') : '';
     void TrackingManager.gate.hit(gateType, 'camera_coach', targetRecipeId, used);
 
     if (isLockedMode) {
@@ -469,18 +471,18 @@ export function CameraScreen({
     }
 
     Alert.alert(
-      'Film credits used up',
-      `You've used all ${limit} free studio captures${periodLabel}. Upgrade to ShotCoach Pro for unlimited Film Studio captures.`,
+      t('gate.filmTitle'),
+      t('gate.filmBody', { limit, period: periodLabel }),
       [
         {
-          text: 'Not now',
+          text: t('common.notNow'),
           style: 'cancel',
           onPress: () => {
             void TrackingManager.gate.action(gateType, 'dismiss');
           }
         },
         {
-          text: 'Upgrade',
+          text: t('common.upgrade'),
           onPress: () => {
             void TrackingManager.gate.action(gateType, 'upgrade');
             onOpenPaywall('film_capture_limit', targetRecipeId);
@@ -515,7 +517,7 @@ export function CameraScreen({
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) {
         void TrackingManager.studio.photoRejected('permission_denied');
-        Alert.alert('Permission needed', 'Please allow photo access to choose an image.');
+        Alert.alert(t('errors.permissionNeededTitle'), t('errors.photoLibraryImportBody'));
         return;
       }
     }
@@ -610,7 +612,7 @@ export function CameraScreen({
       void TrackingManager.studio.coachReshootCapture();
       void TrackingManager.studio.resultAction('save', 'ai_coach_live', 'direct_coach', false);
       if (isMountedRef.current) {
-        showToast('Saved photo to Library ✓');
+        showToast(t('camera.savedToast'));
       }
     } catch (error) {
       if (!savedOk) {
@@ -622,7 +624,7 @@ export function CameraScreen({
       if (!capturedUri) {
         void TrackingManager.studio.photoRejected('capture_failed', 'ai_coach_live');
         if (isMountedRef.current) {
-          Alert.alert('Capture failed', 'Please try taking the photo again.');
+          Alert.alert(t('camera.captureFailedTitle'), t('camera.captureFailedBody'));
         }
       } else if (isMountedRef.current) {
         Alert.alert(
@@ -700,7 +702,7 @@ export function CameraScreen({
       await handleCapturedPhoto(photo);
     } catch {
       void TrackingManager.studio.photoRejected('capture_failed');
-      Alert.alert('Capture failed', 'Please try taking the photo again.');
+      Alert.alert(t('camera.captureFailedTitle'), t('camera.captureFailedBody'));
     } finally {
       setIsCapturing(false);
     }
@@ -855,7 +857,7 @@ export function CameraScreen({
       });
       void TrackingManager.studio.resultAction('save', 'pose_guide', poseAtCapture?.id, false);
       if (isMountedRef.current) {
-        showToast('Saved photo to Library ✓');
+        showToast(t('camera.savedToast'));
       }
     } catch (error) {
       if (!savedOk) {
@@ -867,7 +869,7 @@ export function CameraScreen({
       if (!capturedUri) {
         void TrackingManager.studio.photoRejected('capture_failed', 'pose_guide');
         if (isMountedRef.current) {
-          Alert.alert('Capture failed', 'Please try taking the photo again.');
+          Alert.alert(t('camera.captureFailedTitle'), t('camera.captureFailedBody'));
         }
       } else if (isMountedRef.current) {
         Alert.alert(
@@ -1150,7 +1152,7 @@ export function CameraScreen({
     if (!cameraPermission) {
       return (
         <View style={styles.cameraFallback}>
-          <Text style={styles.cameraFallbackText}>Preparing optical sensor…</Text>
+          <Text style={styles.cameraFallbackText}>{t('camera.preparingSensor')}</Text>
         </View>
       );
     }
@@ -1170,12 +1172,12 @@ export function CameraScreen({
             >
               <CameraSlash size={30} color={tokens.accent} weight="bold" />
             </View>
-            <Text style={styles.permissionTitle}>Camera Permission Required</Text>
+            <Text style={styles.permissionTitle}>{t('camera.permissionTitle')}</Text>
             <Text style={styles.permissionSubtitle}>
-              Allow camera access to frame your shot with live optical coaching.
+              {t('camera.permHintCoach')}
             </Text>
             <Pressable
-              accessibilityLabel="Open settings to allow camera access"
+              accessibilityLabel={t('camera.openSettings')}
               accessibilityRole="button"
               onPress={openCameraSettings}
               style={({ pressed }) => [
@@ -1185,7 +1187,7 @@ export function CameraScreen({
               ]}
             >
               <Text style={[styles.permissionButtonText, { color: tokens.onAccent }]}>
-                Open Settings
+                {t('camera.openSettings')}
               </Text>
             </Pressable>
           </View>
@@ -1196,7 +1198,7 @@ export function CameraScreen({
     if (!isCameraRuntimeActive) {
       return (
         <View style={styles.cameraFallback}>
-          <Text style={styles.cameraFallbackText}>Resuming optical sensor…</Text>
+          <Text style={styles.cameraFallbackText}>{t('camera.resumingSensor')}</Text>
         </View>
       );
     }
@@ -1322,7 +1324,7 @@ export function CameraScreen({
                 : styles.modeOptionInactiveText
             }
           >
-            AI Coach
+            {t('camera.modeAiCoach')}
           </Text>
         </Pressable>
         <Pressable
@@ -1342,7 +1344,7 @@ export function CameraScreen({
                 : styles.modeOptionInactiveText
             }
           >
-            Pose Guide
+            {t('camera.modePoseGuide')}
           </Text>
         </Pressable>
       </View>
@@ -1443,11 +1445,11 @@ export function CameraScreen({
               <View style={styles.referenceTopRow}>
                 <View style={[styles.referenceBadge, { backgroundColor: tokens.accent }]}>
                   <Text style={[styles.referenceBadgeText, { color: tokens.onAccent }]}>
-                    COACH REF
+                    {t('camera.coachRefBadge')}
                   </Text>
                 </View>
                 <Pressable
-                  accessibilityLabel="Delete coach reference"
+                  accessibilityLabel={t('camera.coachClearRef')}
                   accessibilityRole="button"
                   hitSlop={6}
                   onPress={handleDeleteCoachReference}
@@ -1458,13 +1460,13 @@ export function CameraScreen({
               </View>
               <View style={styles.referenceBottomRow}>
                 <Pressable
-                  accessibilityLabel="Expand coach reference to ghost overlay"
+                  accessibilityLabel={t('camera.ghostBadge')}
                   accessibilityRole="button"
                   onPress={handleToggleCoachGhostOverlay}
                   style={({ pressed }) => [styles.referenceExpandPill, pressed && styles.pressed]}
                 >
                   <CornersOut size={13} color="#FFFFFF" weight="bold" />
-                  <Text style={styles.referenceExpandText}>GHOST</Text>
+                  <Text style={styles.referenceExpandText}>{t('camera.ghostBadge')}</Text>
                 </Pressable>
               </View>
             </View>

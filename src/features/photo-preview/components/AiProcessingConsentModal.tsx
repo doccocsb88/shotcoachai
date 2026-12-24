@@ -4,6 +4,7 @@ import { PrimaryButton } from '../../../components/common/PrimaryButton';
 import { DoubleBezel } from '../../../components/v3/DoubleBezel';
 import { IslandButton } from '../../../components/v3/IslandButton';
 import { useV3Theme } from '../../../core/store/studioThemeStore';
+import { useI18n } from '../../../i18n';
 
 interface AiProcessingConsentModalProps {
   visible: boolean;
@@ -16,6 +17,7 @@ export function AiProcessingConsentModal({
   onCancel,
   onContinue
 }: AiProcessingConsentModalProps) {
+  const { t } = useI18n();
   const { tokens } = useV3Theme();
 
   if (!visible) return null;
@@ -24,7 +26,7 @@ export function AiProcessingConsentModal({
     <View style={[StyleSheet.absoluteFill, styles.portal]}>
       <View style={styles.modalRoot}>
         <Pressable
-          accessibilityLabel="Cancel AI processing consent"
+          accessibilityLabel={t('consent.cancelA11y')}
           accessibilityRole="button"
           onPress={onCancel}
           style={styles.modalBackdrop}
@@ -32,24 +34,23 @@ export function AiProcessingConsentModal({
 
         <DoubleBezel style={styles.bezelOuter} coreStyle={styles.consentCore}>
           <Text style={[styles.consentTitle, { color: tokens.text }]}>
-            AI Processing Notice
+            {t('consent.title')}
           </Text>
           <Text style={[styles.consentBody, { color: tokens.muted }]}>
-            To provide AI-powered optical analysis and studio preview generation, selected photos
-            will be securely sent to OpenAI for processing.
+            {t('consent.body')}
           </Text>
 
           <View style={styles.consentSection}>
             <Text style={[styles.consentSectionTitle, { color: tokens.text }]}>
-              Data shared:
+              {t('consent.dataSharedTitle')}
             </Text>
             <ConsentBullet
-              text="Selected photos"
+              text={t('consent.dataPhotos')}
               accent={tokens.accent}
               muted={tokens.muted}
             />
             <ConsentBullet
-              text="Photography instructions"
+              text={t('consent.dataInstructions')}
               accent={tokens.accent}
               muted={tokens.muted}
             />
@@ -57,32 +58,32 @@ export function AiProcessingConsentModal({
 
           <View style={styles.consentSection}>
             <Text style={[styles.consentSectionTitle, { color: tokens.text }]}>
-              Purpose:
+              {t('consent.purposeTitle')}
             </Text>
             <ConsentBullet
-              text="Optical framing & lighting analysis"
+              text={t('consent.purposeAnalysis')}
               accent={tokens.accent}
               muted={tokens.muted}
             />
             <ConsentBullet
-              text="Pose & composition recommendations"
+              text={t('consent.purposePose')}
               accent={tokens.accent}
               muted={tokens.muted}
             />
             <ConsentBullet
-              text="Identity-safe AI studio previews"
+              text={t('consent.purposePreviews')}
               accent={tokens.accent}
               muted={tokens.muted}
             />
           </View>
 
           <Text style={[styles.consentBody, { color: tokens.muted }]}>
-            By continuing, you consent to this processing.
+            {t('consent.footer')}
           </Text>
 
           <View style={styles.consentActions}>
-            <IslandButton title="Continue" onPress={onContinue} />
-            <PrimaryButton title="Cancel" onPress={onCancel} variant="secondary" />
+            <IslandButton title={t('common.continue')} onPress={onContinue} />
+            <PrimaryButton title={t('common.cancel')} onPress={onCancel} variant="secondary" />
           </View>
         </DoubleBezel>
       </View>

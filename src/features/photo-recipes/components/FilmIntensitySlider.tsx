@@ -3,6 +3,7 @@ import { LayoutChangeEvent, PanResponder, Pressable, StyleSheet, Text, View } fr
 
 import { monoFont, radius } from '../../../constants/theme';
 import { useStudioThemeStore, useV3Theme } from '../../../core/store/studioThemeStore';
+import { useI18n } from '../../../i18n';
 import { triggerControlHaptic } from '../../camera/cameraHaptics';
 
 const THUMB_SIZE = 20;
@@ -29,6 +30,7 @@ export function FilmIntensitySlider({
   onSlidingComplete,
   darkSurface = false
 }: Props) {
+  const { t } = useI18n();
   const { tokens } = useV3Theme();
   const cardBg = darkSurface ? 'rgba(18, 22, 32, 0.88)' : tokens.card;
   const cardBorder = darkSurface ? 'rgba(255, 255, 255, 0.16)' : tokens.cardBorder;
@@ -126,7 +128,7 @@ export function FilmIntensitySlider({
         }
       ]}
     >
-      <Text style={[styles.label, { color: mutedColor }]}>STRENGTH</Text>
+      <Text style={[styles.label, { color: mutedColor }]}>{t('films.strengthCaps')}</Text>
 
       <View
         ref={trackWrapRef}

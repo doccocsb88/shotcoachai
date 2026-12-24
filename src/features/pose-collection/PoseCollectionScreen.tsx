@@ -28,6 +28,7 @@ import { Screen } from '../../components/common/Screen';
 import { SubHeader } from '../../components/v3/SubHeader';
 import { monoFont } from '../../constants/theme';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { Pose, PoseFraming } from '../../models/pose';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { CollectionCard } from './components/CollectionCard';
@@ -100,6 +101,7 @@ export function PoseCollectionScreen({
   useScrollToTop(poseGridRef);
   useScrollToTop(collectionListRef);
   const insets = useSafeAreaInsets();
+  const { t } = useI18n();
   const { tokens, cardShadow, controlShadow } = useV3Theme();
 
   const [searchText, setSearchText] = useState('');
@@ -127,6 +129,37 @@ export function PoseCollectionScreen({
     void refresh(false);
   }, [hydrateSavedStore, refresh]);
 
+  const localizedKindLabel = useCallback(
+    (kind?: string): string => {
+      switch (kind) {
+        case 'travel':
+          return t('poses.catTravel');
+        case 'cafe':
+          return t('poses.catCafe');
+        case 'night':
+          return t('poses.catNight');
+        case 'indoor':
+          return t('poses.catIndoor');
+        case 'men':
+          return t('poses.catMen');
+        case 'seasonal':
+          return t('poses.catSeasonal');
+        case 'girl':
+        case 'solo':
+          return t('poses.catSolo');
+        case 'couple':
+          return t('poses.catCouple');
+        case 'group':
+          return t('poses.catGroup');
+        case 'other':
+          return t('poses.catOther');
+        default:
+          return kind ? formatPoseKindLabel(kind, kindLabels) : t('poses.catOther');
+      }
+    },
+    [kindLabels, t]
+  );
+
   const kindFilters = useMemo<KindFilterOption[]>(() => {
     const presentKinds = new Set<string>();
     for (const collection of collections) {
@@ -135,10 +168,10 @@ export function PoseCollectionScreen({
       }
     }
 
-    const ordered: KindFilterOption[] = [{ id: 'all', label: 'All' }];
+    const ordered: KindFilterOption[] = [{ id: 'all', label: t('common.all') }];
     for (const kind of PREFERRED_KIND_ORDER) {
       if (presentKinds.has(kind)) {
-        ordered.push({ id: kind, label: formatPoseKindLabel(kind, kindLabels) });
+        ordered.push({ id: kind, label: localizedKindLabel(kind) });
         presentKinds.delete(kind);
       }
     }
@@ -146,13 +179,13 @@ export function PoseCollectionScreen({
     const hasOther = presentKinds.delete('other');
     const customKinds = Array.from(presentKinds).sort((a, b) => a.localeCompare(b));
     for (const kind of customKinds) {
-      ordered.push({ id: kind, label: formatPoseKindLabel(kind, kindLabels) });
+      ordered.push({ id: kind, label: localizedKindLabel(kind) });
     }
     if (hasOther) {
-      ordered.push({ id: 'other', label: formatPoseKindLabel('other', kindLabels) });
+      ordered.push({ id: 'other', label: localizedKindLabel('other') });
     }
     return ordered;
-  }, [collections, kindLabels]);
+  }, [collections, localizedKindLabel, t]);
 
   useEffect(() => {
     if (selectedKind === 'all') return;
@@ -204,8 +237,8 @@ export function PoseCollectionScreen({
       })
       .map(([id, entry]) => ({ id, label: entry.label }));
 
-    return [{ id: 'all', label: 'All Scenes' }, ...sorted];
-  }, [collections, selectedKind]);
+    return [{ id: 'all', label: t('poses.allScenes') }, ...sorted];
+  }, [collections, selectedKind, t]);
 
   useEffect(() => {
     if (selectedScene === 'all') return;
@@ -335,7 +368,7 @@ export function PoseCollectionScreen({
           outlineImage={firstOutline}
           secondPoseImage={secondPose?.browsingImage}
           secondOutlineImage={secondPose?.overlayImage}
-          kindLabel={formatPoseKindLabel(item.kind, kindLabels)}
+          kindLabel={localizedKindLabel(item.kind)}
           framingMeta={formatCollectionFramingMeta(item)}
           difficultyLabel={difficulty}
           howToPose={firstPose?.howToPose}
@@ -351,7 +384,7 @@ export function PoseCollectionScreen({
     },
     [
       handleQuickShoot,
-      kindLabels,
+      localizedKindLabel,
       layoutMode,
       onOpenCollection,
       savedIdSet,
@@ -387,13 +420,13 @@ export function PoseCollectionScreen({
             ]}
           >
             <Text style={[styles.emptyResetText, { color: tokens.onAccent }]}>
-              Reset Filters &amp; Search
+              {t('poses.resetAll')}
             </Text>
           </Pressable>
         ) : null}
       </View>
     ),
-    [cardShadow, clearAllFilters, hasAnyFilter, tokens]
+    [cardShadow, clearAllFilters, hasAnyFilter, t, tokens]
   );
 
   return (
@@ -410,11 +443,11 @@ export function PoseCollectionScreen({
           ]}
         >
           <SubHeader
-            title="Pose Collections"
+            title={t('poses.title')}
             subtitle={
               isGlobalSearch
-                ? `${globalPoseResults.length} MATCHING SILHOUETTES`
-                : `${totalPoses} SILHOUETTE GUIDES`
+                ? t('poses.posesCount', { count: globalPoseResults.length })
+                : t('poses.subtitleCount', { count: totalPoses })
             }
             onBack={onBack}
             rightSlot={
@@ -476,7 +509,7 @@ export function PoseCollectionScreen({
                   >
                     <Camera size={15} color={tokens.accentText} weight="bold" />
                     <Text style={[styles.aiMatchText, { color: tokens.accentText }]}>
-                      AI Match
+                      {t('poses.aiMatch')}
                     </Text>
                   </Pressable>
                 ) : null}
@@ -501,7 +534,7 @@ export function PoseCollectionScreen({
                 ref={searchInputRef}
                 value={searchText}
                 onChangeText={setSearchText}
-                placeholder="Search café, night, Paris..."
+                placeholder={t('poses.searchPlaceholder')}
                 placeholderTextColor={tokens.tertiary}
                 accessibilityLabel="Search pose collections"
                 style={[styles.searchInput, { color: tokens.text }]}
@@ -551,7 +584,9 @@ export function PoseCollectionScreen({
                   { color: sheetFilterCount > 0 ? tokens.accentText : tokens.text }
                 ]}
               >
-                {sheetFilterCount > 0 ? `Filters (${sheetFilterCount})` : 'Filters'}
+                {sheetFilterCount > 0
+                  ? `${t('poses.filterTitle')} (${sheetFilterCount})`
+                  : t('poses.filterTitle')}
               </Text>
             </Pressable>
 
@@ -641,8 +676,11 @@ export function PoseCollectionScreen({
               style={[styles.liveCountText, { color: tokens.muted }]}
             >
               {isGlobalSearch
-                ? `${globalPoseResults.length} matching poses`
-                : `${filteredCollections.length} collections · ${totalPoses} poses`}
+                ? t('poses.posesCount', { count: globalPoseResults.length })
+                : t('poses.summaryCount', {
+                    collections: filteredCollections.length,
+                    poses: totalPoses
+                  })}
             </Text>
 
             <View style={styles.statusActions}>
@@ -661,7 +699,9 @@ export function PoseCollectionScreen({
                     pressed && styles.pressed
                   ]}
                 >
-                  <Text style={[styles.miniPillText, { color: tokens.text }]}>Reset</Text>
+                  <Text style={[styles.miniPillText, { color: tokens.text }]}>
+                    {t('common.reset')}
+                  </Text>
                 </Pressable>
               ) : null}
 
@@ -698,7 +738,7 @@ export function PoseCollectionScreen({
                     { color: showGuides ? tokens.accentText : tokens.text }
                   ]}
                 >
-                  {showGuides ? 'Guides: On' : 'Guides: Off'}
+                  {showGuides ? t('onboarding.demo.guideOn') : t('onboarding.demo.guideOff')}
                 </Text>
               </Pressable>
             </View>

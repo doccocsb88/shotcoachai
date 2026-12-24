@@ -1,0 +1,6 @@
+CFBundleDisplayName = "ShotCoach AI";
+NSCameraUsageDescription = "사진 분석과 촬영 가이드를 위해 카메라 접근을 허용해 주세요.";
+NSMotionUsageDescription = "카메라 기울기와 수평 가이드를 제공하기 위해 동작 센서 접근을 허용해 주세요.";
+NSPhotoLibraryAddUsageDescription = "촬영한 사진과 가이드 이미지를 저장하기 위해 사진 보관함 저장 권한을 허용해 주세요.";
+NSPhotoLibraryUsageDescription = "분석 및 편집할 사진을 선택하기 위해 사진 보관함 접근을 허용해 주세요.";
+NSUserTrackingUsageDescription = "이 식별자는 맞춤형 광고 제공 및 광고 성과 측정을 위해 사용됩니다.";

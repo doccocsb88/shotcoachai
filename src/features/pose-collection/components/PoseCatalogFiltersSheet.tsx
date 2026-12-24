@@ -15,6 +15,7 @@ import { Check, X } from 'phosphor-react-native';
 import { IslandButton } from '../../../components/v3/IslandButton';
 import { radius, spacing } from '../../../constants/theme';
 import { useV3Theme } from '../../../core/store/studioThemeStore';
+import { useI18n } from '../../../i18n';
 import { PoseFraming } from '../../../models/pose';
 import { PoseCollectionKind } from '../poseCollectionTypes';
 
@@ -94,6 +95,7 @@ export function PoseCatalogFiltersSheet({
   onSelectFraming,
   onClearAll
 }: Props) {
+  const { t } = useI18n();
   const { tokens } = useV3Theme();
   const insets = useSafeAreaInsets();
   const translateY = useRef(new Animated.Value(420)).current;
@@ -179,20 +181,20 @@ export function PoseCatalogFiltersSheet({
           </View>
           <View style={styles.header}>
             <View>
-              <Text style={[styles.title, { color: tokens.text }]}>Collection Filters</Text>
+              <Text style={[styles.title, { color: tokens.text }]}>{t('poses.filterTitle')}</Text>
               <Text style={[styles.subtitle, { color: tokens.muted }]}>
-                {activeFilterCount === 0 ? 'No filters applied' : `${activeFilterCount} active`}
+                {activeFilterCount === 0 ? t('common.all') : `${activeFilterCount}`}
               </Text>
             </View>
             <View style={styles.headerActions}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Clear all filters"
+                accessibilityLabel={t('poses.filterClearAll')}
                 onPress={onClearAll}
                 style={styles.clearButton}
               >
                 <Text style={[styles.clearButtonText, { color: tokens.accentText }]}>
-                  Clear all
+                  {t('poses.filterClearAll')}
                 </Text>
               </Pressable>
               <Pressable
@@ -212,7 +214,9 @@ export function PoseCatalogFiltersSheet({
             </View>
           </View>
           <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-            <Text style={[styles.sectionTitle, { color: tokens.text }]}>Category</Text>
+            <Text style={[styles.sectionTitle, { color: tokens.text }]}>
+              {t('poses.filterCategory')}
+            </Text>
             <View style={styles.chipRow}>
               {kindFilters.map(filter => {
                 const selected = filter.id === selectedKind;
@@ -253,7 +257,9 @@ export function PoseCatalogFiltersSheet({
 
             {onSelectFraming ? (
               <>
-                <Text style={[styles.sectionTitle, { color: tokens.text }]}>Shot Framing</Text>
+                <Text style={[styles.sectionTitle, { color: tokens.text }]}>
+                  {t('poses.filterFraming')}
+                </Text>
                 <View style={styles.chipRow}>
                   {FRAMING_FILTERS.map(framing => {
                     const selected = framing.id === selectedFraming;
@@ -285,7 +291,15 @@ export function PoseCatalogFiltersSheet({
                             { color: selected ? tokens.accentText : tokens.muted }
                           ]}
                         >
-                          {framing.label}
+                          {framing.id === 'all'
+                            ? t('poses.frameAll')
+                            : framing.id === 'close_up'
+                              ? t('poses.frameCloseUp')
+                              : framing.id === 'half_body'
+                                ? t('poses.frameHalfBody')
+                                : framing.id === 'three_quarter'
+                                  ? t('poses.frameThreeQuarter')
+                                  : t('poses.frameFullBody')}
                         </Text>
                       </Pressable>
                     );
@@ -294,7 +308,9 @@ export function PoseCatalogFiltersSheet({
               </>
             ) : null}
 
-            <Text style={[styles.sectionTitle, { color: tokens.text }]}>Scene</Text>
+            <Text style={[styles.sectionTitle, { color: tokens.text }]}>
+              {t('poses.filterScene')}
+            </Text>
             <View style={styles.chipRow}>
               {sceneFilters.map(scene => {
                 const selected = scene.id === selectedScene;
@@ -335,7 +351,7 @@ export function PoseCatalogFiltersSheet({
           </ScrollView>
 
           <View style={styles.footerWrap}>
-            <IslandButton title="Show Results" onPress={closeWithAnimation} />
+            <IslandButton title={t('poses.filterApply')} onPress={closeWithAnimation} />
           </View>
         </Animated.View>
       </View>

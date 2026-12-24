@@ -4,6 +4,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { Check, CornersIn, CornersOut } from 'phosphor-react-native';
 
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { triggerShutterHaptic } from '../camera/cameraHaptics';
 import { DemoGradient, DemoShutter } from './DemoCameraControls';
 
@@ -42,6 +43,7 @@ export function CoachDemo(props: Props) {
 }
 
 function CoachTake({ top, height, reduceMotion, restart }: Props & { restart: () => void }) {
+  const { t } = useI18n();
   const { prefHaptic } = useV3Theme();
   const [visible, setVisible] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -87,8 +89,21 @@ function CoachTake({ top, height, reduceMotion, restart }: Props & { restart: ()
   const ghost = hasReference && (ghostChoice ?? phase === 'ghost');
   const comparing = captured && before;
   const showResult = captured || phase === 'reshoot';
-  const label = captured ? (before ? 'Test shot' : 'Your photo') :
-    still && phase === 'angle' ? 'Match the reference' : guidance[phase];
+  const localizedGuidance = {
+    test: t('onboarding.demo.testShot'),
+    generate: t('onboarding.demo.analyzing'),
+    angle: t('onboarding.demo.levelCamera'),
+    pose: t('onboarding.demo.turnShoulders'),
+    ghost: t('onboarding.demo.matchRef'),
+    reshoot: t('onboarding.demo.shootAgain')
+  };
+  const label = captured
+    ? before
+      ? t('onboarding.demo.testShotLabel')
+      : t('onboarding.demo.yourPhoto')
+    : still && phase === 'angle'
+      ? t('onboarding.demo.matchRef')
+      : localizedGuidance[phase];
 
   function shoot() {
     if (captured) { restart(); return; }
@@ -122,10 +137,10 @@ function CoachTake({ top, height, reduceMotion, restart }: Props & { restart: ()
         <Pressable accessibilityRole="button" accessibilityLabel="Preview Ghost overlay"
           style={[s.card, { top }]} onPress={() => setGhostChoice(true)}>
           <Image source={reference} style={s.sample} fadeDuration={0} />
-          <Text maxFontSizeMultiplier={1.2} style={s.badge}>COACH REF</Text>
+          <Text maxFontSizeMultiplier={1.2} style={s.badge}>{t('camera.coachRefBadge')}</Text>
           <View style={s.pill}>
             <CornersOut color="white" weight="bold" size={14} />
-            <Text style={s.ghostText}>GHOST</Text>
+            <Text style={s.ghostText}>{t('camera.ghostBadge')}</Text>
           </View>
         </Pressable>
       )}
@@ -147,12 +162,25 @@ function CoachTake({ top, height, reduceMotion, restart }: Props & { restart: ()
           <Pressable accessibilityRole="button" accessibilityLabel={before ? 'Show retake' : 'Show test shot'}
             onPress={() => setBefore(!before)} style={s.compare}>
             <View style={s.thumb}><Image style={s.thumbPhoto} source={before ? result : testShot} fadeDuration={0} /></View>
-            <Text style={s.small} numberOfLines={1} adjustsFontSizeToFit>{before ? 'After' : 'Before'}</Text>
+            <Text style={s.small} numberOfLines={1} adjustsFontSizeToFit>
+              {before ? t('onboarding.demo.after') : t('onboarding.demo.before')}
+            </Text>
           </Pressable>
         )}
         {phase !== 'generate' && (
-          <DemoShutter replay={captured} onPress={shoot} label={captured ? 'Replay demo' :
-            phase === 'test' ? 'Simulate test shot' : still && phase === 'angle' ? 'Match reference' : 'Simulate reshoot'} />
+          <DemoShutter
+            replay={captured}
+            onPress={shoot}
+            label={
+              captured
+                ? t('onboarding.demo.replay')
+                : phase === 'test'
+                  ? t('onboarding.demo.simTest')
+                  : still && phase === 'angle'
+                    ? t('onboarding.demo.matchRef')
+                    : t('onboarding.demo.simReshoot')
+            }
+          />
         )}
       </View>
     </>
