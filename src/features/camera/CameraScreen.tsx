@@ -21,10 +21,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   CameraRotate,
   CameraSlash,
-  CaretLeft,
   Compass,
   CornersIn,
   CornersOut,
+  Eye,
+  EyeSlash,
+  FlipHorizontal,
+  GridFour,
   Images,
   Lightning,
   LightningSlash,
@@ -65,6 +68,14 @@ import { prefetchCollectionPoses } from '../pose-collection/poseImageCache';
 import { logCameraLifecycle, logCameraLifecycleError } from './cameraLifecycleLog';
 import { CameraAngleCoachOverlay } from './CameraAngleCoachOverlay';
 import { triggerControlHaptic, triggerShutterHaptic } from './cameraHaptics';
+import {
+  CameraBackButton,
+  CameraRightRail,
+  type CameraRightRailItem
+} from './CameraRightRail';
+import { getCompositionGuideSpec } from './compositionGuides';
+import { CompositionGuideOverlay } from './CompositionGuideOverlay';
+import { CompositionGuidePicker } from './CompositionGuidePicker';
 import { OpticalApertureLoadingHud } from './OpticalApertureLoadingHud';
 import {
   PoseGuideBottomDeck,
@@ -123,7 +134,16 @@ export function CameraScreen({
   const topInset = useNavBarTopInset();
   const insets = useSafeAreaInsets();
   const { t } = useI18n();
-  const { tokens, prefGrid, prefHaptic, showToast } = useV3Theme();
+  const {
+    tokens,
+    prefHaptic,
+    compositionGuide,
+    compositionGuideVariant,
+    setCompositionGuide,
+    cycleCompositionGuideVariant,
+    toggleCompositionGuideQuick,
+    showToast
+  } = useV3Theme();
 
   const setCurrentPhoto = useAnalysisStore(state => state.setCurrentPhoto);
   const setCurrentResult = useAnalysisStore(state => state.setCurrentResult);
@@ -160,6 +180,7 @@ export function CameraScreen({
   const [isAngleCoachEnabled, setIsAngleCoachEnabled] = useState(true);
   const [isCoachGhostOverlay, setIsCoachGhostOverlay] = useState(false);
   const [coachGhostOpacity, setCoachGhostOpacity] = useState(DEFAULT_COACH_GHOST_OPACITY);
+  const [compositionPickerVisible, setCompositionPickerVisible] = useState(false);
 
   const referenceWidth = Math.min(220, Math.round((Math.min(width, height) * 2) / 5));
   const mountErrorRetryCountRef = useRef(0);
@@ -1304,6 +1325,111 @@ export function CameraScreen({
     });
   };
 
+  useEffect(() => {
+    if (isCapturing || isAnalyzing || isGeneratingImage) {
+      setCompositionPickerVisible(false);
+    }
+  }, [isAnalyzing, isCapturing, isGeneratingImage]);
+
+  const controlsBusy = isCapturing || isGeneratingImage || isAnalyzing;
+  const activeGuideSpec = getCompositionGuideSpec(compositionGuide);
+  const rightRailItems: CameraRightRailItem[] = [
+    {
+      id: 'flip',
+      accessibilityLabel: 'Switch front/back camera',
+      disabled: controlsBusy,
+      onPress: swapCamera,
+      renderIcon: color => <CameraRotate size={18} color={color} weight="bold" />
+    },
+    {
+      id: 'flash',
+      accessibilityLabel: flashMode === 'on' ? 'Turn flash off' : 'Turn flash on',
+      active: flashMode === 'on',
+      activeTone: 'solid',
+      disabled: controlsBusy,
+      onPress: handleToggleFlash,
+      renderIcon: color =>
+        flashMode === 'on' ? (
+          <Lightning size={18} color={color} weight="fill" />
+        ) : (
+          <LightningSlash size={18} color={color} weight="bold" />
+        )
+    },
+    {
+      id: 'composition',
+      accessibilityLabel:
+        compositionGuide === 'off'
+          ? 'Choose composition guide'
+          : `Composition guide: ${activeGuideSpec.title}`,
+      active: compositionGuide !== 'off' || compositionPickerVisible,
+      activeTone: 'soft',
+      disabled: controlsBusy,
+      onPress: () => {
+        triggerControlHaptic(prefHaptic);
+        setCompositionPickerVisible(prev => !prev);
+      },
+      onLongPress: () => {
+        triggerControlHaptic(prefHaptic);
+        void toggleCompositionGuideQuick();
+      },
+      renderIcon: color => <GridFour size={18} color={color} weight="bold" />
+    },
+    {
+      id: 'angle',
+      accessibilityLabel: isAngleCoachEnabled
+        ? 'Hide angle & horizon guide'
+        : 'Show angle & horizon guide',
+      active: isAngleCoachEnabled,
+      activeTone: 'soft',
+      onPress: handleToggleAngleCoach,
+      renderIcon: color => <Compass size={18} color={color} weight="bold" />
+    }
+  ];
+
+  if (isPoseMode && pose) {
+    rightRailItems.push(
+      {
+        id: 'mirror',
+        dividerBefore: true,
+        accessibilityLabel: 'Mirror Guide',
+        active: isOverlayMirrored,
+        activeTone: 'soft',
+        onPress: handleToggleOverlayMirrored,
+        renderIcon: color => <FlipHorizontal size={18} color={color} weight="bold" />
+      },
+      {
+        id: 'visibility',
+        accessibilityLabel: isOverlayHidden ? 'Show overlay' : 'Hide overlay',
+        active: isOverlayHidden,
+        activeTone: 'soft',
+        onPress: handleToggleOverlayHidden,
+        renderIcon: color =>
+          isOverlayHidden ? (
+            <EyeSlash size={18} color={color} weight="bold" />
+          ) : (
+            <Eye size={18} color={color} weight="bold" />
+          )
+      }
+    );
+  } else if (!isPoseMode && showCoachGhostOverlay) {
+    rightRailItems.push(
+      {
+        id: 'ghost-collapse',
+        dividerBefore: true,
+        accessibilityLabel: 'Collapse ghost overlay to corner card',
+        onPress: handleToggleCoachGhostOverlay,
+        renderIcon: color => <CornersIn size={18} color={color} weight="bold" />
+      },
+      {
+        id: 'ghost-delete',
+        accessibilityLabel: 'Delete coach reference',
+        activeTone: 'danger',
+        onPress: handleDeleteCoachReference,
+        renderIcon: color => <Trash size={18} color={color} weight="bold" />
+      }
+    );
+  }
+
   const modeSwitcherElement =
     isCoachIntent && onSelectViewMode ? (
       <View style={styles.modeSwitcherPill} accessibilityRole="tablist">
@@ -1376,15 +1502,11 @@ export function CameraScreen({
             style={StyleSheet.absoluteFill}
           />
 
-          {/* Fullscreen 3x3 Rule-of-thirds grid */}
-          {prefGrid ? (
-            <View pointerEvents="none" style={styles.gridOverlay}>
-              <View style={[styles.gridVLine, { left: '33.33%' }]} />
-              <View style={[styles.gridVLine, { left: '66.66%' }]} />
-              <View style={[styles.gridHLine, { top: '33.33%' }]} />
-              <View style={[styles.gridHLine, { top: '66.66%' }]} />
-            </View>
-          ) : null}
+          {/* Selectable SVG Composition Guide Overlay */}
+          <CompositionGuideOverlay
+            guide={compositionGuide}
+            variant={compositionGuideVariant}
+          />
 
           {/* Coach Reference Full-Viewfinder Ghost Overlay */}
           {showCoachGhostOverlay && coachReferencePreviewUri ? (
@@ -1432,7 +1554,7 @@ export function CameraScreen({
                 {
                   width: referenceWidth,
                   top: vfTop + 8,
-                  right: 20,
+                  left: 16,
                   borderColor: tokens.accent
                 }
               ]}
@@ -1495,86 +1617,43 @@ export function CameraScreen({
         {/* Top Optical Controls */}
         <View style={[styles.topControlsWrap, { paddingTop: topInset + 4 }]}>
           <View style={styles.topRow}>
-            <Pressable
+            <CameraBackButton
               accessibilityLabel="Close Camera"
-              accessibilityRole="button"
               onPress={onBack}
-              style={({ pressed }) => [styles.glassCircleBtn, pressed && styles.pressed]}
-            >
-              <Animated.View style={iconRotateStyle}>
-                <CaretLeft size={20} color="#FFFFFF" weight="bold" />
-              </Animated.View>
-            </Pressable>
+              iconRotateStyle={iconRotateStyle}
+            />
 
             {/* Mode Switcher Pill (AI Coach vs Pose Guide) or Active Tool/Recipe Pill */}
-            {modeSwitcherElement}
+            <View style={styles.topCenterSlot}>{modeSwitcherElement}</View>
 
-            <View style={styles.topRightActions}>
-              <Pressable
-                accessibilityLabel={
-                  isAngleCoachEnabled
-                    ? 'Hide angle & horizon guide'
-                    : 'Show angle & horizon guide'
-                }
-                accessibilityRole="button"
-                hitSlop={8}
-                onPress={handleToggleAngleCoach}
-                style={({ pressed }) => [
-                  styles.smallGlassCircleBtn,
-                  isAngleCoachEnabled && {
-                    backgroundColor: tokens.accentSoft,
-                    borderColor: tokens.accent
-                  },
-                  pressed && styles.pressed
-                ]}
-              >
-                <Animated.View style={iconRotateStyle}>
-                  <Compass
-                    size={16}
-                    color={isAngleCoachEnabled ? tokens.accent : '#FFFFFF'}
-                    weight="bold"
-                  />
-                </Animated.View>
-              </Pressable>
-
-              <Pressable
-                accessibilityLabel={flashMode === 'on' ? 'Turn flash off' : 'Turn flash on'}
-                accessibilityRole="button"
-                hitSlop={8}
-                onPress={handleToggleFlash}
-                style={({ pressed }) => [
-                  styles.smallGlassCircleBtn,
-                  flashMode === 'on' && {
-                    backgroundColor: tokens.accent,
-                    borderColor: tokens.accent
-                  },
-                  pressed && styles.pressed
-                ]}
-              >
-                <Animated.View style={iconRotateStyle}>
-                  {flashMode === 'on' ? (
-                    <Lightning size={16} color={tokens.onAccent} weight="fill" />
-                  ) : (
-                    <LightningSlash size={16} color="#FFFFFF" weight="bold" />
-                  )}
-                </Animated.View>
-              </Pressable>
-
-              <Pressable
-                accessibilityLabel="Switch front/back camera"
-                accessibilityRole="button"
-                hitSlop={8}
-                disabled={isCapturing}
-                onPress={swapCamera}
-                style={({ pressed }) => [styles.smallGlassCircleBtn, pressed && styles.pressed]}
-              >
-                <Animated.View style={iconRotateStyle}>
-                  <CameraRotate size={16} color="#FFFFFF" weight="bold" />
-                </Animated.View>
-              </Pressable>
-            </View>
+            <View style={styles.topRightSpacer} pointerEvents="none" />
           </View>
         </View>
+
+        {cameraPermission?.granted ? (
+          <CameraRightRail
+            items={rightRailItems}
+            top={topInset + 4}
+            iconRotateStyle={iconRotateStyle}
+          />
+        ) : null}
+
+        {cameraPermission?.granted ? (
+          <CompositionGuidePicker
+            visible={compositionPickerVisible}
+            selectedGuide={compositionGuide}
+            variant={compositionGuideVariant}
+            topInset={topInset}
+            bottomInset={bottomPadding}
+            onSelectGuide={guide => {
+              void setCompositionGuide(guide);
+            }}
+            onCycleVariant={() => {
+              void cycleCompositionGuideVariant();
+            }}
+            onClose={() => setCompositionPickerVisible(false)}
+          />
+        ) : null}
 
         <View style={styles.spacer} pointerEvents="none" />
 
@@ -1585,13 +1664,10 @@ export function CameraScreen({
             collectionPoses={collectionPoses}
             overlayOpacity={overlayOpacity}
             isOverlayHidden={isOverlayHidden}
-            isOverlayMirrored={isOverlayMirrored}
             isCapturing={isCapturing}
             bottomPadding={bottomPadding}
             iconRotateStyle={iconRotateStyle}
             onChangeOpacity={setOverlayOpacity}
-            onToggleHidden={handleToggleOverlayHidden}
-            onToggleMirrored={handleToggleOverlayMirrored}
             onSelectPose={handleSelectPose}
             onOpenPoseCollections={onOpenPoseCollections}
             onCapture={() => {
@@ -1613,26 +1689,6 @@ export function CameraScreen({
                     onChange={setCoachGhostOpacity}
                   />
                 </View>
-                <Pressable
-                  accessibilityLabel="Collapse ghost overlay to corner card"
-                  accessibilityRole="button"
-                  onPress={handleToggleCoachGhostOverlay}
-                  style={({ pressed }) => [styles.ghostActionBtn, pressed && styles.pressed]}
-                >
-                  <Animated.View style={iconRotateStyle}>
-                    <CornersIn size={18} color="#FFFFFF" weight="bold" />
-                  </Animated.View>
-                </Pressable>
-                <Pressable
-                  accessibilityLabel="Delete coach reference"
-                  accessibilityRole="button"
-                  onPress={handleDeleteCoachReference}
-                  style={({ pressed }) => [styles.ghostActionBtn, pressed && styles.pressed]}
-                >
-                  <Animated.View style={iconRotateStyle}>
-                    <Trash size={18} color="#FFFFFF" weight="bold" />
-                  </Animated.View>
-                </Pressable>
               </View>
             ) : null}
 
@@ -1803,23 +1859,6 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     fontWeight: '800'
   },
-  gridOverlay: {
-    ...StyleSheet.absoluteFillObject
-  },
-  gridVLine: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    bottom: 0,
-    position: 'absolute',
-    top: 0,
-    width: 1
-  },
-  gridHLine: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    height: 1,
-    left: 0,
-    position: 'absolute',
-    right: 0
-  },
   coachGhostOverlayLayer: {
     ...StyleSheet.absoluteFillObject
   },
@@ -1832,9 +1871,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#000000',
     borderRadius: 16,
     borderWidth: 1.5,
+    left: 16,
     overflow: 'hidden',
     position: 'absolute',
-    right: 20,
     zIndex: 15
   },
   referencePreviewImage: {
@@ -1911,16 +1950,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 4
   },
-  ghostActionBtn: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.10)',
-    borderColor: 'rgba(255,255,255,0.16)',
-    borderRadius: 20,
-    borderWidth: 1,
-    height: 40,
-    justifyContent: 'center',
-    width: 40
-  },
   topControlsWrap: {
     paddingHorizontal: 16,
     zIndex: 20
@@ -1930,30 +1959,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between'
   },
-  glassCircleBtn: {
+  topCenterSlot: {
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.56)',
-    borderColor: 'rgba(255, 255, 255, 0.16)',
-    borderRadius: 22,
-    borderWidth: 1,
+    flex: 1,
+    paddingHorizontal: 8
+  },
+  topRightSpacer: {
     height: 44,
-    justifyContent: 'center',
     width: 44
-  },
-  topRightActions: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 6
-  },
-  smallGlassCircleBtn: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.56)',
-    borderColor: 'rgba(255, 255, 255, 0.16)',
-    borderRadius: 18,
-    borderWidth: 1,
-    height: 36,
-    justifyContent: 'center',
-    width: 36
   },
   modeSwitcherPill: {
     alignItems: 'center',
@@ -1987,7 +2000,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     flexDirection: 'row',
     gap: 7,
-    maxWidth: '56%',
+    maxWidth: '100%',
     paddingHorizontal: 14,
     paddingVertical: 8
   },

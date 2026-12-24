@@ -9,6 +9,12 @@ import {
   type V3PaletteId,
   type V3ThemeTokens
 } from '../../constants/theme';
+import {
+  type ActiveCompositionGuideId,
+  type CompositionGuideId,
+  getCompositionGuideSpec,
+  isValidCompositionGuideId
+} from '../../features/camera/compositionGuides';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 
 const STUDIO_PREFS_STORAGE_KEY = '@shotcoach/v3_studio_prefs_v1';
@@ -20,16 +26,25 @@ interface PersistedStudioPrefs {
   palette: V3PaletteId;
   prefGrid: boolean;
   prefHaptic: boolean;
+  compositionGuide?: CompositionGuideId;
+  lastActiveCompositionGuide?: ActiveCompositionGuideId;
+  compositionGuideVariant?: number;
   themeVersion?: number;
 }
 
 interface StudioThemeStore extends PersistedStudioPrefs {
+  compositionGuide: CompositionGuideId;
+  lastActiveCompositionGuide: ActiveCompositionGuideId;
+  compositionGuideVariant: number;
   hydrated: boolean;
   toastMessage: string | null;
   toastKey: number;
   hydrateStudioPrefs: () => Promise<void>;
   setPalette: (palette: V3PaletteId) => Promise<void>;
   togglePref: (key: OpticalPrefKey) => Promise<void>;
+  setCompositionGuide: (guide: CompositionGuideId) => Promise<void>;
+  cycleCompositionGuideVariant: () => Promise<void>;
+  toggleCompositionGuideQuick: () => Promise<void>;
   showToast: (message: string) => void;
   clearToast: () => void;
 }
@@ -62,6 +77,9 @@ export const useStudioThemeStore = create<StudioThemeStore>((set, get) => ({
   palette: 'obsidian_lime',
   prefGrid: true,
   prefHaptic: true,
+  compositionGuide: 'thirds',
+  lastActiveCompositionGuide: 'thirds',
+  compositionGuideVariant: 0,
   hydrated: false,
   toastMessage: null,
   toastKey: 0,
@@ -74,8 +92,35 @@ export const useStudioThemeStore = create<StudioThemeStore>((set, get) => ({
         const raw = await AsyncStorage.getItem(STUDIO_PREFS_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw) as Partial<PersistedStudioPrefs>;
-          const prefGrid = typeof parsed.prefGrid === 'boolean' ? parsed.prefGrid : true;
+          const rawPrefGrid = typeof parsed.prefGrid === 'boolean' ? parsed.prefGrid : true;
           const prefHaptic = typeof parsed.prefHaptic === 'boolean' ? parsed.prefHaptic : true;
+          const rawGuide: unknown =
+            parsed.compositionGuide === ('cross' as string)
+              ? 'center_cross'
+              : parsed.compositionGuide;
+          const compositionGuide: CompositionGuideId = isValidCompositionGuideId(rawGuide)
+            ? rawGuide
+            : rawPrefGrid
+              ? 'thirds'
+              : 'off';
+          const rawLastActive: unknown =
+            parsed.lastActiveCompositionGuide === ('cross' as string)
+              ? 'center_cross'
+              : parsed.lastActiveCompositionGuide;
+          const lastActiveCompositionGuide: ActiveCompositionGuideId =
+            isValidCompositionGuideId(rawLastActive) && rawLastActive !== 'off'
+              ? rawLastActive
+              : compositionGuide !== 'off'
+                ? compositionGuide
+                : 'thirds';
+          const variantCount = getCompositionGuideSpec(compositionGuide).variantCount;
+          const rawVariant =
+            typeof parsed.compositionGuideVariant === 'number' &&
+            Number.isFinite(parsed.compositionGuideVariant)
+              ? Math.max(0, Math.trunc(parsed.compositionGuideVariant))
+              : 0;
+          const compositionGuideVariant = variantCount > 1 ? rawVariant % variantCount : 0;
+          const prefGrid = compositionGuide !== 'off';
           const shouldMigrate = parsed.themeVersion !== THEME_SCHEMA_VERSION;
           const nextPalette: V3PaletteId = shouldMigrate
             ? 'obsidian_lime'
@@ -86,6 +131,9 @@ export const useStudioThemeStore = create<StudioThemeStore>((set, get) => ({
             palette: nextPalette,
             prefGrid,
             prefHaptic,
+            compositionGuide,
+            lastActiveCompositionGuide,
+            compositionGuideVariant,
             hydrated: true
           });
           if (shouldMigrate) {
@@ -93,6 +141,9 @@ export const useStudioThemeStore = create<StudioThemeStore>((set, get) => ({
               palette: 'obsidian_lime',
               prefGrid,
               prefHaptic,
+              compositionGuide,
+              lastActiveCompositionGuide,
+              compositionGuideVariant,
               themeVersion: THEME_SCHEMA_VERSION
             });
           }
@@ -117,20 +168,76 @@ export const useStudioThemeStore = create<StudioThemeStore>((set, get) => ({
     await saveStudioPrefs({
       palette,
       prefGrid: state.prefGrid,
-      prefHaptic: state.prefHaptic
+      prefHaptic: state.prefHaptic,
+      compositionGuide: state.compositionGuide,
+      lastActiveCompositionGuide: state.lastActiveCompositionGuide,
+      compositionGuideVariant: state.compositionGuideVariant
     });
   },
 
   togglePref: async key => {
+    if (key === 'prefGrid') {
+      await get().toggleCompositionGuideQuick();
+      return;
+    }
     const state = get();
-    const nextVal = !state[key];
+    const nextVal = !state.prefHaptic;
     const nextPrefs: PersistedStudioPrefs = {
       palette: state.palette,
-      prefGrid: key === 'prefGrid' ? nextVal : state.prefGrid,
-      prefHaptic: key === 'prefHaptic' ? nextVal : state.prefHaptic
+      prefGrid: state.prefGrid,
+      prefHaptic: nextVal,
+      compositionGuide: state.compositionGuide,
+      lastActiveCompositionGuide: state.lastActiveCompositionGuide,
+      compositionGuideVariant: state.compositionGuideVariant
     };
-    set({ [key]: nextVal } as Partial<StudioThemeStore>);
+    set({ prefHaptic: nextVal });
     await saveStudioPrefs(nextPrefs);
+  },
+
+  setCompositionGuide: async guide => {
+    const state = get();
+    const lastActiveCompositionGuide: ActiveCompositionGuideId =
+      guide !== 'off' ? guide : state.lastActiveCompositionGuide;
+    const compositionGuideVariant =
+      guide !== state.compositionGuide ? 0 : state.compositionGuideVariant;
+    const prefGrid = guide !== 'off';
+    set({
+      compositionGuide: guide,
+      lastActiveCompositionGuide,
+      compositionGuideVariant,
+      prefGrid
+    });
+    await saveStudioPrefs({
+      palette: state.palette,
+      prefGrid,
+      prefHaptic: state.prefHaptic,
+      compositionGuide: guide,
+      lastActiveCompositionGuide,
+      compositionGuideVariant
+    });
+  },
+
+  cycleCompositionGuideVariant: async () => {
+    const state = get();
+    const spec = getCompositionGuideSpec(state.compositionGuide);
+    if (spec.variantCount <= 1) return;
+    const compositionGuideVariant = (state.compositionGuideVariant + 1) % spec.variantCount;
+    set({ compositionGuideVariant });
+    await saveStudioPrefs({
+      palette: state.palette,
+      prefGrid: state.prefGrid,
+      prefHaptic: state.prefHaptic,
+      compositionGuide: state.compositionGuide,
+      lastActiveCompositionGuide: state.lastActiveCompositionGuide,
+      compositionGuideVariant
+    });
+  },
+
+  toggleCompositionGuideQuick: async () => {
+    const state = get();
+    const nextGuide: CompositionGuideId =
+      state.compositionGuide === 'off' ? state.lastActiveCompositionGuide : 'off';
+    await get().setCompositionGuide(nextGuide);
   },
 
   showToast: message => {
@@ -164,15 +271,29 @@ export function useV3Theme(): {
   controlShadow: ReturnType<typeof getControlShadow>;
   prefGrid: boolean;
   prefHaptic: boolean;
+  compositionGuide: CompositionGuideId;
+  compositionGuideVariant: number;
   setPalette: (palette: V3PaletteId) => Promise<void>;
   togglePref: (key: OpticalPrefKey) => Promise<void>;
+  setCompositionGuide: (guide: CompositionGuideId) => Promise<void>;
+  cycleCompositionGuideVariant: () => Promise<void>;
+  toggleCompositionGuideQuick: () => Promise<void>;
   showToast: (message: string) => void;
 } {
   const palette = useStudioThemeStore(state => state.palette);
   const prefGrid = useStudioThemeStore(state => state.prefGrid);
   const prefHaptic = useStudioThemeStore(state => state.prefHaptic);
+  const compositionGuide = useStudioThemeStore(state => state.compositionGuide);
+  const compositionGuideVariant = useStudioThemeStore(state => state.compositionGuideVariant);
   const setPalette = useStudioThemeStore(state => state.setPalette);
   const togglePref = useStudioThemeStore(state => state.togglePref);
+  const setCompositionGuide = useStudioThemeStore(state => state.setCompositionGuide);
+  const cycleCompositionGuideVariant = useStudioThemeStore(
+    state => state.cycleCompositionGuideVariant
+  );
+  const toggleCompositionGuideQuick = useStudioThemeStore(
+    state => state.toggleCompositionGuideQuick
+  );
   const showToast = useStudioThemeStore(state => state.showToast);
 
   const tokens = V3_THEMES[palette];
@@ -187,8 +308,13 @@ export function useV3Theme(): {
     controlShadow: getControlShadow(tokens.isDark),
     prefGrid,
     prefHaptic,
+    compositionGuide,
+    compositionGuideVariant,
     setPalette,
     togglePref,
+    setCompositionGuide,
+    cycleCompositionGuideVariant,
+    toggleCompositionGuideQuick,
     showToast
   };
 }

@@ -51,7 +51,7 @@ export function CameraAngleCoachHud({
         <View style={styles.horizonTickRight} />
       </Animated.View>
 
-      {/* Right-Edge Compact Pitch Gauge (for Low/High/Eye-Level targets in Pose Mode) */}
+      {/* Left-Edge Compact Pitch Gauge (for Low/High/Eye-Level targets in Pose Mode) */}
       {showPitchGauge && evaluation.showPitchGauge ? (
         <View style={styles.pitchTrackWrap}>
           <View style={styles.pitchTrack}>
@@ -123,8 +123,8 @@ const styles = StyleSheet.create({
   pitchTrackWrap: {
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'absolute',
-    right: 2
+    left: 2,
+    position: 'absolute'
   },
   pitchTrack: {
     alignItems: 'center',

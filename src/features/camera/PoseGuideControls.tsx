@@ -1,12 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useState } from 'react';
 import { Animated, LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
-import {
-  Eye,
-  EyeSlash,
-  FlipHorizontal,
-  UserFocus
-} from 'phosphor-react-native';
+import { UserFocus } from 'phosphor-react-native';
 
 import { useV3Theme } from '../../core/store/studioThemeStore';
 import { Pose } from '../../models/pose';
@@ -98,13 +93,10 @@ interface PoseGuideBottomDeckProps {
   collectionPoses: Pose[];
   overlayOpacity: number;
   isOverlayHidden: boolean;
-  isOverlayMirrored: boolean;
   isCapturing: boolean;
   bottomPadding: number;
   iconRotateStyle?: IconRotateStyle;
   onChangeOpacity: (value: number) => void;
-  onToggleHidden: () => void;
-  onToggleMirrored: () => void;
   onSelectPose: (pose: Pose) => void;
   onOpenPoseCollections?: () => void;
   onCapture: () => void;
@@ -118,13 +110,10 @@ export function PoseGuideBottomDeck({
   collectionPoses,
   overlayOpacity,
   isOverlayHidden,
-  isOverlayMirrored,
   isCapturing,
   bottomPadding,
   iconRotateStyle,
   onChangeOpacity,
-  onToggleHidden,
-  onToggleMirrored,
   onSelectPose,
   onOpenPoseCollections,
   onCapture
@@ -138,55 +127,14 @@ export function PoseGuideBottomDeck({
       locations={[0, 0.42, 1]}
       style={[styles.bottomDeck, { paddingBottom: bottomPadding }]}
     >
-      {/* Guide Opacity Slider + Mirror & Hide Overlay Buttons */}
+      {/* Guide Opacity Slider */}
       <View style={styles.sliderRow}>
-        <View style={styles.sliderPill}>
+        <View
+          pointerEvents={isOverlayHidden ? 'none' : 'auto'}
+          style={[styles.sliderPill, isOverlayHidden && styles.sliderDisabled]}
+        >
           <OverlayOpacitySlider value={overlayOpacity} onChange={onChangeOpacity} />
         </View>
-
-        <Pressable
-          onPress={onToggleMirrored}
-          style={({ pressed }) => [
-            styles.eyeBtn,
-            isOverlayMirrored && {
-              backgroundColor: tokens.accentSoft,
-              borderColor: tokens.accent
-            },
-            pressed && styles.pressed
-          ]}
-          accessibilityLabel="Mirror Guide"
-          accessibilityRole="button"
-        >
-          <Animated.View style={iconRotateStyle}>
-            <FlipHorizontal
-              size={18}
-              color={isOverlayMirrored ? tokens.accent : '#FFFFFF'}
-              weight="bold"
-            />
-          </Animated.View>
-        </Pressable>
-
-        <Pressable
-          onPress={onToggleHidden}
-          style={({ pressed }) => [
-            styles.eyeBtn,
-            isOverlayHidden && {
-              backgroundColor: tokens.accentSoft,
-              borderColor: tokens.accent
-            },
-            pressed && styles.pressed
-          ]}
-          accessibilityLabel={isOverlayHidden ? 'Show overlay' : 'Hide overlay'}
-          accessibilityRole="button"
-        >
-          <Animated.View style={iconRotateStyle}>
-            {isOverlayHidden ? (
-              <EyeSlash size={18} color={tokens.accent} weight="bold" />
-            ) : (
-              <Eye size={18} color="#FFFFFF" weight="bold" />
-            )}
-          </Animated.View>
-        </Pressable>
       </View>
 
       {/* Quick Pose Strip */}
@@ -280,15 +228,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 4
   },
-  eyeBtn: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.10)',
-    borderColor: 'rgba(255,255,255,0.16)',
-    borderRadius: 20,
-    borderWidth: 1,
-    height: 40,
-    justifyContent: 'center',
-    width: 40
+  sliderDisabled: {
+    opacity: 0.42
   },
   shutterBar: {
     alignItems: 'center',

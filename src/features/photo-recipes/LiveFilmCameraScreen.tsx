@@ -20,7 +20,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   CameraRotate,
   CameraSlash,
-  CaretLeft,
   Crown,
   GridFour,
   Images,
@@ -64,6 +63,14 @@ import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { triggerControlHaptic, triggerShutterHaptic } from '../camera/cameraHaptics';
 import { logCameraLifecycle, logCameraLifecycleError } from '../camera/cameraLifecycleLog';
+import {
+  CameraBackButton,
+  CameraRightRail,
+  type CameraRightRailItem
+} from '../camera/CameraRightRail';
+import { getCompositionGuideSpec } from '../camera/compositionGuides';
+import { CompositionGuideOverlay } from '../camera/CompositionGuideOverlay';
+import { CompositionGuidePicker } from '../camera/CompositionGuidePicker';
 import { useCameraAppLifecycle } from '../camera/useCameraAppLifecycle';
 import { useCameraIconRotation } from '../camera/useCameraIconRotation';
 import { RecipeDetailScreen } from './RecipeDetailScreen';
@@ -116,7 +123,16 @@ export function LiveFilmCameraScreen({
   const insets = useSafeAreaInsets();
   const topInset = useNavBarTopInset();
   const { t } = useI18n();
-  const { tokens, prefGrid, prefHaptic, showToast } = useV3Theme();
+  const {
+    tokens,
+    prefHaptic,
+    compositionGuide,
+    compositionGuideVariant,
+    setCompositionGuide,
+    cycleCompositionGuideVariant,
+    toggleCompositionGuideQuick,
+    showToast
+  } = useV3Theme();
   const addRecentResult = useAnalysisStore(state => state.addRecentResult);
 
   const [cameraPermission, requestCameraPermission, getCameraPermission] =
@@ -136,7 +152,7 @@ export function LiveFilmCameraScreen({
   const [zoom, setZoom] = useState<number>(1);
   const [hasUltrawide, setHasUltrawide] = useState(false);
   const [supportsSensorEv, setSupportsSensorEv] = useState(false);
-  const [showGrid, setShowGrid] = useState<boolean>(prefGrid);
+  const [compositionPickerVisible, setCompositionPickerVisible] = useState(false);
   const [specSheetVisible, setSpecSheetVisible] = useState(false);
   const [isCapturing, setIsCapturing] = useState(false);
   const [isPickingGallery, setIsPickingGallery] = useState(false);
@@ -319,16 +335,17 @@ export function LiveFilmCameraScreen({
     [cameraSimulated, focusAnim, isCameraActive, prefHaptic]
   );
 
+  useEffect(() => {
+    if (isCapturing) {
+      setCompositionPickerVisible(false);
+    }
+  }, [isCapturing]);
+
   const handleCycleFlash = useCallback(() => {
     if (facing === 'front') return;
     triggerControlHaptic(prefHaptic);
     setFlash(prev => (prev === 'off' ? 'auto' : prev === 'auto' ? 'on' : 'off'));
   }, [facing, prefHaptic]);
-
-  const handleToggleGrid = useCallback(() => {
-    triggerControlHaptic(prefHaptic);
-    setShowGrid(prev => !prev);
-  }, [prefHaptic]);
 
   const handleFlipCamera = useCallback(() => {
     triggerControlHaptic(prefHaptic);
@@ -638,15 +655,50 @@ export function LiveFilmCameraScreen({
     return hasUltrawide ? [0.5, 1, 2] : [1, 2];
   }, [facing, hasUltrawide]);
 
-  const renderFlashIcon = () => {
-    if (facing === 'front' || flash === 'off') {
-      return <LightningSlash size={16} color="#FFFFFF" weight="bold" />;
+  const rightRailItems: CameraRightRailItem[] = [
+    {
+      id: 'flip',
+      accessibilityLabel: 'Flip camera',
+      disabled: isCapturing,
+      onPress: handleFlipCamera,
+      renderIcon: color => <CameraRotate size={18} color={color} weight="bold" />
+    },
+    {
+      id: 'flash',
+      accessibilityLabel: `Flash mode ${flash}`,
+      active: facing !== 'front' && flash !== 'off',
+      activeTone: flash === 'on' ? 'solid' : 'soft',
+      disabled: facing === 'front' || isCapturing,
+      onPress: handleCycleFlash,
+      renderIcon: color =>
+        facing === 'front' || flash === 'off' ? (
+          <LightningSlash size={18} color={color} weight="bold" />
+        ) : flash === 'auto' ? (
+          <LightningA size={18} color={color} weight="bold" />
+        ) : (
+          <Lightning size={18} color={color} weight="fill" />
+        )
+    },
+    {
+      id: 'grid',
+      accessibilityLabel:
+        compositionGuide === 'off'
+          ? 'Choose composition guide'
+          : `Composition guide: ${getCompositionGuideSpec(compositionGuide).title}`,
+      active: compositionGuide !== 'off' || compositionPickerVisible,
+      activeTone: 'soft',
+      disabled: isCapturing,
+      onPress: () => {
+        triggerControlHaptic(prefHaptic);
+        setCompositionPickerVisible(prev => !prev);
+      },
+      onLongPress: () => {
+        triggerControlHaptic(prefHaptic);
+        void toggleCompositionGuideQuick();
+      },
+      renderIcon: color => <GridFour size={18} color={color} weight="bold" />
     }
-    if (flash === 'auto') {
-      return <LightningA size={16} color="#FBBF24" weight="bold" />;
-    }
-    return <Lightning size={16} color="#FBBF24" weight="fill" />;
-  };
+  ];
 
   const bottomPadding = Math.max(insets.bottom, 14);
   const vfTop = topInset + 60;
@@ -745,15 +797,11 @@ export function LiveFilmCameraScreen({
           style={StyleSheet.absoluteFill}
         />
 
-        {/* Fullscreen 3x3 Rule-of-thirds grid */}
-        {showGrid ? (
-          <View pointerEvents="none" style={styles.gridOverlay}>
-            <View style={[styles.gridLineV, { left: '33.33%' }]} />
-            <View style={[styles.gridLineV, { left: '66.66%' }]} />
-            <View style={[styles.gridLineH, { top: '33.33%' }]} />
-            <View style={[styles.gridLineH, { top: '66.66%' }]} />
-          </View>
-        ) : null}
+        {/* Selectable SVG Composition Guide Overlay */}
+        <CompositionGuideOverlay
+          guide={compositionGuide}
+          variant={compositionGuideVariant}
+        />
 
         {/* Focus Reticle */}
         {focusIndicator.visible ? (
@@ -778,19 +826,20 @@ export function LiveFilmCameraScreen({
 
         {/* PRO PREVIEW Badge */}
         {isProPreview ? (
-          <Pressable
-            accessibilityLabel="Unlock PRO to save this film look"
-            accessibilityRole="button"
-            onPress={handleOpenProPaywall}
-            style={({ pressed }) => [
-              styles.proBadge,
-              { top: vfTop + 8 },
-              pressed && styles.pressed
-            ]}
+          <View
+            pointerEvents="box-none"
+            style={[styles.proBadgeWrap, { top: topInset + 56 }]}
           >
-            <Crown size={11} color="#FBBF24" weight="fill" />
-            <Text style={styles.proBadgeText}>PRO PREVIEW</Text>
-          </Pressable>
+            <Pressable
+              accessibilityLabel="Unlock PRO to save this film look"
+              accessibilityRole="button"
+              onPress={handleOpenProPaywall}
+              style={({ pressed }) => [styles.proBadge, pressed && styles.pressed]}
+            >
+              <Crown size={11} color="#FBBF24" weight="fill" />
+              <Text style={styles.proBadgeText}>PRO PREVIEW</Text>
+            </Pressable>
+          </View>
         ) : null}
 
         {/* Simulator / Camera error fallback banner */}
@@ -841,103 +890,66 @@ export function LiveFilmCameraScreen({
 
         {/* Top HUD */}
         <View style={[styles.topHud, { paddingTop: topInset + 4 }]}>
-          <Pressable
+          <CameraBackButton
             accessibilityLabel="Go back"
-            accessibilityRole="button"
-            hitSlop={8}
             onPress={onBack}
-            style={({ pressed }) => [
-              styles.backCircleBtn,
-              pressed && styles.pressed
-            ]}
-          >
-            <Animated.View style={iconRotateStyle}>
-              <CaretLeft size={20} color="#FFFFFF" weight="bold" />
-            </Animated.View>
-          </Pressable>
+            iconRotateStyle={iconRotateStyle}
+          />
 
-          <Pressable
-            accessibilityLabel={
-              activeRecipe
-                ? 'Inspect recipe optical specifications'
-                : 'Original camera, no film look'
-            }
-            accessibilityRole="button"
-            disabled={!activeRecipe}
-            onPress={() => setSpecSheetVisible(true)}
-            style={({ pressed }) => [
-              styles.recipePill,
-              pressed && Boolean(activeRecipe) && styles.pressed
-            ]}
-          >
-            <View style={styles.recipePillTextCol}>
-              <Text numberOfLines={1} style={styles.recipePillTitle}>
-                {recipeTitle}
-              </Text>
-              <Text numberOfLines={1} style={styles.recipePillSub}>
-                {stockLabel}
-              </Text>
-            </View>
-            {activeRecipe ? <Info size={13} color={tokens.accent} weight="bold" /> : null}
-          </Pressable>
-
-          <View style={styles.topRightRow}>
+          <View style={styles.topCenterSlot}>
             <Pressable
-              accessibilityLabel={`Flash mode ${flash}`}
+              accessibilityLabel={
+                activeRecipe
+                  ? 'Inspect recipe optical specifications'
+                  : 'Original camera, no film look'
+              }
               accessibilityRole="button"
-              hitSlop={8}
-              disabled={facing === 'front'}
-              onPress={handleCycleFlash}
+              disabled={!activeRecipe}
+              onPress={() => setSpecSheetVisible(true)}
               style={({ pressed }) => [
-                styles.hudCircleBtn,
-                facing === 'front' && styles.disabled,
-                pressed && facing !== 'front' && styles.pressed
+                styles.recipePill,
+                pressed && Boolean(activeRecipe) && styles.pressed
               ]}
             >
-              <Animated.View style={iconRotateStyle}>
-                {renderFlashIcon()}
-              </Animated.View>
-            </Pressable>
-
-            <Pressable
-              accessibilityLabel={showGrid ? 'Hide 3x3 grid' : 'Show 3x3 grid'}
-              accessibilityRole="button"
-              hitSlop={8}
-              onPress={handleToggleGrid}
-              style={({ pressed }) => [
-                styles.hudCircleBtn,
-                showGrid && {
-                  backgroundColor: tokens.accentSoft,
-                  borderColor: tokens.accent
-                },
-                pressed && styles.pressed
-              ]}
-            >
-              <Animated.View style={iconRotateStyle}>
-                <GridFour
-                  size={16}
-                  color={showGrid ? tokens.accent : '#FFFFFF'}
-                  weight="bold"
-                />
-              </Animated.View>
-            </Pressable>
-
-            <Pressable
-              accessibilityLabel="Flip camera"
-              accessibilityRole="button"
-              hitSlop={8}
-              onPress={handleFlipCamera}
-              style={({ pressed }) => [
-                styles.hudCircleBtn,
-                pressed && styles.pressed
-              ]}
-            >
-              <Animated.View style={iconRotateStyle}>
-                <CameraRotate size={16} color="#FFFFFF" weight="bold" />
-              </Animated.View>
+              <View style={styles.recipePillTextCol}>
+                <Text numberOfLines={1} style={styles.recipePillTitle}>
+                  {recipeTitle}
+                </Text>
+                <Text numberOfLines={1} style={styles.recipePillSub}>
+                  {stockLabel}
+                </Text>
+              </View>
+              {activeRecipe ? <Info size={13} color={tokens.accent} weight="bold" /> : null}
             </Pressable>
           </View>
+
+          <View style={styles.topRightSpacer} pointerEvents="none" />
         </View>
+
+        {cameraPermission?.granted ? (
+          <CameraRightRail
+            items={rightRailItems}
+            top={topInset + 4}
+            iconRotateStyle={iconRotateStyle}
+          />
+        ) : null}
+
+        {cameraPermission?.granted ? (
+          <CompositionGuidePicker
+            visible={compositionPickerVisible}
+            selectedGuide={compositionGuide}
+            variant={compositionGuideVariant}
+            topInset={topInset}
+            bottomInset={bottomPadding}
+            onSelectGuide={guide => {
+              void setCompositionGuide(guide);
+            }}
+            onCycleVariant={() => {
+              void cycleCompositionGuideVariant();
+            }}
+            onClose={() => setCompositionPickerVisible(false)}
+          />
+        ) : null}
 
         <View style={styles.spacer} pointerEvents="none" />
 
@@ -1139,25 +1151,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     zIndex: 20
   },
-  backCircleBtn: {
+  topCenterSlot: {
     alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.56)',
-    borderColor: 'rgba(255, 255, 255, 0.16)',
-    borderRadius: 22,
-    borderWidth: 1,
-    height: 44,
-    justifyContent: 'center',
-    width: 44
+    flex: 1,
+    paddingHorizontal: 8
   },
-  hudCircleBtn: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.56)',
-    borderColor: 'rgba(255, 255, 255, 0.16)',
-    borderRadius: 18,
-    borderWidth: 1,
-    height: 36,
-    justifyContent: 'center',
-    width: 36
+  topRightSpacer: {
+    height: 44,
+    width: 44
   },
   recipePill: {
     alignItems: 'center',
@@ -1165,13 +1166,13 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.16)',
     borderRadius: 999,
     borderWidth: 1,
-    flex: 1,
     flexDirection: 'row',
     gap: 8,
     justifyContent: 'space-between',
-    maxWidth: 210,
+    maxWidth: 230,
     paddingHorizontal: 12,
-    paddingVertical: 6
+    paddingVertical: 6,
+    width: '100%'
   },
   recipePillTextCol: {
     flex: 1,
@@ -1188,11 +1189,6 @@ const styles = StyleSheet.create({
     fontFamily: monoFont,
     fontSize: 9.5,
     fontWeight: '700'
-  },
-  topRightRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 6
   },
   spacer: {
     flex: 1
@@ -1255,23 +1251,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700'
   },
-  gridOverlay: {
-    ...StyleSheet.absoluteFillObject
-  },
-  gridLineV: {
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    bottom: 0,
-    position: 'absolute',
-    top: 0,
-    width: 1
-  },
-  gridLineH: {
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    height: 1,
-    left: 0,
-    position: 'absolute',
-    right: 0
-  },
   focusReticle: {
     borderColor: '#FBBF24',
     borderRadius: 10,
@@ -1332,6 +1311,13 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     fontWeight: '700'
   },
+  proBadgeWrap: {
+    alignItems: 'center',
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    zIndex: 15
+  },
   proBadge: {
     alignItems: 'center',
     backgroundColor: 'rgba(12, 16, 24, 0.78)',
@@ -1341,10 +1327,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 5,
     paddingHorizontal: 10,
-    paddingVertical: 5,
-    position: 'absolute',
-    right: 16,
-    zIndex: 15
+    paddingVertical: 5
   },
   proBadgeText: {
     color: '#FFFFFF',
