@@ -159,10 +159,28 @@ export function AnalysisResultScreen({
                     }
                   ]}
                 >
-                  <Text style={[styles.subScoreNum, { color: tokens.text }]}>{val}</Text>
-                  <Text style={[styles.subScoreLabel, { color: tokens.muted }]}>
-                    {label}
-                  </Text>
+                  <View style={styles.subScoreHeaderRow}>
+                    <Text style={[styles.subScoreLabel, { color: tokens.muted }]}>
+                      {label}
+                    </Text>
+                    <Text style={[styles.subScoreNum, { color: tokens.text }]}>{val}</Text>
+                  </View>
+                  <View
+                    style={[
+                      styles.subScoreBarTrack,
+                      { backgroundColor: tokens.cardBorder }
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.subScoreBarFill,
+                        {
+                          backgroundColor: tokens.accent,
+                          width: `${Math.max(0, Math.min(100, val))}%`
+                        }
+                      ]}
+                    />
+                  </View>
                 </View>
               ))}
             </View>
@@ -387,22 +405,37 @@ const styles = StyleSheet.create({
     gap: 8
   },
   subScoreChip: {
-    alignItems: 'center',
     borderCurve: 'continuous',
     borderRadius: 13,
     borderWidth: 1,
     flex: 1,
-    gap: 2,
-    paddingVertical: 8
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 9
+  },
+  subScoreHeaderRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between'
+  },
+  subScoreBarTrack: {
+    borderRadius: 999,
+    height: 4,
+    overflow: 'hidden',
+    width: '100%'
+  },
+  subScoreBarFill: {
+    borderRadius: 999,
+    height: '100%'
   },
   subScoreNum: {
     fontFamily: monoFont,
-    fontSize: 14.5,
+    fontSize: 13,
     fontVariant: ['tabular-nums'],
     fontWeight: '800'
   },
   subScoreLabel: {
-    fontSize: 11.5,
+    fontSize: 11,
     fontWeight: '600'
   },
   directionsSection: {

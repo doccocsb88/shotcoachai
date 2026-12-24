@@ -11,15 +11,15 @@ entity: src/core/store/studioThemeStore.ts
 
 # Studio Theme
 
-Version 3 design system (`V3ThemeTokens`, 4 camera-body palettes) hydrated and persisted via `useStudioThemeStore` and consumed across screens via `useV3Theme()`.
+Version 3/4 design system (`V3ThemeTokens`, 5 camera-body palettes with `obsidian_lime` default) hydrated and persisted via `useStudioThemeStore` and consumed across screens via `useV3Theme()`.
 
 ## Why this shape
 
-Hydrating `palette`, `prefGrid`, and `prefHaptic` early from AsyncStorage (`@shotcoach/v3_studio_prefs_v1`) ensures `StatusBar`, `LoadingScreen`, and stack backgrounds match the user's finish before native splash hides.
+Hydrating `palette`, `prefGrid`, and `prefHaptic` early from AsyncStorage (`@shotcoach/v3_studio_prefs_v1`) ensures `StatusBar`, `LoadingScreen`, and stack backgrounds match the user's finish before native splash hides. Schema version `themeVersion: 2` performs a one-time migration of existing users to `obsidian_lime` (`#090A09` / `#C6FF3D`) to match Onboarding V4 and Paywall V2 while preserving grid/haptic preferences.
 
 ## Shape
 
-- 4 palettes (`V3PaletteId`): `'silver_cobalt'` (default light), `'pewter_crimson'` (light), `'gunmetal_cyan'` (dark), `'carbon_emerald'` (dark).
+- 5 palettes (`V3PaletteId`): `'obsidian_lime'` (default dark, `#090A09` / `#C6FF3D`), `'silver_cobalt'` (light), `'pewter_crimson'` (light), `'gunmetal_cyan'` (dark), `'carbon_emerald'` (dark).
 - `setPalette` syncs the GA4 `app_theme` user property via `TrackingManager.identity.setUserProperties` and persists preferences.
 - `studioThemeStore` also owns global toast state (`toastMessage`, `showToast` auto-clearing after `2200ms`).
 - UI primitives live in `src/components/v3/` (hardware bezel, floating dock, island button, sub-header, toast, rating sheet) alongside shared primitives in `src/components/common/`.

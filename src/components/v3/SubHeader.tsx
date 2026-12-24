@@ -28,7 +28,7 @@ export function SubHeader({
   withTopInset = true
 }: Props) {
   const topInset = useNavBarTopInset();
-  const { tokens, controlShadow } = useV3Theme();
+  const { tokens, isDark, controlShadow } = useV3Theme();
 
   return (
     <View
@@ -51,7 +51,7 @@ export function SubHeader({
                 backgroundColor: tokens.card,
                 borderColor: tokens.cardBorder
               },
-              controlShadow,
+              !isDark && controlShadow,
               backDisabled && styles.disabled,
               pressed && !backDisabled && styles.pressed
             ]}
@@ -103,20 +103,20 @@ const styles = StyleSheet.create({
   },
   backButton: {
     alignItems: 'center',
-    borderRadius: 22,
+    borderRadius: 20,
     borderWidth: 1,
-    height: 44,
+    height: 40,
     justifyContent: 'center',
-    width: 44
+    width: 40
   },
   titleBlock: {
     flex: 1,
     minWidth: 0
   },
   title: {
-    fontSize: 17,
+    fontSize: 18.5,
     fontWeight: '800',
-    letterSpacing: -0.35
+    letterSpacing: -0.4
   },
   subtitle: {
     fontFamily: monoFont,

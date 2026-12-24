@@ -1,69 +1,59 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Animated,
   AppState,
   Easing,
-  Image,
   ImageSourcePropType,
-  LayoutChangeEvent,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   useWindowDimensions,
   View
 } from 'react-native';
+import { Image as ExpoImage } from 'expo-image';
 import { useIsFocused } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ImageSquare } from 'phosphor-react-native';
 
-import { DoubleBezel } from '../../components/v3/DoubleBezel';
 import { IslandButton } from '../../components/v3/IslandButton';
 import { monoFont } from '../../constants/theme';
-import { useReduceMotion } from '../../utils/useReduceMotion';
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useReduceMotion } from '../../utils/useReduceMotion';
+import { triggerControlHaptic } from '../camera/cameraHaptics';
 
-const REVEAL_CYCLE_MS = 4400;
-const IRIS_START = 0.18;
-const IRIS_END = 0.52;
-const PHASE_TAG_SWITCH = 0.35;
-const IRIS_SAMPLE_STEPS = 16;
+const AUTO_CYCLE_MS = 4800;
 
 interface CoachHeroScenario {
-  id: 'balcony' | 'cafe' | 'street' | 'couple';
+  id: 'hoian' | 'cafe' | 'street' | 'couple';
   short: string;
   badge: string;
   beforeNote: string;
   afterNote: string;
-  aspectRatio: number;
-  focalYBefore: number;
-  focalYAfter: number;
+  contentPositionTop: string;
   before: ImageSourcePropType;
   after: ImageSourcePropType;
 }
 
 const COACH_HERO_SCENARIOS: CoachHeroScenario[] = [
   {
-    id: 'balcony',
-    short: 'Balcony',
+    id: 'hoian',
+    short: 'Hoi An',
     badge: 'POSE + 3/4 ANGLE',
     beforeNote: 'Stiff straight posture · flat angle',
-    afterNote: 'Same balcony — turns posture natural & opens 3/4 sea view',
-    aspectRatio: 760 / 1018,
-    focalYBefore: 0.24,
-    focalYAfter: 0.22,
-    before: require('../../../assets/onboarding/step1-original.webp'),
-    after: require('../../../assets/onboarding/step1-fullcoach.webp')
+    afterNote: 'Same spot — 3/4 shoulder turn & natural framing',
+    contentPositionTop: '22%',
+    before: require('../../../assets/onboarding/coach-test.jpg'),
+    after: require('../../../assets/onboarding/coach-result.jpg')
   },
   {
     id: 'cafe',
     short: 'Cafe',
-    badge: 'POSE + WINDOW LIGHT',
+    badge: 'WINDOW LIGHT',
     beforeNote: 'Dead-center stiff sit · empty table',
-    afterNote: 'Same cafe — closer rule-of-thirds & warm window pose',
-    aspectRatio: 760 / 568,
-    focalYBefore: 0.28,
-    focalYAfter: 0.24,
+    afterNote: 'Closer rule-of-thirds & warm window pose',
+    contentPositionTop: '25%',
     before: require('../../../assets/home/coach-cafe-before.webp'),
     after: require('../../../assets/home/coach-cafe-after.webp')
   },
@@ -72,114 +62,58 @@ const COACH_HERO_SCENARIOS: CoachHeroScenario[] = [
     short: 'Street',
     badge: 'CANDID STRIDE',
     beforeNote: 'Flat tourist stance · arms down',
-    afterNote: 'Same street — turns stiff front stance into candid stride',
-    aspectRatio: 760 / 568,
-    focalYBefore: 0.28,
-    focalYAfter: 0.28,
+    afterNote: 'Natural candid stride · lower camera angle',
+    contentPositionTop: '28%',
     before: require('../../../assets/home/coach-street-before.webp'),
     after: require('../../../assets/home/coach-street-after.webp')
   },
   {
     id: 'couple',
     short: 'Couple',
-    badge: 'CANDID INTERACTION',
+    badge: 'INTERACTION',
     beforeNote: 'Stiff front stare · arms at sides',
-    afterNote: 'Same pier — turns stiff front stare into candid laughter',
-    aspectRatio: 760 / 568,
-    focalYBefore: 0.10,
-    focalYAfter: 0.10,
+    afterNote: 'Candid laughter & natural interaction',
+    contentPositionTop: '14%',
     before: require('../../../assets/home/coach-couple-before.webp'),
     after: require('../../../assets/home/coach-couple-after.webp')
   }
 ];
-
-function easeInOutCubic(t: number): number {
-  const x = Math.max(0, Math.min(1, t));
-  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-}
-
-const IRIS_INPUT_RANGE: number[] = [
-  0,
-  ...Array.from(
-    { length: IRIS_SAMPLE_STEPS + 1 },
-    (_, k) => IRIS_START + (k / IRIS_SAMPLE_STEPS) * (IRIS_END - IRIS_START)
-  ),
-  1
-];
-
-const IRIS_EASED_PROGRESS: number[] = [
-  0,
-  ...Array.from({ length: IRIS_SAMPLE_STEPS + 1 }, (_, k) =>
-    easeInOutCubic(k / IRIS_SAMPLE_STEPS)
-  ),
-  1
-];
-
-function computeCoverFrame(
-  stageW: number,
-  stageH: number,
-  imgAspect: number,
-  focalY: number
-): { width: number; height: number; left: number; top: number } {
-  if (stageW / stageH > imgAspect) {
-    const width = stageW;
-    const height = stageW / imgAspect;
-    return {
-      width,
-      height,
-      left: 0,
-      top: -(height - stageH) * focalY
-    };
-  }
-  const height = stageH;
-  const width = stageH * imgAspect;
-  return {
-    width,
-    height,
-    left: -(width - stageW) * 0.5,
-    top: 0
-  };
-}
 
 export interface HomeCoachHeroCardProps {
   onStartCoach: () => void;
   onImportCoach: () => void;
 }
 
+/**
+ * Version 4 Frameless Viewfinder Hero:
+ * Full-bleed edge-to-edge photo with corner reticle marks,
+ * 60fps GPU opacity crossfade (`useNativeDriver: true`),
+ * interactive After/Before pill + press-and-hold compare, and 4 scene pills.
+ */
 export function HomeCoachHeroCard({
   onStartCoach,
   onImportCoach
 }: HomeCoachHeroCardProps) {
   const { width: windowWidth } = useWindowDimensions();
   const isFocused = useIsFocused();
-  const { tokens } = useV3Theme();
+  const { tokens, prefHaptic } = useV3Theme();
+  const reduceMotion = useReduceMotion() ?? false;
 
   const isLargeScreen = Platform.OS === 'ios' ? windowWidth >= 768 : windowWidth >= 600;
-  const stageHeight = isLargeScreen ? 272 : 212;
+  const stageHeight = isLargeScreen ? 286 : 244;
 
-  const [stageSize, setStageSize] = useState<{ width: number; height: number }>({
-    width: Math.max(260, windowWidth - 54),
-    height: stageHeight
-  });
   const [sceneIdx, setSceneIdx] = useState(0);
-  const [isAfterPhase, setIsAfterPhase] = useState(false);
+  const [showAfter, setShowAfter] = useState(true);
+  const [userInteracted, setUserInteracted] = useState(false);
+  const [isHolding, setIsHolding] = useState(false);
   const [isAppActive, setIsAppActive] = useState(
     () => AppState.currentState === 'active'
   );
-  const [isUserHeld, setIsUserHeld] = useState(false);
-  const reduceMotion = useReduceMotion() ?? false;
 
-  const shouldRun = isFocused && isAppActive && !isUserHeld && !reduceMotion;
-
-  const cycleAnim = useRef(new Animated.Value(0)).current;
-  const progressRef = useRef(0);
-  const sceneIdxRef = useRef(0);
-  const shouldRunRef = useRef(shouldRun);
-  shouldRunRef.current = shouldRun;
-  const activeAnimRef = useRef<Animated.CompositeAnimation | null>(null);
-  const runIdRef = useRef(0);
-  const longPressTriggeredRef = useRef(false);
-  const isAfterPhaseRef = useRef(false);
+  const afterOpacity = useRef(new Animated.Value(1)).current;
+  const holdActiveRef = useRef(false);
+  const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prevShowAfterBeforeHoldRef = useRef(true);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', nextState => {
@@ -189,397 +123,227 @@ export function HomeCoachHeroCard({
   }, []);
 
   useEffect(() => {
-    const listenerId = cycleAnim.addListener(({ value }) => {
-      progressRef.current = value;
-      const nextIsAfter = value >= PHASE_TAG_SWITCH;
-      if (nextIsAfter !== isAfterPhaseRef.current) {
-        isAfterPhaseRef.current = nextIsAfter;
-        setIsAfterPhase(nextIsAfter);
-      }
-    });
     return () => {
-      cycleAnim.removeListener(listenerId);
+      if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
     };
-  }, [cycleAnim]);
-
-  const stopCurrentAnimation = useCallback(() => {
-    runIdRef.current += 1;
-    activeAnimRef.current?.stop();
-    activeAnimRef.current = null;
-    cycleAnim.stopAnimation();
-  }, [cycleAnim]);
-
-  const runCycleFrom = useCallback(
-    (startFromRaw: number) => {
-      stopCurrentAnimation();
-      const currentRunId = runIdRef.current;
-      const startFrom = startFromRaw >= 0.98 ? 0 : Math.max(0, startFromRaw);
-
-      progressRef.current = startFrom;
-      cycleAnim.setValue(startFrom);
-
-      const nextIsAfter = startFrom >= PHASE_TAG_SWITCH;
-      if (nextIsAfter !== isAfterPhaseRef.current) {
-        isAfterPhaseRef.current = nextIsAfter;
-        setIsAfterPhase(nextIsAfter);
-      }
-
-      const remainingMs = Math.max(50, Math.round((1 - startFrom) * REVEAL_CYCLE_MS));
-      const anim = Animated.timing(cycleAnim, {
-        toValue: 1,
-        duration: remainingMs,
-        easing: Easing.linear,
-        useNativeDriver: false
-      });
-      activeAnimRef.current = anim;
-
-      anim.start(({ finished }) => {
-        if (!finished || runIdRef.current !== currentRunId) {
-          return;
-        }
-        activeAnimRef.current = null;
-        const nextIdx = (sceneIdxRef.current + 1) % COACH_HERO_SCENARIOS.length;
-        sceneIdxRef.current = nextIdx;
-        progressRef.current = 0;
-        isAfterPhaseRef.current = false;
-        cycleAnim.setValue(0);
-        setIsAfterPhase(false);
-        setSceneIdx(nextIdx);
-
-        if (shouldRunRef.current) {
-          runCycleFrom(0);
-        }
-      });
-    },
-    [cycleAnim, stopCurrentAnimation]
-  );
+  }, []);
 
   useEffect(() => {
-    if (!shouldRun) {
-      stopCurrentAnimation();
+    Animated.timing(afterOpacity, {
+      toValue: showAfter ? 1 : 0,
+      duration: reduceMotion ? 0 : 240,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true
+    }).start();
+  }, [afterOpacity, reduceMotion, showAfter]);
+
+  useEffect(() => {
+    if (!isFocused || !isAppActive || userInteracted || isHolding || reduceMotion) {
       return;
     }
-    runCycleFrom(progressRef.current);
-    return () => {
-      stopCurrentAnimation();
-    };
-  }, [runCycleFrom, shouldRun, stopCurrentAnimation]);
+    const timer = setInterval(() => {
+      setSceneIdx(prev => (prev + 1) % COACH_HERO_SCENARIOS.length);
+      setShowAfter(true);
+    }, AUTO_CYCLE_MS);
+    return () => clearInterval(timer);
+  }, [isAppActive, isFocused, isHolding, reduceMotion, userInteracted]);
 
-  const handleStageLayout = useCallback((event: LayoutChangeEvent) => {
-    const { width, height } = event.nativeEvent.layout;
-    if (width <= 0 || height <= 0) return;
-    setStageSize(prev => {
-      if (Math.abs(prev.width - width) < 0.5 && Math.abs(prev.height - height) < 0.5) {
-        return prev;
-      }
-      return { width, height };
-    });
-  }, []);
+  const handleToggleProof = useCallback(() => {
+    triggerControlHaptic(prefHaptic);
+    setUserInteracted(true);
+    setShowAfter(prev => !prev);
+  }, [prefHaptic]);
 
   const handleSelectScene = useCallback(
     (index: number) => {
-      stopCurrentAnimation();
-      const count = COACH_HERO_SCENARIOS.length;
-      const nextIdx = ((index % count) + count) % count;
-      sceneIdxRef.current = nextIdx;
-      progressRef.current = 0;
-      isAfterPhaseRef.current = false;
-      cycleAnim.setValue(0);
-      setIsAfterPhase(false);
-      setSceneIdx(nextIdx);
-      if (shouldRunRef.current) {
-        runCycleFrom(0);
-      }
+      triggerControlHaptic(prefHaptic);
+      setUserInteracted(true);
+      setSceneIdx(index);
+      setShowAfter(true);
     },
-    [cycleAnim, runCycleFrom, stopCurrentAnimation]
+    [prefHaptic]
   );
 
   const handlePressIn = useCallback(() => {
-    longPressTriggeredRef.current = false;
-    setIsUserHeld(true);
-  }, []);
-
-  const handleLongPress = useCallback(() => {
-    longPressTriggeredRef.current = true;
-  }, []);
+    holdActiveRef.current = false;
+    setIsHolding(true);
+    holdTimerRef.current = setTimeout(() => {
+      holdActiveRef.current = true;
+      prevShowAfterBeforeHoldRef.current = showAfter;
+      setUserInteracted(true);
+      setShowAfter(false);
+    }, 180);
+  }, [showAfter]);
 
   const handlePressOut = useCallback(() => {
-    setIsUserHeld(false);
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    setIsHolding(false);
+    if (holdActiveRef.current) {
+      setShowAfter(prevShowAfterBeforeHoldRef.current);
+    }
   }, []);
 
   const handleStagePress = useCallback(() => {
-    if (longPressTriggeredRef.current) {
-      longPressTriggeredRef.current = false;
+    if (holdActiveRef.current) {
+      holdActiveRef.current = false;
       return;
     }
     onStartCoach();
   }, [onStartCoach]);
 
   const scenario = COACH_HERO_SCENARIOS[sceneIdx] ?? COACH_HERO_SCENARIOS[0];
-
-  const scenarioFrames = useMemo(
-    () =>
-      COACH_HERO_SCENARIOS.map(item => ({
-        before: computeCoverFrame(
-          stageSize.width,
-          stageSize.height,
-          item.aspectRatio,
-          item.focalYBefore
-        ),
-        after: computeCoverFrame(
-          stageSize.width,
-          stageSize.height,
-          item.aspectRatio,
-          item.focalYAfter
-        )
-      })),
-    [stageSize.height, stageSize.width]
-  );
-
-  const irisInterpolations = useMemo(() => {
-    const cx = stageSize.width / 2;
-    const cy = stageSize.height / 2;
-    const maxRadius = Math.ceil(Math.hypot(cx, cy)) + 6;
-
-    const irisRadius = cycleAnim.interpolate({
-      inputRange: IRIS_INPUT_RANGE,
-      outputRange: IRIS_EASED_PROGRESS.map(p => p * maxRadius),
-      extrapolate: 'clamp'
-    });
-
-    const irisDiameter = cycleAnim.interpolate({
-      inputRange: IRIS_INPUT_RANGE,
-      outputRange: IRIS_EASED_PROGRESS.map(p => p * maxRadius * 2),
-      extrapolate: 'clamp'
-    });
-
-    const clipLeft = cycleAnim.interpolate({
-      inputRange: IRIS_INPUT_RANGE,
-      outputRange: IRIS_EASED_PROGRESS.map(p => cx - p * maxRadius),
-      extrapolate: 'clamp'
-    });
-
-    const clipTop = cycleAnim.interpolate({
-      inputRange: IRIS_INPUT_RANGE,
-      outputRange: IRIS_EASED_PROGRESS.map(p => cy - p * maxRadius),
-      extrapolate: 'clamp'
-    });
-
-    // Offset counter-shifts by exact inverse of clip origin so the After image stays pixel-locked.
-    const innerLeft = cycleAnim.interpolate({
-      inputRange: IRIS_INPUT_RANGE,
-      outputRange: IRIS_EASED_PROGRESS.map(p => p * maxRadius - cx),
-      extrapolate: 'clamp'
-    });
-
-    const innerTop = cycleAnim.interpolate({
-      inputRange: IRIS_INPUT_RANGE,
-      outputRange: IRIS_EASED_PROGRESS.map(p => p * maxRadius - cy),
-      extrapolate: 'clamp'
-    });
-
-    const irisClipOpacity = cycleAnim.interpolate({
-      inputRange: [0, IRIS_START, IRIS_START + 0.01, 1],
-      outputRange: [0, 0, 1, 1],
-      extrapolate: 'clamp'
-    });
-
-    const irisRingOpacity = cycleAnim.interpolate({
-      inputRange: [0, IRIS_START, IRIS_START + 0.02, 0.46, IRIS_END, 1],
-      outputRange: [0, 0, 0.92, 0.85, 0, 0],
-      extrapolate: 'clamp'
-    });
-
-    const storyFillWidth = cycleAnim.interpolate({
-      inputRange: [0, 1],
-      outputRange: ['0%', '100%'],
-      extrapolate: 'clamp'
-    });
-
-    return {
-      irisRadius,
-      irisDiameter,
-      clipLeft,
-      clipTop,
-      innerLeft,
-      innerTop,
-      irisClipOpacity,
-      irisRingOpacity,
-      storyFillWidth
-    };
-  }, [cycleAnim, stageSize.height, stageSize.width]);
+  const transitionMs = reduceMotion ? 0 : 180;
 
   return (
-    <DoubleBezel coreStyle={styles.heroCore}>
+    <View style={styles.root}>
       <View
-        onLayout={handleStageLayout}
-        style={[styles.heroStage, { height: stageHeight }]}
+        style={[
+          styles.stage,
+          {
+            height: stageHeight,
+            borderColor: tokens.cardBorder
+          }
+        ]}
       >
         <Pressable
-          accessibilityLabel={`Start AI Coach, ${scenario.short} example`}
+          accessibilityLabel={`Shoot with AI Coach, ${scenario.short} example`}
+          accessibilityHint="Tap to open camera or hold to compare before and after"
           accessibilityRole="button"
-          delayLongPress={220}
-          onLongPress={handleLongPress}
           onPress={handleStagePress}
           onPressIn={handlePressIn}
           onPressOut={handlePressOut}
-          style={({ pressed }) => [
-            StyleSheet.absoluteFill,
-            pressed && styles.pressedCard
-          ]}
+          style={StyleSheet.absoluteFill}
         >
-          {/* Base Layer: Active + Next Before Snapshot (avoid keeping all 8 decoded) */}
-          <View pointerEvents="none" style={styles.beforeLayer}>
-            {COACH_HERO_SCENARIOS.map((item, idx) => {
-              const isNext = idx === (sceneIdx + 1) % COACH_HERO_SCENARIOS.length;
-              if (idx !== sceneIdx && !isNext) return null;
-              return (
-                <Image
-                  key={item.id}
-                  source={item.before}
-                  fadeDuration={0}
-                  resizeMode="cover"
-                  style={[
-                    styles.coverImage,
-                    scenarioFrames[idx].before,
-                    { opacity: idx === sceneIdx ? 1 : 0 }
-                  ]}
-                />
-              );
-            })}
-          </View>
-
-          {/* Circular Iris Reveal Layer: Active + Next AI Coach Result */}
-          <Animated.View
-            collapsable={false}
-            pointerEvents="none"
-            style={[
-              styles.irisClipLayer,
-              {
-                left: irisInterpolations.clipLeft,
-                top: irisInterpolations.clipTop,
-                width: irisInterpolations.irisDiameter,
-                height: irisInterpolations.irisDiameter,
-                borderRadius: irisInterpolations.irisRadius,
-                opacity: reduceMotion ? 1 : irisInterpolations.irisClipOpacity
-              }
-            ]}
-          >
-            <Animated.View
-              style={{
-                position: 'absolute',
-                left: irisInterpolations.innerLeft,
-                top: irisInterpolations.innerTop,
-                width: stageSize.width,
-                height: stageSize.height
-              }}
-            >
-              {COACH_HERO_SCENARIOS.map((item, idx) => {
-                const isNext = idx === (sceneIdx + 1) % COACH_HERO_SCENARIOS.length;
-                if (idx !== sceneIdx && !isNext) return null;
-                return (
-                  <Image
-                    key={item.id}
-                    source={item.after}
-                    fadeDuration={0}
-                    resizeMode="cover"
-                    style={[
-                      styles.coverImage,
-                      scenarioFrames[idx].after,
-                      { opacity: idx === sceneIdx ? 1 : 0 }
-                    ]}
-                  />
-                );
-              })}
-            </Animated.View>
-          </Animated.View>
-
-          {/* Glowing Aperture Iris Ring */}
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              styles.irisRing,
-              {
-                left: irisInterpolations.clipLeft,
-                top: irisInterpolations.clipTop,
-                width: irisInterpolations.irisDiameter,
-                height: irisInterpolations.irisDiameter,
-                borderRadius: irisInterpolations.irisRadius,
-                opacity: irisInterpolations.irisRingOpacity,
-                shadowColor: tokens.accent
-              }
-            ]}
+          {/* Base Before Image */}
+          <ExpoImage
+            key={`before-${scenario.id}`}
+            recyclingKey={`before-${scenario.id}`}
+            source={scenario.before}
+            contentFit="cover"
+            contentPosition={{ top: scenario.contentPositionTop }}
+            style={StyleSheet.absoluteFill}
+            transition={transitionMs}
           />
+
+          {/* GPU-Composited After Layer */}
+          <Animated.View
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, { opacity: afterOpacity }]}
+          >
+            <ExpoImage
+              key={`after-${scenario.id}`}
+              recyclingKey={`after-${scenario.id}`}
+              source={scenario.after}
+              contentFit="cover"
+              contentPosition={{ top: scenario.contentPositionTop }}
+              style={StyleSheet.absoluteFill}
+              transition={transitionMs}
+            />
+          </Animated.View>
 
           <LinearGradient
             pointerEvents="none"
-            colors={['rgba(6,8,12,0.42)', 'rgba(6,8,12,0.12)', 'rgba(6,8,12,0.88)']}
-            locations={[0, 0.48, 1]}
-            style={styles.heroScrim}
-          />
-
-          {/* Phase HUD Tag */}
-          <View
-            pointerEvents="none"
-            style={[
-              styles.hudTag,
-              isAfterPhase ? styles.hudTagAfter : styles.hudTagBefore
+            colors={[
+              'rgba(6,8,10,0.48)',
+              'rgba(6,8,10,0)',
+              'rgba(6,8,10,0)',
+              'rgba(9,10,9,0.92)'
             ]}
-          >
-            <Text
-              numberOfLines={1}
-              style={[
-                styles.hudTagText,
-                isAfterPhase ? styles.hudTagTextAfter : styles.hudTagTextBefore
-              ]}
-            >
-              {isAfterPhase ? `AI COACH · ${scenario.badge}` : 'BEFORE · ORIGINAL'}
-            </Text>
-          </View>
-
-          {/* Bottom Caption */}
-          <View pointerEvents="none" style={styles.captionWrap}>
-            <Text numberOfLines={2} style={styles.captionText}>
-              {isAfterPhase ? scenario.afterNote : scenario.beforeNote}
-            </Text>
-          </View>
+            locations={[0, 0.32, 0.5, 1]}
+            style={StyleSheet.absoluteFill}
+          />
         </Pressable>
 
-        {/* 4 Story Progress Bars (sibling overlay so tapping skips scene cleanly) */}
-        <View style={styles.storyBarsRow}>
-          {COACH_HERO_SCENARIOS.map((item, idx) => {
-            const isPast = idx < sceneIdx;
-            const isCurrent = idx === sceneIdx;
-            return (
-              <Pressable
-                key={item.id}
-                accessibilityLabel={`Show ${item.short} AI Coach example`}
-                accessibilityRole="button"
-                onPress={() => handleSelectScene(idx)}
-                style={styles.storyBarButton}
-              >
-                <View style={styles.storyBarTrack}>
-                  {isPast ? (
-                    <View style={styles.storyBarFillComplete} />
-                  ) : isCurrent ? (
-                    <Animated.View
-                      style={[
-                        styles.storyBarFillActive,
-                        { width: irisInterpolations.storyFillWidth }
-                      ]}
-                    />
-                  ) : null}
-                </View>
-              </Pressable>
-            );
-          })}
+        {/* Subtle Viewfinder Corner Reticle Brackets */}
+        <View pointerEvents="none" style={[styles.reticle, styles.reticleTL]} />
+        <View pointerEvents="none" style={[styles.reticle, styles.reticleTR]} />
+        <View pointerEvents="none" style={[styles.reticle, styles.reticleBL]} />
+        <View pointerEvents="none" style={[styles.reticle, styles.reticleBR]} />
+
+        {/* Top Row: Context Badge + Interactive After/Before Pill */}
+        <View pointerEvents="box-none" style={styles.topRow}>
+          <View pointerEvents="none" style={styles.badgePill}>
+            <Text numberOfLines={1} style={styles.badgeText}>
+              {showAfter ? scenario.badge : 'ORIGINAL'}
+            </Text>
+          </View>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={showAfter ? 'Show original photo' : 'Show coached photo'}
+            hitSlop={8}
+            onPress={handleToggleProof}
+            style={({ pressed }) => [
+              styles.proofPill,
+              {
+                borderColor: showAfter ? tokens.accent : 'rgba(255,255,255,0.32)'
+              },
+              pressed && styles.pressed
+            ]}
+          >
+            <View
+              style={[
+                styles.proofDot,
+                { backgroundColor: showAfter ? tokens.accent : '#94A3B8' }
+              ]}
+            />
+            <Text style={styles.proofText}>{showAfter ? 'After' : 'Before'}</Text>
+          </Pressable>
+        </View>
+
+        {/* Bottom Overlay: Caption + 4 Scene Selector Pills */}
+        <View pointerEvents="box-none" style={styles.bottomOverlay}>
+          <Text pointerEvents="none" numberOfLines={2} style={styles.caption}>
+            {showAfter ? scenario.afterNote : scenario.beforeNote}
+          </Text>
+
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.sceneRow}
+          >
+            {COACH_HERO_SCENARIOS.map((item, idx) => {
+              const active = idx === sceneIdx;
+              return (
+                <Pressable
+                  key={item.id}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={`Preview ${item.short} example`}
+                  onPress={() => handleSelectScene(idx)}
+                  style={({ pressed }) => [
+                    styles.scenePill,
+                    active
+                      ? {
+                          backgroundColor: tokens.accent,
+                          borderColor: tokens.accent
+                        }
+                      : styles.scenePillInactive,
+                    pressed && styles.pressed
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.scenePillText,
+                      { color: active ? tokens.onAccent : 'rgba(255,255,255,0.9)' }
+                    ]}
+                  >
+                    {item.short}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
         </View>
       </View>
 
-      {/* Split CTA Row: Start AI Coach (7) + Import (5) */}
-      <View style={styles.heroCtaRow}>
-        <View style={styles.heroPrimaryCol}>
-          <IslandButton compact title="Start AI Coach" onPress={onStartCoach} />
+      {/* Split CTA Row: Shoot with Coach + Import */}
+      <View style={styles.ctaRow}>
+        <View style={styles.primaryCol}>
+          <IslandButton compact title="Shoot with Coach" onPress={onStartCoach} />
         </View>
 
         <Pressable
@@ -588,8 +352,8 @@ export function HomeCoachHeroCard({
           style={({ pressed }) => [
             styles.importButton,
             {
-              backgroundColor: tokens.secondaryBtn,
-              borderColor: tokens.chipBorder
+              backgroundColor: tokens.card,
+              borderColor: tokens.cardBorder
             },
             pressed && styles.pressed
           ]}
@@ -600,134 +364,149 @@ export function HomeCoachHeroCard({
           </Text>
         </Pressable>
       </View>
-    </DoubleBezel>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  heroCore: {
-    gap: 8,
-    padding: 8
+  root: {
+    gap: 10
   },
-  heroStage: {
+  stage: {
     backgroundColor: '#06080C',
     borderCurve: 'continuous',
-    borderRadius: 17,
+    borderRadius: 24,
+    borderWidth: 1,
     overflow: 'hidden',
     position: 'relative',
     width: '100%'
   },
-  beforeLayer: {
-    ...StyleSheet.absoluteFillObject,
-    zIndex: 1
-  },
-  coverImage: {
-    position: 'absolute'
-  },
-  heroScrim: {
-    ...StyleSheet.absoluteFillObject,
-    zIndex: 5
-  },
-  irisClipLayer: {
-    overflow: 'hidden',
+  reticle: {
+    borderColor: 'rgba(255, 255, 255, 0.68)',
+    height: 12,
     position: 'absolute',
-    zIndex: 3
+    width: 12,
+    zIndex: 4
   },
-  irisRing: {
-    borderColor: 'rgba(255, 255, 255, 0.92)',
-    borderWidth: 2,
-    position: 'absolute',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.9,
-    shadowRadius: 12,
-    zIndex: 6
-  },
-  storyBarsRow: {
-    flexDirection: 'row',
-    gap: 4,
+  reticleTL: {
+    borderLeftWidth: 1.5,
+    borderTopLeftRadius: 3,
+    borderTopWidth: 1.5,
     left: 10,
-    position: 'absolute',
+    top: 10
+  },
+  reticleTR: {
+    borderRightWidth: 1.5,
+    borderTopRightRadius: 3,
+    borderTopWidth: 1.5,
     right: 10,
-    top: 6,
+    top: 10
+  },
+  reticleBL: {
+    borderBottomLeftRadius: 3,
+    borderBottomWidth: 1.5,
+    borderLeftWidth: 1.5,
+    bottom: 10,
+    left: 10
+  },
+  reticleBR: {
+    borderBottomRightRadius: 3,
+    borderBottomWidth: 1.5,
+    borderRightWidth: 1.5,
+    bottom: 10,
+    right: 10
+  },
+  topRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    left: 14,
+    position: 'absolute',
+    right: 14,
+    top: 14,
     zIndex: 10
   },
-  storyBarButton: {
-    flex: 1,
-    paddingVertical: 6
-  },
-  storyBarTrack: {
-    backgroundColor: 'rgba(255, 255, 255, 0.30)',
-    borderRadius: 999,
-    height: 3,
-    overflow: 'hidden',
-    width: '100%'
-  },
-  storyBarFillComplete: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 999,
-    height: '100%',
-    width: '100%'
-  },
-  storyBarFillActive: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 999,
-    height: '100%'
-  },
-  hudTag: {
-    borderColor: 'rgba(255, 255, 255, 0.20)',
+  badgePill: {
+    backgroundColor: 'rgba(9, 10, 9, 0.58)',
+    borderColor: 'rgba(255, 255, 255, 0.2)',
     borderRadius: 999,
     borderWidth: 1,
-    left: 10,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    position: 'absolute',
-    top: 26,
-    zIndex: 7
+    paddingHorizontal: 10,
+    paddingVertical: 5
   },
-  hudTagBefore: {
-    backgroundColor: 'rgba(15, 23, 42, 0.84)'
-  },
-  hudTagAfter: {
-    backgroundColor: 'rgba(16, 185, 129, 0.92)'
-  },
-  hudTagText: {
-    fontFamily: monoFont,
-    fontSize: 9.5,
-    fontVariant: ['tabular-nums'],
-    fontWeight: '800',
-    letterSpacing: 0.4
-  },
-  hudTagTextBefore: {
-    color: '#E2E8F0'
-  },
-  hudTagTextAfter: {
-    color: '#052E16'
-  },
-  captionWrap: {
-    bottom: 10,
-    left: 12,
-    position: 'absolute',
-    right: 12,
-    zIndex: 7
-  },
-  captionText: {
+  badgeText: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontFamily: monoFont,
+    fontSize: 10.5,
     fontWeight: '700',
-    lineHeight: 17.5
+    letterSpacing: 0.35
   },
-  heroCtaRow: {
+  proofPill: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(9, 10, 9, 0.72)',
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5
+  },
+  proofDot: {
+    borderRadius: 4,
+    height: 7,
+    width: 7
+  },
+  proofText: {
+    color: '#FFFFFF',
+    fontFamily: monoFont,
+    fontSize: 11,
+    fontWeight: '800'
+  },
+  bottomOverlay: {
+    bottom: 14,
+    gap: 9,
+    left: 14,
+    position: 'absolute',
+    right: 14,
+    zIndex: 10
+  },
+  caption: {
+    color: '#FFFFFF',
+    fontSize: 14.5,
+    fontWeight: '800',
+    letterSpacing: -0.2,
+    lineHeight: 19
+  },
+  sceneRow: {
+    gap: 6
+  },
+  scenePill: {
+    borderRadius: 999,
+    borderWidth: 1,
+    paddingHorizontal: 11,
+    paddingVertical: 5
+  },
+  scenePillInactive: {
+    backgroundColor: 'rgba(9, 10, 9, 0.62)',
+    borderColor: 'rgba(255, 255, 255, 0.22)'
+  },
+  scenePillText: {
+    fontFamily: monoFont,
+    fontSize: 11,
+    fontWeight: '700'
+  },
+  ctaRow: {
     flexDirection: 'row',
     gap: 8
   },
-  heroPrimaryCol: {
+  primaryCol: {
     flex: 7
   },
   importButton: {
     alignItems: 'center',
     borderRadius: 999,
     borderWidth: 1,
-    flex: 5,
+    flex: 4,
     flexDirection: 'row',
     gap: 6,
     justifyContent: 'center',
@@ -735,14 +514,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12
   },
   importButtonText: {
-    fontSize: 13,
+    fontSize: 13.5,
     fontWeight: '700'
   },
   pressed: {
-    opacity: 0.72,
+    opacity: 0.78,
     transform: [{ scale: 0.97 }]
-  },
-  pressedCard: {
-    opacity: 0.94
   }
 });

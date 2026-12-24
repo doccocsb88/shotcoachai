@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Platform,
   Pressable,
@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppWebView } from '../../components/common/AppWebView';
 import { OpticalApertureSpinner } from '../../components/common/OpticalApertureSpinner';
 import { monoFont } from '../../constants/theme';
+import { useV3Theme } from '../../core/store/studioThemeStore';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { useReduceMotion } from '../../utils/useReduceMotion';
 import { triggerControlHaptic, triggerShutterHaptic } from '../camera/cameraHaptics';
@@ -52,6 +53,17 @@ export function PaywallV2View(props: PaywallScreenProps) {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion() ?? false;
+  const { isDark } = useV3Theme();
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    RNStatusBar.setBarStyle('light-content', true);
+    RNStatusBar.setTranslucent(true);
+    RNStatusBar.setBackgroundColor('transparent', true);
+    return () => {
+      RNStatusBar.setBarStyle(isDark ? 'light-content' : 'dark-content', true);
+    };
+  }, [isDark]);
 
   const {
     prefHaptic,
@@ -103,7 +115,7 @@ export function PaywallV2View(props: PaywallScreenProps) {
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
+      <StatusBar style="light" translucent backgroundColor="transparent" />
 
       <ScrollView
         bounces={false}

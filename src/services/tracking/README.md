@@ -8,7 +8,7 @@ Register in **GA4 Admin → Data display → Custom definitions → User propert
 2. `active_plan_id` (`none` | `weekly` | `monthly` | `monthly_trial` | `yearly` | `lifetime`)
 3. `onboarding_status` (`not_started` | `completed` | `skipped`)
 4. `free_captures_used` (`0`..`10`)
-5. `app_theme` (`silver_cobalt` | `pewter_crimson` | `gunmetal_cyan` | `carbon_emerald`)
+5. `app_theme` (`obsidian_lime` | `silver_cobalt` | `pewter_crimson` | `gunmetal_cyan` | `carbon_emerald`)
 6. `att_status` (`authorized` | `denied` | `restricted` | `not_determined` | `na_android`)
 
 ### Event-Scoped Custom Dimensions

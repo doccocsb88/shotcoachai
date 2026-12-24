@@ -59,7 +59,7 @@ export function FilmStudioStrip({
   const chipBorder = darkSurface ? 'rgba(255, 255, 255, 0.18)' : tokens.chipBorder;
   const cardBg = darkSurface ? 'rgba(255, 255, 255, 0.08)' : tokens.card;
   const cardBorder = darkSurface ? 'rgba(255, 255, 255, 0.18)' : tokens.cardBorder;
-  const activeTextColor = darkSurface ? '#93C5FD' : tokens.accentText;
+  const activeTextColor = darkSurface ? tokens.accent : tokens.accentText;
   const listRef = useRef<FlatList<PhotoRecipe>>(null);
   const didInitialScrollRef = useRef(false);
 
@@ -258,7 +258,7 @@ export function FilmStudioStrip({
                     color={
                       isOriginal
                         ? darkSurface
-                          ? '#FFFFFF'
+                          ? tokens.accent
                           : tokens.accentText
                         : mutedColor
                     }

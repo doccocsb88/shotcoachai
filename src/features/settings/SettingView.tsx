@@ -34,7 +34,6 @@ import {
   Vibrate
 } from 'phosphor-react-native';
 
-import { DoubleBezel } from '../../components/v3/DoubleBezel';
 import { StudioToast } from '../../components/v3/StudioToast';
 import { SubHeader } from '../../components/v3/SubHeader';
 import { SUPPORT_EMAIL, type LegalDocumentKey } from '../../constants/legal';
@@ -103,6 +102,7 @@ type Props = {
 };
 
 const PALETTE_IDS: V3PaletteId[] = [
+  'obsidian_lime',
   'silver_cobalt',
   'pewter_crimson',
   'gunmetal_cyan',
@@ -485,48 +485,54 @@ export function SettingView({
               ]}
               showsVerticalScrollIndicator={false}
             >
-          {/* PRO Studio Banner inside Double-Bezel */}
+          {/* Paywall V2-Matched ShotCoach PRO Banner */}
           <Pressable
             accessibilityRole="button"
             onPress={() => {
               void TrackingManager.settings.action('store');
               onOpenPaywall('settings_banner');
             }}
-            style={({ pressed }) => [pressed && styles.pressedCard]}
+            style={({ pressed }) => [
+              styles.proBanner,
+              {
+                borderColor: isDark ? tokens.accentBorder : '#262926'
+              },
+              pressed && styles.pressedCard
+            ]}
           >
-            <DoubleBezel coreStyle={styles.proBannerCore}>
-              <View style={styles.proBannerTextCol}>
-                <View
-                  style={[
-                    styles.proBadge,
-                    {
-                      backgroundColor: tokens.accentSoft,
-                      borderColor: tokens.accentBorder
-                    }
-                  ]}
-                >
-                  <Text style={[styles.proBadgeText, { color: tokens.accentText }]}>
-                    {accessState.isPremium ? 'PRO ACTIVE' : `${remainingAi} AI · ${remainingNonAi} FREE`}
+            <View style={styles.proBannerTextCol}>
+              <View style={styles.proBrandRow}>
+                <Text style={styles.proBrandWord}>
+                  ShotCoach<Text style={styles.proBrandDot}>.</Text>
+                </Text>
+                <View style={styles.proLimeBadge}>
+                  <Text style={styles.proLimeBadgeText}>
+                    {accessState.isPremium ? 'PRO ACTIVE' : 'PRO'}
                   </Text>
                 </View>
-
-                <Text style={[styles.proBannerTitle, { color: tokens.text }]}>
-                  {accessState.isPremium
-                    ? 'ShotCoach PRO Studio'
-                    : 'Upgrade to ShotCoach PRO'}
-                </Text>
-                <Text style={[styles.proBannerSub, { color: tokens.muted }]}>
-                  Unlimited AI Coach, {PHOTO_RECIPES.length} Film Stocks &amp; 4K Upscale.
-                </Text>
+                {!accessState.isPremium ? (
+                  <Text style={styles.proQuotaText}>
+                    {`${remainingAi} AI · ${remainingNonAi} FREE`}
+                  </Text>
+                ) : null}
               </View>
 
-              <View style={[styles.proArrowCircle, { backgroundColor: tokens.accent }]}>
-                <ArrowRight size={15} color={tokens.onAccent} weight="bold" />
-              </View>
-            </DoubleBezel>
+              <Text style={styles.proBannerTitle}>
+                {accessState.isPremium
+                  ? 'ShotCoach PRO Studio'
+                  : 'Upgrade to ShotCoach PRO'}
+              </Text>
+              <Text style={styles.proBannerSub}>
+                Unlimited AI Coach, {PHOTO_RECIPES.length} Film Stocks &amp; 4K Upscale.
+              </Text>
+            </View>
+
+            <View style={styles.proArrowCircle}>
+              <ArrowRight size={15} color="#090A09" weight="bold" />
+            </View>
           </Pressable>
 
-          {/* THE 4-COLOR CAMERA BODY FINISH MECHANISM */}
+          {/* 5-THEME CAMERA BODY FINISH PICKER */}
           <View
             style={[
               styles.machinedCard,
@@ -534,14 +540,14 @@ export function SettingView({
                 backgroundColor: tokens.card,
                 borderColor: tokens.cardBorder
               },
-              cardShadow
+              !isDark && cardShadow
             ]}
           >
             <View style={styles.finishHeader}>
               <View style={styles.finishHeaderTitleRow}>
                 <Palette size={15} color={tokens.accentText} weight="bold" />
                 <Text style={[styles.cardSectionTitle, { color: tokens.text }]}>
-                  Camera Body Finish (4 Themes)
+                  Camera Body Finish (5 Themes)
                 </Text>
               </View>
               <Text style={[styles.liveSyncText, { color: tokens.accentText }]}>
@@ -553,10 +559,12 @@ export function SettingView({
               {PALETTE_IDS.map(pid => {
                 const p = V3_PALETTE_META[pid];
                 const active = palette === pid;
+                const shortLabel = p.short.split(' ')[0];
                 return (
                   <Pressable
                     key={pid}
                     accessibilityRole="radio"
+                    accessibilityLabel={p.name}
                     accessibilityState={{ checked: active }}
                     onPress={() => {
                       void setPalette(pid);
@@ -565,36 +573,23 @@ export function SettingView({
                     }}
                     style={({ pressed }) => [
                       styles.finishOption,
-                      active
-                        ? {
-                            backgroundColor: tokens.accentSoft,
-                            borderColor: tokens.accentBorder
-                          }
-                        : {
-                            backgroundColor: tokens.chipBg,
-                            borderColor: tokens.chipBorder
-                          },
                       pressed && styles.pressed
                     ]}
                   >
-                    <View style={styles.swatchPair}>
+                    <View
+                      style={[
+                        styles.finishSwatchBox,
+                        {
+                          backgroundColor: p.swatchBg,
+                          borderColor: active ? tokens.accent : tokens.cardBorder,
+                          borderWidth: active ? 2 : 1
+                        }
+                      ]}
+                    >
                       <View
                         style={[
-                          styles.swatchCircle,
-                          {
-                            backgroundColor: p.swatchBg,
-                            borderColor: 'rgba(15,23,42,0.22)'
-                          }
-                        ]}
-                      />
-                      <View
-                        style={[
-                          styles.swatchCircle,
-                          styles.swatchCircleOverlap,
-                          {
-                            backgroundColor: p.accent,
-                            borderColor: 'rgba(255,255,255,0.72)'
-                          }
+                          styles.swatchDot,
+                          { backgroundColor: p.accent }
                         ]}
                       />
                     </View>
@@ -604,12 +599,12 @@ export function SettingView({
                       style={[
                         styles.finishOptionLabel,
                         {
-                          color: active ? tokens.accentText : tokens.text,
+                          color: active ? tokens.accentText : tokens.muted,
                           fontWeight: active ? '800' : '600'
                         }
                       ]}
                     >
-                      {p.short}
+                      {shortLabel}
                     </Text>
                   </Pressable>
                 );
@@ -1362,42 +1357,70 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 4
   },
-  proBannerCore: {
+  proBanner: {
     alignItems: 'center',
+    backgroundColor: '#111411',
+    borderCurve: 'continuous',
+    borderRadius: 22,
+    borderWidth: 1,
     flexDirection: 'row',
     gap: 12,
     justifyContent: 'space-between',
-    padding: 14
+    padding: 15
   },
   proBannerTextCol: {
     flex: 1,
     minWidth: 0
   },
-  proBadge: {
-    alignSelf: 'flex-start',
-    borderRadius: 999,
-    borderWidth: 1,
-    paddingHorizontal: 9,
-    paddingVertical: 3
+  proBrandRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 7
   },
-  proBadgeText: {
+  proBrandWord: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '800',
+    letterSpacing: -0.4
+  },
+  proBrandDot: {
+    color: '#C6FF3D'
+  },
+  proLimeBadge: {
+    backgroundColor: '#C6FF3D',
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2
+  },
+  proLimeBadgeText: {
+    color: '#090A09',
     fontFamily: monoFont,
-    fontSize: 11,
-    fontVariant: ['tabular-nums'],
+    fontSize: 10,
     fontWeight: '800'
   },
+  proQuotaText: {
+    color: 'rgba(255, 255, 255, 0.68)',
+    fontFamily: monoFont,
+    fontSize: 10.5,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '700'
+  },
   proBannerTitle: {
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '800',
     marginTop: 7
   },
   proBannerSub: {
+    color: 'rgba(255, 255, 255, 0.74)',
     fontSize: 12,
     lineHeight: 17,
     marginTop: 2
   },
   proArrowCircle: {
     alignItems: 'center',
+    backgroundColor: '#C6FF3D',
     borderRadius: 17,
     height: 34,
     justifyContent: 'center',
@@ -1431,37 +1454,32 @@ const styles = StyleSheet.create({
   },
   finishGrid: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8
+    gap: 8,
+    justifyContent: 'space-between'
   },
   finishOption: {
     alignItems: 'center',
-    borderCurve: 'continuous',
-    borderRadius: 14,
-    borderWidth: 1,
-    flexDirection: 'row',
-    gap: 8,
-    minHeight: 44,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    width: '48.6%'
+    flex: 1,
+    gap: 6,
+    minHeight: 44
   },
-  swatchPair: {
+  finishSwatchBox: {
     alignItems: 'center',
-    flexDirection: 'row'
+    aspectRatio: 1,
+    borderCurve: 'continuous',
+    borderRadius: 16,
+    justifyContent: 'center',
+    maxWidth: 48,
+    width: '100%'
   },
-  swatchCircle: {
-    borderRadius: 9,
-    borderWidth: 1,
+  swatchDot: {
+    borderRadius: 10,
     height: 18,
     width: 18
   },
-  swatchCircleOverlap: {
-    marginLeft: -5
-  },
   finishOptionLabel: {
-    flex: 1,
-    fontSize: 12.5
+    fontSize: 11,
+    textAlign: 'center'
   },
   machinedListCard: {
     borderCurve: 'continuous',

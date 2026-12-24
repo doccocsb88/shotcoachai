@@ -17,6 +17,24 @@ export function DoubleBezel({ children, style, coreStyle }: Props) {
   const { tokens, isDark, cardShadow } = useV3Theme();
   const useCoreShadow = Platform.OS !== 'android' || isDark;
 
+  if (tokens.id === 'obsidian_lime') {
+    return (
+      <View
+        style={[
+          styles.obsidianCard,
+          {
+            backgroundColor: tokens.card,
+            borderColor: tokens.cardBorder
+          },
+          style,
+          coreStyle
+        ]}
+      >
+        {children}
+      </View>
+    );
+  }
+
   return (
     <View
       style={[
@@ -61,6 +79,13 @@ const styles = StyleSheet.create({
     borderCurve: 'continuous',
     borderRadius: 21,
     borderTopWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
+    position: 'relative'
+  },
+  obsidianCard: {
+    borderCurve: 'continuous',
+    borderRadius: 22,
+    borderWidth: 1,
     overflow: 'hidden',
     position: 'relative'
   }

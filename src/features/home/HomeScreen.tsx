@@ -9,11 +9,26 @@ import {
   useWindowDimensions,
   View
 } from 'react-native';
+import { Image as ExpoImage } from 'expo-image';
 import { useScrollToTop } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Line } from 'react-native-svg';
-import { Crown, Sparkle } from 'phosphor-react-native';
+import {
+  Aperture,
+  ArrowsOutSimple,
+  Crown,
+  Eraser,
+  Eye,
+  EyeSlash,
+  FrameCorners,
+  GearSix,
+  type Icon as PhosphorIcon,
+  Lightning,
+  Palette,
+  Sparkle,
+  Stack,
+  Sun
+} from 'phosphor-react-native';
 
 import { Screen } from '../../components/common/Screen';
 import { useNavBarTopInset } from '../../constants/layout';
@@ -31,7 +46,22 @@ import { RecipeCard } from '../photo-recipes/components/RecipeCard';
 import { useRecipeSavedStore } from '../photo-recipes/recipeSavedStore';
 import { PoseAssetImage } from '../pose-collection/components/PoseAssetImage';
 import { getFeaturedPoses, queryPoses } from '../pose-collection/poseLibrary';
+import { usePoseSavedStore } from '../pose-collection/poseSavedStore';
 import { HomeCoachHeroCard } from './HomeCoachHeroCard';
+
+const ENHANCE_AFTER_IMG = require('../../../assets/onboarding/coach-result.jpg');
+const COMPOSE_PREVIEW_IMG = require('../../../assets/home/coach-cafe-after.webp');
+const CLEANUP_PREVIEW_IMG = require('../../../assets/home/coach-street-after.webp');
+
+const RAIL_TOOL_ICONS: Partial<Record<PhotoAiToolId, PhosphorIcon>> = {
+  light_color: Sun,
+  upscale: ArrowsOutSimple,
+  background_boost: Aperture,
+  replace_background: Stack,
+  expand_frame: FrameCorners,
+  smooth_skin: Sparkle,
+  restore_color: Palette
+};
 
 type HomePoseFilterId = 'all' | 'couple' | 'solo' | 'beach' | 'street';
 
@@ -85,7 +115,7 @@ export function HomeScreen({
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const navBarTopInset = useNavBarTopInset();
-  const { tokens, cardShadow, controlShadow } = useV3Theme();
+  const { tokens } = useV3Theme();
 
   const [accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
   const [homePoseFilter, setHomePoseFilter] = useState<HomePoseFilterId>('all');
@@ -95,9 +125,14 @@ export function HomeScreen({
   const toggleSavedRecipe = useRecipeSavedStore(state => state.toggleSaved);
   const savedRecipeIdSet = useMemo(() => new Set(savedRecipeIds), [savedRecipeIds]);
 
+  const showGuides = usePoseSavedStore(state => state.showGuides);
+  const hydratePoseSaved = usePoseSavedStore(state => state.hydrate);
+  const toggleShowGuides = usePoseSavedStore(state => state.toggleShowGuides);
+
   useEffect(() => {
     void hydrateSavedRecipes();
-  }, [hydrateSavedRecipes]);
+    void hydratePoseSaved();
+  }, [hydratePoseSaved, hydrateSavedRecipes]);
 
   useEffect(() => {
     const unsubscribe = UserManager.subscribe(setAccessState);
@@ -137,7 +172,6 @@ export function HomeScreen({
   );
 
   const remainingAi = Math.max(0, accessState.aiCreditsLimit - accessState.aiCreditsUsed);
-  const remainingNonAi = UserManager.remainingNonAiCredits();
   const dockBottomOffset = Math.max(insets.bottom, 12);
 
   const openDarkroomTool = (toolId: PhotoAiToolId) => {
@@ -150,7 +184,37 @@ export function HomeScreen({
       <View style={[styles.root, { backgroundColor: tokens.bg }]}>
         {/* Top Studio Bar */}
         <View style={[styles.topBar, { paddingTop: navBarTopInset + 4 }]}>
-          <View style={styles.topLeft}>
+          <View style={styles.brandRow}>
+            <Text style={[styles.brandTitle, { color: tokens.text }]}>ShotCoach</Text>
+            <View style={[styles.brandDot, { backgroundColor: tokens.accent }]} />
+          </View>
+
+          <View style={styles.topRight}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                void TrackingManager.home.click('pro_pill');
+                onOpenPaywall();
+              }}
+              style={({ pressed }) => [
+                styles.proPill,
+                {
+                  backgroundColor: tokens.accentSoft,
+                  borderColor: tokens.accentBorder
+                },
+                pressed && styles.pressed
+              ]}
+            >
+              {accessState.isPremium ? (
+                <Crown size={13} color={tokens.accentText} weight="fill" />
+              ) : (
+                <Lightning size={13} color={tokens.accentText} weight="fill" />
+              )}
+              <Text style={[styles.proPillText, { color: tokens.accentText }]}>
+                {accessState.isPremium ? 'PRO' : `${remainingAi} AI`}
+              </Text>
+            </Pressable>
+
             <Pressable
               accessibilityLabel="Open Studio Settings"
               accessibilityRole="button"
@@ -159,68 +223,17 @@ export function HomeScreen({
                 onOpenMenu();
               }}
               style={({ pressed }) => [
-                styles.menuButton,
+                styles.settingsButton,
                 {
                   backgroundColor: tokens.card,
                   borderColor: tokens.cardBorder
                 },
-                controlShadow,
                 pressed && styles.pressed
               ]}
             >
-              <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-                <Line
-                  x1="4"
-                  y1="8"
-                  x2="20"
-                  y2="8"
-                  stroke={tokens.text}
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                />
-                <Line
-                  x1="4"
-                  y1="16"
-                  x2="14.5"
-                  y2="16"
-                  stroke={tokens.text}
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                />
-              </Svg>
+              <GearSix size={18} color={tokens.text} weight="bold" />
             </Pressable>
-
-            <View>
-              <View style={styles.brandRow}>
-                <Text style={[styles.brandTitle, { color: tokens.text }]}>ShotCoach</Text>
-                <View style={[styles.brandDot, { backgroundColor: tokens.accent }]} />
-              </View>
-              <Text style={[styles.brandSubtitle, { color: tokens.muted }]}>
-                OPTICAL AI
-              </Text>
-            </View>
           </View>
-
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              void TrackingManager.home.click('pro_pill');
-              onOpenPaywall();
-            }}
-            style={({ pressed }) => [
-              styles.proPill,
-              {
-                backgroundColor: tokens.accentSoft,
-                borderColor: tokens.accentBorder
-              },
-              pressed && styles.pressed
-            ]}
-          >
-            <Crown size={13} color={tokens.accentText} weight="fill" />
-            <Text style={[styles.proPillText, { color: tokens.accentText }]}>
-              {accessState.isPremium ? 'PRO OPTICS' : `${remainingAi} AI · ${remainingNonAi} FREE`}
-            </Text>
-          </Pressable>
         </View>
 
         <ScrollView
@@ -244,89 +257,98 @@ export function HomeScreen({
             }}
           />
 
-          {/* Bento AI Darkroom */}
+          {/* Visual AI Darkroom Bento */}
           <View style={styles.sectionBlock}>
             <View style={styles.sectionHeader}>
               <Text style={[styles.sectionTitle, { color: tokens.text }]}>AI Darkroom</Text>
+              <Pressable
+                hitSlop={8}
+                onPress={() => openDarkroomTool('enhance_photo')}
+              >
+                <Text style={[styles.sectionLink, { color: tokens.accentText }]}>
+                  10 tools →
+                </Text>
+              </Pressable>
             </View>
 
             <View style={styles.bentoRow}>
-              {/* 7-col Enhance Pro Card */}
+              {/* 7-col Photo-Backed Enhance Pro Split Card */}
               <Pressable
                 accessibilityRole="button"
                 onPress={() => openDarkroomTool('enhance_photo')}
                 style={({ pressed }) => [
                   styles.bentoMainCard,
-                  {
-                    backgroundColor: tokens.card,
-                    borderColor: tokens.cardBorder
-                  },
-                  cardShadow,
+                  { borderColor: tokens.cardBorder },
                   pressed && styles.pressedCard
                 ]}
               >
-                <View style={styles.bentoMainTop}>
-                  <View
-                    style={[
-                      styles.bentoSparkleBox,
-                      {
-                        backgroundColor: tokens.accentSoft,
-                        borderColor: tokens.accentBorder
-                      }
-                    ]}
-                  >
-                    <Sparkle size={18} color={tokens.accentText} weight="fill" />
-                  </View>
+                <ExpoImage
+                  source={ENHANCE_AFTER_IMG}
+                  contentFit="cover"
+                  contentPosition={{ top: '20%' }}
+                  style={StyleSheet.absoluteFill}
+                />
+                <View pointerEvents="none" style={styles.enhanceSplitVeil} />
+                <View pointerEvents="none" style={styles.enhanceSplitDivider} />
+                <LinearGradient
+                  colors={['rgba(0,0,0,0.16)', 'rgba(0,0,0,0.88)']}
+                  locations={[0.25, 1]}
+                  pointerEvents="none"
+                  style={StyleSheet.absoluteFill}
+                />
 
-                  <View
-                    style={[
-                      styles.oneTapPill,
-                      {
-                        backgroundColor: tokens.accentSoft,
-                        borderColor: tokens.accentBorder
-                      }
-                    ]}
-                  >
-                    <Text style={[styles.oneTapPillText, { color: tokens.accentText }]}>
-                      1-TAP
-                    </Text>
-                  </View>
+                <View
+                  style={[
+                    styles.oneTapPill,
+                    { backgroundColor: tokens.accent }
+                  ]}
+                >
+                  <Text style={[styles.oneTapPillText, { color: tokens.onAccent }]}>
+                    1-TAP
+                  </Text>
                 </View>
 
-                <View>
-                  <Text style={[styles.bentoMainTitle, { color: tokens.text }]}>
-                    Enhance Pro
-                  </Text>
-                  <Text
-                    numberOfLines={2}
-                    style={[styles.bentoMainSub, { color: tokens.muted }]}
-                  >
-                    Natural clarity &amp; exposure recovery.
+                <View style={styles.bentoOverlayText}>
+                  <Text style={styles.bentoMainTitle}>Enhance Pro</Text>
+                  <Text numberOfLines={1} style={styles.bentoMainSub}>
+                    Clarity &amp; light recovery
                   </Text>
                 </View>
               </Pressable>
 
-              {/* 5-col Compose + Clean Up Stack */}
+              {/* 5-col Photo-Backed Compose + Clean Up Stack */}
               <View style={styles.bentoSideCol}>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => openDarkroomTool('better_composition')}
                   style={({ pressed }) => [
                     styles.bentoSmallCard,
-                    {
-                      backgroundColor: tokens.card,
-                      borderColor: tokens.cardBorder
-                    },
-                    cardShadow,
+                    { borderColor: tokens.cardBorder },
                     pressed && styles.pressedCard
                   ]}
                 >
-                  <Text style={[styles.bentoSmallKicker, { color: tokens.accentText }]}>
-                    Reframe ↗
-                  </Text>
-                  <Text style={[styles.bentoSmallTitle, { color: tokens.text }]}>
-                    Compose
-                  </Text>
+                  <ExpoImage
+                    source={COMPOSE_PREVIEW_IMG}
+                    contentFit="cover"
+                    contentPosition={{ top: '28%' }}
+                    style={styles.bentoSmallBg}
+                  />
+                  <View pointerEvents="none" style={styles.miniGridOverlay}>
+                    <View style={[styles.miniGridV, { left: '33.33%' }]} />
+                    <View style={[styles.miniGridV, { left: '66.66%' }]} />
+                    <View style={[styles.miniGridH, { top: '33.33%' }]} />
+                    <View style={[styles.miniGridH, { top: '66.66%' }]} />
+                  </View>
+                  <LinearGradient
+                    colors={['rgba(0,0,0,0.12)', 'rgba(0,0,0,0.86)']}
+                    locations={[0.2, 1]}
+                    pointerEvents="none"
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <View style={styles.bentoSmallText}>
+                    <Text style={styles.bentoSmallTitle}>Compose</Text>
+                    <Text style={styles.bentoSmallKicker}>Reframe 1/3</Text>
+                  </View>
                 </Pressable>
 
                 <Pressable
@@ -334,25 +356,34 @@ export function HomeScreen({
                   onPress={() => openDarkroomTool('remove_object')}
                   style={({ pressed }) => [
                     styles.bentoSmallCard,
-                    {
-                      backgroundColor: tokens.card,
-                      borderColor: tokens.cardBorder
-                    },
-                    cardShadow,
+                    { borderColor: tokens.cardBorder },
                     pressed && styles.pressedCard
                   ]}
                 >
-                  <Text style={[styles.bentoSmallKicker, { color: tokens.muted }]}>
-                    Erase ↗
-                  </Text>
-                  <Text style={[styles.bentoSmallTitle, { color: tokens.text }]}>
-                    Clean Up
-                  </Text>
+                  <ExpoImage
+                    source={CLEANUP_PREVIEW_IMG}
+                    contentFit="cover"
+                    contentPosition={{ top: '24%' }}
+                    style={styles.bentoSmallBg}
+                  />
+                  <LinearGradient
+                    colors={['rgba(0,0,0,0.12)', 'rgba(0,0,0,0.86)']}
+                    locations={[0.2, 1]}
+                    pointerEvents="none"
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <View pointerEvents="none" style={styles.cleanupBadge}>
+                    <Eraser size={11} color="#FFFFFF" weight="bold" />
+                  </View>
+                  <View style={styles.bentoSmallText}>
+                    <Text style={styles.bentoSmallTitle}>Clean Up</Text>
+                    <Text style={styles.bentoSmallKicker}>Erase objects</Text>
+                  </View>
                 </Pressable>
               </View>
             </View>
 
-            {/* 7-Tool Horizontal Chip Rail */}
+            {/* Iconized 7-Tool Horizontal Chip Rail */}
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -360,6 +391,7 @@ export function HomeScreen({
             >
               {RAIL_TOOL_IDS.map(id => {
                 const tool = getPhotoAiTool(id);
+                const ToolIcon = RAIL_TOOL_ICONS[id] ?? Sparkle;
                 return (
                   <Pressable
                     key={id}
@@ -368,12 +400,13 @@ export function HomeScreen({
                     style={({ pressed }) => [
                       styles.toolRailChip,
                       {
-                        backgroundColor: tokens.chipBg,
-                        borderColor: tokens.chipBorder
+                        backgroundColor: tokens.card,
+                        borderColor: tokens.cardBorder
                       },
                       pressed && styles.pressed
                     ]}
                   >
+                    <ToolIcon size={14} color={tokens.accentText} weight="bold" />
                     <Text style={[styles.toolRailChipText, { color: tokens.text }]}>
                       {tool.shortTitle}
                     </Text>
@@ -424,23 +457,58 @@ export function HomeScreen({
             />
           </View>
 
-          {/* Live Pose Guides (Filter Pills + 2-Column Grid) */}
+          {/* Live Pose Guides (Filter Pills + Staggered 2-Column Grid) */}
           <View style={styles.sectionBlock}>
             <View style={styles.sectionHeader}>
               <Text style={[styles.sectionTitle, { color: tokens.text }]}>
                 Live Pose Guides
               </Text>
-              <Pressable
-                hitSlop={8}
-                onPress={() => {
-                  void TrackingManager.home.click('pose_see_all');
-                  onOpenPoseCollection();
-                }}
-              >
-                <Text style={[styles.sectionLink, { color: tokens.accentText }]}>
-                  Collections →
-                </Text>
-              </Pressable>
+              <View style={styles.poseHeaderRight}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={showGuides ? 'Hide pose outlines' : 'Show pose outlines'}
+                  onPress={toggleShowGuides}
+                  style={({ pressed }) => [
+                    styles.guidesTogglePill,
+                    showGuides
+                      ? {
+                          backgroundColor: tokens.accentSoft,
+                          borderColor: tokens.accentBorder
+                        }
+                      : {
+                          backgroundColor: tokens.card,
+                          borderColor: tokens.cardBorder
+                        },
+                    pressed && styles.pressed
+                  ]}
+                >
+                  {showGuides ? (
+                    <Eye size={12} color={tokens.accentText} weight="bold" />
+                  ) : (
+                    <EyeSlash size={12} color={tokens.muted} weight="bold" />
+                  )}
+                  <Text
+                    style={[
+                      styles.guidesToggleText,
+                      { color: showGuides ? tokens.accentText : tokens.muted }
+                    ]}
+                  >
+                    {showGuides ? 'Guides ON' : 'Guides OFF'}
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  hitSlop={8}
+                  onPress={() => {
+                    void TrackingManager.home.click('pose_see_all');
+                    onOpenPoseCollection();
+                  }}
+                >
+                  <Text style={[styles.sectionLink, { color: tokens.accentText }]}>
+                    All →
+                  </Text>
+                </Pressable>
+              </View>
             </View>
 
             <ScrollView
@@ -495,6 +563,8 @@ export function HomeScreen({
                     key={pose.id}
                     pose={pose}
                     borderColor={tokens.cardBorder}
+                    height={224}
+                    showGuides={showGuides}
                     onPress={() => {
                       void TrackingManager.home.click('pose_card', { item_id: pose.id });
                       onOpenPose(pose);
@@ -509,6 +579,8 @@ export function HomeScreen({
                     key={pose.id}
                     pose={pose}
                     borderColor={tokens.cardBorder}
+                    height={224}
+                    showGuides={showGuides}
                     onPress={() => {
                       void TrackingManager.home.click('pose_card', { item_id: pose.id });
                       onOpenPose(pose);
@@ -527,10 +599,14 @@ export function HomeScreen({
 function HomePoseGuideCard({
   pose,
   borderColor,
+  height,
+  showGuides,
   onPress
 }: {
   pose: Pose;
   borderColor: string;
+  height: number;
+  showGuides: boolean;
   onPress: () => void;
 }) {
   const kindBadge = pose.subjectCount === 2 ? 'Couple' : 'Solo';
@@ -541,7 +617,7 @@ function HomePoseGuideCard({
       onPress={onPress}
       style={({ pressed }) => [
         styles.poseGuideCard,
-        { borderColor },
+        { borderColor, height },
         pressed && styles.pressedCard
       ]}
     >
@@ -552,7 +628,7 @@ function HomePoseGuideCard({
           contentFit="cover"
           recyclingKey={pose.id}
         />
-        {pose.overlayImage ? (
+        {showGuides && pose.overlayImage ? (
           <PoseAssetImage
             asset={pose.overlayImage}
             contentFit="cover"
@@ -597,54 +673,48 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     zIndex: 20
   },
-  topLeft: {
+  topRight: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 10
+    gap: 8
   },
-  menuButton: {
+  settingsButton: {
     alignItems: 'center',
-    borderRadius: 22,
+    borderRadius: 20,
     borderWidth: 1,
-    height: 44,
+    height: 40,
     justifyContent: 'center',
-    width: 44
+    width: 40
   },
   brandRow: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 6
+    gap: 3
   },
   brandTitle: {
-    fontSize: 18,
+    fontSize: 21,
     fontWeight: '800',
-    letterSpacing: -0.45
+    letterSpacing: -0.6
   },
   brandDot: {
     borderRadius: 3,
     height: 6,
+    marginTop: 7,
     width: 6
-  },
-  brandSubtitle: {
-    fontFamily: monoFont,
-    fontSize: 11,
-    fontVariant: ['tabular-nums'],
-    fontWeight: '600',
-    marginTop: 1
   },
   proPill: {
     alignItems: 'center',
     borderRadius: 999,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 6,
-    minHeight: 38,
-    paddingHorizontal: 12,
+    gap: 5,
+    minHeight: 36,
+    paddingHorizontal: 11,
     paddingVertical: 6
   },
   proPillText: {
     fontFamily: monoFont,
-    fontSize: 11.5,
+    fontSize: 11,
     fontVariant: ['tabular-nums'],
     fontWeight: '800'
   },
@@ -660,14 +730,14 @@ const styles = StyleSheet.create({
     gap: 10
   },
   sectionHeader: {
-    alignItems: 'baseline',
+    alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between'
   },
   sectionTitle: {
-    fontSize: 17.5,
+    fontSize: 17,
     fontWeight: '800',
-    letterSpacing: -0.4
+    letterSpacing: -0.35
   },
   sectionLink: {
     fontSize: 12.5,
@@ -678,66 +748,123 @@ const styles = StyleSheet.create({
     gap: 10
   },
   bentoMainCard: {
+    backgroundColor: '#111211',
     borderCurve: 'continuous',
-    borderRadius: 22,
+    borderRadius: 20,
     borderWidth: 1,
     flex: 7,
+    height: 142,
     justifyContent: 'space-between',
-    minHeight: 138,
-    padding: 14
+    overflow: 'hidden',
+    padding: 12,
+    position: 'relative'
   },
-  bentoMainTop: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'space-between'
+  enhanceSplitVeil: {
+    backgroundColor: 'rgba(10, 14, 18, 0.44)',
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: '52%',
+    top: 0
   },
-  bentoSparkleBox: {
-    alignItems: 'center',
-    borderRadius: 14,
-    borderWidth: 1,
-    height: 36,
-    justifyContent: 'center',
-    width: 36
+  enhanceSplitDivider: {
+    backgroundColor: 'rgba(255,255,255,0.85)',
+    bottom: 0,
+    left: '48%',
+    position: 'absolute',
+    top: 0,
+    width: 1.5
   },
   oneTapPill: {
+    alignSelf: 'flex-end',
     borderRadius: 999,
-    borderWidth: 1,
     paddingHorizontal: 8,
-    paddingVertical: 3
+    paddingVertical: 3,
+    zIndex: 2
   },
   oneTapPillText: {
     fontFamily: monoFont,
-    fontSize: 10.5,
+    fontSize: 10,
     fontWeight: '800'
   },
+  bentoOverlayText: {
+    gap: 1,
+    zIndex: 2
+  },
   bentoMainTitle: {
+    color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '800',
     letterSpacing: -0.2
   },
   bentoMainSub: {
-    fontSize: 12,
-    lineHeight: 16,
-    marginTop: 3
+    color: 'rgba(255,255,255,0.80)',
+    fontSize: 11.5
   },
   bentoSideCol: {
     flex: 5,
     gap: 10
   },
   bentoSmallCard: {
+    backgroundColor: '#111211',
     borderCurve: 'continuous',
-    borderRadius: 20,
+    borderRadius: 16,
     borderWidth: 1,
     flex: 1,
-    justifyContent: 'space-between',
-    padding: 12
+    justifyContent: 'flex-end',
+    overflow: 'hidden',
+    padding: 10,
+    position: 'relative'
+  },
+  bentoSmallBg: {
+    ...StyleSheet.absoluteFillObject,
+    opacity: 0.78
+  },
+  miniGridOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    opacity: 0.65
+  },
+  miniGridV: {
+    backgroundColor: 'rgba(255,255,255,0.34)',
+    bottom: 0,
+    position: 'absolute',
+    top: 0,
+    width: StyleSheet.hairlineWidth
+  },
+  miniGridH: {
+    backgroundColor: 'rgba(255,255,255,0.34)',
+    height: StyleSheet.hairlineWidth,
+    left: 0,
+    position: 'absolute',
+    right: 0
+  },
+  cleanupBadge: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.42)',
+    borderColor: 'rgba(255,255,255,0.85)',
+    borderRadius: 12,
+    borderStyle: 'dashed',
+    borderWidth: 1.2,
+    height: 24,
+    justifyContent: 'center',
+    position: 'absolute',
+    right: 8,
+    top: 8,
+    width: 24,
+    zIndex: 2
+  },
+  bentoSmallText: {
+    zIndex: 2
   },
   bentoSmallKicker: {
-    fontSize: 11.5,
-    fontWeight: '700'
+    color: 'rgba(255,255,255,0.75)',
+    fontFamily: monoFont,
+    fontSize: 10,
+    fontWeight: '600'
   },
   bentoSmallTitle: {
-    fontSize: 13.5,
+    color: '#FFFFFF',
+    fontSize: 13,
     fontWeight: '800'
   },
   toolRail: {
@@ -746,16 +873,17 @@ const styles = StyleSheet.create({
   },
   toolRailChip: {
     alignItems: 'center',
-    borderCurve: 'continuous',
-    borderRadius: 16,
+    borderRadius: 999,
     borderWidth: 1,
+    flexDirection: 'row',
+    gap: 6,
     justifyContent: 'center',
-    minHeight: 40,
-    paddingHorizontal: 14,
+    minHeight: 38,
+    paddingHorizontal: 13,
     paddingVertical: 6
   },
   toolRailChipText: {
-    fontSize: 12.5,
+    fontSize: 12,
     fontWeight: '700'
   },
   filmStripList: {
@@ -763,7 +891,26 @@ const styles = StyleSheet.create({
     paddingBottom: 4
   },
   filmStripCard: {
-    width: 160
+    width: 142
+  },
+  poseHeaderRight: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 10
+  },
+  guidesTogglePill: {
+    alignItems: 'center',
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 4
+  },
+  guidesToggleText: {
+    fontFamily: monoFont,
+    fontSize: 10.5,
+    fontWeight: '800'
   },
   poseFilterRow: {
     gap: 6

@@ -5,7 +5,12 @@ import { Platform, ViewStyle } from 'react-native';
  * 4 Hardware Camera Body Finishes (3A Silver Cobalt, 3B Crimson Red, 3C Gunmetal Cyan, 3D Carbon Emerald)
  */
 
-export type V3PaletteId = 'silver_cobalt' | 'pewter_crimson' | 'gunmetal_cyan' | 'carbon_emerald';
+export type V3PaletteId =
+  | 'obsidian_lime'
+  | 'silver_cobalt'
+  | 'pewter_crimson'
+  | 'gunmetal_cyan'
+  | 'carbon_emerald';
 
 export interface V3PaletteMeta {
   id: V3PaletteId;
@@ -52,11 +57,20 @@ export interface V3ThemeTokens {
 }
 
 export const V3_PALETTE_META: Record<V3PaletteId, V3PaletteMeta> = {
+  obsidian_lime: {
+    id: 'obsidian_lime',
+    name: 'Obsidian & Acid Lime',
+    short: 'Obsidian Lime',
+    desc: 'Cinematic obsidian & viewfinder acid lime (Default)',
+    isDark: true,
+    swatchBg: '#090A09',
+    accent: '#C6FF3D'
+  },
   silver_cobalt: {
     id: 'silver_cobalt',
     name: '3A · Silver Chrome & Cobalt',
     short: 'Silver Cobalt',
-    desc: 'Brushed silver & optical cobalt (Default)',
+    desc: 'Brushed silver & optical cobalt',
     isDark: false,
     swatchBg: '#EEF1F6',
     accent: '#2557FF'
@@ -91,6 +105,39 @@ export const V3_PALETTE_META: Record<V3PaletteId, V3PaletteMeta> = {
 };
 
 export const V3_THEMES: Record<V3PaletteId, V3ThemeTokens> = {
+  obsidian_lime: {
+    id: 'obsidian_lime',
+    isDark: true,
+    bg: '#090A09',
+    tray: 'rgba(255, 255, 255, 0.045)',
+    trayBorder: 'rgba(255, 255, 255, 0.10)',
+    core: '#121412',
+    coreInset: 'rgba(255, 255, 255, 0.09)',
+    card: '#121412',
+    cardBorder: 'rgba(255, 255, 255, 0.10)',
+    chipBg: '#181B18',
+    chipBorder: 'rgba(255, 255, 255, 0.12)',
+    secondaryBtn: '#161916',
+    filmHead: '#0E100E',
+    text: '#F5F7F5',
+    muted: '#9AA49A',
+    tertiary: '#858E85',
+    accent: '#C6FF3D',
+    accentText: '#C6FF3D',
+    accentSoft: 'rgba(198, 255, 61, 0.13)',
+    accentBorder: 'rgba(198, 255, 61, 0.36)',
+    onAccent: '#090A09',
+    reticle: '#C6FF3D',
+    dockBg: 'rgba(16, 18, 16, 0.88)',
+    dockBorder: 'rgba(255, 255, 255, 0.13)',
+    fadeFrom: '#090A09',
+    fadeTransparent: 'rgba(9, 10, 9, 0)',
+    swatchBg: '#090A09',
+    success: '#34D399',
+    warning: '#FBBF24',
+    danger: '#EF4444',
+    darkSensor: '#06080C'
+  },
   silver_cobalt: {
     id: 'silver_cobalt',
     isDark: false,

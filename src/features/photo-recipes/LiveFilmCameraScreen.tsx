@@ -673,8 +673,8 @@ export function LiveFilmCameraScreen({
     if (!cameraPermission.granted) {
       return (
         <View style={[styles.permissionBox, { paddingTop: vfTop, paddingBottom: vfBottom }]}>
-          <View style={styles.permissionIcon}>
-            <CameraSlash size={28} color="#93C5FD" weight="bold" />
+          <View style={[styles.permissionIcon, { backgroundColor: tokens.accentSoft, borderColor: tokens.accentBorder }]}>
+            <CameraSlash size={28} color={tokens.accent} weight="bold" />
           </View>
           <Text style={styles.permissionTitle}>Camera Permission Required</Text>
           <Text style={styles.permissionSub}>
@@ -762,6 +762,7 @@ export function LiveFilmCameraScreen({
               {
                 left: focusIndicator.x - 28,
                 top: focusIndicator.y - 28,
+                borderColor: tokens.accent,
                 transform: [{ scale: focusAnim }]
               }
             ]}
@@ -875,7 +876,7 @@ export function LiveFilmCameraScreen({
                 {stockLabel}
               </Text>
             </View>
-            {activeRecipe ? <Info size={13} color="#93C5FD" weight="bold" /> : null}
+            {activeRecipe ? <Info size={13} color={tokens.accent} weight="bold" /> : null}
           </Pressable>
 
           <View style={styles.topRightRow}>
@@ -1203,8 +1204,6 @@ const styles = StyleSheet.create({
   },
   permissionIcon: {
     alignItems: 'center',
-    backgroundColor: 'rgba(59, 130, 246, 0.16)',
-    borderColor: 'rgba(147, 197, 253, 0.36)',
     borderRadius: 28,
     borderWidth: 1,
     height: 56,

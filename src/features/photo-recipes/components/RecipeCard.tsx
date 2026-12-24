@@ -9,6 +9,7 @@ import {
   View,
   ViewStyle
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { BookmarkSimple } from 'phosphor-react-native';
 
 import {
@@ -33,8 +34,8 @@ interface Props {
 }
 
 /**
- * Version 3 35mm Film Card:
- * Monospace stock header + PRO/emerald dot + sample frame with 3 swatches + DR/Tone footer.
+ * Version 4 Editorial 3:4 Photo-First Film Card:
+ * Full-bleed sample frame + floating mono stock pill + bookmark + bottom gradient with swatches/title/PRO.
  */
 function RecipeCardInner({
   recipe,
@@ -44,9 +45,10 @@ function RecipeCardInner({
   onToggleSave,
   style
 }: Props) {
-  const { tokens, cardShadow, prefHaptic } = useV3Theme();
+  const { tokens, prefHaptic } = useV3Theme();
   const title = getRecipeDisplayTitle(recipe);
-  const stock = getRecipeStockLabel(recipe).toUpperCase();
+  const fullStock = getRecipeStockLabel(recipe).toUpperCase();
+  const stockBadge = fullStock.split(' ')[0] || fullStock;
   const dr = getRecipeDynamicRange(recipe);
   const tone = getRecipeToneSummary(recipe);
   const swatches = getRecipeSwatches(recipe);
@@ -64,59 +66,34 @@ function RecipeCardInner({
       style={({ pressed }) => [
         styles.card,
         {
-          backgroundColor: tokens.card,
           borderColor: tokens.cardBorder
         },
-        cardShadow,
         style,
         pressed && styles.pressed
       ]}
     >
-      {/* Top 35mm Film Stock Header */}
-      <View
-        style={[
-          styles.filmHeader,
-          {
-            backgroundColor: tokens.filmHead,
-            borderBottomColor: tokens.cardBorder
-          }
-        ]}
-      >
-        <Text
-          numberOfLines={1}
-          style={[styles.stockText, { color: tokens.accentText }]}
-        >
-          {stock}
-        </Text>
+      {recipe.thumbnail ? (
+        <Image
+          source={recipe.thumbnail}
+          style={StyleSheet.absoluteFill}
+          resizeMode="cover"
+        />
+      ) : null}
 
-        {isLocked ? (
-          <View
-            style={[
-              styles.proBadge,
-              {
-                backgroundColor: tokens.accentSoft,
-                borderColor: tokens.accentBorder
-              }
-            ]}
-          >
-            <Text style={[styles.proBadgeText, { color: tokens.accentText }]}>
-              PRO
-            </Text>
-          </View>
-        ) : (
-          <View style={styles.freeDot} />
-        )}
-      </View>
+      <LinearGradient
+        colors={['rgba(0,0,0,0.44)', 'transparent', 'transparent', 'rgba(0,0,0,0.92)']}
+        locations={[0, 0.3, 0.5, 1]}
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+      />
 
-      {/* Sample Photo + 3 Characteristic Color Swatches */}
-      <View style={styles.photoBox}>
-        {recipe.thumbnail ? (
-          <Image
-            source={recipe.thumbnail}
-            style={styles.photo}
-            resizeMode="cover"
-          />
-        ) : null}
+      {/* Top Row: Floating Stock Pill + Bookmark */}
+      <View style={styles.topRow}>
+        <View style={styles.stockPill}>
+          <Text numberOfLines={1} style={styles.stockText}>
+            {stockBadge}
+          </Text>
+        </View>
 
         {onToggleSave ? (
           <Pressable
@@ -137,30 +114,38 @@ function RecipeCardInner({
               ]}
             >
               <BookmarkSimple
-                size={14}
+                size={13}
                 color={isSaved ? tokens.onAccent : '#FFFFFF'}
                 weight={isSaved ? 'fill' : 'bold'}
               />
             </View>
           </Pressable>
         ) : null}
-
-        <View style={styles.swatchRow}>
-          {swatches.map((hex, i) => (
-            <View
-              key={`${recipe.id}-sw-${i}`}
-              style={[styles.swatchDot, { backgroundColor: hex }]}
-            />
-          ))}
-        </View>
       </View>
 
-      {/* Footer Title + EXIF Summary */}
-      <View style={styles.footer}>
-        <Text numberOfLines={1} style={[styles.title, { color: tokens.text }]}>
+      {/* Bottom Overlay: Swatches + PRO + Title + DR/Tone */}
+      <View style={styles.bottomOverlay}>
+        <View style={styles.swatchMetaRow}>
+          <View style={styles.swatchRow}>
+            {swatches.map((hex, i) => (
+              <View
+                key={`${recipe.id}-sw-${i}`}
+                style={[styles.swatchDot, { backgroundColor: hex }]}
+              />
+            ))}
+          </View>
+
+          {isLocked ? (
+            <View style={styles.proBadge}>
+              <Text style={styles.proBadgeText}>PRO</Text>
+            </View>
+          ) : null}
+        </View>
+
+        <Text numberOfLines={1} style={styles.title}>
           {title}
         </Text>
-        <Text numberOfLines={1} style={[styles.exifMeta, { color: tokens.muted }]}>
+        <Text numberOfLines={1} style={styles.exifMeta}>
           {dr} · {tone}
         </Text>
       </View>
@@ -172,67 +157,49 @@ export const RecipeCard = memo(RecipeCardInner);
 
 const styles = StyleSheet.create({
   card: {
+    backgroundColor: '#090A09',
     borderCurve: 'continuous',
     borderRadius: 20,
     borderWidth: 1,
-    overflow: 'hidden'
-  },
-  filmHeader: {
-    alignItems: 'center',
-    borderBottomWidth: 1,
-    flexDirection: 'row',
-    gap: 6,
+    height: 196,
     justifyContent: 'space-between',
-    paddingHorizontal: 10,
-    paddingVertical: 7
+    overflow: 'hidden',
+    position: 'relative'
+  },
+  topRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingLeft: 8,
+    paddingRight: 2,
+    paddingTop: 2
+  },
+  stockPill: {
+    backgroundColor: 'rgba(0, 0, 0, 0.56)',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: 999,
+    borderWidth: 1,
+    maxWidth: '68%',
+    paddingHorizontal: 8,
+    paddingVertical: 3
   },
   stockText: {
-    flex: 1,
+    color: '#FFFFFF',
     fontFamily: monoFont,
-    fontSize: 10.5,
-    fontWeight: '800'
-  },
-  proBadge: {
-    borderRadius: 5,
-    borderWidth: 1,
-    paddingHorizontal: 5,
-    paddingVertical: 1
-  },
-  proBadgeText: {
-    fontFamily: monoFont,
-    fontSize: 9.5,
-    fontWeight: '800'
-  },
-  freeDot: {
-    backgroundColor: '#10B981',
-    borderRadius: 3.5,
-    height: 7,
-    width: 7
-  },
-  photoBox: {
-    backgroundColor: '#000000',
-    height: 132,
-    position: 'relative',
-    width: '100%'
-  },
-  photo: {
-    height: '100%',
-    width: '100%'
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.3
   },
   bookmarkHit: {
     alignItems: 'center',
     height: 38,
     justifyContent: 'center',
-    position: 'absolute',
-    right: 2,
-    top: 2,
-    width: 38,
-    zIndex: 3
+    width: 38
   },
   bookmarkCircle: {
     alignItems: 'center',
-    backgroundColor: 'rgba(10, 15, 24, 0.62)',
-    borderColor: 'rgba(255, 255, 255, 0.24)',
+    backgroundColor: 'rgba(0, 0, 0, 0.52)',
+    borderColor: 'rgba(255, 255, 255, 0.20)',
     borderRadius: 14,
     borderWidth: 1,
     height: 28,
@@ -242,32 +209,52 @@ const styles = StyleSheet.create({
   pressedBookmark: {
     opacity: 0.78
   },
-  swatchRow: {
-    bottom: 8,
+  bottomOverlay: {
+    gap: 2,
+    paddingBottom: 10,
+    paddingHorizontal: 10
+  },
+  swatchMetaRow: {
+    alignItems: 'center',
     flexDirection: 'row',
-    gap: 4,
-    left: 8,
-    position: 'absolute'
+    justifyContent: 'space-between',
+    marginBottom: 2
+  },
+  swatchRow: {
+    flexDirection: 'row',
+    gap: 4
   },
   swatchDot: {
-    borderColor: 'rgba(255,255,255,0.55)',
+    borderColor: 'rgba(255,255,255,0.62)',
     borderRadius: 5,
     borderWidth: 1,
-    height: 10,
-    width: 10
+    height: 9,
+    width: 9
   },
-  footer: {
-    gap: 2,
-    padding: 10
+  proBadge: {
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: 'rgba(255, 255, 255, 0.26)',
+    borderRadius: 5,
+    borderWidth: 1,
+    paddingHorizontal: 5,
+    paddingVertical: 1
+  },
+  proBadgeText: {
+    color: '#FFFFFF',
+    fontFamily: monoFont,
+    fontSize: 9.5,
+    fontWeight: '800'
   },
   title: {
-    fontSize: 12.5,
+    color: '#FFFFFF',
+    fontSize: 13,
     fontWeight: '800',
-    letterSpacing: -0.15
+    letterSpacing: -0.2
   },
   exifMeta: {
+    color: 'rgba(255, 255, 255, 0.74)',
     fontFamily: monoFont,
-    fontSize: 11,
+    fontSize: 10.5,
     fontVariant: ['tabular-nums'],
     fontWeight: '600'
   },

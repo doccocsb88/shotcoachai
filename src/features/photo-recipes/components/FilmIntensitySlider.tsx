@@ -35,7 +35,7 @@ export function FilmIntensitySlider({
   const mutedColor = darkSurface ? 'rgba(255, 255, 255, 0.68)' : tokens.muted;
   const trackBg = darkSurface ? 'rgba(255, 255, 255, 0.22)' : tokens.chipBorder;
   const textColor = darkSurface ? '#FFFFFF' : tokens.text;
-  const accentTextColor = darkSurface ? '#93C5FD' : tokens.accentText;
+  const accentTextColor = darkSurface ? tokens.accent : tokens.accentText;
   const trackWrapRef = useRef<View>(null);
   const trackMetricsRef = useRef({ pageX: 0, width: 0 });
   const onChangeRef = useRef(onChange);

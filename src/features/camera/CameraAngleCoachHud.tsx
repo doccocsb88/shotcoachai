@@ -26,9 +26,10 @@ export function CameraAngleCoachHud({
   }
 
   const clampedRoll = Math.max(-25, Math.min(25, evaluation.rollDeg));
-  const horizonColor = evaluation.isHorizonLevel ? tokens.success : 'rgba(255,255,255,0.78)';
+  const lockedColor = tokens.id === 'obsidian_lime' ? tokens.accent : tokens.success;
+  const horizonColor = evaluation.isHorizonLevel ? lockedColor : 'rgba(255,255,255,0.78)';
   const pitchDotColor = evaluation.isPitchInRange
-    ? tokens.success
+    ? lockedColor
     : evaluation.alignmentState === 'close'
       ? tokens.warning
       : '#FFFFFF';
@@ -59,11 +60,15 @@ export function CameraAngleCoachHud({
                 styles.pitchTargetBand,
                 {
                   borderColor: evaluation.isPitchInRange
-                    ? tokens.success
-                    : 'rgba(16, 185, 129, 0.45)',
+                    ? lockedColor
+                    : 'rgba(198, 255, 61, 0.35)',
                   backgroundColor: evaluation.isPitchInRange
-                    ? 'rgba(16, 185, 129, 0.24)'
-                    : 'rgba(16, 185, 129, 0.10)'
+                    ? tokens.id === 'obsidian_lime'
+                      ? 'rgba(198, 255, 61, 0.22)'
+                      : 'rgba(16, 185, 129, 0.24)'
+                    : tokens.id === 'obsidian_lime'
+                      ? 'rgba(198, 255, 61, 0.08)'
+                      : 'rgba(16, 185, 129, 0.10)'
                 }
               ]}
             />
