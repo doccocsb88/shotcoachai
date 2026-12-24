@@ -38,6 +38,7 @@ const LOCALE_TO_FOLDER = {
   ms: 'ms',
   th: 'th',
   'ja-JP': 'ja',
+  'ko-KR': 'ko',
 };
 
 const ORDERED_SLIDE_FILES = [
