@@ -26,9 +26,9 @@ const HERO_SCENARIOS_BY_LOCALE: Record<SupportedLocale, CoachHeroScenario[]> = {
   en: [
     {
       id: 'hoian',
-      contentPositionTop: '22%',
-      before: require('../../../assets/onboarding/coach-test.jpg'),
-      after: require('../../../assets/onboarding/coach-result.jpg')
+      contentPositionTop: '35%',
+      before: require('../../../assets/home/coach-hoian-before.webp'),
+      after: require('../../../assets/home/coach-hoian-after.webp')
     },
     {
       id: 'cafe',
@@ -38,13 +38,13 @@ const HERO_SCENARIOS_BY_LOCALE: Record<SupportedLocale, CoachHeroScenario[]> = {
     },
     {
       id: 'street',
-      contentPositionTop: '28%',
+      contentPositionTop: '30%',
       before: require('../../../assets/home/coach-street-before.webp'),
       after: require('../../../assets/home/coach-street-after.webp')
     },
     {
       id: 'couple',
-      contentPositionTop: '14%',
+      contentPositionTop: '22%',
       before: require('../../../assets/home/coach-couple-before.webp'),
       after: require('../../../assets/home/coach-couple-after.webp')
     }
@@ -52,19 +52,19 @@ const HERO_SCENARIOS_BY_LOCALE: Record<SupportedLocale, CoachHeroScenario[]> = {
   ja: [
     {
       id: 'hoian',
-      contentPositionTop: '22%',
+      contentPositionTop: '35%',
       before: require('../../../assets/home/ja/hero-sakura-before.webp'),
       after: require('../../../assets/home/ja/hero-sakura-after.webp')
     },
     {
       id: 'cafe',
-      contentPositionTop: '20%',
+      contentPositionTop: '25%',
       before: require('../../../assets/home/ja/hero-cafe-before.webp'),
       after: require('../../../assets/home/ja/hero-cafe-after.webp')
     },
     {
       id: 'street',
-      contentPositionTop: '16%',
+      contentPositionTop: '30%',
       before: require('../../../assets/home/ja/hero-street-before.webp'),
       after: require('../../../assets/home/ja/hero-street-after.webp')
     },
@@ -78,19 +78,19 @@ const HERO_SCENARIOS_BY_LOCALE: Record<SupportedLocale, CoachHeroScenario[]> = {
   ko: [
     {
       id: 'hoian',
-      contentPositionTop: '26%',
+      contentPositionTop: '35%',
       before: require('../../../assets/home/ko/hero-seoul-before.webp'),
       after: require('../../../assets/home/ko/hero-seoul-after.webp')
     },
     {
       id: 'cafe',
-      contentPositionTop: '20%',
+      contentPositionTop: '25%',
       before: require('../../../assets/home/ko/hero-cafe-before.webp'),
       after: require('../../../assets/home/ko/hero-cafe-after.webp')
     },
     {
       id: 'street',
-      contentPositionTop: '18%',
+      contentPositionTop: '30%',
       before: require('../../../assets/home/ko/hero-street-before.webp'),
       after: require('../../../assets/home/ko/hero-street-after.webp')
     },

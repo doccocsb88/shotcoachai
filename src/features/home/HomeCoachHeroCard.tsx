@@ -200,12 +200,12 @@ export function HomeCoachHeroCard({
           <LinearGradient
             pointerEvents="none"
             colors={[
-              'rgba(6,8,10,0.48)',
+              'rgba(6,8,10,0.44)',
               'rgba(6,8,10,0)',
               'rgba(6,8,10,0)',
-              'rgba(9,10,9,0.92)'
+              'rgba(9,10,9,0.84)'
             ]}
-            locations={[0, 0.32, 0.5, 1]}
+            locations={[0, 0.3, 0.58, 1]}
             style={StyleSheet.absoluteFill}
           />
         </Pressable>
