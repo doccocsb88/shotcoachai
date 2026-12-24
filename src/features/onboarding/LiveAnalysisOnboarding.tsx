@@ -19,7 +19,7 @@ interface Props {
 export function LiveAnalysisOnboarding({
   step, reduceMotion, onSkip, onBack, onContinue
 }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { top, bottom } = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const topInset =
@@ -48,9 +48,9 @@ export function LiveAnalysisOnboarding({
     <View style={s.root}>
       <View style={[s.stage, { height: heroHeight }]}>
         {reduceMotion === null ? null : coach ? (
-          <CoachDemo top={topInset + 56} height={heroHeight} reduceMotion={reduceMotion} />
+          <CoachDemo key={locale} top={topInset + 56} height={heroHeight} reduceMotion={reduceMotion} />
         ) : (
-          <CameraDemo key={step} posing={posing} reduceMotion={reduceMotion} top={topInset + 2}
+          <CameraDemo key={`${locale}-${step}`} posing={posing} reduceMotion={reduceMotion} top={topInset + 2}
             width={width} height={heroHeight} />
         )}
         <View style={[s.header, { top: topInset + 2 }]}>

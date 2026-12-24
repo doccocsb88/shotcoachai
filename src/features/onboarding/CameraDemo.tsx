@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Animated, AppState, Easing, Image, Pressable, StyleSheet, Text, View
+  Animated, AppState, Easing, Image, ImageSourcePropType, Pressable, StyleSheet, Text, View
 } from 'react-native';
 import { Asset } from 'expo-asset';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -12,26 +12,12 @@ import { useV3Theme } from '../../core/store/studioThemeStore';
 import { useI18n } from '../../i18n';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { triggerControlHaptic, triggerShutterHaptic } from '../camera/cameraHaptics';
+import {
+  getLocalizedOnboardingFilmDemo,
+  getLocalizedOnboardingPoses
+} from './onboardingLocalizedContent';
 
 const lime = '#C6FF3D';
-const lantern = require('../../../assets/onboarding/lantern.mp4');
-// 9:16 extensions of catalog poses. Guide coordinates are measured in photo widths.
-// The Paris photo has extra sky above the original square, so crop it from the top.
-const poses = [
-  { id: 'travel_bali__bali_01', label: 'Bali', crop: 0, guideTop: -0.01, guideHeight: 1.065, image: require('../../../assets/onboarding/guide-bali.webp'),
-    outline: require('../../../assets/onboarding/guide-bali-line.webp') },
-  { id: 'travel_paris__paris_06', label: 'Paris', crop: 0.177, guideTop: 0.177, guideHeight: 1.024, image: require('../../../assets/onboarding/guide-paris.webp'),
-    outline: require('../../../assets/onboarding/guide-paris-line.webp') },
-  { id: 'travel_new_york__new_york_02', label: 'New York', crop: 0, guideTop: -0.004, guideHeight: 1.024, image: require('../../../assets/onboarding/guide-nyc.webp'),
-    outline: require('../../../assets/onboarding/guide-nyc-line.webp') }
-];
-// All four previews use frame 95 of the same shot rendered with the app's base LUTs.
-const films = [
-  { id: 'original', label: 'Original', image: require('../../../assets/onboarding/lantern-original.jpg') },
-  { id: 'silver_400_bw', label: 'Silver', image: require('../../../assets/onboarding/lantern-silver_mono.jpg') },
-  { id: 'odyssey_bluehour', label: 'Blue Hour', image: require('../../../assets/onboarding/lantern-odyssey_bluehour.jpg') },
-  { id: 'honey_gold_200', label: 'Honey', image: require('../../../assets/onboarding/lantern-golden_200.jpg') }
-];
 
 type Props = {
   posing: boolean;
@@ -41,9 +27,21 @@ type Props = {
   top: number;
 };
 
-function FilmClip({ onLook, onEnd, paused }: { onLook: (index: number) => void; onEnd: () => void; paused: boolean }) {
+function VideoFilmClip({
+  clip,
+  poster,
+  onLook,
+  onEnd,
+  paused
+}: {
+  clip: number;
+  poster: ImageSourcePropType;
+  onLook: (index: number) => void;
+  onEnd: () => void;
+  paused: boolean;
+}) {
   const [ready, setReady] = useState(false);
-  const player = useVideoPlayer(lantern, video => {
+  const player = useVideoPlayer(clip, video => {
     video.muted = true;
     video.audioMixingMode = 'mixWithOthers';
     video.timeUpdateEventInterval = 0.15;
@@ -70,8 +68,81 @@ function FilmClip({ onLook, onEnd, paused }: { onLook: (index: number) => void; 
     <>
       <VideoView player={player} nativeControls={false} surfaceType="textureView" contentFit="cover"
         style={StyleSheet.absoluteFill} onFirstFrameRender={() => setReady(true)} />
-      {!ready && <Image source={require('../../../assets/onboarding/lantern-poster.jpg')} style={s.fill} fadeDuration={0} />}
+      {!ready && <Image source={poster} style={s.fill} fadeDuration={0} />}
     </>
+  );
+}
+
+function AnimatedFilmShowcase({
+  films,
+  onLook,
+  onEnd,
+  paused
+}: {
+  films: Array<{ id: string; label: string; image: ImageSourcePropType }>;
+  onLook: (index: number) => void;
+  onEnd: () => void;
+  paused: boolean;
+}) {
+  const scale = useRef(new Animated.Value(1)).current;
+  const look1Opacity = useRef(new Animated.Value(0)).current;
+  const look2Opacity = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (paused) return;
+    scale.setValue(1);
+    look1Opacity.setValue(0);
+    look2Opacity.setValue(0);
+    onLook(0);
+
+    const kenBurns = Animated.timing(scale, {
+      toValue: 1.05,
+      duration: 3400,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true
+    });
+    kenBurns.start();
+
+    const t1 = setTimeout(() => {
+      onLook(1);
+      Animated.timing(look1Opacity, {
+        toValue: 1,
+        duration: 420,
+        easing: Easing.inOut(Easing.cubic),
+        useNativeDriver: true
+      }).start();
+    }, 1000);
+
+    const t2 = setTimeout(() => {
+      onLook(2);
+      Animated.timing(look2Opacity, {
+        toValue: 1,
+        duration: 420,
+        easing: Easing.inOut(Easing.cubic),
+        useNativeDriver: true
+      }).start();
+    }, 2250);
+
+    const tEnd = setTimeout(onEnd, 3400);
+
+    return () => {
+      kenBurns.stop();
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(tEnd);
+    };
+  }, [look1Opacity, look2Opacity, onEnd, onLook, paused, scale]);
+
+  return (
+    <Animated.View style={[s.fill, { transform: [{ scale }] }]}>
+      <Image source={films[0].image} fadeDuration={0} style={s.fill} />
+      {films[1] ? (
+        <Animated.Image source={films[1].image} fadeDuration={0} style={[s.fill, { opacity: look1Opacity }]} />
+      ) : null}
+      {films[2] ? (
+        <Animated.Image source={films[2].image} fadeDuration={0} style={[s.fill, { opacity: look2Opacity }]} />
+      ) : null}
+    </Animated.View>
   );
 }
 
@@ -117,8 +188,17 @@ export function CameraDemo(props: Props) {
 
 function DemoScene({ posing, reduceMotion, active, width, height, top, restart }:
   Props & { active: boolean; restart: () => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { prefHaptic } = useV3Theme();
+  const poses = useMemo(() => getLocalizedOnboardingPoses(locale), [locale]);
+  const filmDemo = useMemo(() => getLocalizedOnboardingFilmDemo(locale), [locale]);
+  const films = useMemo(
+    () =>
+      filmDemo.looks.map(look =>
+        look.isOriginal ? { ...look, label: t('common.original') } : look
+      ),
+    [filmDemo, t]
+  );
   const items = posing ? poses : films;
   const [index, select] = useState(0);
   const [manual, setManual] = useState(false);
@@ -142,11 +222,14 @@ function DemoScene({ posing, reduceMotion, active, width, height, top, restart }
   const holdFrame = useCallback(() => { select(2); setHeld(true); }, []);
 
   useEffect(() => {
-    const modules = posing
+    const modules = (posing
       ? poses.flatMap(p => [p.image, p.outline])
-      : films.map(f => f.image);
-    void Asset.loadAsync(modules).catch(() => undefined);
-  }, [posing]);
+      : films.map(f => f.image)
+    ).filter((m): m is number => typeof m === 'number');
+    if (modules.length > 0) {
+      void Asset.loadAsync(modules).catch(() => undefined);
+    }
+  }, [films, poses, posing]);
 
   // Reframe the square R2 photo behind a fixed guide. This is not a pose detector.
   useEffect(() => {
@@ -237,7 +320,22 @@ function DemoScene({ posing, reduceMotion, active, width, height, top, restart }
                 opacity, transform: [{ scaleX: mirrored ? -1 : 1 }] }]} />}
           </>
         ) : showClip ? (
-          <FilmClip paused={captured || !active} onLook={select} onEnd={holdFrame} />
+          filmDemo.clip !== null ? (
+            <VideoFilmClip
+              clip={filmDemo.clip}
+              poster={filmDemo.poster}
+              paused={captured || !active}
+              onLook={select}
+              onEnd={holdFrame}
+            />
+          ) : (
+            <AnimatedFilmShowcase
+              films={films}
+              paused={captured || !active}
+              onLook={select}
+              onEnd={holdFrame}
+            />
+          )
         ) : (
           <>
             <Image source={films[0].image} fadeDuration={0} style={s.fill} />
