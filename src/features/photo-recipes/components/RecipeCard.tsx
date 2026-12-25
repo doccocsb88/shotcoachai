@@ -1,7 +1,6 @@
 import { memo } from 'react';
 import {
   GestureResponderEvent,
-  Image,
   Pressable,
   StyleProp,
   StyleSheet,
@@ -9,6 +8,7 @@ import {
   View,
   ViewStyle
 } from 'react-native';
+import { Image as ExpoImage } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BookmarkSimple } from 'phosphor-react-native';
 
@@ -65,26 +65,25 @@ function RecipeCardInner({
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
-        {
-          borderColor: tokens.cardBorder
-        },
         style,
         pressed && styles.pressed
       ]}
     >
       {recipe.thumbnail ? (
-        <Image
+        <ExpoImage
           source={recipe.thumbnail}
           style={StyleSheet.absoluteFill}
-          resizeMode="cover"
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          recyclingKey={recipe.id}
         />
       ) : null}
 
       <LinearGradient
-        colors={['rgba(0,0,0,0.44)', 'transparent', 'transparent', 'rgba(0,0,0,0.92)']}
+        colors={['rgba(0,0,0,0.44)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0.92)']}
         locations={[0, 0.3, 0.5, 1]}
         pointerEvents="none"
-        style={StyleSheet.absoluteFill}
+        style={styles.gradient}
       />
 
       {/* Top Row: Floating Stock Pill + Bookmark */}
@@ -149,6 +148,11 @@ function RecipeCardInner({
           {dr} · {tone}
         </Text>
       </View>
+
+      <View
+        pointerEvents="none"
+        style={[styles.borderOverlay, { borderColor: tokens.cardBorder }]}
+      />
     </Pressable>
   );
 }
@@ -160,11 +164,23 @@ const styles = StyleSheet.create({
     backgroundColor: '#090A09',
     borderCurve: 'continuous',
     borderRadius: 20,
-    borderWidth: 1,
     height: 196,
     justifyContent: 'space-between',
     overflow: 'hidden',
     position: 'relative'
+  },
+  gradient: {
+    bottom: -2,
+    left: -2,
+    position: 'absolute',
+    right: -2,
+    top: -2
+  },
+  borderOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    borderCurve: 'continuous',
+    borderRadius: 20,
+    borderWidth: 1
   },
   topRow: {
     alignItems: 'center',
