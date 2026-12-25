@@ -97,9 +97,18 @@ export function PaywallV2View(props: PaywallScreenProps) {
     Platform.OS === 'ios' ? insets.top : Math.max(insets.top, RNStatusBar.currentHeight ?? 0);
   const bottomInset = Math.max(14, insets.bottom);
   const isCompact = height < 740;
-  const heroHeight = isCompact
-    ? Math.round(Math.max(152, Math.min(196, height * 0.25)))
-    : Math.round(Math.max(216, Math.min(276, height * 0.30)));
+  const hasExtraHeaderCopy = Boolean(hero.tag || hero.subline);
+  const heroRevealHeight = isCompact
+    ? Math.round(
+        hasExtraHeaderCopy
+          ? Math.max(152, Math.min(196, height * 0.25))
+          : Math.max(176, Math.min(220, height * 0.29))
+      )
+    : Math.round(
+        hasExtraHeaderCopy
+          ? Math.max(216, Math.min(276, height * 0.30))
+          : Math.max(248, Math.min(316, height * 0.35))
+      );
 
   const posePhotoHeight = width * (16 / 9);
   const posePhotoTop = -width * 0.06;
@@ -126,72 +135,69 @@ export function PaywallV2View(props: PaywallScreenProps) {
         showsVerticalScrollIndicator={false}
         style={styles.scroll}
       >
-        {/* Full-Bleed Contextual Hero */}
-        <View style={[styles.hero, { height: heroHeight }]}>
-          {hero.contextKey === 'pose' && hero.outlineImage ? (
-            <View pointerEvents="none" style={styles.heroMediaClip}>
-              <ExpoImage
-                contentFit="cover"
-                source={hero.afterImage}
-                style={{
-                  height: posePhotoHeight,
-                  left: 0,
-                  position: 'absolute',
-                  top: posePhotoTop,
-                  width
-                }}
-              />
-              {proofActive ? (
+        {/* Full-Bleed Contextual Hero extending down near bottom of Benefit List */}
+        <View style={styles.heroStage}>
+          <View pointerEvents="none" style={styles.heroBackdrop}>
+            {hero.contextKey === 'pose' && hero.outlineImage ? (
+              <View style={styles.heroMediaClip}>
                 <ExpoImage
-                  contentFit="fill"
-                  source={hero.outlineImage}
+                  contentFit="cover"
+                  source={hero.afterImage}
                   style={{
-                    height: poseGuideHeight,
+                    height: posePhotoHeight,
                     left: 0,
-                    opacity: 0.92,
                     position: 'absolute',
-                    top: poseGuideTop,
+                    top: posePhotoTop,
                     width
                   }}
                 />
-              ) : null}
-            </View>
-          ) : (
-            <ExpoImage
-              contentFit="cover"
-              contentPosition={{ top: hero.contentPositionTop }}
-              source={
-                proofActive || !hero.beforeImage ? hero.afterImage : hero.beforeImage
-              }
-              style={StyleSheet.absoluteFill}
-              transition={imageTransition}
+                {proofActive ? (
+                  <ExpoImage
+                    contentFit="fill"
+                    source={hero.outlineImage}
+                    style={{
+                      height: poseGuideHeight,
+                      left: 0,
+                      opacity: 0.92,
+                      position: 'absolute',
+                      top: poseGuideTop,
+                      width
+                    }}
+                  />
+                ) : null}
+              </View>
+            ) : (
+              <ExpoImage
+                contentFit="cover"
+                contentPosition={{ top: hero.contentPositionTop }}
+                source={
+                  proofActive || !hero.beforeImage ? hero.afterImage : hero.beforeImage
+                }
+                style={StyleSheet.absoluteFill}
+                transition={imageTransition}
+              />
+            )}
+
+            {/* Top Scrim for Floating Header Legibility */}
+            <LinearGradient
+              colors={['rgba(9,10,9,0.62)', 'rgba(9,10,9,0)']}
+              locations={[0, 1]}
+              style={[styles.topScrim, { height: topInset + 56 }]}
             />
-          )}
 
-          {/* Top Scrim for Floating Header Legibility */}
-          <LinearGradient
-            colors={['rgba(9,10,9,0.62)', 'rgba(9,10,9,0)']}
-            locations={[0, 1]}
-            pointerEvents="none"
-            style={[styles.topScrim, { height: topInset + 56 }]}
-          />
-
-          {/* Bottom Scrim Blending Hero Into Obsidian Canvas */}
-          <LinearGradient
-            colors={[
-              'rgba(9,10,9,0)',
-              'rgba(9,10,9,0.42)',
-              'rgba(9,10,9,0.92)',
-              BG
-            ]}
-            locations={[0, 0.48, 0.84, 1]}
-            pointerEvents="none"
-            style={styles.bottomScrim}
-          />
-
-          {/* Subtle Optical Viewfinder Corner Ticks */}
-          <View pointerEvents="none" style={styles.tickBottomLeft} />
-          <View pointerEvents="none" style={styles.tickBottomRight} />
+            {/* Bottom Black Gradient Blending Hero Into Obsidian Canvas */}
+            <LinearGradient
+              colors={[
+                'rgba(9,10,9,0)',
+                'rgba(9,10,9,0.22)',
+                'rgba(9,10,9,0.68)',
+                'rgba(9,10,9,0.92)',
+                BG
+              ]}
+              locations={[0, 0.28, 0.56, 0.82, 1]}
+              style={styles.bottomScrim}
+            />
+          </View>
 
           {/* Floating Header Bar */}
           <View style={[styles.topBar, { top: topInset + 4 }]}>
@@ -229,83 +235,94 @@ export function PaywallV2View(props: PaywallScreenProps) {
             </Pressable>
           </View>
 
-          {/* Interactive Proof Toggle Pill */}
-          {hasToggle ? (
-            <View style={styles.toggleAnchor}>
-              <Pressable
-                accessibilityLabel={
-                  proofActive
-                    ? `Showing ${hero.toggleActiveLabel}. Tap to show ${hero.toggleInactiveLabel}`
-                    : `Showing ${hero.toggleInactiveLabel}. Tap to show ${hero.toggleActiveLabel}`
-                }
-                accessibilityRole="switch"
-                accessibilityState={{ checked: proofActive }}
-                hitSlop={8}
-                onPress={handleToggleProof}
-                style={({ pressed }) => [
-                  styles.proofPill,
-                  pressed && styles.pressed
-                ]}
-              >
-                {hero.contextKey === 'pose' ? (
-                  proofActive ? (
-                    <Eye color={LIME} size={13} weight="bold" />
+          {/* Clear Showcase Area with Viewfinder Ticks & Proof Toggle */}
+          <View style={[styles.heroShowcase, { height: heroRevealHeight }]}>
+            {/* Subtle Optical Viewfinder Corner Ticks */}
+            <View pointerEvents="none" style={styles.tickBottomLeft} />
+            <View pointerEvents="none" style={styles.tickBottomRight} />
+
+            {/* Interactive Proof Toggle Pill */}
+            {hasToggle ? (
+              <View style={styles.toggleAnchor}>
+                <Pressable
+                  accessibilityLabel={
+                    proofActive
+                      ? `Showing ${hero.toggleActiveLabel}. Tap to show ${hero.toggleInactiveLabel}`
+                      : `Showing ${hero.toggleInactiveLabel}. Tap to show ${hero.toggleActiveLabel}`
+                  }
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: proofActive }}
+                  hitSlop={8}
+                  onPress={handleToggleProof}
+                  style={({ pressed }) => [
+                    styles.proofPill,
+                    pressed && styles.pressed
+                  ]}
+                >
+                  {hero.contextKey === 'pose' ? (
+                    proofActive ? (
+                      <Eye color={LIME} size={13} weight="bold" />
+                    ) : (
+                      <EyeSlash color={TEXT_SEC} size={13} weight="bold" />
+                    )
                   ) : (
-                    <EyeSlash color={TEXT_SEC} size={13} weight="bold" />
-                  )
-                ) : (
-                  <View
-                    style={[
-                      styles.proofDot,
-                      { backgroundColor: proofActive ? LIME : TEXT_MUTED }
-                    ]}
-                  />
-                )}
-                <Text style={styles.proofLabel}>
-                  {proofActive ? hero.toggleActiveLabel : hero.toggleInactiveLabel}
+                    <View
+                      style={[
+                        styles.proofDot,
+                        { backgroundColor: proofActive ? LIME : TEXT_MUTED }
+                      ]}
+                    />
+                  )}
+                  <Text style={styles.proofLabel}>
+                    {proofActive ? hero.toggleActiveLabel : hero.toggleInactiveLabel}
+                  </Text>
+                </Pressable>
+              </View>
+            ) : null}
+          </View>
+
+          {/* Editorial Header & Benefit List layered over the Hero Gradient */}
+          <View style={styles.bodyContainer}>
+            <View style={[styles.headerBlock, !hero.tag && styles.headerBlockNoTag]}>
+              {hero.tag ? <Text style={styles.microTag}>{hero.tag}</Text> : null}
+              <Text
+                numberOfLines={2}
+                style={[styles.headline, isCompact && styles.headlineCompact]}
+              >
+                {hero.headline}
+              </Text>
+              {hero.subline ? (
+                <Text style={[styles.subline, isCompact && styles.sublineCompact]}>
+                  {hero.subline}
                 </Text>
-              </Pressable>
+              ) : null}
             </View>
-          ) : null}
+
+            {/* Compact 2×2 Feature Value Strip */}
+            <View
+              style={[
+                styles.featureStrip,
+                isCompact && styles.featureStripCompact
+              ]}
+            >
+              <View style={styles.featureGrid}>
+                {features.map(feature => (
+                  <View key={feature} style={styles.featureItem}>
+                    <View style={styles.featureCheckCircle}>
+                      <Check color={LIME} size={10} weight="bold" />
+                    </View>
+                    <Text numberOfLines={1} style={styles.featureText}>
+                      {feature}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          </View>
         </View>
 
         {/* Main Content Column */}
         <View style={styles.bodyContainer}>
-          {/* Editorial Header pulled up over bottom fade */}
-          <View style={styles.headerBlock}>
-            <Text style={styles.microTag}>{hero.tag}</Text>
-            <Text
-              numberOfLines={2}
-              style={[styles.headline, isCompact && styles.headlineCompact]}
-            >
-              {hero.headline}
-            </Text>
-            <Text style={[styles.subline, isCompact && styles.sublineCompact]}>
-              {hero.subline}
-            </Text>
-          </View>
-
-          {/* Compact 2×2 Feature Value Strip */}
-          <View
-            style={[
-              styles.featureStrip,
-              isCompact && styles.featureStripCompact
-            ]}
-          >
-            <View style={styles.featureGrid}>
-              {features.map(feature => (
-                <View key={feature} style={styles.featureItem}>
-                  <View style={styles.featureCheckCircle}>
-                    <Check color={LIME} size={10} weight="bold" />
-                  </View>
-                  <Text numberOfLines={1} style={styles.featureText}>
-                    {feature}
-                  </Text>
-                </View>
-              ))}
-            </View>
-          </View>
-
           {/* Plan Selector */}
           <View
             accessibilityLabel="Subscription plans"
@@ -613,9 +630,20 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 16
   },
-  hero: {
+  heroStage: {
+    position: 'relative',
+    width: '100%'
+  },
+  heroBackdrop: {
     backgroundColor: BG,
+    bottom: 4,
+    left: 0,
     overflow: 'hidden',
+    position: 'absolute',
+    right: 0,
+    top: 0
+  },
+  heroShowcase: {
     position: 'relative',
     width: '100%'
   },
@@ -631,7 +659,7 @@ const styles = StyleSheet.create({
   },
   bottomScrim: {
     bottom: 0,
-    height: '62%',
+    height: '58%',
     left: 0,
     position: 'absolute',
     right: 0
@@ -749,6 +777,9 @@ const styles = StyleSheet.create({
   headerBlock: {
     marginTop: -28
   },
+  headerBlockNoTag: {
+    marginTop: -22
+  },
   microTag: {
     color: LIME,
     fontFamily: monoFont,
@@ -762,7 +793,10 @@ const styles = StyleSheet.create({
     fontSize: 28,
     fontWeight: '700',
     letterSpacing: -0.9,
-    lineHeight: 32
+    lineHeight: 32,
+    textShadowColor: 'rgba(0,0,0,0.45)',
+    textShadowOffset: { height: 1, width: 0 },
+    textShadowRadius: 8
   },
   headlineCompact: {
     fontSize: 24,
@@ -780,8 +814,8 @@ const styles = StyleSheet.create({
     marginTop: 3
   },
   featureStrip: {
-    backgroundColor: SURFACE,
-    borderColor: BORDER_SUBTLE,
+    backgroundColor: 'rgba(20,22,20,0.78)',
+    borderColor: 'rgba(255,255,255,0.12)',
     borderCurve: 'continuous',
     borderRadius: 16,
     borderWidth: 1,

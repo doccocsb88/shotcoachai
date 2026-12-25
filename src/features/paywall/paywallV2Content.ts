@@ -13,9 +13,9 @@ const GUIDE_BALI_LINE = require('../../../assets/onboarding/guide-bali-line.webp
 
 export interface PaywallV2HeroSpec {
   contextKey: 'coach' | 'film' | 'pose' | 'darkroom';
-  tag: string;
+  tag?: string;
   headline: string;
-  subline: string;
+  subline?: string;
   afterImage: ImageSourcePropType;
   beforeImage?: ImageSourcePropType;
   outlineImage?: ImageSourcePropType;
@@ -46,7 +46,7 @@ export function resolvePaywallV2Hero(
   if (paywallSource === 'locked_recipe' || paywallSource === 'film_capture_limit') {
     return {
       contextKey: 'film',
-      tag: tr('paywall.v2.film.tag', { count: PHOTO_RECIPES.length }),
+      tag: tr('paywall.v2.film.tag'),
       headline: tr('paywall.v2.film.headline'),
       subline: tr('paywall.v2.film.subline'),
       afterImage: LANTERN_BLUEHOUR,
@@ -100,11 +100,10 @@ export function resolvePaywallV2Hero(
 
   return {
     contextKey: 'coach',
-    tag: isLimitReached ? tr('paywall.v2.coach.tagLimit') : tr('paywall.v2.coach.tagDefault'),
+    tag: isLimitReached ? tr('paywall.v2.coach.tagLimit') : undefined,
     headline: isLimitReached
       ? tr('paywall.v2.coach.headlineLimit')
       : tr('paywall.v2.coach.headlineDefault'),
-    subline: tr('paywall.v2.coach.subline', { count: PHOTO_RECIPES.length }),
     afterImage: COACH_RESULT,
     beforeImage: COACH_TEST,
     toggleActiveLabel: tr('paywall.v2.coach.on'),
