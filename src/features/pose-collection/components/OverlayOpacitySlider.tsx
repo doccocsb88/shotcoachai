@@ -114,10 +114,8 @@ export function OverlayOpacitySlider({ value, onChange }: Props) {
 const styles = StyleSheet.create({
   row: {
     alignItems: 'center',
-    flex: 1,
     flexDirection: 'row',
-    gap: 10,
-    minWidth: 0
+    gap: 10
   },
   trackWrap: {
     flex: 1,
