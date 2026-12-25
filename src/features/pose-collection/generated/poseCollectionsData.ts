@@ -3,6 +3,8228 @@ import { PoseCollection } from '../poseCollectionTypes';
 
 export const POSE_COLLECTIONS: PoseCollection[] = [
   {
+    "id": "seasonal_winter_girl_snow",
+    "title": "Winter Snow · Seoul & Hokkaido",
+    "kind": "seasonal",
+    "subtitle": "9 poses · Winter Solo",
+    "poseCount": 9,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_girl_snow/cleaned_photos/beauty__winter_girl_01.webp",
+    "sortOrder": -200,
+    "poses": [
+      {
+        "id": "seasonal_winter_girl_snow__winter_girl_01",
+        "collectionId": "seasonal_winter_girl_snow",
+        "poseId": "winter_girl_01",
+        "title": "Standing · Head Tilt",
+        "subtitle": "Hold your takeaway coffee cup near chest height, wrap your plaid scarf snugly, and tilt your head warmly toward your shoulder with a soft relaxed smile.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "casual",
+          "playful"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Hold your takeaway coffee cup near chest height, wrap your plaid scarf snugly, and tilt your head warmly toward your shoulder with a soft relaxed smile.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_girl_snow/cleaned_photos/beauty__winter_girl_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_girl_snow/outlines/outline__winter_girl_01.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "korea",
+          "seoul",
+          "solo",
+          "street",
+          "coat",
+          "scarf",
+          "coffee",
+          "crosswalk"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "warm",
+          "casual",
+          "cheerful"
+        ],
+        "isFeatured": true,
+        "sortOrder": -2000,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Snowy Seoul Crosswalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "head_tilt",
+              "holding_coffee"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "warm",
+            "casual",
+            "cheerful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "korea",
+            "seoul",
+            "solo",
+            "street",
+            "coat",
+            "scarf",
+            "coffee",
+            "crosswalk"
+          ],
+          "semanticText": "Hold your takeaway coffee cup near chest height, wrap your plaid scarf snugly, and tilt your head warmly toward your shoulder with a soft relaxed smile."
+        }
+      },
+      {
+        "id": "seasonal_winter_girl_snow__winter_girl_02",
+        "collectionId": "seasonal_winter_girl_snow",
+        "poseId": "winter_girl_02",
+        "title": "Walking · Looking Back",
+        "subtitle": "Angle your body sideways across the crosswalk with your coffee cup extended slightly forward, glancing warmly back over your shoulder.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "casual",
+          "romantic"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Angle your body sideways across the crosswalk with your coffee cup extended slightly forward, glancing warmly back over your shoulder.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_girl_snow/cleaned_photos/beauty__winter_girl_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_girl_snow/outlines/outline__winter_girl_02.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "korea",
+          "seoul",
+          "solo",
+          "street",
+          "coat",
+          "scarf",
+          "coffee",
+          "over_shoulder"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "casual",
+          "warm"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1999,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Seoul Winter Crosswalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "looking_back",
+              "holding_coffee"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "korea",
+            "seoul",
+            "solo",
+            "street",
+            "coat",
+            "scarf",
+            "coffee",
+            "over_shoulder"
+          ],
+          "semanticText": "Angle your body sideways across the crosswalk with your coffee cup extended slightly forward, glancing warmly back over your shoulder."
+        }
+      },
+      {
+        "id": "seasonal_winter_girl_snow__winter_girl_03",
+        "collectionId": "seasonal_winter_girl_snow",
+        "poseId": "winter_girl_03",
+        "title": "Standing · Hair Flip",
+        "subtitle": "Hold your coffee cup close with one hand while lightly lifting windswept strands of hair with the other, gazing softly just past the lens.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "casual"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Hold your coffee cup close with one hand while lightly lifting windswept strands of hair with the other, gazing softly just past the lens.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_girl_snow/cleaned_photos/beauty__winter_girl_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_girl_snow/outlines/outline__winter_girl_03.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "korea",
+          "seoul",
+          "solo",
+          "street",
+          "coat",
+          "scarf",
+          "coffee",
+          "windswept"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "dreamy",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1998,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Seoul Winter Sidewalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hair_flip",
+              "holding_coffee"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "dreamy",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "korea",
+            "seoul",
+            "solo",
+            "street",
+            "coat",
+            "scarf",
+            "coffee",
+            "windswept"
+          ],
+          "semanticText": "Hold your coffee cup close with one hand while lightly lifting windswept strands of hair with the other, gazing softly just past the lens."
+        }
+      },
+      {
+        "id": "seasonal_winter_girl_snow__winter_girl_04",
+        "collectionId": "seasonal_winter_girl_snow",
+        "poseId": "winter_girl_04",
+        "title": "Walking · Holding Umbrella",
+        "subtitle": "Walk centered straight down the snowy wooden bridge holding a clear umbrella overhead, letting your coat drape naturally with a bright smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Walk centered straight down the snowy wooden bridge holding a clear umbrella overhead, letting your coat drape naturally with a bright smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_girl_snow/cleaned_photos/beauty__winter_girl_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_girl_snow/outlines/outline__winter_girl_04.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "shirakawago",
+          "solo",
+          "bridge",
+          "umbrella",
+          "full_body",
+          "boots",
+          "coat"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "cheerful",
+          "candid",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1997,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Shirakawa-go Snowy Suspension Bridge",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "holding_umbrella",
+              "smiling"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cheerful",
+            "candid",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "shirakawago",
+            "solo",
+            "bridge",
+            "umbrella",
+            "full_body",
+            "boots",
+            "coat"
+          ],
+          "semanticText": "Walk centered straight down the snowy wooden bridge holding a clear umbrella overhead, letting your coat drape naturally with a bright smile."
+        }
+      },
+      {
+        "id": "seasonal_winter_girl_snow__winter_girl_05",
+        "collectionId": "seasonal_winter_girl_snow",
+        "poseId": "winter_girl_05",
+        "title": "Standing · Catching Snow",
+        "subtitle": "Stand beside the snowy overlook railing, tilt your chin joyfully toward falling snow, and stretch your mittened palms upward to catch the flakes.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid",
+          "romantic"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand beside the snowy overlook railing, tilt your chin joyfully toward falling snow, and stretch your mittened palms upward to catch the flakes.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_girl_snow/cleaned_photos/beauty__winter_girl_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_girl_snow/outlines/outline__winter_girl_05.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "solo",
+          "snowfall",
+          "mittens",
+          "beanie",
+          "catching_snow"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "joyful",
+          "dreamy",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1996,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Hokkaido Snowy Mountain Overlook",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "catching_snow",
+              "looking_up"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "up",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "joyful",
+            "dreamy",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "solo",
+            "snowfall",
+            "mittens",
+            "beanie",
+            "catching_snow"
+          ],
+          "semanticText": "Stand beside the snowy overlook railing, tilt your chin joyfully toward falling snow, and stretch your mittened palms upward to catch the flakes."
+        }
+      },
+      {
+        "id": "seasonal_winter_girl_snow__winter_girl_06",
+        "collectionId": "seasonal_winter_girl_snow",
+        "poseId": "winter_girl_06",
+        "title": "Lying · Heart Hands",
+        "subtitle": "Lie comfortably back in fresh snow with hair fanned around your face, raise both mittened hands overhead to form a heart, and smile up at the lens.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "lying",
+        "cameraAngle": "high_angle",
+        "howToPose": "Lie comfortably back in fresh snow with hair fanned around your face, raise both mittened hands overhead to form a heart, and smile up at the lens.",
+        "cameraGuidance": "Half Body, High Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_girl_snow/cleaned_photos/beauty__winter_girl_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_girl_snow/outlines/outline__winter_girl_06.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "solo",
+          "lying",
+          "overhead",
+          "heart_hands",
+          "mittens"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "playful",
+          "cute",
+          "joyful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1995,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Fresh White Snowfield",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "lying",
+            "secondary": [
+              "heart_hands",
+              "smiling"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "high_angle"
+          },
+          "mood": [
+            "playful",
+            "cute",
+            "joyful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "solo",
+            "lying",
+            "overhead",
+            "heart_hands",
+            "mittens"
+          ],
+          "semanticText": "Lie comfortably back in fresh snow with hair fanned around your face, raise both mittened hands overhead to form a heart, and smile up at the lens."
+        }
+      },
+      {
+        "id": "seasonal_winter_girl_snow__winter_girl_07",
+        "collectionId": "seasonal_winter_girl_snow",
+        "poseId": "winter_girl_07",
+        "title": "Leaning · Arms Folded",
+        "subtitle": "Lean lightly near the snowy bridge railing hugging both mittened hands close together, gazing thoughtfully off to the side through light snowfall.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "romantic"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean lightly near the snowy bridge railing hugging both mittened hands close together, gazing thoughtfully off to the side through light snowfall.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_girl_snow/cleaned_photos/beauty__winter_girl_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_girl_snow/outlines/outline__winter_girl_07.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "solo",
+          "bridge",
+          "mittens",
+          "beanie",
+          "calm"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "calm",
+          "dreamy",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1994,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Snowy River Bridge & Pine Forest",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "arms_folded",
+              "looking_aside"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "side",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "calm",
+            "dreamy",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "solo",
+            "bridge",
+            "mittens",
+            "beanie",
+            "calm"
+          ],
+          "semanticText": "Lean lightly near the snowy bridge railing hugging both mittened hands close together, gazing thoughtfully off to the side through light snowfall."
+        }
+      },
+      {
+        "id": "seasonal_winter_girl_snow__winter_girl_08",
+        "collectionId": "seasonal_winter_girl_snow",
+        "poseId": "winter_girl_08",
+        "title": "Crouching · Holding Snow",
+        "subtitle": "Crouch low on the snowy path wearing earmuffs and mittens, gently scoop a small handful of snow forward, and smile brightly up at the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "action",
+        "cameraAngle": "eye_level",
+        "howToPose": "Crouch low on the snowy path wearing earmuffs and mittens, gently scoop a small handful of snow forward, and smile brightly up at the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_girl_snow/cleaned_photos/beauty__winter_girl_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_girl_snow/outlines/outline__winter_girl_08.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "korea",
+          "solo",
+          "crouching",
+          "earmuffs",
+          "mittens",
+          "snow_boots"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "playful",
+          "cheerful",
+          "cute"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1993,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Snow-Covered Park Path",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "crouching",
+            "secondary": [
+              "holding_snow",
+              "smiling"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "cute"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "korea",
+            "solo",
+            "crouching",
+            "earmuffs",
+            "mittens",
+            "snow_boots"
+          ],
+          "semanticText": "Crouch low on the snowy path wearing earmuffs and mittens, gently scoop a small handful of snow forward, and smile brightly up at the camera."
+        }
+      },
+      {
+        "id": "seasonal_winter_girl_snow__winter_girl_09",
+        "collectionId": "seasonal_winter_girl_snow",
+        "poseId": "winter_girl_09",
+        "title": "Standing · Hands Under Cheek",
+        "subtitle": "Rest your cheek softly against cozy mittened hands tucked beneath your chin as snowflakes catch in your hair, giving a warm bright smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "romantic"
+        ],
+        "framing": "close_up",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Rest your cheek softly against cozy mittened hands tucked beneath your chin as snowflakes catch in your hair, giving a warm bright smile.",
+        "cameraGuidance": "Close Up, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_girl_snow/cleaned_photos/beauty__winter_girl_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_girl_snow/outlines/outline__winter_girl_09.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "solo",
+          "close_up",
+          "earmuffs",
+          "mittens",
+          "snowfall"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "cute",
+          "warm",
+          "joyful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1992,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Snowy Pine Park Close-Up",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hands_under_cheek",
+              "smiling"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "close_up",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cute",
+            "warm",
+            "joyful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "solo",
+            "close_up",
+            "earmuffs",
+            "mittens",
+            "snowfall"
+          ],
+          "semanticText": "Rest your cheek softly against cozy mittened hands tucked beneath your chin as snowflakes catch in your hair, giving a warm bright smile."
+        }
+      }
+    ]
+  },
+  {
+    "id": "seasonal_winter_men_street",
+    "title": "Winter Men · Seoul & Snow",
+    "kind": "seasonal",
+    "subtitle": "9 poses · Winter Men",
+    "poseCount": 9,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_men_street/cleaned_photos/beauty__winter_men_01.webp",
+    "sortOrder": -199,
+    "poses": [
+      {
+        "id": "seasonal_winter_men_street__winter_men_01",
+        "collectionId": "seasonal_winter_men_street",
+        "poseId": "winter_men_01",
+        "title": "Walking · Hand In Pocket",
+        "subtitle": "Stride forward down the snowy sidewalk with one hand in your coat pocket and the other on your bag strap, turning your gaze calmly to the side.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "editorial",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stride forward down the snowy sidewalk with one hand in your coat pocket and the other on your bag strap, turning your gaze calmly to the side.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_men_street/cleaned_photos/beauty__winter_men_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_men_street/outlines/outline__winter_men_01.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "korea",
+          "seoul",
+          "men",
+          "solo",
+          "overcoat",
+          "scarf",
+          "street",
+          "walking",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "editorial",
+          "confident",
+          "casual"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1990,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Snowy Seoul Street",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "hand_in_pocket",
+              "looking_aside"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "side",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "confident",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "korea",
+            "seoul",
+            "men",
+            "solo",
+            "overcoat",
+            "scarf",
+            "street",
+            "walking",
+            "full_body"
+          ],
+          "semanticText": "Stride forward down the snowy sidewalk with one hand in your coat pocket and the other on your bag strap, turning your gaze calmly to the side."
+        }
+      },
+      {
+        "id": "seasonal_winter_men_street__winter_men_02",
+        "collectionId": "seasonal_winter_men_street",
+        "poseId": "winter_men_02",
+        "title": "Standing · Adjusting Scarf",
+        "subtitle": "Stand beside the snowy overlook railing, tuck one hand inside your pocket, and lift the other casually to adjust your scarf while gazing sideways.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "editorial",
+          "minimal"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand beside the snowy overlook railing, tuck one hand inside your pocket, and lift the other casually to adjust your scarf while gazing sideways.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_men_street/cleaned_photos/beauty__winter_men_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_men_street/outlines/outline__winter_men_02.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "men",
+          "solo",
+          "overcoat",
+          "scarf",
+          "mountain",
+          "overlook"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "calm",
+          "editorial",
+          "minimal"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1989,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Hokkaido Snowy Mountain Overlook",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "adjusting_scarf",
+              "looking_aside"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "side",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "calm",
+            "editorial",
+            "minimal"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "men",
+            "solo",
+            "overcoat",
+            "scarf",
+            "mountain",
+            "overlook"
+          ],
+          "semanticText": "Stand beside the snowy overlook railing, tuck one hand inside your pocket, and lift the other casually to adjust your scarf while gazing sideways."
+        }
+      },
+      {
+        "id": "seasonal_winter_men_street__winter_men_03",
+        "collectionId": "seasonal_winter_men_street",
+        "poseId": "winter_men_03",
+        "title": "Standing · Hands In Pockets",
+        "subtitle": "Stand relaxed beside the snow-dusted wooden fence with both hands in your overcoat pockets, angling your torso slightly away and looking gently aside.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "casual",
+          "minimal"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand relaxed beside the snow-dusted wooden fence with both hands in your overcoat pockets, angling your torso slightly away and looking gently aside.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_men_street/cleaned_photos/beauty__winter_men_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_men_street/outlines/outline__winter_men_03.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "men",
+          "solo",
+          "overcoat",
+          "scarf",
+          "forest",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "casual",
+          "calm",
+          "minimal"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1988,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Snowy Pine Forest Trail",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hands_in_pockets",
+              "looking_aside"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "side",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "calm",
+            "minimal"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "men",
+            "solo",
+            "overcoat",
+            "scarf",
+            "forest",
+            "full_body"
+          ],
+          "semanticText": "Stand relaxed beside the snow-dusted wooden fence with both hands in your overcoat pockets, angling your torso slightly away and looking gently aside."
+        }
+      },
+      {
+        "id": "seasonal_winter_men_street__winter_men_04",
+        "collectionId": "seasonal_winter_men_street",
+        "poseId": "winter_men_04",
+        "title": "Standing · Hands In Pockets",
+        "subtitle": "Stand centered atop the clean snowy ridge with shoulders relaxed and both hands tucked in your coat pockets, holding a calm steady gaze at the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "minimal",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand centered atop the clean snowy ridge with shoulders relaxed and both hands tucked in your coat pockets, holding a calm steady gaze at the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_men_street/cleaned_photos/beauty__winter_men_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_men_street/outlines/outline__winter_men_04.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "korea",
+          "men",
+          "solo",
+          "overcoat",
+          "scarf",
+          "minimal",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "minimal",
+          "confident",
+          "calm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1987,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Minimal Snowy Hill Ridge",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hands_in_pockets",
+              "front_facing"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "minimal",
+            "confident",
+            "calm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "korea",
+            "men",
+            "solo",
+            "overcoat",
+            "scarf",
+            "minimal",
+            "full_body"
+          ],
+          "semanticText": "Stand centered atop the clean snowy ridge with shoulders relaxed and both hands tucked in your coat pockets, holding a calm steady gaze at the camera."
+        }
+      },
+      {
+        "id": "seasonal_winter_men_street__winter_men_05",
+        "collectionId": "seasonal_winter_men_street",
+        "poseId": "winter_men_05",
+        "title": "Leaning · Holding Coffee",
+        "subtitle": "Lean casually beside the dark minimalist café doorway holding a warm takeaway coffee cup, turning your head into clean profile gazing down the street.",
+        "primaryLocation": "cafe",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "editorial",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean casually beside the dark minimalist café doorway holding a warm takeaway coffee cup, turning your head into clean profile gazing down the street.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_men_street/cleaned_photos/beauty__winter_men_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_men_street/outlines/outline__winter_men_05.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "korea",
+          "seoul",
+          "men",
+          "solo",
+          "cafe",
+          "coffee",
+          "overcoat",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "cafe",
+        "mood": [
+          "editorial",
+          "casual",
+          "calm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1986,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "cafe",
+            "landmark": "Minimalist Seoul Winter Café Facade",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "holding_coffee",
+              "side_profile"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "side",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "casual",
+            "calm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "korea",
+            "seoul",
+            "men",
+            "solo",
+            "cafe",
+            "coffee",
+            "overcoat",
+            "full_body"
+          ],
+          "semanticText": "Lean casually beside the dark minimalist café doorway holding a warm takeaway coffee cup, turning your head into clean profile gazing down the street."
+        }
+      },
+      {
+        "id": "seasonal_winter_men_street__winter_men_06",
+        "collectionId": "seasonal_winter_men_street",
+        "poseId": "winter_men_06",
+        "title": "Standing · Adjusting Coat",
+        "subtitle": "Pause by the pale stone steps carrying a structured leather tote bag in one hand while adjusting your coat lapel casually with the other.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "editorial",
+          "elegant"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Pause by the pale stone steps carrying a structured leather tote bag in one hand while adjusting your coat lapel casually with the other.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_men_street/cleaned_photos/beauty__winter_men_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_men_street/outlines/outline__winter_men_06.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "korea",
+          "seoul",
+          "men",
+          "solo",
+          "overcoat",
+          "tote",
+          "steps",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "editorial",
+          "confident",
+          "elegant"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1985,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Classic Stone Architectural Steps",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "adjusting_coat",
+              "holding_bag"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "confident",
+            "elegant"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "korea",
+            "seoul",
+            "men",
+            "solo",
+            "overcoat",
+            "tote",
+            "steps",
+            "full_body"
+          ],
+          "semanticText": "Pause by the pale stone steps carrying a structured leather tote bag in one hand while adjusting your coat lapel casually with the other."
+        }
+      },
+      {
+        "id": "seasonal_winter_men_street__winter_men_07",
+        "collectionId": "seasonal_winter_men_street",
+        "poseId": "winter_men_07",
+        "title": "Walking · Adjusting Gloves",
+        "subtitle": "Walk naturally along the snowy park sidewalk while glancing down to adjust your leather gloves at chest height for an effortless candid frame.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "candid",
+          "casual",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Walk naturally along the snowy park sidewalk while glancing down to adjust your leather gloves at chest height for an effortless candid frame.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_men_street/cleaned_photos/beauty__winter_men_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_men_street/outlines/outline__winter_men_07.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "korea",
+          "japan",
+          "men",
+          "solo",
+          "overcoat",
+          "gloves",
+          "sidewalk",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "casual",
+          "editorial"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1984,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Snowy Pine-Lined Sidewalk",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "adjusting_gloves",
+              "looking_down"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "down",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "casual",
+            "editorial"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "korea",
+            "japan",
+            "men",
+            "solo",
+            "overcoat",
+            "gloves",
+            "sidewalk",
+            "full_body"
+          ],
+          "semanticText": "Walk naturally along the snowy park sidewalk while glancing down to adjust your leather gloves at chest height for an effortless candid frame."
+        }
+      },
+      {
+        "id": "seasonal_winter_men_street__winter_men_08",
+        "collectionId": "seasonal_winter_men_street",
+        "poseId": "winter_men_08",
+        "title": "Standing · Hands In Pockets",
+        "subtitle": "Stand tall facing the camera against the clean stone wall with hands tucked easily in your wool overcoat pockets and a relaxed confident expression.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "editorial",
+          "minimal"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand tall facing the camera against the clean stone wall with hands tucked easily in your wool overcoat pockets and a relaxed confident expression.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_men_street/cleaned_photos/beauty__winter_men_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_men_street/outlines/outline__winter_men_08.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "korea",
+          "seoul",
+          "men",
+          "solo",
+          "overcoat",
+          "scarf",
+          "street",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "confident",
+          "editorial",
+          "minimal"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1983,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Minimal Stone Street Facade",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hands_in_pockets",
+              "front_facing"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "confident",
+            "editorial",
+            "minimal"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "korea",
+            "seoul",
+            "men",
+            "solo",
+            "overcoat",
+            "scarf",
+            "street",
+            "full_body"
+          ],
+          "semanticText": "Stand tall facing the camera against the clean stone wall with hands tucked easily in your wool overcoat pockets and a relaxed confident expression."
+        }
+      },
+      {
+        "id": "seasonal_winter_men_street__winter_men_09",
+        "collectionId": "seasonal_winter_men_street",
+        "poseId": "winter_men_09",
+        "title": "Standing · Hands Behind Back",
+        "subtitle": "Stand quietly beside snow-dusted evergreens with one hand tucked behind your coat and the other in your pocket, looking serenely off to the left.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "masculine"
+        ],
+        "styles": [
+          "minimal",
+          "editorial"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand quietly beside snow-dusted evergreens with one hand tucked behind your coat and the other in your pocket, looking serenely off to the left.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_men_street/cleaned_photos/beauty__winter_men_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_men_street/outlines/outline__winter_men_09.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "men",
+          "solo",
+          "overcoat",
+          "forest",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "calm",
+          "minimal",
+          "editorial"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1982,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "masculine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Snowy Evergreen Forest",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hands_behind_back",
+              "looking_aside"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "side",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "calm",
+            "minimal",
+            "editorial"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "men",
+            "solo",
+            "overcoat",
+            "forest",
+            "full_body"
+          ],
+          "semanticText": "Stand quietly beside snow-dusted evergreens with one hand tucked behind your coat and the other in your pocket, looking serenely off to the left."
+        }
+      }
+    ]
+  },
+  {
+    "id": "seasonal_winter_couple_snow",
+    "title": "Winter Couple · Snow Date",
+    "kind": "seasonal",
+    "subtitle": "9 poses · Winter Couple",
+    "poseCount": 9,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_couple_snow/cleaned_photos/beauty__winter_couple_01.webp",
+    "sortOrder": -198,
+    "poses": [
+      {
+        "id": "seasonal_winter_couple_snow__winter_couple_01",
+        "collectionId": "seasonal_winter_couple_snow",
+        "poseId": "winter_couple_01",
+        "title": "Standing · Arm Around Shoulder",
+        "subtitle": "Stand close shoulder-to-shoulder against the snowy field; wrap one arm around your partner's shoulders while she leans in flashing a bright peace sign.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic",
+          "playful"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand close shoulder-to-shoulder against the snowy field; wrap one arm around your partner's shoulders while she leans in flashing a bright peace sign.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_couple_snow/cleaned_photos/beauty__winter_couple_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_couple_snow/outlines/outline__winter_couple_01.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "couple",
+          "love",
+          "scarf",
+          "coat",
+          "peace_sign",
+          "date"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "romantic",
+          "cheerful",
+          "warm"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1980,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Hokkaido Snowy Field & Pine",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "arm_around_shoulder",
+              "peace_sign"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "cheerful",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "couple",
+            "love",
+            "scarf",
+            "coat",
+            "peace_sign",
+            "date"
+          ],
+          "semanticText": "Stand close shoulder-to-shoulder against the snowy field; wrap one arm around your partner's shoulders while she leans in flashing a bright peace sign."
+        }
+      },
+      {
+        "id": "seasonal_winter_couple_snow__winter_couple_02",
+        "collectionId": "seasonal_winter_couple_snow",
+        "poseId": "winter_couple_02",
+        "title": "Action · Tossing Snow",
+        "subtitle": "Stand close together tossing fluffy handfuls of snow into the air while laughing naturally toward the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "playful",
+          "romantic"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand close together tossing fluffy handfuls of snow into the air while laughing naturally toward the camera.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_couple_snow/cleaned_photos/beauty__winter_couple_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_couple_snow/outlines/outline__winter_couple_02.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "couple",
+          "tossing_snow",
+          "laughing",
+          "mittens",
+          "playful"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "playful",
+          "joyful",
+          "romantic"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1979,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Hokkaido Snowy Field",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "action",
+            "secondary": [
+              "tossing_snow",
+              "laughing"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "joyful",
+            "romantic"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "couple",
+            "tossing_snow",
+            "laughing",
+            "mittens",
+            "playful"
+          ],
+          "semanticText": "Stand close together tossing fluffy handfuls of snow into the air while laughing naturally toward the camera."
+        }
+      },
+      {
+        "id": "seasonal_winter_couple_snow__winter_couple_03",
+        "collectionId": "seasonal_winter_couple_snow",
+        "poseId": "winter_couple_03",
+        "title": "Standing · Leg Pop",
+        "subtitle": "Stop close on the snowy crosswalk facing each other; keep hands casually in coat pockets while she pops one leg playfully back gazing up at you.",
+        "primaryLocation": "street",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic",
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stop close on the snowy crosswalk facing each other; keep hands casually in coat pockets while she pops one leg playfully back gazing up at you.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_couple_snow/cleaned_photos/beauty__winter_couple_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_couple_snow/outlines/outline__winter_couple_03.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "korea",
+          "seoul",
+          "couple",
+          "crosswalk",
+          "street",
+          "full_body",
+          "leg_pop",
+          "snowfall"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "romantic",
+          "playful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1978,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Snowy Seoul Crosswalk",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "leg_pop",
+              "face_to_face"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "playful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "korea",
+            "seoul",
+            "couple",
+            "crosswalk",
+            "street",
+            "full_body",
+            "leg_pop",
+            "snowfall"
+          ],
+          "semanticText": "Stop close on the snowy crosswalk facing each other; keep hands casually in coat pockets while she pops one leg playfully back gazing up at you."
+        }
+      },
+      {
+        "id": "seasonal_winter_couple_snow__winter_couple_04",
+        "collectionId": "seasonal_winter_couple_snow",
+        "poseId": "winter_couple_04",
+        "title": "Standing · Holding Hands",
+        "subtitle": "Hold both hands face-to-face in fresh snow; have her kick one leg up tilting her head back smiling warmly while you look down at her.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic",
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Hold both hands face-to-face in fresh snow; have her kick one leg up tilting her head back smiling warmly while you look down at her.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_couple_snow/cleaned_photos/beauty__winter_couple_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_couple_snow/outlines/outline__winter_couple_04.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "couple",
+          "holding_hands",
+          "full_body",
+          "leg_pop",
+          "date"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "romantic",
+          "playful",
+          "joyful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1977,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Hokkaido Open Snowfield",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "holding_hands",
+              "leg_pop"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "playful",
+            "joyful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "couple",
+            "holding_hands",
+            "full_body",
+            "leg_pop",
+            "date"
+          ],
+          "semanticText": "Hold both hands face-to-face in fresh snow; have her kick one leg up tilting her head back smiling warmly while you look down at her."
+        }
+      },
+      {
+        "id": "seasonal_winter_couple_snow__winter_couple_05",
+        "collectionId": "seasonal_winter_couple_snow",
+        "poseId": "winter_couple_05",
+        "title": "Standing · Sharing Umbrella",
+        "subtitle": "Huddle tightly under a clear umbrella with warm coffee cups; rest one hand affectionately atop her hair while exchanging a gentle smiling gaze.",
+        "primaryLocation": "street",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic",
+          "candid"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Huddle tightly under a clear umbrella with warm coffee cups; rest one hand affectionately atop her hair while exchanging a gentle smiling gaze.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_couple_snow/cleaned_photos/beauty__winter_couple_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_couple_snow/outlines/outline__winter_couple_05.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "korea",
+          "couple",
+          "umbrella",
+          "coffee",
+          "street",
+          "head_pat",
+          "date"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "romantic",
+          "warm",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1976,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Winter Street Under Clear Umbrella",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "sharing_umbrella",
+              "holding_coffee"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "warm",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "korea",
+            "couple",
+            "umbrella",
+            "coffee",
+            "street",
+            "head_pat",
+            "date"
+          ],
+          "semanticText": "Huddle tightly under a clear umbrella with warm coffee cups; rest one hand affectionately atop her hair while exchanging a gentle smiling gaze."
+        }
+      },
+      {
+        "id": "seasonal_winter_couple_snow__winter_couple_06",
+        "collectionId": "seasonal_winter_couple_snow",
+        "poseId": "winter_couple_06",
+        "title": "Standing · Side Hug",
+        "subtitle": "Stand cheek-to-shoulder in falling snow; she smiles warmly with eyes closed while he leans in gently turning his gaze affectionately toward her.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic",
+          "candid"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand cheek-to-shoulder in falling snow; she smiles warmly with eyes closed while he leans in gently turning his gaze affectionately toward her.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_couple_snow/cleaned_photos/beauty__winter_couple_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_couple_snow/outlines/outline__winter_couple_06.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "korea",
+          "couple",
+          "snowfall",
+          "eyes_closed",
+          "matching_scarf",
+          "portrait"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "romantic",
+          "dreamy",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1975,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Heavy Snowfall Pine Backdrop",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "side_hug",
+              "eyes_closed"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "dreamy",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "korea",
+            "couple",
+            "snowfall",
+            "eyes_closed",
+            "matching_scarf",
+            "portrait"
+          ],
+          "semanticText": "Stand cheek-to-shoulder in falling snow; she smiles warmly with eyes closed while he leans in gently turning his gaze affectionately toward her."
+        }
+      },
+      {
+        "id": "seasonal_winter_couple_snow__winter_couple_07",
+        "collectionId": "seasonal_winter_couple_snow",
+        "poseId": "winter_couple_07",
+        "title": "Standing · Linked Arms",
+        "subtitle": "Stand closely in front of the snow-dusted wooden cabin; link arms warmly while she rests her head softly against your shoulder with a sweet smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand closely in front of the snow-dusted wooden cabin; link arms warmly while she rests her head softly against your shoulder with a sweet smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_couple_snow/cleaned_photos/beauty__winter_couple_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_couple_snow/outlines/outline__winter_couple_07.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "shirakawago",
+          "hokkaido",
+          "couple",
+          "cabin",
+          "full_body",
+          "linked_arms"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "romantic",
+          "cozy",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1974,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Snowy Rustic Japanese Wooden Cabin",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "linked_arms",
+              "head_on_shoulder"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "romantic",
+            "cozy",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "shirakawago",
+            "hokkaido",
+            "couple",
+            "cabin",
+            "full_body",
+            "linked_arms"
+          ],
+          "semanticText": "Stand closely in front of the snow-dusted wooden cabin; link arms warmly while she rests her head softly against your shoulder with a sweet smile."
+        }
+      },
+      {
+        "id": "seasonal_winter_couple_snow__winter_couple_08",
+        "collectionId": "seasonal_winter_couple_snow",
+        "poseId": "winter_couple_08",
+        "title": "Lying · Head To Head",
+        "subtitle": "Lie head-to-head on smooth white powder snow with scarves framing your faces and look straight up laughing brightly toward the overhead camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "playful",
+          "romantic"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "lying",
+        "cameraAngle": "high_angle",
+        "howToPose": "Lie head-to-head on smooth white powder snow with scarves framing your faces and look straight up laughing brightly toward the overhead camera.",
+        "cameraGuidance": "Half Body, High Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_couple_snow/cleaned_photos/beauty__winter_couple_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_couple_snow/outlines/outline__winter_couple_08.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "couple",
+          "lying",
+          "overhead",
+          "snowfield",
+          "smiling"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "playful",
+          "cute",
+          "romantic"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1973,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Overhead Snowfield Portrait",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "lying",
+            "secondary": [
+              "head_to_head",
+              "smiling"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "high_angle"
+          },
+          "mood": [
+            "playful",
+            "cute",
+            "romantic"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "couple",
+            "lying",
+            "overhead",
+            "snowfield",
+            "smiling"
+          ],
+          "semanticText": "Lie head-to-head on smooth white powder snow with scarves framing your faces and look straight up laughing brightly toward the overhead camera."
+        }
+      },
+      {
+        "id": "seasonal_winter_couple_snow__winter_couple_09",
+        "collectionId": "seasonal_winter_couple_snow",
+        "poseId": "winter_couple_09",
+        "title": "Standing · Back View",
+        "subtitle": "Stand side-by-side with arms linked facing away toward the lone snowy pine tree, letting the vast quiet white landscape frame your silhouette.",
+        "primaryLocation": "nature",
+        "subjectCount": 2,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "any"
+        ],
+        "styles": [
+          "romantic",
+          "minimal"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand side-by-side with arms linked facing away toward the lone snowy pine tree, letting the vast quiet white landscape frame your silhouette.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_couple_snow/cleaned_photos/beauty__winter_couple_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_couple_snow/outlines/outline__winter_couple_09.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "couple",
+          "back_view",
+          "linked_arms",
+          "full_body",
+          "minimal"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "calm",
+          "romantic",
+          "minimal"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1972,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 2,
+            "presentation": [
+              "masculine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Hokkaido Snowy Valley Overlook",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "back_view",
+              "linked_arms"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "calm",
+            "romantic",
+            "minimal"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "couple",
+            "back_view",
+            "linked_arms",
+            "full_body",
+            "minimal"
+          ],
+          "semanticText": "Stand side-by-side with arms linked facing away toward the lone snowy pine tree, letting the vast quiet white landscape frame your silhouette."
+        }
+      }
+    ]
+  },
+  {
+    "id": "seasonal_winter_group_friends",
+    "title": "Winter Besties · Snow Trip",
+    "kind": "seasonal",
+    "subtitle": "9 poses · Winter Group",
+    "poseCount": 9,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_group_friends/cleaned_photos/beauty__winter_group_01.webp",
+    "sortOrder": -197,
+    "poses": [
+      {
+        "id": "seasonal_winter_group_friends__winter_group_01",
+        "collectionId": "seasonal_winter_group_friends",
+        "poseId": "winter_group_01",
+        "title": "Standing · Arm Raised",
+        "subtitle": "Link arms in a row of three; the outer two friends kick one leg outward and raise their outer arm high while the center friend anchors the smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 3,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Link arms in a row of three; the outer two friends kick one leg outward and raise their outer arm high while the center friend anchors the smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_group_friends/cleaned_photos/beauty__winter_group_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_group_friends/outlines/outline__winter_group_01.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "group",
+          "friends",
+          "besties",
+          "full_body",
+          "earmuffs",
+          "playful"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "joyful",
+          "playful",
+          "cheerful"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1970,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Hokkaido Snowy Pine Forest",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "arm_raised",
+              "leg_kick"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "joyful",
+            "playful",
+            "cheerful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "group",
+            "friends",
+            "besties",
+            "full_body",
+            "earmuffs",
+            "playful"
+          ],
+          "semanticText": "Link arms in a row of three; the outer two friends kick one leg outward and raise their outer arm high while the center friend anchors the smile."
+        }
+      },
+      {
+        "id": "seasonal_winter_group_friends__winter_group_02",
+        "collectionId": "seasonal_winter_group_friends",
+        "poseId": "winter_group_02",
+        "title": "Action · Tossing Snow",
+        "subtitle": "Line up side-by-side in the snowy forest and toss handfuls of powder snow upward on three together while laughing toward the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 3,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Line up side-by-side in the snowy forest and toss handfuls of powder snow upward on three together while laughing toward the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_group_friends/cleaned_photos/beauty__winter_group_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_group_friends/outlines/outline__winter_group_02.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "group",
+          "friends",
+          "besties",
+          "tossing_snow",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "joyful",
+          "playful",
+          "energetic"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1969,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Hokkaido Snowy Pine Forest",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "action",
+            "secondary": [
+              "tossing_snow",
+              "arms_raised"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "joyful",
+            "playful",
+            "energetic"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "group",
+            "friends",
+            "besties",
+            "tossing_snow",
+            "full_body"
+          ],
+          "semanticText": "Line up side-by-side in the snowy forest and toss handfuls of powder snow upward on three together while laughing toward the camera."
+        }
+      },
+      {
+        "id": "seasonal_winter_group_friends__winter_group_03",
+        "collectionId": "seasonal_winter_group_friends",
+        "poseId": "winter_group_03",
+        "title": "Standing · Huddle",
+        "subtitle": "Squeeze snugly shoulder-to-shoulder in front of the wooden cabin, link elbows warmly, and lean heads inward with big smiles.",
+        "primaryLocation": "nature",
+        "subjectCount": 3,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "playful",
+          "casual"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Squeeze snugly shoulder-to-shoulder in front of the wooden cabin, link elbows warmly, and lean heads inward with big smiles.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_group_friends/cleaned_photos/beauty__winter_group_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_group_friends/outlines/outline__winter_group_03.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "group",
+          "friends",
+          "besties",
+          "cabin",
+          "huddle"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "warm",
+          "cheerful",
+          "friendly"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1968,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Wooden Lodge & Snowy Pines",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "huddle",
+              "linked_arms"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "warm",
+            "cheerful",
+            "friendly"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "group",
+            "friends",
+            "besties",
+            "cabin",
+            "huddle"
+          ],
+          "semanticText": "Squeeze snugly shoulder-to-shoulder in front of the wooden cabin, link elbows warmly, and lean heads inward with big smiles."
+        }
+      },
+      {
+        "id": "seasonal_winter_group_friends__winter_group_04",
+        "collectionId": "seasonal_winter_group_friends",
+        "poseId": "winter_group_04",
+        "title": "Action · Holding Hands",
+        "subtitle": "Join hands in a relaxed triangle on the snow and step gently around looking and laughing at one another for a candid winter moment.",
+        "primaryLocation": "nature",
+        "subjectCount": 3,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Join hands in a relaxed triangle on the snow and step gently around looking and laughing at one another for a candid winter moment.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_group_friends/cleaned_photos/beauty__winter_group_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_group_friends/outlines/outline__winter_group_04.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "group",
+          "friends",
+          "besties",
+          "circle",
+          "holding_hands"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "playful",
+          "joyful",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1967,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Hokkaido Snowy Meadow",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "action",
+            "secondary": [
+              "holding_hands",
+              "circle"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "joyful",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "group",
+            "friends",
+            "besties",
+            "circle",
+            "holding_hands"
+          ],
+          "semanticText": "Join hands in a relaxed triangle on the snow and step gently around looking and laughing at one another for a candid winter moment."
+        }
+      },
+      {
+        "id": "seasonal_winter_group_friends__winter_group_05",
+        "collectionId": "seasonal_winter_group_friends",
+        "poseId": "winter_group_05",
+        "title": "Lying · Group Hug",
+        "subtitle": "Lie tightly side-by-side in fresh snow wrapped in a cozy three-way group hug, smiling up together at the overhead camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 3,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "romantic"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "lying",
+        "cameraAngle": "high_angle",
+        "howToPose": "Lie tightly side-by-side in fresh snow wrapped in a cozy three-way group hug, smiling up together at the overhead camera.",
+        "cameraGuidance": "Three Quarter, High Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_group_friends/cleaned_photos/beauty__winter_group_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_group_friends/outlines/outline__winter_group_05.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "group",
+          "friends",
+          "besties",
+          "lying",
+          "overhead",
+          "hug"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "joyful",
+          "warm",
+          "playful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1966,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Fresh White Snowfield Overhead",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "lying",
+            "secondary": [
+              "group_hug",
+              "smiling"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "high_angle"
+          },
+          "mood": [
+            "joyful",
+            "warm",
+            "playful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "group",
+            "friends",
+            "besties",
+            "lying",
+            "overhead",
+            "hug"
+          ],
+          "semanticText": "Lie tightly side-by-side in fresh snow wrapped in a cozy three-way group hug, smiling up together at the overhead camera."
+        }
+      },
+      {
+        "id": "seasonal_winter_group_friends__winter_group_06",
+        "collectionId": "seasonal_winter_group_friends",
+        "poseId": "winter_group_06",
+        "title": "Lying · Hands Raised",
+        "subtitle": "Lie side-by-side in the snow with heads close together, waving mittens and making playful cheerful expressions toward the lens above.",
+        "primaryLocation": "nature",
+        "subjectCount": 3,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "lying",
+        "cameraAngle": "high_angle",
+        "howToPose": "Lie side-by-side in the snow with heads close together, waving mittens and making playful cheerful expressions toward the lens above.",
+        "cameraGuidance": "Three Quarter, High Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_group_friends/cleaned_photos/beauty__winter_group_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_group_friends/outlines/outline__winter_group_06.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "group",
+          "friends",
+          "besties",
+          "lying",
+          "overhead",
+          "mittens"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "playful",
+          "cute",
+          "joyful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1965,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Fresh White Snowfield Overhead",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "lying",
+            "secondary": [
+              "hands_raised",
+              "playful"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "high_angle"
+          },
+          "mood": [
+            "playful",
+            "cute",
+            "joyful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "group",
+            "friends",
+            "besties",
+            "lying",
+            "overhead",
+            "mittens"
+          ],
+          "semanticText": "Lie side-by-side in the snow with heads close together, waving mittens and making playful cheerful expressions toward the lens above."
+        }
+      },
+      {
+        "id": "seasonal_winter_group_friends__winter_group_07",
+        "collectionId": "seasonal_winter_group_friends",
+        "poseId": "winter_group_07",
+        "title": "Crouching · Circle",
+        "subtitle": "Place the camera on the snow facing straight up, lean all three heads into a tight ring peering down, and wave or form a mitten heart.",
+        "primaryLocation": "nature",
+        "subjectCount": 3,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "action",
+        "cameraAngle": "low_angle",
+        "howToPose": "Place the camera on the snow facing straight up, lean all three heads into a tight ring peering down, and wave or form a mitten heart.",
+        "cameraGuidance": "Half Body, Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_group_friends/cleaned_photos/beauty__winter_group_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_group_friends/outlines/outline__winter_group_07.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "korea",
+          "group",
+          "friends",
+          "besties",
+          "low_angle",
+          "sky",
+          "heart_hands"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "playful",
+          "cute",
+          "joyful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1964,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Clear Winter Sky Circle Shot",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "crouching",
+            "secondary": [
+              "circle",
+              "heart_hands"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "low_angle"
+          },
+          "mood": [
+            "playful",
+            "cute",
+            "joyful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "korea",
+            "group",
+            "friends",
+            "besties",
+            "low_angle",
+            "sky",
+            "heart_hands"
+          ],
+          "semanticText": "Place the camera on the snow facing straight up, lean all three heads into a tight ring peering down, and wave or form a mitten heart."
+        }
+      },
+      {
+        "id": "seasonal_winter_group_friends__winter_group_08",
+        "collectionId": "seasonal_winter_group_friends",
+        "poseId": "winter_group_08",
+        "title": "Sitting · Peace Sign",
+        "subtitle": "Sit snugly three-across on the snow-dusted wooden bench in front of the cabin, leaning heads together with bright smiles and peace signs.",
+        "primaryLocation": "nature",
+        "subjectCount": 3,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "romantic",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit snugly three-across on the snow-dusted wooden bench in front of the cabin, leaning heads together with bright smiles and peace signs.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_group_friends/cleaned_photos/beauty__winter_group_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_group_friends/outlines/outline__winter_group_08.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "group",
+          "friends",
+          "besties",
+          "sitting",
+          "bench",
+          "peace_sign"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "cheerful",
+          "warm",
+          "friendly"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1963,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Wooden Cabin Bench in Snow",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "peace_sign",
+              "smiling"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cheerful",
+            "warm",
+            "friendly"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "group",
+            "friends",
+            "besties",
+            "sitting",
+            "bench",
+            "peace_sign"
+          ],
+          "semanticText": "Sit snugly three-across on the snow-dusted wooden bench in front of the cabin, leaning heads together with bright smiles and peace signs."
+        }
+      },
+      {
+        "id": "seasonal_winter_group_friends__winter_group_09",
+        "collectionId": "seasonal_winter_group_friends",
+        "poseId": "winter_group_09",
+        "title": "Walking · Linked Arms",
+        "subtitle": "Walk forward arm-in-arm down the snowy pine trail kicking up light snow, glancing toward each other laughing naturally mid-stride.",
+        "primaryLocation": "nature",
+        "subjectCount": 3,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "playful",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Walk forward arm-in-arm down the snowy pine trail kicking up light snow, glancing toward each other laughing naturally mid-stride.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_group_friends/cleaned_photos/beauty__winter_group_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_winter_group_friends/outlines/outline__winter_group_09.webp",
+        "searchTerms": [
+          "winter",
+          "snow",
+          "seasonal",
+          "japan",
+          "hokkaido",
+          "group",
+          "friends",
+          "besties",
+          "walking",
+          "linked_arms",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "candid",
+          "joyful",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1962,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 3,
+            "presentation": [
+              "feminine",
+              "feminine",
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Snowy Pine Mountain Trail",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "linked_arms",
+              "laughing"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "joyful",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "winter",
+            "snow",
+            "seasonal",
+            "japan",
+            "hokkaido",
+            "group",
+            "friends",
+            "besties",
+            "walking",
+            "linked_arms",
+            "full_body"
+          ],
+          "semanticText": "Walk forward arm-in-arm down the snowy pine trail kicking up light snow, glancing toward each other laughing naturally mid-stride."
+        }
+      }
+    ]
+  },
+  {
+    "id": "seasonal_kyoto_momiji",
+    "title": "Kyoto Momiji · Autumn Kimono",
+    "kind": "seasonal",
+    "subtitle": "9 poses · Kyoto Autumn",
+    "poseCount": 9,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_kyoto_momiji/cleaned_photos/beauty__kyoto_momiji_01.webp",
+    "sortOrder": -196,
+    "poses": [
+      {
+        "id": "seasonal_kyoto_momiji__kyoto_momiji_01",
+        "collectionId": "seasonal_kyoto_momiji",
+        "poseId": "kyoto_momiji_01",
+        "title": "Standing · Looking Back",
+        "subtitle": "Stand beside the vermilion shrine railing angled toward the pagoda, hold your clutch softly in front, and turn your head back over your shoulder with a calm gentle smile.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "elegant",
+          "romantic"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand beside the vermilion shrine railing angled toward the pagoda, hold your clutch softly in front, and turn your head back over your shoulder with a calm gentle smile.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_kyoto_momiji/cleaned_photos/beauty__kyoto_momiji_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_kyoto_momiji/outlines/outline__kyoto_momiji_01.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "kyoto",
+          "momiji",
+          "kimono",
+          "pagoda",
+          "shrine",
+          "yasaka",
+          "over_shoulder",
+          "traditional"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "elegant",
+          "calm",
+          "warm"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1960,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Kyoto Shrine Railing & Five-Story Pagoda",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "looking_back",
+              "holding_clutch"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "elegant",
+            "calm",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "kyoto",
+            "momiji",
+            "kimono",
+            "pagoda",
+            "shrine",
+            "yasaka",
+            "over_shoulder",
+            "traditional"
+          ],
+          "semanticText": "Stand beside the vermilion shrine railing angled toward the pagoda, hold your clutch softly in front, and turn your head back over your shoulder with a calm gentle smile."
+        }
+      },
+      {
+        "id": "seasonal_kyoto_momiji__kyoto_momiji_02",
+        "collectionId": "seasonal_kyoto_momiji",
+        "poseId": "kyoto_momiji_02",
+        "title": "Standing · Looking Up",
+        "subtitle": "Angle your body three-quarters along the wooden temple balcony framed by fiery red and orange maples, clasp your handbag in front, and gaze peacefully upward at the canopy.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "elegant",
+          "candid",
+          "romantic"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Angle your body three-quarters along the wooden temple balcony framed by fiery red and orange maples, clasp your handbag in front, and gaze peacefully upward at the canopy.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_kyoto_momiji/cleaned_photos/beauty__kyoto_momiji_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_kyoto_momiji/outlines/outline__kyoto_momiji_02.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "kyoto",
+          "momiji",
+          "maple",
+          "kimono",
+          "temple",
+          "balcony",
+          "candid",
+          "traditional"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "elegant",
+          "dreamy",
+          "warm"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1959,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Kyoto Temple Wooden Balcony & Red Maples",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "looking_up",
+              "holding_clutch"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "elegant",
+            "dreamy",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "kyoto",
+            "momiji",
+            "maple",
+            "kimono",
+            "temple",
+            "balcony",
+            "candid",
+            "traditional"
+          ],
+          "semanticText": "Angle your body three-quarters along the wooden temple balcony framed by fiery red and orange maples, clasp your handbag in front, and gaze peacefully upward at the canopy."
+        }
+      },
+      {
+        "id": "seasonal_kyoto_momiji__kyoto_momiji_03",
+        "collectionId": "seasonal_kyoto_momiji",
+        "poseId": "kyoto_momiji_03",
+        "title": "Walking · Looking Back",
+        "subtitle": "Walk naturally down the stone-paved old Kyoto street and turn back over your shoulder to flash a bright candid smile while warm rim light catches your hair.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "playful",
+          "romantic"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Walk naturally down the stone-paved old Kyoto street and turn back over your shoulder to flash a bright candid smile while warm rim light catches your hair.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_kyoto_momiji/cleaned_photos/beauty__kyoto_momiji_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_kyoto_momiji/outlines/outline__kyoto_momiji_03.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "kyoto",
+          "higashiyama",
+          "machiya",
+          "momiji",
+          "kimono",
+          "lantern",
+          "over_shoulder",
+          "street"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "cheerful",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1958,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Historic Kyoto Machiya Stone Street",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "looking_back",
+              "over_shoulder"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "cheerful",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "kyoto",
+            "higashiyama",
+            "machiya",
+            "momiji",
+            "kimono",
+            "lantern",
+            "over_shoulder",
+            "street"
+          ],
+          "semanticText": "Walk naturally down the stone-paved old Kyoto street and turn back over your shoulder to flash a bright candid smile while warm rim light catches your hair."
+        }
+      },
+      {
+        "id": "seasonal_kyoto_momiji__kyoto_momiji_04",
+        "collectionId": "seasonal_kyoto_momiji",
+        "poseId": "kyoto_momiji_04",
+        "title": "Standing · Holding Parasol",
+        "subtitle": "Hold your open paper parasol overhead with both hands in side profile beneath dense red maples, tilting your face gently upward with a soft serene smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "elegant",
+          "romantic",
+          "candid"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Hold your open paper parasol overhead with both hands in side profile beneath dense red maples, tilting your face gently upward with a soft serene smile.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_kyoto_momiji/cleaned_photos/beauty__kyoto_momiji_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_kyoto_momiji/outlines/outline__kyoto_momiji_04.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "kyoto",
+          "momiji",
+          "maple",
+          "kimono",
+          "parasol",
+          "wagasa",
+          "garden",
+          "side_profile"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "elegant",
+          "romantic",
+          "dreamy"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1957,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Crimson Momiji Garden With Wagasa Parasol",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "holding_parasol",
+              "looking_up"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "away",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "elegant",
+            "romantic",
+            "dreamy"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "kyoto",
+            "momiji",
+            "maple",
+            "kimono",
+            "parasol",
+            "wagasa",
+            "garden",
+            "side_profile"
+          ],
+          "semanticText": "Hold your open paper parasol overhead with both hands in side profile beneath dense red maples, tilting your face gently upward with a soft serene smile."
+        }
+      },
+      {
+        "id": "seasonal_kyoto_momiji__kyoto_momiji_05",
+        "collectionId": "seasonal_kyoto_momiji",
+        "poseId": "kyoto_momiji_05",
+        "title": "Standing · Eyes Closed",
+        "subtitle": "Shoot from a slightly low angle beneath glowing red maple leaves; turn into pure side profile, lift your chin softly, and close your eyes in the warm sunlight bokeh.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "romantic"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Shoot from a slightly low angle beneath glowing red maple leaves; turn into pure side profile, lift your chin softly, and close your eyes in the warm sunlight bokeh.",
+        "cameraGuidance": "Half Body, Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_kyoto_momiji/cleaned_photos/beauty__kyoto_momiji_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_kyoto_momiji/outlines/outline__kyoto_momiji_05.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "kyoto",
+          "momiji",
+          "maple",
+          "kimono",
+          "bokeh",
+          "side_profile",
+          "eyes_closed",
+          "low_angle"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "dreamy",
+          "romantic",
+          "calm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1956,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Overhead Crimson Maple Canopy",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "eyes_closed",
+              "side_profile"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "up",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "low_angle"
+          },
+          "mood": [
+            "dreamy",
+            "romantic",
+            "calm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "kyoto",
+            "momiji",
+            "maple",
+            "kimono",
+            "bokeh",
+            "side_profile",
+            "eyes_closed",
+            "low_angle"
+          ],
+          "semanticText": "Shoot from a slightly low angle beneath glowing red maple leaves; turn into pure side profile, lift your chin softly, and close your eyes in the warm sunlight bokeh."
+        }
+      },
+      {
+        "id": "seasonal_kyoto_momiji__kyoto_momiji_06",
+        "collectionId": "seasonal_kyoto_momiji",
+        "poseId": "kyoto_momiji_06",
+        "title": "Standing · Hands Near Face",
+        "subtitle": "Face sideways into warm backlit amber maples, gently bring both palms together near your chin, and close your eyes for a quiet poetic autumn portrait.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "romantic"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Face sideways into warm backlit amber maples, gently bring both palms together near your chin, and close your eyes for a quiet poetic autumn portrait.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_kyoto_momiji/cleaned_photos/beauty__kyoto_momiji_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_kyoto_momiji/outlines/outline__kyoto_momiji_06.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "kyoto",
+          "momiji",
+          "maple",
+          "kimono",
+          "backlight",
+          "golden_hour",
+          "side_profile",
+          "peaceful"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "dreamy",
+          "calm",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1955,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Backlit Golden-Amber Maple Grove",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hands_near_face",
+              "eyes_closed"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "side",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "dreamy",
+            "calm",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "kyoto",
+            "momiji",
+            "maple",
+            "kimono",
+            "backlight",
+            "golden_hour",
+            "side_profile",
+            "peaceful"
+          ],
+          "semanticText": "Face sideways into warm backlit amber maples, gently bring both palms together near your chin, and close your eyes for a quiet poetic autumn portrait."
+        }
+      },
+      {
+        "id": "seasonal_kyoto_momiji__kyoto_momiji_07",
+        "collectionId": "seasonal_kyoto_momiji",
+        "poseId": "kyoto_momiji_07",
+        "title": "Standing · Touching Leaf",
+        "subtitle": "Stand centered inside a natural frame of bright orange maple branches in dappled light, lightly lifting one hand to touch a leaf beside your face while looking calmly at the lens.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "elegant",
+          "romantic"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand centered inside a natural frame of bright orange maple branches in dappled light, lightly lifting one hand to touch a leaf beside your face while looking calmly at the lens.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_kyoto_momiji/cleaned_photos/beauty__kyoto_momiji_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_kyoto_momiji/outlines/outline__kyoto_momiji_07.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "kyoto",
+          "momiji",
+          "maple",
+          "kimono",
+          "dappled_light",
+          "portrait",
+          "front_facing",
+          "leaf"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "calm",
+          "elegant",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1954,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Maple Branch Natural Frame",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "touching_leaf",
+              "front_facing"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "calm",
+            "elegant",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "kyoto",
+            "momiji",
+            "maple",
+            "kimono",
+            "dappled_light",
+            "portrait",
+            "front_facing",
+            "leaf"
+          ],
+          "semanticText": "Stand centered inside a natural frame of bright orange maple branches in dappled light, lightly lifting one hand to touch a leaf beside your face while looking calmly at the lens."
+        }
+      },
+      {
+        "id": "seasonal_kyoto_momiji__kyoto_momiji_08",
+        "collectionId": "seasonal_kyoto_momiji",
+        "poseId": "kyoto_momiji_08",
+        "title": "Standing · Holding Parasol",
+        "subtitle": "Stand centered facing down the vermilion torii corridor with a paper parasol resting over your shoulder, then turn your head into a clean profile looking down the gates.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "elegant",
+          "editorial",
+          "romantic"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand centered facing down the vermilion torii corridor with a paper parasol resting over your shoulder, then turn your head into a clean profile looking down the gates.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_kyoto_momiji/cleaned_photos/beauty__kyoto_momiji_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_kyoto_momiji/outlines/outline__kyoto_momiji_08.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "kyoto",
+          "fushimi_inari",
+          "torii",
+          "kimono",
+          "parasol",
+          "wagasa",
+          "back_view",
+          "side_profile"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "elegant",
+          "editorial",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1953,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Fushimi Inari Vermilion Torii Tunnel",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "holding_parasol",
+              "over_shoulder"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "side",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "elegant",
+            "editorial",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "kyoto",
+            "fushimi_inari",
+            "torii",
+            "kimono",
+            "parasol",
+            "wagasa",
+            "back_view",
+            "side_profile"
+          ],
+          "semanticText": "Stand centered facing down the vermilion torii corridor with a paper parasol resting over your shoulder, then turn your head into a clean profile looking down the gates."
+        }
+      },
+      {
+        "id": "seasonal_kyoto_momiji__kyoto_momiji_09",
+        "collectionId": "seasonal_kyoto_momiji",
+        "poseId": "kyoto_momiji_09",
+        "title": "Walking · Looking Back",
+        "subtitle": "Stroll across the arched stone temple bridge framed by red maples showing your full kimono and obi bow, then glance gently back over your shoulder toward the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "elegant",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stroll across the arched stone temple bridge framed by red maples showing your full kimono and obi bow, then glance gently back over your shoulder toward the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_kyoto_momiji/cleaned_photos/beauty__kyoto_momiji_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_kyoto_momiji/outlines/outline__kyoto_momiji_09.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "kyoto",
+          "momiji",
+          "maple",
+          "kimono",
+          "bridge",
+          "garden",
+          "full_body",
+          "over_shoulder"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "elegant",
+          "calm",
+          "romantic"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1952,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Kyoto Stone Garden Bridge & Red Maples",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "looking_back",
+              "holding_clutch"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "elegant",
+            "calm",
+            "romantic"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "kyoto",
+            "momiji",
+            "maple",
+            "kimono",
+            "bridge",
+            "garden",
+            "full_body",
+            "over_shoulder"
+          ],
+          "semanticText": "Stroll across the arched stone temple bridge framed by red maples showing your full kimono and obi bow, then glance gently back over your shoulder toward the camera."
+        }
+      }
+    ]
+  },
+  {
+    "id": "seasonal_ginkgo_avenue",
+    "title": "Tokyo Ginkgo · Golden Glow",
+    "kind": "seasonal",
+    "subtitle": "9 poses · Ginkgo Park",
+    "poseCount": 9,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_ginkgo_avenue/cleaned_photos/beauty__ginkgo_avenue_01.webp",
+    "sortOrder": -195,
+    "poses": [
+      {
+        "id": "seasonal_ginkgo_avenue__ginkgo_avenue_01",
+        "collectionId": "seasonal_ginkgo_avenue",
+        "poseId": "ginkgo_avenue_01",
+        "title": "Standing · Hand In Hair",
+        "subtitle": "Lean lightly sideways under backlit yellow ginkgo trees, hold your leather satchel low in front, tuck one hand casually beside your temple, and smile brightly into the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "playful"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean lightly sideways under backlit yellow ginkgo trees, hold your leather satchel low in front, tuck one hand casually beside your temple, and smile brightly into the camera.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_ginkgo_avenue/cleaned_photos/beauty__ginkgo_avenue_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_ginkgo_avenue/outlines/outline__ginkgo_avenue_01.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "tokyo",
+          "ginkgo",
+          "golden",
+          "park",
+          "knitwear",
+          "scarf",
+          "satchel",
+          "backlight"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "warm",
+          "cheerful",
+          "playful"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1950,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Tokyo Golden Ginkgo Park",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hand_in_hair",
+              "holding_satchel"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "warm",
+            "cheerful",
+            "playful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "tokyo",
+            "ginkgo",
+            "golden",
+            "park",
+            "knitwear",
+            "scarf",
+            "satchel",
+            "backlight"
+          ],
+          "semanticText": "Lean lightly sideways under backlit yellow ginkgo trees, hold your leather satchel low in front, tuck one hand casually beside your temple, and smile brightly into the camera."
+        }
+      },
+      {
+        "id": "seasonal_ginkgo_avenue__ginkgo_avenue_02",
+        "collectionId": "seasonal_ginkgo_avenue",
+        "poseId": "ginkgo_avenue_02",
+        "title": "Sitting · Cupped Hands",
+        "subtitle": "Cup both hands gently beneath your chin as if cradling warm autumn sunlight and fallen ginkgo sparkles, looking straight at the lens with a cozy soft smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "playful",
+          "candid"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Cup both hands gently beneath your chin as if cradling warm autumn sunlight and fallen ginkgo sparkles, looking straight at the lens with a cozy soft smile.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_ginkgo_avenue/cleaned_photos/beauty__ginkgo_avenue_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_ginkgo_avenue/outlines/outline__ginkgo_avenue_02.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "tokyo",
+          "ginkgo",
+          "golden",
+          "park",
+          "knitwear",
+          "scarf",
+          "portrait",
+          "cozy"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "warm",
+          "cute",
+          "dreamy"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1949,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Tokyo Golden Ginkgo Park",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "cupped_hands",
+              "smiling"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "warm",
+            "cute",
+            "dreamy"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "tokyo",
+            "ginkgo",
+            "golden",
+            "park",
+            "knitwear",
+            "scarf",
+            "portrait",
+            "cozy"
+          ],
+          "semanticText": "Cup both hands gently beneath your chin as if cradling warm autumn sunlight and fallen ginkgo sparkles, looking straight at the lens with a cozy soft smile."
+        }
+      },
+      {
+        "id": "seasonal_ginkgo_avenue__ginkgo_avenue_03",
+        "collectionId": "seasonal_ginkgo_avenue",
+        "poseId": "ginkgo_avenue_03",
+        "title": "Standing · Waving",
+        "subtitle": "Tilt your head playfully beneath drifting yellow ginkgo leaves, raise one open hand in a relaxed friendly wave beside your cheek, and flash a radiant smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "romantic"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Tilt your head playfully beneath drifting yellow ginkgo leaves, raise one open hand in a relaxed friendly wave beside your cheek, and flash a radiant smile.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_ginkgo_avenue/cleaned_photos/beauty__ginkgo_avenue_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_ginkgo_avenue/outlines/outline__ginkgo_avenue_03.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "tokyo",
+          "ginkgo",
+          "golden",
+          "park",
+          "knitwear",
+          "scarf",
+          "waving",
+          "candid"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "playful",
+          "cheerful",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1948,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Tokyo Golden Ginkgo Park",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "waving",
+              "head_tilt"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "tokyo",
+            "ginkgo",
+            "golden",
+            "park",
+            "knitwear",
+            "scarf",
+            "waving",
+            "candid"
+          ],
+          "semanticText": "Tilt your head playfully beneath drifting yellow ginkgo leaves, raise one open hand in a relaxed friendly wave beside your cheek, and flash a radiant smile."
+        }
+      },
+      {
+        "id": "seasonal_ginkgo_avenue__ginkgo_avenue_04",
+        "collectionId": "seasonal_ginkgo_avenue",
+        "poseId": "ginkgo_avenue_04",
+        "title": "Standing · Catching Leaves",
+        "subtitle": "Stand in side profile reaching one open palm forward to catch falling golden ginkgo leaves while turning your eyes softly back toward the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "romantic"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand in side profile reaching one open palm forward to catch falling golden ginkgo leaves while turning your eyes softly back toward the camera.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_ginkgo_avenue/cleaned_photos/beauty__ginkgo_avenue_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_ginkgo_avenue/outlines/outline__ginkgo_avenue_04.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "tokyo",
+          "ginkgo",
+          "golden",
+          "falling_leaves",
+          "park",
+          "knitwear",
+          "scarf",
+          "backlight"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "dreamy",
+          "warm",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1947,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Tokyo Golden Ginkgo Park",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "catching_leaves",
+              "side_profile"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "dreamy",
+            "warm",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "tokyo",
+            "ginkgo",
+            "golden",
+            "falling_leaves",
+            "park",
+            "knitwear",
+            "scarf",
+            "backlight"
+          ],
+          "semanticText": "Stand in side profile reaching one open palm forward to catch falling golden ginkgo leaves while turning your eyes softly back toward the camera."
+        }
+      },
+      {
+        "id": "seasonal_ginkgo_avenue__ginkgo_avenue_05",
+        "collectionId": "seasonal_ginkgo_avenue",
+        "poseId": "ginkgo_avenue_05",
+        "title": "Standing · Hand On Head",
+        "subtitle": "Turn your shoulders slightly away from the camera, curve one arm overhead resting gently atop your hair, and look back with a soft sunlit smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "candid",
+          "elegant"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Turn your shoulders slightly away from the camera, curve one arm overhead resting gently atop your hair, and look back with a soft sunlit smile.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_ginkgo_avenue/cleaned_photos/beauty__ginkgo_avenue_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_ginkgo_avenue/outlines/outline__ginkgo_avenue_05.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "tokyo",
+          "ginkgo",
+          "golden",
+          "park",
+          "over_shoulder",
+          "knitwear",
+          "scarf",
+          "backlight"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "warm",
+          "dreamy",
+          "elegant"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1946,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Tokyo Golden Ginkgo Park",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hand_on_head",
+              "over_shoulder"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "warm",
+            "dreamy",
+            "elegant"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "tokyo",
+            "ginkgo",
+            "golden",
+            "park",
+            "over_shoulder",
+            "knitwear",
+            "scarf",
+            "backlight"
+          ],
+          "semanticText": "Turn your shoulders slightly away from the camera, curve one arm overhead resting gently atop your hair, and look back with a soft sunlit smile."
+        }
+      },
+      {
+        "id": "seasonal_ginkgo_avenue__ginkgo_avenue_06",
+        "collectionId": "seasonal_ginkgo_avenue",
+        "poseId": "ginkgo_avenue_06",
+        "title": "Standing · Shading Eyes",
+        "subtitle": "Turn into pure side profile lifting your forearm softly to shade your eyes from golden afternoon light while gazing peacefully upward through the falling leaves.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "romantic"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Turn into pure side profile lifting your forearm softly to shade your eyes from golden afternoon light while gazing peacefully upward through the falling leaves.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_ginkgo_avenue/cleaned_photos/beauty__ginkgo_avenue_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_ginkgo_avenue/outlines/outline__ginkgo_avenue_06.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "tokyo",
+          "ginkgo",
+          "golden",
+          "park",
+          "side_profile",
+          "sunlight",
+          "knitwear",
+          "scarf"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "dreamy",
+          "calm",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1945,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Tokyo Golden Ginkgo Park",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "shading_eyes",
+              "side_profile"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "side",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "dreamy",
+            "calm",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "tokyo",
+            "ginkgo",
+            "golden",
+            "park",
+            "side_profile",
+            "sunlight",
+            "knitwear",
+            "scarf"
+          ],
+          "semanticText": "Turn into pure side profile lifting your forearm softly to shade your eyes from golden afternoon light while gazing peacefully upward through the falling leaves."
+        }
+      },
+      {
+        "id": "seasonal_ginkgo_avenue__ginkgo_avenue_07",
+        "collectionId": "seasonal_ginkgo_avenue",
+        "poseId": "ginkgo_avenue_07",
+        "title": "Standing · Hugging Satchel",
+        "subtitle": "Hug your vintage leather satchel diagonally across your chest with both hands neatly wrapped over the outside edges, tilting your head warmly toward the lens.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "casual",
+          "playful"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Hug your vintage leather satchel diagonally across your chest with both hands neatly wrapped over the outside edges, tilting your head warmly toward the lens.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_ginkgo_avenue/cleaned_photos/beauty__ginkgo_avenue_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_ginkgo_avenue/outlines/outline__ginkgo_avenue_07.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "tokyo",
+          "ginkgo",
+          "golden",
+          "park",
+          "satchel",
+          "bag",
+          "knitwear",
+          "scarf"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "warm",
+          "casual",
+          "cheerful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1944,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Tokyo Golden Ginkgo Park",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hugging_satchel",
+              "head_tilt"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "warm",
+            "casual",
+            "cheerful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "tokyo",
+            "ginkgo",
+            "golden",
+            "park",
+            "satchel",
+            "bag",
+            "knitwear",
+            "scarf"
+          ],
+          "semanticText": "Hug your vintage leather satchel diagonally across your chest with both hands neatly wrapped over the outside edges, tilting your head warmly toward the lens."
+        }
+      },
+      {
+        "id": "seasonal_ginkgo_avenue__ginkgo_avenue_08",
+        "collectionId": "seasonal_ginkgo_avenue",
+        "poseId": "ginkgo_avenue_08",
+        "title": "Standing · Hands Under Chin",
+        "subtitle": "Move closer for a cozy portrait: tuck both hands snugly beneath your cheeks against your soft scarf, tilt your head slightly, and give a playful wink.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "romantic"
+        ],
+        "framing": "close_up",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Move closer for a cozy portrait: tuck both hands snugly beneath your cheeks against your soft scarf, tilt your head slightly, and give a playful wink.",
+        "cameraGuidance": "Close Up, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_ginkgo_avenue/cleaned_photos/beauty__ginkgo_avenue_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_ginkgo_avenue/outlines/outline__ginkgo_avenue_08.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "tokyo",
+          "ginkgo",
+          "golden",
+          "close_up",
+          "wink",
+          "knitwear",
+          "scarf",
+          "cozy"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "playful",
+          "cute",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1943,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Tokyo Golden Ginkgo Park",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hands_under_chin",
+              "wink"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "close_up",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cute",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "tokyo",
+            "ginkgo",
+            "golden",
+            "close_up",
+            "wink",
+            "knitwear",
+            "scarf",
+            "cozy"
+          ],
+          "semanticText": "Move closer for a cozy portrait: tuck both hands snugly beneath your cheeks against your soft scarf, tilt your head slightly, and give a playful wink."
+        }
+      },
+      {
+        "id": "seasonal_ginkgo_avenue__ginkgo_avenue_09",
+        "collectionId": "seasonal_ginkgo_avenue",
+        "poseId": "ginkgo_avenue_09",
+        "title": "Standing · Holding Satchel Overhead",
+        "subtitle": "Lift your leather satchel horizontally above your head with both hands like a playful shield from falling ginkgo leaves, closing your eyes with a joyful smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "romantic"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lift your leather satchel horizontally above your head with both hands like a playful shield from falling ginkgo leaves, closing your eyes with a joyful smile.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_ginkgo_avenue/cleaned_photos/beauty__ginkgo_avenue_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_ginkgo_avenue/outlines/outline__ginkgo_avenue_09.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "tokyo",
+          "ginkgo",
+          "golden",
+          "park",
+          "satchel",
+          "playful",
+          "eyes_closed",
+          "knitwear"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "playful",
+          "joyful",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1942,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Tokyo Golden Ginkgo Park",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "holding_satchel_overhead",
+              "eyes_closed"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "joyful",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "tokyo",
+            "ginkgo",
+            "golden",
+            "park",
+            "satchel",
+            "playful",
+            "eyes_closed",
+            "knitwear"
+          ],
+          "semanticText": "Lift your leather satchel horizontally above your head with both hands like a playful shield from falling ginkgo leaves, closing your eyes with a joyful smile."
+        }
+      }
+    ]
+  },
+  {
+    "id": "seasonal_autumn_stroll",
+    "title": "Japan Autumn · Trench & Park",
+    "kind": "seasonal",
+    "subtitle": "9 poses · Autumn Street",
+    "poseCount": 9,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_autumn_stroll/cleaned_photos/beauty__autumn_stroll_01.webp",
+    "sortOrder": -194,
+    "poses": [
+      {
+        "id": "seasonal_autumn_stroll__autumn_stroll_01",
+        "collectionId": "seasonal_autumn_stroll",
+        "poseId": "autumn_stroll_01",
+        "title": "Sitting · Crossed Ankles",
+        "subtitle": "Sit diagonally on the wooden park bench beneath orange maple trees with ankles crossed and hands resting on the slats, tilting your face upward with eyes closed in the sun.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "romantic",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit diagonally on the wooden park bench beneath orange maple trees with ankles crossed and hands resting on the slats, tilting your face upward with eyes closed in the sun.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_autumn_stroll/cleaned_photos/beauty__autumn_stroll_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_autumn_stroll/outlines/outline__autumn_stroll_01.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "park_bench",
+          "maple",
+          "trench_coat",
+          "scarf",
+          "full_body",
+          "sitting",
+          "eyes_closed",
+          "golden_hour"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "calm",
+          "warm",
+          "dreamy"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1940,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Wooden Park Bench Under Orange Maples",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "crossed_ankles",
+              "eyes_closed"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "up",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "calm",
+            "warm",
+            "dreamy"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "park_bench",
+            "maple",
+            "trench_coat",
+            "scarf",
+            "full_body",
+            "sitting",
+            "eyes_closed",
+            "golden_hour"
+          ],
+          "semanticText": "Sit diagonally on the wooden park bench beneath orange maple trees with ankles crossed and hands resting on the slats, tilting your face upward with eyes closed in the sun."
+        }
+      },
+      {
+        "id": "seasonal_autumn_stroll__autumn_stroll_02",
+        "collectionId": "seasonal_autumn_stroll",
+        "poseId": "autumn_stroll_02",
+        "title": "Walking · Looking Back",
+        "subtitle": "Walk forward along the brick pedestrian bridge, lift one heel mid-stride, and glance playfully back over your shoulder flashing a casual peace sign.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Walk forward along the brick pedestrian bridge, lift one heel mid-stride, and glance playfully back over your shoulder flashing a casual peace sign.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_autumn_stroll/cleaned_photos/beauty__autumn_stroll_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_autumn_stroll/outlines/outline__autumn_stroll_02.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "tokyo",
+          "bridge",
+          "street",
+          "trench_coat",
+          "scarf",
+          "peace_sign",
+          "walking",
+          "full_body"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "candid",
+          "casual"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1939,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Japanese Brick Pedestrian Bridge",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "looking_back",
+              "peace_sign"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "candid",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "tokyo",
+            "bridge",
+            "street",
+            "trench_coat",
+            "scarf",
+            "peace_sign",
+            "walking",
+            "full_body"
+          ],
+          "semanticText": "Walk forward along the brick pedestrian bridge, lift one heel mid-stride, and glance playfully back over your shoulder flashing a casual peace sign."
+        }
+      },
+      {
+        "id": "seasonal_autumn_stroll__autumn_stroll_03",
+        "collectionId": "seasonal_autumn_stroll",
+        "poseId": "autumn_stroll_03",
+        "title": "Walking · Dynamic Stride",
+        "subtitle": "Take a brisk diagonal stride across the ginkgo-strewn sidewalk so your open trench coat flares behind you, turning your head smoothly back toward the camera.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "editorial",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Take a brisk diagonal stride across the ginkgo-strewn sidewalk so your open trench coat flares behind you, turning your head smoothly back toward the camera.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_autumn_stroll/cleaned_photos/beauty__autumn_stroll_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_autumn_stroll/outlines/outline__autumn_stroll_03.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "tokyo",
+          "ginkgo",
+          "sidewalk",
+          "trench_coat",
+          "scarf",
+          "walking",
+          "full_body",
+          "motion"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "street",
+        "mood": [
+          "editorial",
+          "confident",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1938,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Tokyo Ginkgo Leaf Sidewalk",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "dynamic_stride",
+              "over_shoulder"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "confident",
+            "casual"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "tokyo",
+            "ginkgo",
+            "sidewalk",
+            "trench_coat",
+            "scarf",
+            "walking",
+            "full_body",
+            "motion"
+          ],
+          "semanticText": "Take a brisk diagonal stride across the ginkgo-strewn sidewalk so your open trench coat flares behind you, turning your head smoothly back toward the camera."
+        }
+      },
+      {
+        "id": "seasonal_autumn_stroll__autumn_stroll_04",
+        "collectionId": "seasonal_autumn_stroll",
+        "poseId": "autumn_stroll_04",
+        "title": "Walking · Looking Back",
+        "subtitle": "Stroll away down the leaf-carpeted park trail with warm backlight outlining your coat, glancing effortlessly back over your right shoulder with a calm soft smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "elegant",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stroll away down the leaf-carpeted park trail with warm backlight outlining your coat, glancing effortlessly back over your right shoulder with a calm soft smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_autumn_stroll/cleaned_photos/beauty__autumn_stroll_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_autumn_stroll/outlines/outline__autumn_stroll_04.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "park",
+          "trail",
+          "maple",
+          "trench_coat",
+          "scarf",
+          "walking",
+          "full_body",
+          "over_shoulder"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "calm",
+          "elegant",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1937,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Sunlit Autumn Park Trail",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "looking_back",
+              "over_shoulder"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "calm",
+            "elegant",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "park",
+            "trail",
+            "maple",
+            "trench_coat",
+            "scarf",
+            "walking",
+            "full_body",
+            "over_shoulder"
+          ],
+          "semanticText": "Stroll away down the leaf-carpeted park trail with warm backlight outlining your coat, glancing effortlessly back over your right shoulder with a calm soft smile."
+        }
+      },
+      {
+        "id": "seasonal_autumn_stroll__autumn_stroll_05",
+        "collectionId": "seasonal_autumn_stroll",
+        "poseId": "autumn_stroll_05",
+        "title": "Standing · Hands In Pockets",
+        "subtitle": "Stand among glowing golden pampas grass with hands tucked warmly in your coat pockets, lifting your chin upward in clean profile against the sunset rim light.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "romantic"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand among glowing golden pampas grass with hands tucked warmly in your coat pockets, lifting your chin upward in clean profile against the sunset rim light.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_autumn_stroll/cleaned_photos/beauty__autumn_stroll_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_autumn_stroll/outlines/outline__autumn_stroll_05.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "susuki",
+          "pampas_grass",
+          "sunset",
+          "trench_coat",
+          "scarf",
+          "side_profile",
+          "backlight",
+          "golden_hour"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "dreamy",
+          "romantic",
+          "calm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1936,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Golden Sunset Susuki Pampas Grass Field",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hands_in_pockets",
+              "looking_up"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "up",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "dreamy",
+            "romantic",
+            "calm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "susuki",
+            "pampas_grass",
+            "sunset",
+            "trench_coat",
+            "scarf",
+            "side_profile",
+            "backlight",
+            "golden_hour"
+          ],
+          "semanticText": "Stand among glowing golden pampas grass with hands tucked warmly in your coat pockets, lifting your chin upward in clean profile against the sunset rim light."
+        }
+      },
+      {
+        "id": "seasonal_autumn_stroll__autumn_stroll_06",
+        "collectionId": "seasonal_autumn_stroll",
+        "poseId": "autumn_stroll_06",
+        "title": "Standing · Shading Eyes",
+        "subtitle": "Face the camera in warm amber woodland light and raise one open hand casually beside your brow as if shielding your eyes from the low autumn sun.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "romantic",
+          "casual"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Face the camera in warm amber woodland light and raise one open hand casually beside your brow as if shielding your eyes from the low autumn sun.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_autumn_stroll/cleaned_photos/beauty__autumn_stroll_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_autumn_stroll/outlines/outline__autumn_stroll_06.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "woodland",
+          "park",
+          "maple",
+          "trench_coat",
+          "scarf",
+          "portrait",
+          "shading_eyes",
+          "warm"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "candid",
+          "warm",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1935,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Autumn Woodland Clearing",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "shading_eyes",
+              "hand_near_face"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "candid",
+            "warm",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "woodland",
+            "park",
+            "maple",
+            "trench_coat",
+            "scarf",
+            "portrait",
+            "shading_eyes",
+            "warm"
+          ],
+          "semanticText": "Face the camera in warm amber woodland light and raise one open hand casually beside your brow as if shielding your eyes from the low autumn sun."
+        }
+      },
+      {
+        "id": "seasonal_autumn_stroll__autumn_stroll_07",
+        "collectionId": "seasonal_autumn_stroll",
+        "poseId": "autumn_stroll_07",
+        "title": "Walking · Hand In Pocket",
+        "subtitle": "Walk forward confidently across the crosswalk with one hand slipped into your coat pocket and the other on your bag strap, turning your gaze thoughtfully to the side.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "editorial",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Walk forward confidently across the crosswalk with one hand slipped into your coat pocket and the other on your bag strap, turning your gaze thoughtfully to the side.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_autumn_stroll/cleaned_photos/beauty__autumn_stroll_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_autumn_stroll/outlines/outline__autumn_stroll_07.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "tokyo",
+          "street",
+          "crosswalk",
+          "trench_coat",
+          "scarf",
+          "walking",
+          "full_body",
+          "editorial"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "editorial",
+          "confident",
+          "casual"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1934,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Quiet Tokyo Autumn Boutique Crosswalk",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "hand_in_pocket",
+              "looking_aside"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "side",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "editorial",
+            "confident",
+            "casual"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "tokyo",
+            "street",
+            "crosswalk",
+            "trench_coat",
+            "scarf",
+            "walking",
+            "full_body",
+            "editorial"
+          ],
+          "semanticText": "Walk forward confidently across the crosswalk with one hand slipped into your coat pocket and the other on your bag strap, turning your gaze thoughtfully to the side."
+        }
+      },
+      {
+        "id": "seasonal_autumn_stroll__autumn_stroll_08",
+        "collectionId": "seasonal_autumn_stroll",
+        "poseId": "autumn_stroll_08",
+        "title": "Leaning · Crossed Arms",
+        "subtitle": "Lean your back loosely against the tree trunk with arms crossed and one knee bent resting a boot on the bark, tilting your head peacefully up toward the autumn canopy.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean your back loosely against the tree trunk with arms crossed and one knee bent resting a boot on the bark, tilting your head peacefully up toward the autumn canopy.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_autumn_stroll/cleaned_photos/beauty__autumn_stroll_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_autumn_stroll/outlines/outline__autumn_stroll_08.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "park",
+          "maple",
+          "tree",
+          "trench_coat",
+          "scarf",
+          "leaning",
+          "full_body",
+          "golden_hour"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "relaxed",
+          "calm",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1933,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Sunlit Autumn Maple Tree Avenue",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "crossed_arms",
+              "looking_up"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "up",
+            "gazeDirection": "away"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "relaxed",
+            "calm",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "park",
+            "maple",
+            "tree",
+            "trench_coat",
+            "scarf",
+            "leaning",
+            "full_body",
+            "golden_hour"
+          ],
+          "semanticText": "Lean your back loosely against the tree trunk with arms crossed and one knee bent resting a boot on the bark, tilting your head peacefully up toward the autumn canopy."
+        }
+      },
+      {
+        "id": "seasonal_autumn_stroll__autumn_stroll_09",
+        "collectionId": "seasonal_autumn_stroll",
+        "poseId": "autumn_stroll_09",
+        "title": "Crouching · Holding Leaf",
+        "subtitle": "Crouch comfortably among fallen red and orange leaves, hold one bright maple leaf up playfully beside your cheek, and share a warm relaxed smile toward the lens.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "romantic"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "action",
+        "cameraAngle": "eye_level",
+        "howToPose": "Crouch comfortably among fallen red and orange leaves, hold one bright maple leaf up playfully beside your cheek, and share a warm relaxed smile toward the lens.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_autumn_stroll/cleaned_photos/beauty__autumn_stroll_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/seasonal_autumn_stroll/outlines/outline__autumn_stroll_09.webp",
+        "searchTerms": [
+          "autumn",
+          "fall",
+          "japan",
+          "japanese",
+          "seasonal",
+          "park",
+          "maple",
+          "leaf",
+          "trench_coat",
+          "scarf",
+          "crouching",
+          "smiling",
+          "golden_hour"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "playful",
+          "warm",
+          "cute"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1932,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Leaf-Carpeted Autumn Maple Path",
+            "environment": "outdoor",
+            "timeOfDay": "golden_hour"
+          },
+          "pose": {
+            "primary": "crouching",
+            "secondary": [
+              "holding_leaf",
+              "smiling"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "warm",
+            "cute"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "autumn",
+            "fall",
+            "japan",
+            "japanese",
+            "seasonal",
+            "park",
+            "maple",
+            "leaf",
+            "trench_coat",
+            "scarf",
+            "crouching",
+            "smiling",
+            "golden_hour"
+          ],
+          "semanticText": "Crouch comfortably among fallen red and orange leaves, hold one bright maple leaf up playfully beside your cheek, and share a warm relaxed smile toward the lens."
+        }
+      }
+    ]
+  },
+  {
+    "id": "girl_rainy_alley",
+    "title": "Rainy Alley · Schoolgirl Chic",
+    "kind": "girl",
+    "subtitle": "9 poses · Street",
+    "poseCount": 9,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rainy_alley/cleaned_photos/beauty__girl_rainy_alley_01.webp",
+    "sortOrder": -193,
+    "poses": [
+      {
+        "id": "girl_rainy_alley__girl_rainy_alley_01",
+        "collectionId": "girl_rainy_alley",
+        "poseId": "girl_rainy_alley_01",
+        "title": "Leaning · Overhead Reach",
+        "subtitle": "Stand beneath the weathered brick doorway arch and reach one arm straight up to hold the overhead pipe, stepping your opposite leg out diagonally while resting an inverted clear umbrella lightly in front of your feet.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand beneath the weathered brick doorway arch and reach one arm straight up to hold the overhead pipe, stepping your opposite leg out diagonally while resting an inverted clear umbrella lightly in front of your feet.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rainy_alley/cleaned_photos/beauty__girl_rainy_alley_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rainy_alley/outlines/outline__girl_rainy_alley_01.webp",
+        "searchTerms": [
+          "rainy",
+          "alley",
+          "street",
+          "outdoor",
+          "overcast",
+          "umbrella",
+          "schoolgirl",
+          "preppy",
+          "white_shirt",
+          "pleated_skirt",
+          "brick_wall",
+          "solo"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "candid",
+          "cute"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1930,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Rainy Vintage Brick Alleyway & Courtyard",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "overhead_reach",
+              "inverted_umbrella"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "candid",
+            "cute"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "rainy",
+            "alley",
+            "street",
+            "outdoor",
+            "overcast",
+            "umbrella",
+            "schoolgirl",
+            "preppy",
+            "white_shirt",
+            "pleated_skirt",
+            "brick_wall",
+            "solo"
+          ],
+          "semanticText": "Stand beneath the weathered brick doorway arch and reach one arm straight up to hold the overhead pipe, stepping your opposite leg out diagonally while resting an inverted clear umbrella lightly in front of your feet."
+        }
+      },
+      {
+        "id": "girl_rainy_alley__girl_rainy_alley_02",
+        "collectionId": "girl_rainy_alley",
+        "poseId": "girl_rainy_alley_02",
+        "title": "Standing · Side Kick",
+        "subtitle": "Balance playfully on one leg in front of wet dark-green courtyard foliage while kicking your other leg out high to the side, raising your clear umbrella overhead and extending your free arm out for balance.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Balance playfully on one leg in front of wet dark-green courtyard foliage while kicking your other leg out high to the side, raising your clear umbrella overhead and extending your free arm out for balance.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rainy_alley/cleaned_photos/beauty__girl_rainy_alley_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rainy_alley/outlines/outline__girl_rainy_alley_02.webp",
+        "searchTerms": [
+          "rainy",
+          "alley",
+          "street",
+          "outdoor",
+          "overcast",
+          "umbrella",
+          "schoolgirl",
+          "preppy",
+          "white_shirt",
+          "pleated_skirt",
+          "side_kick",
+          "solo"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "cheerful",
+          "energetic"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1929,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Rainy Vintage Brick Alleyway & Courtyard",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "side_kick",
+              "holding_umbrella"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "energetic"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "rainy",
+            "alley",
+            "street",
+            "outdoor",
+            "overcast",
+            "umbrella",
+            "schoolgirl",
+            "preppy",
+            "white_shirt",
+            "pleated_skirt",
+            "side_kick",
+            "solo"
+          ],
+          "semanticText": "Balance playfully on one leg in front of wet dark-green courtyard foliage while kicking your other leg out high to the side, raising your clear umbrella overhead and extending your free arm out for balance."
+        }
+      },
+      {
+        "id": "girl_rainy_alley__girl_rainy_alley_03",
+        "collectionId": "girl_rainy_alley",
+        "poseId": "girl_rainy_alley_03",
+        "title": "Standing · Salute",
+        "subtitle": "Step one leg out diagonally in a cheeky wide stance in front of the mossy garden wall, raising one hand to your brow in a playful salute while balancing the inverted clear umbrella by its handle.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Step one leg out diagonally in a cheeky wide stance in front of the mossy garden wall, raising one hand to your brow in a playful salute while balancing the inverted clear umbrella by its handle.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rainy_alley/cleaned_photos/beauty__girl_rainy_alley_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rainy_alley/outlines/outline__girl_rainy_alley_03.webp",
+        "searchTerms": [
+          "rainy",
+          "alley",
+          "street",
+          "outdoor",
+          "overcast",
+          "umbrella",
+          "schoolgirl",
+          "preppy",
+          "white_shirt",
+          "pleated_skirt",
+          "salute",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "cheerful",
+          "cute"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1928,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Rainy Vintage Brick Alleyway & Courtyard",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "salute",
+              "inverted_umbrella"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "cute"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "rainy",
+            "alley",
+            "street",
+            "outdoor",
+            "overcast",
+            "umbrella",
+            "schoolgirl",
+            "preppy",
+            "white_shirt",
+            "pleated_skirt",
+            "salute",
+            "solo"
+          ],
+          "semanticText": "Step one leg out diagonally in a cheeky wide stance in front of the mossy garden wall, raising one hand to your brow in a playful salute while balancing the inverted clear umbrella by its handle."
+        }
+      },
+      {
+        "id": "girl_rainy_alley__girl_rainy_alley_04",
+        "collectionId": "girl_rainy_alley",
+        "poseId": "girl_rainy_alley_04",
+        "title": "Standing · Arms Raised",
+        "subtitle": "Face the camera in front of lush wet greenery and raise both hands symmetrically to balance an upside-down clear umbrella playfully right on top of your head with a sweet smile.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Face the camera in front of lush wet greenery and raise both hands symmetrically to balance an upside-down clear umbrella playfully right on top of your head with a sweet smile.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rainy_alley/cleaned_photos/beauty__girl_rainy_alley_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rainy_alley/outlines/outline__girl_rainy_alley_04.webp",
+        "searchTerms": [
+          "rainy",
+          "alley",
+          "street",
+          "outdoor",
+          "overcast",
+          "umbrella",
+          "schoolgirl",
+          "preppy",
+          "white_shirt",
+          "pleated_skirt",
+          "brick_wall",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "whimsical",
+          "cute",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1927,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Rainy Vintage Brick Alleyway & Courtyard",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "arms_raised",
+              "umbrella_on_head"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "whimsical",
+            "cute",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "rainy",
+            "alley",
+            "street",
+            "outdoor",
+            "overcast",
+            "umbrella",
+            "schoolgirl",
+            "preppy",
+            "white_shirt",
+            "pleated_skirt",
+            "brick_wall",
+            "solo"
+          ],
+          "semanticText": "Face the camera in front of lush wet greenery and raise both hands symmetrically to balance an upside-down clear umbrella playfully right on top of your head with a sweet smile."
+        }
+      },
+      {
+        "id": "girl_rainy_alley__girl_rainy_alley_05",
+        "collectionId": "girl_rainy_alley",
+        "poseId": "girl_rainy_alley_05",
+        "title": "Walking · Knee Lift",
+        "subtitle": "Skip lightly down the damp gravel alleyway holding a clear umbrella overhead with hands tucked near your shoulders and tote strap, bending one foot playfully upward behind you with a bright smile.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "eye_level",
+        "howToPose": "Skip lightly down the damp gravel alleyway holding a clear umbrella overhead with hands tucked near your shoulders and tote strap, bending one foot playfully upward behind you with a bright smile.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rainy_alley/cleaned_photos/beauty__girl_rainy_alley_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rainy_alley/outlines/outline__girl_rainy_alley_05.webp",
+        "searchTerms": [
+          "rainy",
+          "alley",
+          "street",
+          "outdoor",
+          "overcast",
+          "umbrella",
+          "schoolgirl",
+          "preppy",
+          "white_shirt",
+          "pleated_skirt",
+          "walking",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "cheerful",
+          "candid",
+          "playful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1926,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Narrow Rainy Gravel Alleyway",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "knee_lift",
+              "holding_umbrella"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cheerful",
+            "candid",
+            "playful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "rainy",
+            "alley",
+            "street",
+            "outdoor",
+            "overcast",
+            "umbrella",
+            "schoolgirl",
+            "preppy",
+            "white_shirt",
+            "pleated_skirt",
+            "walking",
+            "solo"
+          ],
+          "semanticText": "Skip lightly down the damp gravel alleyway holding a clear umbrella overhead with hands tucked near your shoulders and tote strap, bending one foot playfully upward behind you with a bright smile."
+        }
+      },
+      {
+        "id": "girl_rainy_alley__girl_rainy_alley_06",
+        "collectionId": "girl_rainy_alley",
+        "poseId": "girl_rainy_alley_06",
+        "title": "Leaning · Hand On Head",
+        "subtitle": "Lean comfortably beside the weathered red-brick pillar, resting one hand lightly atop your head with your elbow bent outward while holding the inverted clear umbrella handle with your other hand.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Lean comfortably beside the weathered red-brick pillar, resting one hand lightly atop your head with your elbow bent outward while holding the inverted clear umbrella handle with your other hand.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rainy_alley/cleaned_photos/beauty__girl_rainy_alley_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rainy_alley/outlines/outline__girl_rainy_alley_06.webp",
+        "searchTerms": [
+          "rainy",
+          "alley",
+          "street",
+          "outdoor",
+          "overcast",
+          "umbrella",
+          "schoolgirl",
+          "preppy",
+          "white_shirt",
+          "pleated_skirt",
+          "brick_wall",
+          "leaning",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "casual",
+          "candid",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1925,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Rainy Vintage Brick Alleyway & Courtyard",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "hand_on_head",
+              "inverted_umbrella"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "candid",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "rainy",
+            "alley",
+            "street",
+            "outdoor",
+            "overcast",
+            "umbrella",
+            "schoolgirl",
+            "preppy",
+            "white_shirt",
+            "pleated_skirt",
+            "brick_wall",
+            "leaning",
+            "solo"
+          ],
+          "semanticText": "Lean comfortably beside the weathered red-brick pillar, resting one hand lightly atop your head with your elbow bent outward while holding the inverted clear umbrella handle with your other hand."
+        }
+      },
+      {
+        "id": "girl_rainy_alley__girl_rainy_alley_07",
+        "collectionId": "girl_rainy_alley",
+        "poseId": "girl_rainy_alley_07",
+        "title": "Leaning · Forward Bend",
+        "subtitle": "Stand with your feet neat together in the narrow wet alleyway, hinging playfully forward at the waist while turning your head sideways to smile warmly at the camera under your clear umbrella.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "leaning",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand with your feet neat together in the narrow wet alleyway, hinging playfully forward at the waist while turning your head sideways to smile warmly at the camera under your clear umbrella.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rainy_alley/cleaned_photos/beauty__girl_rainy_alley_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rainy_alley/outlines/outline__girl_rainy_alley_07.webp",
+        "searchTerms": [
+          "rainy",
+          "alley",
+          "street",
+          "outdoor",
+          "overcast",
+          "umbrella",
+          "schoolgirl",
+          "preppy",
+          "white_shirt",
+          "pleated_skirt",
+          "leaning_forward",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "playful",
+          "cute",
+          "candid"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1924,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Narrow Rainy Gravel Alleyway",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "leaning",
+            "secondary": [
+              "forward_bend",
+              "holding_umbrella"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "cute",
+            "candid"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "rainy",
+            "alley",
+            "street",
+            "outdoor",
+            "overcast",
+            "umbrella",
+            "schoolgirl",
+            "preppy",
+            "white_shirt",
+            "pleated_skirt",
+            "leaning_forward",
+            "solo"
+          ],
+          "semanticText": "Stand with your feet neat together in the narrow wet alleyway, hinging playfully forward at the waist while turning your head sideways to smile warmly at the camera under your clear umbrella."
+        }
+      },
+      {
+        "id": "girl_rainy_alley__girl_rainy_alley_08",
+        "collectionId": "girl_rainy_alley",
+        "poseId": "girl_rainy_alley_08",
+        "title": "Standing · Salute",
+        "subtitle": "Stand in the weathered brick doorway with your open clear umbrella resting behind your shoulders, raising one hand to your forehead in a cheerful wave/salute while beaming at the camera.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "casual",
+          "candid"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand in the weathered brick doorway with your open clear umbrella resting behind your shoulders, raising one hand to your forehead in a cheerful wave/salute while beaming at the camera.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rainy_alley/cleaned_photos/beauty__girl_rainy_alley_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rainy_alley/outlines/outline__girl_rainy_alley_08.webp",
+        "searchTerms": [
+          "rainy",
+          "alley",
+          "street",
+          "outdoor",
+          "overcast",
+          "umbrella",
+          "schoolgirl",
+          "preppy",
+          "white_shirt",
+          "pleated_skirt",
+          "brick_wall",
+          "salute",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "cheerful",
+          "friendly",
+          "candid",
+          "cute"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1923,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Rainy Vintage Brick Alleyway & Courtyard",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "salute",
+              "holding_umbrella"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cheerful",
+            "friendly",
+            "candid",
+            "cute"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "rainy",
+            "alley",
+            "street",
+            "outdoor",
+            "overcast",
+            "umbrella",
+            "schoolgirl",
+            "preppy",
+            "white_shirt",
+            "pleated_skirt",
+            "brick_wall",
+            "salute",
+            "solo"
+          ],
+          "semanticText": "Stand in the weathered brick doorway with your open clear umbrella resting behind your shoulders, raising one hand to your forehead in a cheerful wave/salute while beaming at the camera."
+        }
+      },
+      {
+        "id": "girl_rainy_alley__girl_rainy_alley_09",
+        "collectionId": "girl_rainy_alley",
+        "poseId": "girl_rainy_alley_09",
+        "title": "Walking · Over Shoulder",
+        "subtitle": "Walk gently away down the damp mossy gravel alleyway holding your clear umbrella over your shoulder with a canvas tote on your arm, glancing calmly back over your shoulder toward the lens.",
+        "primaryLocation": "street",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "casual"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "walking",
+        "cameraAngle": "over_shoulder",
+        "howToPose": "Walk gently away down the damp mossy gravel alleyway holding your clear umbrella over your shoulder with a canvas tote on your arm, glancing calmly back over your shoulder toward the lens.",
+        "cameraGuidance": "Full Body, Over Shoulder.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rainy_alley/cleaned_photos/beauty__girl_rainy_alley_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rainy_alley/outlines/outline__girl_rainy_alley_09.webp",
+        "searchTerms": [
+          "rainy",
+          "alley",
+          "street",
+          "outdoor",
+          "overcast",
+          "umbrella",
+          "schoolgirl",
+          "preppy",
+          "white_shirt",
+          "pleated_skirt",
+          "over_shoulder",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "street",
+        "mood": [
+          "candid",
+          "dreamy",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1922,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "street",
+            "landmark": "Narrow Rainy Gravel Alleyway",
+            "environment": "outdoor",
+            "timeOfDay": "overcast"
+          },
+          "pose": {
+            "primary": "walking",
+            "secondary": [
+              "over_shoulder",
+              "holding_umbrella"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "over_shoulder"
+          },
+          "mood": [
+            "candid",
+            "dreamy",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "rainy",
+            "alley",
+            "street",
+            "outdoor",
+            "overcast",
+            "umbrella",
+            "schoolgirl",
+            "preppy",
+            "white_shirt",
+            "pleated_skirt",
+            "over_shoulder",
+            "solo"
+          ],
+          "semanticText": "Walk gently away down the damp mossy gravel alleyway holding your clear umbrella over your shoulder with a canvas tote on your arm, glancing calmly back over your shoulder toward the lens."
+        }
+      }
+    ]
+  },
+  {
+    "id": "girl_rice_field",
+    "title": "Rice Field · Sunny Meadow",
+    "kind": "girl",
+    "subtitle": "9 poses · Nature",
+    "poseCount": 9,
+    "coverImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rice_field/cleaned_photos/beauty__girl_rice_field_01.webp",
+    "sortOrder": -192,
+    "poses": [
+      {
+        "id": "girl_rice_field__girl_rice_field_01",
+        "collectionId": "girl_rice_field",
+        "poseId": "girl_rice_field_01",
+        "title": "Standing · Hand On Headscarf",
+        "subtitle": "Stand beside the sunlit rice field angled three-quarters away, holding a woven basket lightly at your side while raising one hand to gently touch your headscarf and smiling back at the camera.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "casual",
+          "candid",
+          "romantic"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Stand beside the sunlit rice field angled three-quarters away, holding a woven basket lightly at your side while raising one hand to gently touch your headscarf and smiling back at the camera.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rice_field/cleaned_photos/beauty__girl_rice_field_01.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rice_field/outlines/outline__girl_rice_field_01.webp",
+        "searchTerms": [
+          "rice_field",
+          "meadow",
+          "nature",
+          "countryside",
+          "outdoor",
+          "daylight",
+          "summer",
+          "yellow_dress",
+          "headscarf",
+          "picnic_basket",
+          "standing",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "casual",
+          "candid",
+          "warm",
+          "dreamy"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1920,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Sunlit Green Rice Field & Countryside Path",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hand_on_headscarf",
+              "holding_basket"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "casual",
+            "candid",
+            "warm",
+            "dreamy"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "rice_field",
+            "meadow",
+            "nature",
+            "countryside",
+            "outdoor",
+            "daylight",
+            "summer",
+            "yellow_dress",
+            "headscarf",
+            "picnic_basket",
+            "standing",
+            "solo"
+          ],
+          "semanticText": "Stand beside the sunlit rice field angled three-quarters away, holding a woven basket lightly at your side while raising one hand to gently touch your headscarf and smiling back at the camera."
+        }
+      },
+      {
+        "id": "girl_rice_field__girl_rice_field_02",
+        "collectionId": "girl_rice_field",
+        "poseId": "girl_rice_field_02",
+        "title": "Standing · Arm Raised",
+        "subtitle": "Stand among tall green rice stalks with your torso twisted toward the camera, lifting one arm high into the sky while holding your basket out low on the opposite side with a bright smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "romantic"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "high_angle",
+        "howToPose": "Stand among tall green rice stalks with your torso twisted toward the camera, lifting one arm high into the sky while holding your basket out low on the opposite side with a bright smile.",
+        "cameraGuidance": "Three Quarter, High Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rice_field/cleaned_photos/beauty__girl_rice_field_02.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rice_field/outlines/outline__girl_rice_field_02.webp",
+        "searchTerms": [
+          "rice_field",
+          "meadow",
+          "nature",
+          "countryside",
+          "outdoor",
+          "daylight",
+          "summer",
+          "yellow_dress",
+          "headscarf",
+          "picnic_basket",
+          "arm_raised",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "playful",
+          "cheerful",
+          "warm"
+        ],
+        "isFeatured": true,
+        "sortOrder": -1919,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Sunlit Green Rice Field & Countryside Path",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "arm_raised",
+              "holding_basket"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "high_angle"
+          },
+          "mood": [
+            "playful",
+            "cheerful",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "rice_field",
+            "meadow",
+            "nature",
+            "countryside",
+            "outdoor",
+            "daylight",
+            "summer",
+            "yellow_dress",
+            "headscarf",
+            "picnic_basket",
+            "arm_raised",
+            "solo"
+          ],
+          "semanticText": "Stand among tall green rice stalks with your torso twisted toward the camera, lifting one arm high into the sky while holding your basket out low on the opposite side with a bright smile."
+        }
+      },
+      {
+        "id": "girl_rice_field__girl_rice_field_03",
+        "collectionId": "girl_rice_field",
+        "poseId": "girl_rice_field_03",
+        "title": "Standing · Twirling",
+        "subtitle": "Spin lightly on the narrow concrete field path so your skirt billows wide to the side, stretching both arms out for balance as you glance happily down toward the hem.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Spin lightly on the narrow concrete field path so your skirt billows wide to the side, stretching both arms out for balance as you glance happily down toward the hem.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rice_field/cleaned_photos/beauty__girl_rice_field_03.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rice_field/outlines/outline__girl_rice_field_03.webp",
+        "searchTerms": [
+          "rice_field",
+          "meadow",
+          "nature",
+          "countryside",
+          "outdoor",
+          "daylight",
+          "summer",
+          "yellow_dress",
+          "headscarf",
+          "picnic_basket",
+          "twirl",
+          "full_body",
+          "solo"
+        ],
+        "difficulty": "medium",
+        "sceneCategory": "nature",
+        "mood": [
+          "playful",
+          "joyful",
+          "candid",
+          "energetic"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1918,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Sunlit Green Rice Field & Countryside Path",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "twirling",
+              "skirt_swing"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "down_left",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "joyful",
+            "candid",
+            "energetic"
+          ],
+          "difficulty": "medium",
+          "searchTags": [
+            "rice_field",
+            "meadow",
+            "nature",
+            "countryside",
+            "outdoor",
+            "daylight",
+            "summer",
+            "yellow_dress",
+            "headscarf",
+            "picnic_basket",
+            "twirl",
+            "full_body",
+            "solo"
+          ],
+          "semanticText": "Spin lightly on the narrow concrete field path so your skirt billows wide to the side, stretching both arms out for balance as you glance happily down toward the hem."
+        }
+      },
+      {
+        "id": "girl_rice_field__girl_rice_field_04",
+        "collectionId": "girl_rice_field",
+        "poseId": "girl_rice_field_04",
+        "title": "Standing · Open Arms",
+        "subtitle": "Face the camera centered in the green rice field with both arms opening warmly outward—holding your woven basket in one hand and a small fruit in the other—with a bright welcoming smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "romantic",
+          "casual"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Face the camera centered in the green rice field with both arms opening warmly outward—holding your woven basket in one hand and a small fruit in the other—with a bright welcoming smile.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rice_field/cleaned_photos/beauty__girl_rice_field_04.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rice_field/outlines/outline__girl_rice_field_04.webp",
+        "searchTerms": [
+          "rice_field",
+          "meadow",
+          "nature",
+          "countryside",
+          "outdoor",
+          "daylight",
+          "summer",
+          "yellow_dress",
+          "headscarf",
+          "picnic_basket",
+          "open_arms",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "cheerful",
+          "warm",
+          "friendly"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1917,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Sunlit Green Rice Field & Countryside Path",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "open_arms",
+              "holding_basket"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "cheerful",
+            "warm",
+            "friendly"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "rice_field",
+            "meadow",
+            "nature",
+            "countryside",
+            "outdoor",
+            "daylight",
+            "summer",
+            "yellow_dress",
+            "headscarf",
+            "picnic_basket",
+            "open_arms",
+            "solo"
+          ],
+          "semanticText": "Face the camera centered in the green rice field with both arms opening warmly outward—holding your woven basket in one hand and a small fruit in the other—with a bright welcoming smile."
+        }
+      },
+      {
+        "id": "girl_rice_field__girl_rice_field_05",
+        "collectionId": "girl_rice_field",
+        "poseId": "girl_rice_field_05",
+        "title": "Standing · Hand On Headscarf",
+        "subtitle": "Shoot from a low angle to frame yourself against a towering cumulus cloud, leaning playfully sideways with one hand steadying your headscarf and the other lifting your basket near your shoulder.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "playful"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "low_angle",
+        "howToPose": "Shoot from a low angle to frame yourself against a towering cumulus cloud, leaning playfully sideways with one hand steadying your headscarf and the other lifting your basket near your shoulder.",
+        "cameraGuidance": "Three Quarter, Low Angle.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rice_field/cleaned_photos/beauty__girl_rice_field_05.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rice_field/outlines/outline__girl_rice_field_05.webp",
+        "searchTerms": [
+          "rice_field",
+          "meadow",
+          "clouds",
+          "blue_sky",
+          "nature",
+          "outdoor",
+          "daylight",
+          "summer",
+          "yellow_dress",
+          "headscarf",
+          "picnic_basket",
+          "low_angle",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "dreamy",
+          "playful",
+          "cheerful"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1916,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Sunlit Rice Field Under Summer Clouds",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "hand_on_headscarf",
+              "sky_backdrop"
+            ],
+            "bodyDirection": "front",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "low_angle"
+          },
+          "mood": [
+            "dreamy",
+            "playful",
+            "cheerful"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "rice_field",
+            "meadow",
+            "clouds",
+            "blue_sky",
+            "nature",
+            "outdoor",
+            "daylight",
+            "summer",
+            "yellow_dress",
+            "headscarf",
+            "picnic_basket",
+            "low_angle",
+            "solo"
+          ],
+          "semanticText": "Shoot from a low angle to frame yourself against a towering cumulus cloud, leaning playfully sideways with one hand steadying your headscarf and the other lifting your basket near your shoulder."
+        }
+      },
+      {
+        "id": "girl_rice_field__girl_rice_field_06",
+        "collectionId": "girl_rice_field",
+        "poseId": "girl_rice_field_06",
+        "title": "Standing · Skirt Swing",
+        "subtitle": "Let your skirt sway gently out to the side in the rice field breeze, extending one arm out with your basket while tilting your head back slightly with softly closed eyes.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "romantic",
+          "casual"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "eye_level",
+        "howToPose": "Let your skirt sway gently out to the side in the rice field breeze, extending one arm out with your basket while tilting your head back slightly with softly closed eyes.",
+        "cameraGuidance": "Three Quarter, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rice_field/cleaned_photos/beauty__girl_rice_field_06.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rice_field/outlines/outline__girl_rice_field_06.webp",
+        "searchTerms": [
+          "rice_field",
+          "meadow",
+          "nature",
+          "countryside",
+          "outdoor",
+          "daylight",
+          "summer",
+          "yellow_dress",
+          "headscarf",
+          "picnic_basket",
+          "breeze",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "dreamy",
+          "candid",
+          "warm",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1915,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Sunlit Green Rice Field & Countryside Path",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "skirt_swing",
+              "eyes_closed"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "right",
+            "gazeDirection": "eyes_closed"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "dreamy",
+            "candid",
+            "warm",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "rice_field",
+            "meadow",
+            "nature",
+            "countryside",
+            "outdoor",
+            "daylight",
+            "summer",
+            "yellow_dress",
+            "headscarf",
+            "picnic_basket",
+            "breeze",
+            "solo"
+          ],
+          "semanticText": "Let your skirt sway gently out to the side in the rice field breeze, extending one arm out with your basket while tilting your head back slightly with softly closed eyes."
+        }
+      },
+      {
+        "id": "girl_rice_field__girl_rice_field_07",
+        "collectionId": "girl_rice_field",
+        "poseId": "girl_rice_field_07",
+        "title": "Sitting · Holding Grapes",
+        "subtitle": "Sit sideways on the concrete field ridge with your basket beside your knees, bracing one hand behind you while dangling a bunch of grapes above your tilted-back head with a playful laugh.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "playful",
+          "candid",
+          "romantic"
+        ],
+        "framing": "full_body",
+        "bodyPosition": "sitting",
+        "cameraAngle": "eye_level",
+        "howToPose": "Sit sideways on the concrete field ridge with your basket beside your knees, bracing one hand behind you while dangling a bunch of grapes above your tilted-back head with a playful laugh.",
+        "cameraGuidance": "Full Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rice_field/cleaned_photos/beauty__girl_rice_field_07.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rice_field/outlines/outline__girl_rice_field_07.webp",
+        "searchTerms": [
+          "rice_field",
+          "meadow",
+          "nature",
+          "countryside",
+          "outdoor",
+          "daylight",
+          "summer",
+          "yellow_dress",
+          "headscarf",
+          "picnic_basket",
+          "sitting",
+          "grapes",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "playful",
+          "candid",
+          "joyful",
+          "warm"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1914,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Sunlit Green Rice Field & Countryside Path",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "sitting",
+            "secondary": [
+              "holding_grapes",
+              "playful_laugh"
+            ],
+            "bodyDirection": "side",
+            "headDirection": "up",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "full_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "playful",
+            "candid",
+            "joyful",
+            "warm"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "rice_field",
+            "meadow",
+            "nature",
+            "countryside",
+            "outdoor",
+            "daylight",
+            "summer",
+            "yellow_dress",
+            "headscarf",
+            "picnic_basket",
+            "sitting",
+            "grapes",
+            "solo"
+          ],
+          "semanticText": "Sit sideways on the concrete field ridge with your basket beside your knees, bracing one hand behind you while dangling a bunch of grapes above your tilted-back head with a playful laugh."
+        }
+      },
+      {
+        "id": "girl_rice_field__girl_rice_field_08",
+        "collectionId": "girl_rice_field",
+        "poseId": "girl_rice_field_08",
+        "title": "Crouching · Holding Fruit",
+        "subtitle": "Crouch softly beside the tall rice stalks wearing a wide-brim straw sunhat with trailing ribbons, holding a small red fruit lightly near your chest while gazing dreamily off to the side.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "romantic",
+          "casual"
+        ],
+        "framing": "half_body",
+        "bodyPosition": "action",
+        "cameraAngle": "eye_level",
+        "howToPose": "Crouch softly beside the tall rice stalks wearing a wide-brim straw sunhat with trailing ribbons, holding a small red fruit lightly near your chest while gazing dreamily off to the side.",
+        "cameraGuidance": "Half Body, Eye Level.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rice_field/cleaned_photos/beauty__girl_rice_field_08.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rice_field/outlines/outline__girl_rice_field_08.webp",
+        "searchTerms": [
+          "rice_field",
+          "meadow",
+          "nature",
+          "countryside",
+          "outdoor",
+          "daylight",
+          "summer",
+          "yellow_dress",
+          "straw_hat",
+          "crouching",
+          "portrait",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "dreamy",
+          "warm",
+          "candid",
+          "relaxed"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1913,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Sunlit Green Rice Field & Countryside Path",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "crouching",
+            "secondary": [
+              "holding_fruit",
+              "profile_gaze"
+            ],
+            "bodyDirection": "three_quarter",
+            "headDirection": "right",
+            "gazeDirection": "off_camera"
+          },
+          "framing": {
+            "shotType": "half_body",
+            "cameraAngle": "eye_level"
+          },
+          "mood": [
+            "dreamy",
+            "warm",
+            "candid",
+            "relaxed"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "rice_field",
+            "meadow",
+            "nature",
+            "countryside",
+            "outdoor",
+            "daylight",
+            "summer",
+            "yellow_dress",
+            "straw_hat",
+            "crouching",
+            "portrait",
+            "solo"
+          ],
+          "semanticText": "Crouch softly beside the tall rice stalks wearing a wide-brim straw sunhat with trailing ribbons, holding a small red fruit lightly near your chest while gazing dreamily off to the side."
+        }
+      },
+      {
+        "id": "girl_rice_field__girl_rice_field_09",
+        "collectionId": "girl_rice_field",
+        "poseId": "girl_rice_field_09",
+        "title": "Standing · Over Shoulder",
+        "subtitle": "Turn your body three-quarters away holding your wicker basket beside the green field, looking softly back over your shoulder with one hand resting lightly near your chin and a shy smile.",
+        "primaryLocation": "nature",
+        "subjectCount": 1,
+        "ageApplicability": [
+          "teen",
+          "adult"
+        ],
+        "subjectTypes": [
+          "feminine"
+        ],
+        "styles": [
+          "candid",
+          "romantic",
+          "playful"
+        ],
+        "framing": "three_quarter",
+        "bodyPosition": "standing",
+        "cameraAngle": "over_shoulder",
+        "howToPose": "Turn your body three-quarters away holding your wicker basket beside the green field, looking softly back over your shoulder with one hand resting lightly near your chin and a shy smile.",
+        "cameraGuidance": "Three Quarter, Over Shoulder.",
+        "browsingImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rice_field/cleaned_photos/beauty__girl_rice_field_09.webp",
+        "overlayImageKey": "https://pub-5faada1994af4a61a353a0bb759ae470.r2.dev/pose-collection/collections/girl_rice_field/outlines/outline__girl_rice_field_09.webp",
+        "searchTerms": [
+          "rice_field",
+          "meadow",
+          "nature",
+          "countryside",
+          "outdoor",
+          "daylight",
+          "summer",
+          "yellow_dress",
+          "headscarf",
+          "picnic_basket",
+          "over_shoulder",
+          "solo"
+        ],
+        "difficulty": "easy",
+        "sceneCategory": "nature",
+        "mood": [
+          "candid",
+          "warm",
+          "cute",
+          "dreamy"
+        ],
+        "isFeatured": false,
+        "sortOrder": -1912,
+        "status": "published",
+        "rawMetadata": {
+          "people": {
+            "count": 1,
+            "presentation": [
+              "feminine"
+            ]
+          },
+          "scene": {
+            "category": "nature",
+            "landmark": "Sunlit Green Rice Field & Countryside Path",
+            "environment": "outdoor",
+            "timeOfDay": "daylight"
+          },
+          "pose": {
+            "primary": "standing",
+            "secondary": [
+              "over_shoulder",
+              "hand_near_chin"
+            ],
+            "bodyDirection": "back",
+            "headDirection": "camera",
+            "gazeDirection": "camera"
+          },
+          "framing": {
+            "shotType": "three_quarter",
+            "cameraAngle": "over_shoulder"
+          },
+          "mood": [
+            "candid",
+            "warm",
+            "cute",
+            "dreamy"
+          ],
+          "difficulty": "easy",
+          "searchTags": [
+            "rice_field",
+            "meadow",
+            "nature",
+            "countryside",
+            "outdoor",
+            "daylight",
+            "summer",
+            "yellow_dress",
+            "headscarf",
+            "picnic_basket",
+            "over_shoulder",
+            "solo"
+          ],
+          "semanticText": "Turn your body three-quarters away holding your wicker basket beside the green field, looking softly back over your shoulder with one hand resting lightly near your chin and a shy smile."
+        }
+      }
+    ]
+  },
+  {
     "id": "group_autumn_besties",
     "title": "Autumn Street · Besties",
     "kind": "group",
@@ -15710,7 +23932,7 @@ export const POSE_COLLECTIONS: PoseCollection[] = [
         "title": "Walking · Group Walk",
         "subtitle": "Walk abreast down a sunlit Seongsu red-brick lane with the center friend half a step ahead, keeping clear daylight gaps between all three full-body silhouettes.",
         "primaryLocation": "street",
-        "subjectCount": 1,
+        "subjectCount": 3,
         "ageApplicability": [
           "teen",
           "adult"
@@ -15805,7 +24027,7 @@ export const POSE_COLLECTIONS: PoseCollection[] = [
         "title": "Standing · V Formation",
         "subtitle": "Stand in a clean V-formation in the brick courtyard with the center friend upright and the outer two spaced evenly and slightly angled inward.",
         "primaryLocation": "street",
-        "subjectCount": 1,
+        "subjectCount": 3,
         "ageApplicability": [
           "teen",
           "adult"
@@ -15897,7 +24119,7 @@ export const POSE_COLLECTIONS: PoseCollection[] = [
         "title": "Sitting · Staggered Levels",
         "subtitle": "Arrange all three friends across staggered levels on concrete outdoor stairs—two seated on lower and middle steps and one standing by the upper rail.",
         "primaryLocation": "street",
-        "subjectCount": 1,
+        "subjectCount": 3,
         "ageApplicability": [
           "teen",
           "adult"
@@ -15990,7 +24212,7 @@ export const POSE_COLLECTIONS: PoseCollection[] = [
         "title": "Sitting · Coffee Toast",
         "subtitle": "Sit around a small terrace café table leaning slightly inward to clink iced americano cups together with bright natural smiles.",
         "primaryLocation": "cafe",
-        "subjectCount": 1,
+        "subjectCount": 3,
         "ageApplicability": [
           "teen",
           "adult"
@@ -16085,7 +24307,7 @@ export const POSE_COLLECTIONS: PoseCollection[] = [
         "title": "Leaning · Editorial Lineup",
         "subtitle": "Space all three friends evenly against a minimalist concrete flagship wall, center glancing calmly toward camera while outer two look playfully across.",
         "primaryLocation": "street",
-        "subjectCount": 1,
+        "subjectCount": 3,
         "ageApplicability": [
           "teen",
           "adult"
@@ -16177,7 +24399,7 @@ export const POSE_COLLECTIONS: PoseCollection[] = [
         "title": "Walking · Looking Back",
         "subtitle": "Walk diagonally across the Seongsu brick street corner loosely linked arm-in-arm while glancing back over your shoulders with bright smiles.",
         "primaryLocation": "street",
-        "subjectCount": 1,
+        "subjectCount": 3,
         "ageApplicability": [
           "teen",
           "adult"
@@ -16269,7 +24491,7 @@ export const POSE_COLLECTIONS: PoseCollection[] = [
         "title": "Standing · Diagonal Peek",
         "subtitle": "Line up diagonally beside a glass boutique frame so each friend leans out over the shoulder of the friend ahead at distinct heights.",
         "primaryLocation": "street",
-        "subjectCount": 1,
+        "subjectCount": 3,
         "ageApplicability": [
           "teen",
           "adult"
@@ -16361,7 +24583,7 @@ export const POSE_COLLECTIONS: PoseCollection[] = [
         "title": "Sitting · Varied Legs",
         "subtitle": "Sit side-by-side on a long concrete bench using three distinct leg and hand postures so every silhouette stays relaxed and unposed.",
         "primaryLocation": "street",
-        "subjectCount": 1,
+        "subjectCount": 3,
         "ageApplicability": [
           "teen",
           "adult"
@@ -16453,7 +24675,7 @@ export const POSE_COLLECTIONS: PoseCollection[] = [
         "title": "Standing · Peace Sign",
         "subtitle": "Huddle shoulders close beneath a slightly high-angle camera looking upward with bright smiles, adding a relaxed chin rest and peace sign.",
         "primaryLocation": "street",
-        "subjectCount": 1,
+        "subjectCount": 3,
         "ageApplicability": [
           "teen",
           "adult"
@@ -16544,7 +24766,7 @@ export const POSE_COLLECTIONS: PoseCollection[] = [
         "title": "Leaning · Rooftop Rail",
         "subtitle": "Stand spaced along a second-floor rooftop iron railing resting forearms lightly on the rail in easy afternoon conversation.",
         "primaryLocation": "cafe",
-        "subjectCount": 1,
+        "subjectCount": 3,
         "ageApplicability": [
           "teen",
           "adult"
@@ -16636,7 +24858,7 @@ export const POSE_COLLECTIONS: PoseCollection[] = [
         "title": "Standing · Shoulder Hug",
         "subtitle": "Stand shoulder-to-shoulder against a sunlit red-brick wall while the outer two drape arms gently over the center friend's shoulders laughing together.",
         "primaryLocation": "street",
-        "subjectCount": 1,
+        "subjectCount": 3,
         "ageApplicability": [
           "teen",
           "adult"
@@ -16729,7 +24951,7 @@ export const POSE_COLLECTIONS: PoseCollection[] = [
         "title": "Standing · Back View",
         "subtitle": "Stand side-by-side completely turned away down a golden afternoon Seongsu street with arms linked warmly across each other's backs.",
         "primaryLocation": "street",
-        "subjectCount": 1,
+        "subjectCount": 3,
         "ageApplicability": [
           "teen",
           "adult"
