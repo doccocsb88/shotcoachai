@@ -419,6 +419,21 @@ export function FilmStudioScreen({
         return;
       }
 
+      if (activeRecipe) {
+        await UserManager.ensureReady();
+        if (!UserManager.canUseNonAi('film', { recipeId: activeRecipe.id })) {
+          const state = UserManager.getState();
+          const used =
+            state.nonAiPoolMode === 'separate'
+              ? state.nonAiFilmCreditsUsed
+              : state.nonAiCreditsUsed;
+          pendingProActionRef.current = action;
+          void TrackingManager.gate.hit('non_ai_credit_limit', 'film_studio', activeRecipe.id, used);
+          onOpenPaywall(activeRecipe.id);
+          return;
+        }
+      }
+
       const startMs = Date.now();
       let exportedOk = false;
       let exportedUri = sourcePhoto.uri;
@@ -449,6 +464,7 @@ export function FilmStudioScreen({
         if (recipeAtExport) {
           const commitKey = buildCacheKey(sourcePhoto.uri, recipeAtExport.id, activeIntensity);
           if (lastCommittedKeyRef.current !== commitKey) {
+            await UserManager.consumeNonAiCredit('film', { recipeId: recipeAtExport.id });
             const baseResult = createPhotoRecipeResult(sourcePhoto, recipeAtExport);
             const merged = mergeSuggestionGeneration(baseResult, 0, exportedUri);
             const historyResult = createGeneratedHistoryResult(merged, 0, exportedUri);

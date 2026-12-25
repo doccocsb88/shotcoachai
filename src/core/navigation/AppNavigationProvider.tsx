@@ -262,24 +262,6 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
     [openPaywall]
   );
 
-  const ensureNonAiFilmAllowed = useCallback(
-    async (recipeId: string, sourceScreen: TrackingScreenName): Promise<boolean> => {
-      await UserManager.ensureReady();
-      if (!UserManager.canUseNonAi('film', { recipeId })) {
-        const state = UserManager.getState();
-        const isLockedMode = UserManager.isLocalFilmLockedForExport(recipeId);
-        const used =
-          state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsUsed : state.nonAiCreditsUsed;
-        const gateType = isLockedMode ? 'locked_recipe' : 'non_ai_credit_limit';
-        void TrackingManager.gate.hit(gateType, sourceScreen, recipeId, used);
-        openPaywall('Store', isLockedMode ? 'locked_recipe' : 'film_capture_limit', recipeId);
-        return false;
-      }
-      return true;
-    },
-    [openPaywall]
-  );
-
   const pickGalleryPhoto = useCallback(
     async (options?: {
       skipCaptureLimitCheck?: boolean;
@@ -650,35 +632,18 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       const targetRecipe =
         (recipeId ? getPhotoRecipe(recipeId) : undefined) ?? selectedRecipe ?? PHOTO_RECIPES[0];
 
-      void (async () => {
-        const allowed = await ensureNonAiFilmAllowed(targetRecipe.id, 'photo_preview');
-        if (!allowed) {
-          return;
-        }
-        await UserManager.consumeNonAiCredit('film', { recipeId: targetRecipe.id });
-        setSelectedRecipe(targetRecipe);
-        void TrackingManager.studio.startFlow('photo_recipe', 'home_import', targetRecipe.id);
-        navigate('FilmStudio', { initialRecipeId: targetRecipe.id, source: 'preview' });
-      })();
+      setSelectedRecipe(targetRecipe);
+      void TrackingManager.studio.startFlow('photo_recipe', 'home_import', targetRecipe.id);
+      navigate('FilmStudio', { initialRecipeId: targetRecipe.id, source: 'preview' });
     },
-    [ensureNonAiFilmAllowed, openHome, selectedRecipe]
+    [openHome, selectedRecipe]
   );
 
   const pickGalleryPhotoForFilmStudio = useCallback(
-    async (recipeId?: string): Promise<PickedPhoto | null> => {
-      const targetRecipeId = recipeId ?? selectedRecipe?.id ?? PHOTO_RECIPES[0].id;
-      const allowed = await ensureNonAiFilmAllowed(targetRecipeId, 'film_studio');
-      if (!allowed) {
-        return null;
-      }
-      const picked = await pickGalleryPhoto({ skipCaptureLimitCheck: true });
-      if (!picked) {
-        return null;
-      }
-      await UserManager.consumeNonAiCredit('film', { recipeId: targetRecipeId });
-      return picked;
+    async (_recipeId?: string): Promise<PickedPhoto | null> => {
+      return pickGalleryPhoto({ skipCaptureLimitCheck: true });
     },
-    [ensureNonAiFilmAllowed, pickGalleryPhoto, selectedRecipe?.id]
+    [pickGalleryPhoto]
   );
 
   const openFilmStudioWithCamera = useCallback(
@@ -1028,6 +993,7 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       void AdsManager.showInterstitialIfAppropriate('open_pose_collection', {
         collection_id: collectionId
       }).finally(() => {
+        void TrackingManager.studio.poseCollectionView(poseBrowseSource, collectionId);
         setInitialCollectionPoseId(initialPoseId ?? null);
         navigate('PoseCollectionDetail', {
           collectionId,

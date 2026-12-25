@@ -95,7 +95,7 @@ function PreviewRouteScreen() {
         }
         navigation.openRecipeList('home');
       }}
-      onOpenPaywall={toolId => navigation.openPaywall('Store', 'locked_tool', toolId)}
+      onOpenPaywall={toolId => navigation.openPaywall('Store', 'ai_credit_limit', toolId)}
       initialStep="instructions"
     />
   );

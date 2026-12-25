@@ -466,13 +466,17 @@ export const TrackingManager = {
 
     recipeDetailView(recipeId: string, source: string) {
       return firebaseTrackEvent('recipe_detail_view', {
+        item_id: recipeId,
         recipe_id: recipeId,
         source
       });
     },
 
-    poseCollectionView(source: string) {
-      return firebaseTrackEvent('pose_collection_view', { source });
+    poseCollectionView(source: string, collectionId?: string) {
+      return firebaseTrackEvent('pose_collection_view', {
+        source,
+        ...(collectionId ? { item_id: collectionId } : {})
+      });
     },
 
     poseFilter(filterType: 'kind' | 'location' | 'quick_filter' | 'outlines', value: string) {
