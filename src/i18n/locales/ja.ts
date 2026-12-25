@@ -640,6 +640,14 @@ export const ja: TranslationDictionary = {
   'camera.poseLimitBody':
     '無料ポーズ撮影枠（{{limit}}回{{period}}）をすべて使用しました。ShotCoach PROなら無制限です。',
   'camera.savedToast': '写真に保存しました ✓',
+  'camera.smartTitle': 'スマート構図',
+  'camera.smartSearching': '人物にカメラを向けてください',
+  'camera.smartGuide': '被写体をガイドの点に合わせましょう',
+  'camera.smartLocked': 'ガイドに合いました',
+  'camera.smartTry': '{{guide}}を試す',
+  'camera.smartUnsupported': 'このカメラでは顔検出を利用できません',
+  'camera.smartGuideThirds': '三分割法',
+  'camera.smartGuideNegativeSpace': '余白の構図',
 
   // Analyzing & Preview
   'analyzing.title': '写真を分析中…',

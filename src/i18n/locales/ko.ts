@@ -640,6 +640,14 @@ export const ko: TranslationDictionary = {
   'camera.poseLimitBody':
     '무료 포즈 촬영 횟수({{limit}}회{{period}})를 모두 사용했습니다. ShotCoach PRO로 무제한 이용하세요.',
   'camera.savedToast': '사진에 저장되었습니다 ✓',
+  'camera.smartTitle': '스마트 구도',
+  'camera.smartSearching': '인물을 비춰 주세요',
+  'camera.smartGuide': '피사체를 가이드 점에 맞춰 보세요',
+  'camera.smartLocked': '가이드에 맞았어요',
+  'camera.smartTry': '{{guide}} 사용해 보기',
+  'camera.smartUnsupported': '이 카메라에서는 얼굴 감지를 사용할 수 없습니다',
+  'camera.smartGuideThirds': '삼분할 구도',
+  'camera.smartGuideNegativeSpace': '여백 구도',
 
   // Analyzing & Preview
   'analyzing.title': '사진 분석 중…',

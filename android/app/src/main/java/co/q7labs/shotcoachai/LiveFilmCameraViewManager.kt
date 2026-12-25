@@ -43,12 +43,24 @@ class LiveFilmCameraViewManager : SimpleViewManager<LiveFilmCameraView>() {
     view.setActiveState(active)
   }
 
+  @ReactProp(name = "cropToPreview", defaultBoolean = false)
+  fun setCropToPreview(view: LiveFilmCameraView, crop: Boolean) {
+    view.setCropToPreview(crop)
+  }
+
+  @ReactProp(name = "subjectDetection", defaultBoolean = false)
+  fun setSubjectDetection(view: LiveFilmCameraView, enabled: Boolean) {
+    view.setSubjectDetection(enabled)
+  }
+
   override fun getExportedCustomDirectEventTypeConstants(): MutableMap<String, Any> {
     return MapBuilder.of(
       "onCameraReady",
       MapBuilder.of("registrationName", "onCameraReady"),
       "onCameraError",
-      MapBuilder.of("registrationName", "onCameraError")
+      MapBuilder.of("registrationName", "onCameraError"),
+      "onSubjects",
+      MapBuilder.of("registrationName", "onSubjects")
     )
   }
 }

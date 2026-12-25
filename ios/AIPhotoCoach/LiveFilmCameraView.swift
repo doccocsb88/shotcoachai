@@ -19,6 +19,7 @@ private struct LiveFilmUniforms {
 final class LiveFilmCameraView: UIView,
   MTKViewDelegate,
   AVCaptureVideoDataOutputSampleBufferDelegate,
+  AVCaptureMetadataOutputObjectsDelegate,
   AVCapturePhotoCaptureDelegate {
 
   // MARK: - React Props
@@ -69,6 +70,23 @@ final class LiveFilmCameraView: UIView,
     }
   }
 
+  /// Crops the saved photo to exactly what the aspect-fill viewfinder shows.
+  @objc var cropToPreview: Bool = false
+
+  /// Streams on-device face / body boxes through `onSubjects`. No frame leaves native code.
+  @objc var subjectDetection: Bool = false {
+    didSet {
+      guard subjectDetection != oldValue else { return }
+      let enabled = subjectDetection
+      sessionQueue.async { [weak self] in
+        guard let self else { return }
+        self.isSubjectDetectionEnabled = enabled
+        self.applySubjectDetection()
+      }
+    }
+  }
+
+  @objc var onSubjects: RCTDirectEventBlock?
   @objc var onCameraReady: RCTDirectEventBlock?
   @objc var onCameraError: RCTDirectEventBlock?
 
@@ -98,6 +116,9 @@ final class LiveFilmCameraView: UIView,
   private var videoInput: AVCaptureDeviceInput?
   private var videoOutput: AVCaptureVideoDataOutput?
   private var photoOutput: AVCapturePhotoOutput?
+  private var metadataOutput: AVCaptureMetadataOutput?
+  private var isSubjectDetectionEnabled = false // sessionQueue only
+  private var lastSubjectsAt: CFTimeInterval = 0 // sessionQueue only
   private var activeDevice: AVCaptureDevice?
   private var latestPixelBuffer: CVPixelBuffer?
 
@@ -111,10 +132,11 @@ final class LiveFilmCameraView: UIView,
   private var isSessionConfigured = false
   private var isTornDown = false
   private var flushCounter: Int = 0
-  private var cropScaleForFocus: SIMD2<Float> = SIMD2<Float>(1, 1)
+  private var cropScaleForFocus: SIMD2<Float> = SIMD2<Float>(1, 1) // guarded by frameLock
 
   private var pendingPhotoResolve: RCTPromiseResolveBlock?
   private var pendingPhotoReject: RCTPromiseRejectBlock?
+  private var shouldCropPendingPhoto = false
 
   private var isTrackingPhysicalOrientation = false
 
@@ -124,6 +146,7 @@ final class LiveFilmCameraView: UIView,
     self.device = MTLCreateSystemDefaultDevice()
     self.commandQueue = device?.makeCommandQueue()
     super.init(frame: frame)
+    observeSessionErrors()
     backgroundColor = UIColor(red: 0.024, green: 0.031, blue: 0.047, alpha: 1.0)
     setupMetalView()
   }
@@ -132,6 +155,7 @@ final class LiveFilmCameraView: UIView,
     self.device = MTLCreateSystemDefaultDevice()
     self.commandQueue = device?.makeCommandQueue()
     super.init(coder: coder)
+    observeSessionErrors()
     backgroundColor = UIColor(red: 0.024, green: 0.031, blue: 0.047, alpha: 1.0)
     setupMetalView()
   }
@@ -148,6 +172,28 @@ final class LiveFilmCameraView: UIView,
   override func layoutSubviews() {
     super.layoutSubviews()
     mtkView?.frame = bounds
+  }
+
+  /// iOS stops the session when media services reset; without this the preview stays frozen.
+  private func observeSessionErrors() {
+    NotificationCenter.default.addObserver(
+      self,
+      selector: #selector(handleSessionRuntimeError(_:)),
+      name: .AVCaptureSessionRuntimeError,
+      object: nil
+    )
+  }
+
+  @objc private func handleSessionRuntimeError(_ notification: Notification) {
+    guard let error = notification.userInfo?[AVCaptureSessionErrorKey] as? AVError,
+          error.code == .mediaServicesWereReset
+    else { return }
+    sessionQueue.async { [weak self] in
+      guard let self, self.isActive, !self.isTornDown,
+            let session = self.captureSession, !session.isRunning
+      else { return }
+      session.startRunning()
+    }
   }
 
   private func startPhysicalOrientationUpdates() {
@@ -193,6 +239,7 @@ final class LiveFilmCameraView: UIView,
       self.videoInput = nil
       self.videoOutput = nil
       self.photoOutput = nil
+      self.metadataOutput = nil
       self.activeDevice = nil
       if let cache = self.textureCache {
         CVMetalTextureCacheFlush(cache, 0)
@@ -468,6 +515,15 @@ final class LiveFilmCameraView: UIView,
       }
     }
 
+    if self.metadataOutput == nil {
+      let mOut = AVCaptureMetadataOutput()
+      if session.canAddOutput(mOut) {
+        session.addOutput(mOut)
+        mOut.setMetadataObjectsDelegate(self, queue: sessionQueue)
+        self.metadataOutput = mOut
+      }
+    }
+
     if let conn = self.videoOutput?.connection(with: .video) {
       if conn.isVideoOrientationSupported {
         conn.videoOrientation = .portrait
@@ -479,6 +535,8 @@ final class LiveFilmCameraView: UIView,
     }
 
     session.commitConfiguration()
+    // The available metadata types are only up to date once the configuration is committed.
+    applySubjectDetection()
     self.captureSession = session
     self.isSessionConfigured = true
 
@@ -491,6 +549,7 @@ final class LiveFilmCameraView: UIView,
     let minEv = Double(device.minExposureTargetBias)
     let maxEv = Double(device.maxExposureTargetBias)
     let supportsEv = maxEv > minEv
+    let supportsSubjects = metadataOutput?.availableMetadataObjectTypes.contains(.face) ?? false
 
     DispatchQueue.main.async { [weak self] in
       self?.onCameraReady?([
@@ -501,9 +560,70 @@ final class LiveFilmCameraView: UIView,
         "maxZoom": maxLogicalZoom,
         "supportsExposureCompensation": supportsEv,
         "minEv": minEv,
-        "maxEv": maxEv
+        "maxEv": maxEv,
+        "supportsSubjectDetection": supportsSubjects
       ])
     }
+  }
+
+  // MARK: - Subject Detection
+
+  private func applySubjectDetection() {
+    guard let output = metadataOutput else { return }
+    let wanted: [AVMetadataObject.ObjectType] = isSubjectDetectionEnabled ? [.face, .humanBody] : []
+    output.metadataObjectTypes = wanted.filter(output.availableMetadataObjectTypes.contains)
+  }
+
+  func metadataOutput(
+    _ output: AVCaptureMetadataOutput,
+    didOutput metadataObjects: [AVMetadataObject],
+    from connection: AVCaptureConnection
+  ) {
+    let now = CACurrentMediaTime()
+    guard isSubjectDetectionEnabled, !metadataObjects.isEmpty, now - lastSubjectsAt >= 0.09 else {
+      return
+    }
+    lastSubjectsAt = now
+
+    let crop = currentCropScale()
+    let isFront = currentFacing == "front"
+    let subjects: [[String: Any]] = metadataObjects.map { object in
+      let rect = Self.viewfinderRect(fromSensorRect: object.bounds, crop: crop, isFront: isFront)
+      return [
+        "kind": object.type == .face ? "face" : "body",
+        "x": rect.minX,
+        "y": rect.minY,
+        "w": rect.width,
+        "h": rect.height
+      ]
+    }
+    DispatchQueue.main.async { [weak self] in
+      self?.onSubjects?(["subjects": subjects])
+    }
+  }
+
+  /// Inverse of the mapping in `focusAtPoint`: normalized landscape sensor space to the
+  /// upright, display-mirrored viewfinder. Values outside 0...1 are off screen.
+  static func viewfinderRect(
+    fromSensorRect sensor: CGRect,
+    crop: SIMD2<Float>,
+    isFront: Bool
+  ) -> CGRect {
+    let bufferX = isFront ? sensor.minY : 1 - sensor.maxY
+    let cropX = CGFloat(crop.x)
+    let cropY = CGFloat(crop.y)
+    return CGRect(
+      x: (bufferX - 0.5) / cropX + 0.5,
+      y: (sensor.minX - 0.5) / cropY + 0.5,
+      width: sensor.height / cropX,
+      height: sensor.width / cropY
+    )
+  }
+
+  private func currentCropScale() -> SIMD2<Float> {
+    frameLock.lock()
+    defer { frameLock.unlock() }
+    return cropScaleForFocus
   }
 
   private func applyZoom(_ zoomValue: Double) {
@@ -568,7 +688,7 @@ final class LiveFilmCameraView: UIView,
 
     sessionQueue.async { [weak self] in
       guard let self, let device = self.activeDevice else { return }
-      let crop = self.cropScaleForFocus
+      let crop = self.currentCropScale()
       var tx = (clampedX - 0.5) * crop.x + 0.5
       let ty = (clampedY - 0.5) * crop.y + 0.5
       if self.currentFacing == "front" {
@@ -605,6 +725,7 @@ final class LiveFilmCameraView: UIView,
     resolver resolve: @escaping RCTPromiseResolveBlock,
     rejecter reject: @escaping RCTPromiseRejectBlock
   ) {
+    let cropPhoto = cropToPreview
     sessionQueue.async { [weak self] in
       guard let self else {
         reject("camera_unavailable", "Camera view was deallocated.", nil)
@@ -623,6 +744,7 @@ final class LiveFilmCameraView: UIView,
       }
       self.pendingPhotoResolve = resolve
       self.pendingPhotoReject = reject
+      self.shouldCropPendingPhoto = cropPhoto
       let captureOrientation = PhysicalOrientationTracker.shared.videoOrientation
       self.captureLock.unlock()
 
@@ -682,6 +804,7 @@ final class LiveFilmCameraView: UIView,
     captureLock.lock()
     let resolve = pendingPhotoResolve
     let reject = pendingPhotoReject
+    let shouldCropPendingPhoto = self.shouldCropPendingPhoto
     pendingPhotoResolve = nil
     pendingPhotoReject = nil
     captureLock.unlock()
@@ -693,10 +816,14 @@ final class LiveFilmCameraView: UIView,
       return
     }
 
-    guard let data = photo.fileDataRepresentation() else {
+    guard let fullData = photo.fileDataRepresentation() else {
       reject("capture_failed", "Photo capture produced empty JPEG data.", nil)
       return
     }
+    // A failed crop keeps the full photo rather than losing the shot.
+    let data = shouldCropPendingPhoto
+      ? (Self.croppedJPEG(fullData, crop: currentCropScale()) ?? fullData)
+      : fullData
 
     do {
       let outURL = try FilmAssetsLoader.makeUniqueOutputFileURL(prefix: "shotcoach-live")
@@ -712,7 +839,37 @@ final class LiveFilmCameraView: UIView,
     }
   }
 
-  private static func readOrientedPixelDimensions(from data: Data) -> (width: Int, height: Int) {
+  /// Center-crops to the viewfinder, keeping EXIF. The sensor's long edge is always the
+  /// viewfinder's vertical axis, however the phone is held.
+  static func croppedJPEG(_ data: Data, crop: SIMD2<Float>) -> Data? {
+    guard crop.x < 0.999 || crop.y < 0.999,
+          let source = CGImageSourceCreateWithData(data as CFData, nil),
+          let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
+    else {
+      return nil
+    }
+    let isLandscape = image.width >= image.height
+    let width = (CGFloat(image.width) * CGFloat(isLandscape ? crop.y : crop.x)).rounded()
+    let height = (CGFloat(image.height) * CGFloat(isLandscape ? crop.x : crop.y)).rounded()
+    let rect = CGRect(
+      x: ((CGFloat(image.width) - width) / 2).rounded(.down),
+      y: ((CGFloat(image.height) - height) / 2).rounded(.down),
+      width: width,
+      height: height
+    )
+    let out = NSMutableData()
+    guard let cropped = image.cropping(to: rect),
+          let destination = CGImageDestinationCreateWithData(out, "public.jpeg" as CFString, 1, nil)
+    else {
+      return nil
+    }
+    var properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] ?? [:]
+    properties[kCGImageDestinationLossyCompressionQuality] = 0.95
+    CGImageDestinationAddImage(destination, cropped, properties as CFDictionary)
+    return CGImageDestinationFinalize(destination) ? out as Data : nil
+  }
+
+  static func readOrientedPixelDimensions(from data: Data) -> (width: Int, height: Int) {
     guard let source = CGImageSourceCreateWithData(data as CFData, nil),
           let props = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]
     else {
@@ -798,7 +955,9 @@ final class LiveFilmCameraView: UIView,
       uvScaleX = viewAspect / texAspect
       uvScaleY = 1.0
     }
+    frameLock.lock()
     cropScaleForFocus = SIMD2<Float>(uvScaleX, uvScaleY)
+    frameLock.unlock()
 
     let wb = FilmWhiteBalance.computeGains(
       wbMode: params.wbMode,

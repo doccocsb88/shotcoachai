@@ -1,12 +1,28 @@
 package co.q7labs.shotcoachai
 
 import android.annotation.SuppressLint
+import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.BitmapFactory
 import android.graphics.SurfaceTexture
+import android.hardware.camera2.CameraCaptureSession
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraMetadata
+import android.hardware.camera2.CaptureRequest
+import android.hardware.camera2.CaptureResult
+import android.hardware.camera2.TotalCaptureResult
 import android.media.ExifInterface
+import android.os.SystemClock
+import android.util.Rational
 import android.view.OrientationEventListener
 import android.view.Surface
 import android.widget.FrameLayout
+import androidx.annotation.OptIn
+import androidx.camera.camera2.interop.Camera2CameraControl
+import androidx.camera.camera2.interop.Camera2CameraInfo
+import androidx.camera.camera2.interop.Camera2Interop
+import androidx.camera.camera2.interop.CaptureRequestOptions
+import androidx.camera.camera2.interop.ExperimentalCamera2Interop
 import androidx.camera.core.AspectRatio
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
@@ -31,6 +47,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 @SuppressLint("ViewConstructor")
+@OptIn(ExperimentalCamera2Interop::class)
 class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
   FrameLayout(reactContext),
   LifecycleEventListener {
@@ -51,6 +68,13 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
   private var isActiveProp: Boolean = false
   private var isHostResumed: Boolean = true
   private var isTornDown: Boolean = false
+  private var cropToPreview: Boolean = false
+
+  @Volatile private var subjectDetection: Boolean = false
+  private var faceDetectMode: Int = CameraMetadata.STATISTICS_FACE_DETECT_MODE_OFF
+  private var lastSubjectsAt = 0L // camera callback thread only
+  /** Preview buffer width / height in sensor orientation. */
+  @Volatile private var streamAspect: Float = 4f / 3f
   @Volatile private var captureTargetRotation: Int = Surface.ROTATION_0
 
   private val orientationEventListener by lazy {
@@ -164,6 +188,63 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
     applyExposureToBoundCamera()
   }
 
+  fun setCropToPreview(crop: Boolean) {
+    cropToPreview = crop
+  }
+
+  fun setSubjectDetection(enabled: Boolean) {
+    if (enabled == subjectDetection) return
+    subjectDetection = enabled
+    applySubjectDetection()
+  }
+
+  private fun applySubjectDetection() {
+    val cam = boundCamera ?: return
+    if (faceDetectMode == CameraMetadata.STATISTICS_FACE_DETECT_MODE_OFF) return
+    val mode = if (subjectDetection) faceDetectMode else CameraMetadata.STATISTICS_FACE_DETECT_MODE_OFF
+    Camera2CameraControl.from(cam.cameraControl).setCaptureRequestOptions(
+      CaptureRequestOptions.Builder()
+        .setCaptureRequestOption(CaptureRequest.STATISTICS_FACE_DETECT_MODE, mode)
+        .build()
+    )
+  }
+
+  private fun handleCaptureResult(
+    result: CaptureResult,
+    activeArray: Rect?,
+    sensorOrientation: Int,
+    frontFacing: Boolean
+  ) {
+    if (!subjectDetection) return
+    val now = SystemClock.elapsedRealtime()
+    if (now - lastSubjectsAt < 90) return
+    val faces = result.get(CaptureResult.STATISTICS_FACES)
+    if (faces.isNullOrEmpty()) return
+    val region = result.get(CaptureResult.SCALER_CROP_REGION) ?: activeArray ?: return
+    lastSubjectsAt = now
+
+    val viewAspect = width.toFloat() / max(1, height)
+    val subjects = Arguments.createArray()
+    for (face in faces) {
+      val rect = ViewfinderGeometry.fromSensor(
+        face.bounds, region, streamAspect, sensorOrientation, frontFacing, viewAspect
+      )
+      subjects.pushMap(Arguments.createMap().apply {
+        putString("kind", "face")
+        putDouble("x", rect.left.toDouble())
+        putDouble("y", rect.top.toDouble())
+        putDouble("w", rect.width().toDouble())
+        putDouble("h", rect.height().toDouble())
+      })
+    }
+    val event = Arguments.createMap().apply { putArray("subjects", subjects) }
+    post {
+      if (!isTornDown) {
+        reactContext.getJSModule(RCTEventEmitter::class.java).receiveEvent(id, "onSubjects", event)
+      }
+    }
+  }
+
   fun setActiveState(active: Boolean) {
     if (active == isActiveProp) return
     isActiveProp = active
@@ -211,6 +292,13 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
 
     val effectiveFlash = flashOverride ?: flash
     capture.flashMode = toImageCaptureFlashMode(effectiveFlash)
+
+    if (cropToPreview && width > 0 && height > 0) {
+      // The ratio is expressed in the capture rotation, so it flips when the phone is sideways.
+      val sideways = captureTargetRotation == Surface.ROTATION_90 ||
+        captureTargetRotation == Surface.ROTATION_270
+      capture.setCropAspectRatio(if (sideways) Rational(height, width) else Rational(width, height))
+    }
 
     val outFile = FilmAssetStore.makeUniqueOutputFile(reactContext, "shotcoach-live")
     val metadata = ImageCapture.Metadata().apply {
@@ -312,13 +400,44 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
       return
     }
 
-    val preview = Preview.Builder()
-      .setTargetAspectRatio(AspectRatio.RATIO_4_3)
-      .build()
+    val cameraInfo = Camera2CameraInfo.from(provider.getCameraInfo(selector))
+    val faceModes = cameraInfo.getCameraCharacteristic(
+      CameraCharacteristics.STATISTICS_INFO_AVAILABLE_FACE_DETECT_MODES
+    )
+    faceDetectMode = when {
+      faceModes == null -> CameraMetadata.STATISTICS_FACE_DETECT_MODE_OFF
+      CameraMetadata.STATISTICS_FACE_DETECT_MODE_SIMPLE in faceModes ->
+        CameraMetadata.STATISTICS_FACE_DETECT_MODE_SIMPLE
+      CameraMetadata.STATISTICS_FACE_DETECT_MODE_FULL in faceModes ->
+        CameraMetadata.STATISTICS_FACE_DETECT_MODE_FULL
+      else -> CameraMetadata.STATISTICS_FACE_DETECT_MODE_OFF
+    }
+    val activeArray = cameraInfo.getCameraCharacteristic(
+      CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE
+    )
+    val sensorOrientation = cameraInfo.getCameraCharacteristic(
+      CameraCharacteristics.SENSOR_ORIENTATION
+    ) ?: 90
+    val frontFacing = facing == "front"
+
+    val previewBuilder = Preview.Builder().setTargetAspectRatio(AspectRatio.RATIO_4_3)
+    Camera2Interop.Extender(previewBuilder).setSessionCaptureCallback(
+      object : CameraCaptureSession.CaptureCallback() {
+        override fun onCaptureCompleted(
+          session: CameraCaptureSession,
+          request: CaptureRequest,
+          result: TotalCaptureResult
+        ) {
+          handleCaptureResult(result, activeArray, sensorOrientation, frontFacing)
+        }
+      }
+    )
+    val preview = previewBuilder.build()
 
     preview.setSurfaceProvider { request ->
       val res = request.resolution
       surfaceTexture.setDefaultBufferSize(res.width, res.height)
+      streamAspect = res.width.toFloat() / max(1, res.height)
       previewSurface?.release()
       val surface = Surface(surfaceTexture)
       previewSurface = surface
@@ -350,6 +469,7 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
     boundCamera = camera
     applyZoomToBoundCamera()
     applyExposureToBoundCamera()
+    applySubjectDetection()
 
     val zoomState = camera.cameraInfo.zoomState.value
     val minZoom = zoomState?.minZoomRatio?.toDouble() ?: 1.0
@@ -372,7 +492,8 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
       maxZoom = maxZoom,
       supportsExposureCompensation = supportsEv,
       minEv = minEv,
-      maxEv = maxEv
+      maxEv = maxEv,
+      supportsSubjectDetection = faceDetectMode != CameraMetadata.STATISTICS_FACE_DETECT_MODE_OFF
     )
   }
 
@@ -436,7 +557,8 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
     maxZoom: Double,
     supportsExposureCompensation: Boolean,
     minEv: Double,
-    maxEv: Double
+    maxEv: Double,
+    supportsSubjectDetection: Boolean = false
   ) {
     val event = Arguments.createMap().apply {
       putBoolean("available", available)
@@ -447,6 +569,7 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
       putBoolean("supportsExposureCompensation", supportsExposureCompensation)
       putDouble("minEv", minEv)
       putDouble("maxEv", maxEv)
+      putBoolean("supportsSubjectDetection", supportsSubjectDetection)
     }
     reactContext
       .getJSModule(RCTEventEmitter::class.java)
@@ -460,5 +583,46 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
     reactContext
       .getJSModule(RCTEventEmitter::class.java)
       .receiveEvent(id, "onCameraError", event)
+  }
+}
+
+internal object ViewfinderGeometry {
+  /**
+   * Maps a sensor-space box to the upright, display-mirrored viewfinder, normalized 0..1.
+   * The preview is the centered [streamAspect] part of [region], aspect-filled into [viewAspect].
+   */
+  fun fromSensor(
+    box: Rect,
+    region: Rect,
+    streamAspect: Float,
+    sensorOrientation: Int,
+    frontFacing: Boolean,
+    viewAspect: Float
+  ): RectF {
+    val streamW = min(region.width().toFloat(), region.height() * streamAspect)
+    val streamH = min(region.height().toFloat(), region.width() / streamAspect)
+    val l = (box.left - region.exactCenterX()) / streamW
+    val r = (box.right - region.exactCenterX()) / streamW
+    val t = (box.top - region.exactCenterY()) / streamH
+    val b = (box.bottom - region.exactCenterY()) / streamH
+
+    // Centered coordinates (-0.5..0.5), rotated clockwise by the sensor orientation.
+    val upright = when (sensorOrientation) {
+      90 -> RectF(-b, l, -t, r)
+      180 -> RectF(-r, -b, -l, -t)
+      270 -> RectF(t, -r, b, -l)
+      else -> RectF(l, t, r, b)
+    }
+    if (frontFacing) upright.set(-upright.right, upright.top, -upright.left, upright.bottom)
+
+    val bufferAspect = if (sensorOrientation % 180 == 90) 1f / streamAspect else streamAspect
+    val cropX = min(1f, viewAspect / bufferAspect)
+    val cropY = min(1f, bufferAspect / viewAspect)
+    return RectF(
+      upright.left / cropX + 0.5f,
+      upright.top / cropY + 0.5f,
+      upright.right / cropX + 0.5f,
+      upright.bottom / cropY + 0.5f
+    )
   }
 }

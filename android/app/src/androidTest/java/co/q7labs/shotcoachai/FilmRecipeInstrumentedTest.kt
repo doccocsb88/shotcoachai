@@ -197,7 +197,7 @@ class FilmRecipeInstrumentedTest {
     }
 
     val fixtures = loadRecipeFixtures()
-    assertEquals("Expected 64 recipe fixtures", 64, fixtures.size)
+    assertEquals("Expected 73 recipe fixtures", 73, fixtures.size)
     for (fixture in fixtures) {
       assertTrue(
         "Recipe ${fixture.id} references missing LUT ${fixture.params.lutId}",
@@ -210,7 +210,7 @@ class FilmRecipeInstrumentedTest {
   @Test
   fun testAllRecipesRenderWithoutCrash() {
     val fixtures = loadRecipeFixtures()
-    assertEquals(64, fixtures.size)
+    assertEquals(73, fixtures.size)
 
     fixtures.forEachIndexed { idx, fixture ->
       val result = renderer.applyRecipe(testImageUri, fixture.params)

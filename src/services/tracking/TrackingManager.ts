@@ -442,7 +442,9 @@ export const TrackingManager = {
         | 'pose_switch'
         | 'cancel_coach'
         | 'coach_ref_delete'
-        | 'coach_ref_ghost_toggle',
+        | 'coach_ref_ghost_toggle'
+        | 'smart_composition_toggle'
+        | 'smart_guide_accepted',
       value?: string
     ) {
       return firebaseTrackEvent(

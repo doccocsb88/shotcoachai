@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   CameraRotate,
   CameraSlash,
+  Compass,
   Crown,
   GridFour,
   Images,
@@ -63,6 +64,7 @@ import { TrackingManager } from '../../services/tracking/TrackingManager';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { triggerControlHaptic, triggerShutterHaptic } from '../camera/cameraHaptics';
 import { logCameraLifecycle, logCameraLifecycleError } from '../camera/cameraLifecycleLog';
+import { CameraAngleCoachOverlay } from '../camera/CameraAngleCoachOverlay';
 import {
   CameraBackButton,
   CameraRightRail,
@@ -71,8 +73,10 @@ import {
 import { getCompositionGuideSpec } from '../camera/compositionGuides';
 import { CompositionGuideOverlay } from '../camera/CompositionGuideOverlay';
 import { CompositionGuidePicker } from '../camera/CompositionGuidePicker';
+import { SmartCompositionOverlay } from '../camera/SmartCompositionOverlay';
 import { useCameraAppLifecycle } from '../camera/useCameraAppLifecycle';
 import { useCameraIconRotation } from '../camera/useCameraIconRotation';
+import { useSmartComposition } from '../camera/useSmartComposition';
 import { RecipeDetailScreen } from './RecipeDetailScreen';
 import { FilmIntensitySlider } from './components/FilmIntensitySlider';
 import { FilmStudioStrip } from './components/FilmStudioStrip';
@@ -153,6 +157,7 @@ export function LiveFilmCameraScreen({
   const [hasUltrawide, setHasUltrawide] = useState(false);
   const [supportsSensorEv, setSupportsSensorEv] = useState(false);
   const [compositionPickerVisible, setCompositionPickerVisible] = useState(false);
+  const [isAngleCoachEnabled, setIsAngleCoachEnabled] = useState(true);
   const [specSheetVisible, setSpecSheetVisible] = useState(false);
   const [isCapturing, setIsCapturing] = useState(false);
   const [isPickingGallery, setIsPickingGallery] = useState(false);
@@ -167,6 +172,9 @@ export function LiveFilmCameraScreen({
     y: 0,
     visible: false
   });
+
+  const smart = useSmartComposition(isCapturing);
+  const handleSmartReady = smart.handleReady;
 
   const cameraRef = useRef<LiveFilmCameraViewHandle>(null);
   const stageSizeRef = useRef({ width: 0, height: 0 });
@@ -237,7 +245,7 @@ export function LiveFilmCameraScreen({
   const isCameraActive = Boolean(
     cameraPermission?.granted && isCameraRuntimeActive && !specSheetVisible
   );
-  const { iconRotateStyle } = useCameraIconRotation({
+  const { iconRotateStyle, orientation: physicalOrientation } = useCameraIconRotation({
     enabled: isCameraRuntimeActive && !specSheetVisible
   });
 
@@ -288,8 +296,9 @@ export function LiveFilmCameraScreen({
       setHasUltrawide(Boolean(ultrawide));
       setSupportsSensorEv(Boolean(available && !simulated && supportsExposureCompensation));
       setCameraError(null);
+      handleSmartReady(event.nativeEvent);
     },
-    [facing]
+    [facing, handleSmartReady]
   );
 
   const handleCameraError = useCallback(
@@ -697,6 +706,24 @@ export function LiveFilmCameraScreen({
         void toggleCompositionGuideQuick();
       },
       renderIcon: color => <GridFour size={18} color={color} weight="bold" />
+    },
+    smart.railItem,
+    {
+      id: 'angle',
+      accessibilityLabel: isAngleCoachEnabled
+        ? 'Hide angle & horizon guide'
+        : 'Show angle & horizon guide',
+      active: isAngleCoachEnabled,
+      activeTone: 'soft',
+      onPress: () => {
+        triggerControlHaptic(prefHaptic);
+        void TrackingManager.studio.cameraAction(
+          'angle_coach_toggle',
+          isAngleCoachEnabled ? 'off' : 'on'
+        );
+        setIsAngleCoachEnabled(!isAngleCoachEnabled);
+      },
+      renderIcon: color => <Compass size={18} color={color} weight="bold" />
     }
   ];
 
@@ -778,6 +805,8 @@ export function LiveFilmCameraScreen({
           zoom={zoom}
           exposureBias={sensorExposureBias}
           active={isCameraActive}
+          cropToPreview
+          {...smart.cameraProps}
           onCameraReady={handleCameraReady}
           onCameraError={handleCameraError}
         />
@@ -801,6 +830,23 @@ export function LiveFilmCameraScreen({
         <CompositionGuideOverlay
           guide={compositionGuide}
           variant={compositionGuideVariant}
+        />
+
+        {smart.enabled && isCameraActive ? (
+          <SmartCompositionOverlay ref={smart.overlayRef} bottom={vfBottom + 8} />
+        ) : null}
+
+        <CameraAngleCoachOverlay
+          enabled={isAngleCoachEnabled && isCameraActive}
+          showHud={isAngleCoachEnabled}
+          targetAngle="eye_level"
+          cameraFacing={facing}
+          physicalOrientation={physicalOrientation}
+          hapticsEnabled={prefHaptic}
+          top={vfTop}
+          bottom={vfBottom}
+          showPitchGauge
+          iconRotateStyle={iconRotateStyle}
         />
 
         {/* Focus Reticle */}

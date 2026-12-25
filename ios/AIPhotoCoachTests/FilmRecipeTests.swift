@@ -1,5 +1,6 @@
 @testable import AIPhotoCoach
 import CoreImage
+import ImageIO
 import Metal
 import UIKit
 import XCTest
@@ -167,7 +168,7 @@ final class FilmRecipeTests: XCTestCase {
     }
 
     let fixtures = try loadRecipeFixtures()
-    XCTAssertEqual(fixtures.count, 64, "Expected 64 recipe fixtures")
+    XCTAssertEqual(fixtures.count, 73, "Expected 73 recipe fixtures")
     for fixture in fixtures {
       XCTAssertTrue(
         availableLutIds.contains(fixture.params.lutId),
@@ -178,7 +179,7 @@ final class FilmRecipeTests: XCTestCase {
 
   func testAllRecipesRenderWithoutCrash() throws {
     let fixtures = try loadRecipeFixtures()
-    XCTAssertEqual(fixtures.count, 64)
+    XCTAssertEqual(fixtures.count, 73)
 
     for (idx, fixture) in fixtures.enumerated() {
       let result = try runApplyRecipe(
@@ -645,5 +646,46 @@ final class FilmRecipeTests: XCTestCase {
       cornerAvgLuma: cornerSum / Double(max(1, cornerCount)),
       stdDev: sqrt(variance)
     )
+  }
+}
+
+final class LiveCameraGeometryTests: XCTestCase {
+  // 390x844 viewfinder over a 3:4 upright buffer: only the middle 61.6% of the width shows.
+  private let crop = SIMD2<Float>((390.0 / 844.0) / 0.75, 1)
+
+  func testSensorRectMapsToViewfinder() {
+    // Sensor space is landscape: its x runs down the upright screen, its y runs right to left.
+    let sensor = CGRect(x: 0.2, y: 0.6, width: 0.1, height: 0.1)
+    let back = LiveFilmCameraView.viewfinderRect(fromSensorRect: sensor, crop: crop, isFront: false)
+    XCTAssertEqual(back.midX, (0.35 - 0.5) / CGFloat(crop.x) + 0.5, accuracy: 0.0001)
+    XCTAssertEqual(back.midY, 0.25, accuracy: 0.0001)
+    XCTAssertEqual(back.width, 0.1 / CGFloat(crop.x), accuracy: 0.0001)
+
+    let front = LiveFilmCameraView.viewfinderRect(fromSensorRect: sensor, crop: crop, isFront: true)
+    XCTAssertEqual(front.midX, 1 - back.midX, accuracy: 0.0001)
+    XCTAssertEqual(front.midY, back.midY, accuracy: 0.0001)
+  }
+
+  func testCroppedJPEGMatchesViewfinderAndKeepsOrientation() throws {
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let raw = UIGraphicsImageRenderer(size: CGSize(width: 400, height: 300), format: format)
+      .image { context in
+        UIColor.red.setFill()
+        context.fill(CGRect(x: 0, y: 0, width: 400, height: 300))
+      }
+    let data = NSMutableData()
+    let destination = try XCTUnwrap(
+      CGImageDestinationCreateWithData(data, "public.jpeg" as CFString, 1, nil)
+    )
+    let orientation = [kCGImagePropertyOrientation: 6] as CFDictionary
+    CGImageDestinationAddImage(destination, try XCTUnwrap(raw.cgImage), orientation)
+    XCTAssertTrue(CGImageDestinationFinalize(destination))
+
+    let cropped = try XCTUnwrap(LiveFilmCameraView.croppedJPEG(data as Data, crop: crop))
+    let size = LiveFilmCameraView.readOrientedPixelDimensions(from: cropped)
+    XCTAssertEqual(size.height, 400)
+    XCTAssertEqual(Double(size.width) / Double(size.height), 390.0 / 844.0, accuracy: 0.005)
+    XCTAssertNil(LiveFilmCameraView.croppedJPEG(data as Data, crop: SIMD2<Float>(1, 1)))
   }
 }

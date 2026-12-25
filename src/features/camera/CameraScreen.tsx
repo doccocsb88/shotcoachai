@@ -1,4 +1,4 @@
-import { CameraType, CameraView, useCameraPermissions } from 'expo-camera';
+import { useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as MediaLibrary from 'expo-media-library';
@@ -65,6 +65,12 @@ import { useAnalyzePhoto } from '../analysis/useAnalyzePhoto';
 import { OverlayOpacitySlider } from '../pose-collection/components/OverlayOpacitySlider';
 import { getPosesForCollection } from '../pose-collection/poseCollectionCatalog';
 import { prefetchCollectionPoses } from '../pose-collection/poseImageCache';
+import {
+  LiveFilmCameraView,
+  PASSTHROUGH_RECIPE_PARAMS,
+  type LiveFilmCameraViewHandle,
+  type LiveFilmFacing
+} from '../photo-recipes/components/LiveFilmCameraView';
 import { logCameraLifecycle, logCameraLifecycleError } from './cameraLifecycleLog';
 import { CameraAngleCoachOverlay } from './CameraAngleCoachOverlay';
 import { triggerControlHaptic, triggerShutterHaptic } from './cameraHaptics';
@@ -81,16 +87,17 @@ import {
   PoseGuideBottomDeck,
   PoseSilhouetteOverlay
 } from './PoseGuideControls';
+import { SmartCompositionOverlay } from './SmartCompositionOverlay';
 import { useCameraAppLifecycle } from './useCameraAppLifecycle';
 import { useCameraIconRotation } from './useCameraIconRotation';
 import { deleteFileQuietly, SAFE_MEDIA_ERROR_MESSAGES } from '../../utils/mediaFileUtils';
 import { useCameraReadyWatchdog } from './useCameraReadyWatchdog';
+import { useSmartComposition } from './useSmartComposition';
 
 const USE_DIRECT_COACH_FLOW = true;
 const DEFAULT_OVERLAY_OPACITY = 0.8;
 const DEFAULT_COACH_GHOST_OPACITY = 0.4;
 const CAMERA_SENSOR_BG = '#06080C';
-const supportsNativeLensSelection = Platform.OS === 'android';
 
 interface Props {
   onBack: () => void;
@@ -129,7 +136,7 @@ export function CameraScreen({
   referenceImageUri,
   intent
 }: Props) {
-  const cameraRef = useRef<CameraView>(null);
+  const cameraRef = useRef<LiveFilmCameraViewHandle>(null);
   const { width, height } = useWindowDimensions();
   const topInset = useNavBarTopInset();
   const insets = useSafeAreaInsets();
@@ -165,12 +172,10 @@ export function CameraScreen({
   });
 
   const [isCapturing, setIsCapturing] = useState(false);
-  const [cameraFacing, setCameraFacing] = useState<CameraType>('back');
-  const [lens, setLens] = useState<string | undefined>(undefined);
-  const [zoom, setZoom] = useState(0);
-  const [activeZoomLevel, setActiveZoomLevel] = useState<'0.5' | '1' | '2'>('1');
+  const [cameraFacing, setCameraFacing] = useState<LiveFilmFacing>('back');
+  const [zoom, setZoom] = useState(1);
+  const [hasUltrawide, setHasUltrawide] = useState(false);
   const [flashMode, setFlashMode] = useState<'off' | 'on'>('off');
-  const [availableLenses, setAvailableLenses] = useState<string[]>([]);
   const [accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [realtimeGeneratedImageUri, setRealtimeGeneratedImageUri] = useState<string | null>(null);
@@ -205,60 +210,11 @@ export function CameraScreen({
     enabled: isCameraRuntimeActive
   });
 
-  const findLensByKeywords = useCallback(
-    (keywords: string[]) => {
-      return availableLenses.find(item => {
-        const normalized = item.toLowerCase();
-        return keywords.some(keyword => normalized.includes(keyword));
-      });
-    },
-    [availableLenses]
-  );
-
-  const applyZoomPreset = useCallback((level: '0.5' | '1' | '2') => {
-    if (level === '0.5') {
-      setZoom(0);
-      return;
-    }
-    if (level === '1') {
-      setZoom(0.02);
-      return;
-    }
-    setZoom(0.08);
-  }, []);
-
-  const handleZoomSelect = (level: '0.5' | '1' | '2') => {
-    if (level !== activeZoomLevel) {
-      triggerControlHaptic(prefHaptic);
-    }
-    setActiveZoomLevel(level);
-
-    if (!supportsNativeLensSelection) {
-      setLens(undefined);
-      applyZoomPreset(level);
-      return;
-    }
-
-    if (level === '0.5') {
-      const ultraWideLens = findLensByKeywords(['ultra wide', 'ultrawide']);
-      setLens(ultraWideLens ?? undefined);
-      setZoom(0);
-    } else if (level === '1') {
-      const wideLens = findLensByKeywords(['back camera', 'wide']);
-      setLens(wideLens);
-      setZoom(0);
-    } else if (level === '2') {
-      const telephotoLens = findLensByKeywords(['telephoto']);
-      if (telephotoLens) {
-        setLens(telephotoLens);
-        setZoom(0);
-      } else {
-        const wideLens = findLensByKeywords(['back camera', 'wide']);
-        setLens(wideLens);
-        setZoom(0.05);
-      }
-    }
-    void TrackingManager.studio.cameraAction('zoom_select', level);
+  const handleZoomSelect = (level: number) => {
+    if (level === zoom) return;
+    triggerControlHaptic(prefHaptic);
+    setZoom(level);
+    void TrackingManager.studio.cameraAction('zoom_select', String(level));
   };
 
   const retryCameraSession = useCallback(
@@ -422,18 +378,6 @@ export function CameraScreen({
     }
   }, [getCameraPermission]);
 
-  useEffect(() => {
-    if (!supportsNativeLensSelection || availableLenses.length === 0) {
-      return;
-    }
-    setLens(currentLens => {
-      if (currentLens && availableLenses.includes(currentLens)) {
-        return currentLens;
-      }
-      return findLensByKeywords(['back camera', 'wide']) ?? undefined;
-    });
-  }, [availableLenses, findLensByKeywords]);
-
   const openCameraSettings = async () => {
     try {
       await Linking.openSettings();
@@ -595,7 +539,7 @@ export function CameraScreen({
       setIsCapturing(true);
       triggerShutterHaptic(prefHaptic);
       triggerShutterFlash();
-      const photo = await cameraRef.current.takePictureAsync({ quality: 1 });
+      const photo = await cameraRef.current.capturePhoto(flashMode);
       if (!photo?.uri) return;
       capturedUri = photo.uri;
       await saveImageToLibrary(photo.uri);
@@ -704,18 +648,13 @@ export function CameraScreen({
     try {
       setIsCapturing(true);
       triggerShutterHaptic(prefHaptic);
-      const isCoachDraftCapture = isCoachIntent && !isPoseMode && !hasCoachReference;
-      const photo = await cameraRef.current?.takePictureAsync({
-        quality: isCoachDraftCapture ? 0.75 : 1
-      });
+      const photo = await cameraRef.current?.capturePhoto(flashMode);
       if (!photo) return;
       if (__DEV__) {
         console.log('[ShotCoach][Camera][takePhoto]', {
           isCoachIntent,
           isPoseMode,
           hasCoachReference,
-          isCoachDraftCapture,
-          quality: isCoachDraftCapture ? 0.75 : 1,
           width: photo.width,
           height: photo.height
         });
@@ -732,6 +671,7 @@ export function CameraScreen({
   const swapCamera = () => {
     if (isCapturing) return;
     triggerControlHaptic(prefHaptic);
+    setZoom(1);
     setCameraFacing(current => {
       const next = current === 'back' ? 'front' : 'back';
       void TrackingManager.studio.cameraAction('camera_flip', next);
@@ -838,7 +778,7 @@ export function CameraScreen({
       setIsCapturing(true);
       triggerShutterHaptic(prefHaptic);
       triggerShutterFlash();
-      const photo = await cameraRef.current.takePictureAsync({ quality: 1 });
+      const photo = await cameraRef.current.capturePhoto(flashMode);
       if (!photo?.uri) return;
       capturedUri = photo.uri;
       await saveImageToLibrary(photo.uri);
@@ -1169,6 +1109,9 @@ export function CameraScreen({
     onPhotoSelected();
   };
 
+  const controlsBusy = isCapturing || isGeneratingImage || isAnalyzing;
+  const smart = useSmartComposition(controlsBusy);
+
   const renderCameraPreview = () => {
     if (!cameraPermission) {
       return (
@@ -1225,40 +1168,36 @@ export function CameraScreen({
     }
 
     return (
-      <CameraView
+      <LiveFilmCameraView
         key={cameraSessionKey}
         ref={cameraRef}
+        style={StyleSheet.absoluteFill}
+        recipeParams={PASSTHROUGH_RECIPE_PARAMS}
         active={isCameraRuntimeActive}
         facing={cameraFacing}
         flash={flashMode}
-        style={StyleSheet.absoluteFill}
-        selectedLens={
-          supportsNativeLensSelection && lens && availableLenses.includes(lens) ? lens : undefined
-        }
-        zoom={isPoseMode ? 0 : zoom}
-        barcodeScannerSettings={undefined}
-        enableTorch={false}
-        mode="picture"
-        responsiveOrientationWhenOrientationLocked
-        onCameraReady={() => {
+        zoom={isPoseMode ? 1 : zoom}
+        cropToPreview
+        {...smart.cameraProps}
+        onCameraReady={({ nativeEvent }) => {
           mountErrorRetryCountRef.current = 0;
+          setHasUltrawide(Boolean(nativeEvent.hasUltrawide));
+          smart.handleReady(nativeEvent);
           markCameraReady({
             facing: cameraFacing,
-            lens,
-            selectedLensProp: lens && availableLenses.includes(lens) ? lens : undefined,
             zoom,
-            flashMode
+            flashMode,
+            available: nativeEvent.available
           });
         }}
-        onMountError={event => {
+        onCameraError={({ nativeEvent }) => {
           logCameraLifecycleError('coach', 'mount-error', {
-            message: event?.message ?? 'Unknown camera mount error',
+            message: nativeEvent.message ?? 'Unknown camera mount error',
             cameraSessionKey,
             isCameraRuntimeActive,
             permissionGranted: cameraPermission?.granted,
             appState: AppState.currentState,
             facing: cameraFacing,
-            lens,
             zoom,
             flashMode,
             intentType,
@@ -1267,17 +1206,6 @@ export function CameraScreen({
             retryCount: mountErrorRetryCountRef.current
           });
           retryCameraSession('mount-error');
-        }}
-        onAvailableLensesChanged={(event: {
-          lenses?: string[];
-          nativeEvent?: { lenses?: string[] };
-        }) => {
-          if (!supportsNativeLensSelection) return;
-          if (event?.lenses && event.lenses.length > 0) {
-            setAvailableLenses(event.lenses);
-          } else if (event?.nativeEvent?.lenses && event.nativeEvent.lenses.length > 0) {
-            setAvailableLenses(event.nativeEvent.lenses);
-          }
         }}
       />
     );
@@ -1288,6 +1216,13 @@ export function CameraScreen({
     bottomPadding + (showPoseStrip ? 216 : showCoachGhostOverlay ? 220 : 168);
   const vfTop = topInset + 60;
   const vfBottom = gridBottomInset;
+
+  const showReferenceCard =
+    !isPoseMode && isCoachIntent && Boolean(coachReferencePreviewUri) && !isCoachGhostOverlay;
+  // On short phones the reference card reaches down over the gauge on the same edge.
+  const referenceCardCoversGauge =
+    showReferenceCard &&
+    vfTop + 8 + referenceWidth / 0.76 > (vfTop + height - vfBottom) / 2 - 47;
 
   const handleToggleAngleCoach = () => {
     setIsAngleCoachEnabled(current => {
@@ -1331,7 +1266,6 @@ export function CameraScreen({
     }
   }, [isAnalyzing, isCapturing, isGeneratingImage]);
 
-  const controlsBusy = isCapturing || isGeneratingImage || isAnalyzing;
   const activeGuideSpec = getCompositionGuideSpec(compositionGuide);
   const rightRailItems: CameraRightRailItem[] = [
     {
@@ -1374,6 +1308,7 @@ export function CameraScreen({
       },
       renderIcon: color => <GridFour size={18} color={color} weight="bold" />
     },
+    smart.railItem,
     {
       id: 'angle',
       accessibilityLabel: isAngleCoachEnabled
@@ -1508,6 +1443,14 @@ export function CameraScreen({
             variant={compositionGuideVariant}
           />
 
+          {smart.enabled && cameraPreviewEnabled && !isAnalyzing && !isGeneratingImage ? (
+            <SmartCompositionOverlay
+              ref={smart.overlayRef}
+              bottom={vfBottom + 8}
+              allowSuggestion={!isPoseMode}
+            />
+          ) : null}
+
           {/* Coach Reference Full-Viewfinder Ghost Overlay */}
           {showCoachGhostOverlay && coachReferencePreviewUri ? (
             <View pointerEvents="none" style={styles.coachGhostOverlayLayer}>
@@ -1536,18 +1479,18 @@ export function CameraScreen({
           <CameraAngleCoachOverlay
             enabled={isAngleCoachEnabled && cameraPreviewEnabled && !isAnalyzing && !isGeneratingImage}
             showHud={isAngleCoachEnabled && !isAnalyzing && !isGeneratingImage}
-            targetAngle={isPoseMode && pose ? pose.cameraAngle : null}
+            targetAngle={isPoseMode && pose ? pose.cameraAngle : 'eye_level'}
             cameraFacing={cameraFacing === 'front' ? 'front' : 'back'}
             physicalOrientation={physicalOrientation}
             hapticsEnabled={prefHaptic}
             top={vfTop}
             bottom={vfBottom}
-            showPitchGauge={isPoseMode && Boolean(pose)}
+            showPitchGauge={!referenceCardCoversGauge}
             iconRotateStyle={iconRotateStyle}
           />
 
           {/* Coach Reference Floating Card */}
-          {!isPoseMode && isCoachIntent && coachReferencePreviewUri && !isCoachGhostOverlay ? (
+          {showReferenceCard && coachReferencePreviewUri ? (
             <View
               style={[
                 styles.referencePreview,
@@ -1695,8 +1638,8 @@ export function CameraScreen({
             {/* Focal Zoom Dial */}
             <View style={styles.dialRow}>
               <View style={styles.zoomDialPill}>
-                {(['0.5', '1', '2'] as const).map(z => {
-                  const active = activeZoomLevel === z;
+                {(hasUltrawide ? [0.5, 1, 2] : [1, 2]).map(z => {
+                  const active = zoom === z;
                   return (
                     <Pressable
                       key={z}

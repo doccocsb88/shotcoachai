@@ -1,4 +1,4 @@
-import { CameraType, CameraView, useCameraPermissions } from 'expo-camera';
+import { useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
@@ -19,6 +19,7 @@ import {
   CameraSlash,
   CaretRight,
   Crown,
+  GridFour,
   Images,
   Lightning,
   LightningSlash,
@@ -45,13 +46,23 @@ import {
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { logCameraLifecycle, logCameraLifecycleError } from '../camera/cameraLifecycleLog';
 import { triggerControlHaptic, triggerShutterHaptic } from '../camera/cameraHaptics';
+import { CameraRightRail, type CameraRightRailItem } from '../camera/CameraRightRail';
+import { CompositionGuideOverlay } from '../camera/CompositionGuideOverlay';
 import {
   OpticalApertureLoadingHud,
   OpticalApertureStepSpec
 } from '../camera/OpticalApertureLoadingHud';
+import { SmartCompositionOverlay } from '../camera/SmartCompositionOverlay';
 import { useCameraAppLifecycle } from '../camera/useCameraAppLifecycle';
 import { useCameraIconRotation } from '../camera/useCameraIconRotation';
 import { useCameraReadyWatchdog } from '../camera/useCameraReadyWatchdog';
+import { useSmartComposition } from '../camera/useSmartComposition';
+import {
+  LiveFilmCameraView,
+  PASSTHROUGH_RECIPE_PARAMS,
+  type LiveFilmCameraViewHandle,
+  type LiveFilmFacing
+} from '../photo-recipes/components/LiveFilmCameraView';
 import { getAllPoses } from '../pose-collection/poseCollectionCatalog';
 import { matchPosesForScene } from './poseReferenceMatcher';
 import { PoseReferenceSession, PoseSubjectOverride } from './poseSceneTypes';
@@ -85,11 +96,17 @@ export function PoseReferenceCameraScreen({
   onAnalysisComplete,
   onOpenPaywall
 }: Props) {
-  const cameraRef = useRef<CameraView>(null);
+  const cameraRef = useRef<LiveFilmCameraViewHandle>(null);
   const topInset = useNavBarTopInset();
   const insets = useSafeAreaInsets();
   const { t } = useI18n();
-  const { tokens, prefGrid, prefHaptic } = useV3Theme();
+  const {
+    tokens,
+    prefHaptic,
+    compositionGuide,
+    compositionGuideVariant,
+    toggleCompositionGuideQuick
+  } = useV3Theme();
 
   const [cameraPermission, requestCameraPermission, getCameraPermission] = useCameraPermissions();
   const { isCameraRuntimeActive, cameraSessionKey, bumpCameraSession } = useCameraAppLifecycle({
@@ -97,7 +114,7 @@ export function PoseReferenceCameraScreen({
     intentType: 'pose_reference'
   });
 
-  const [cameraFacing, setCameraFacing] = useState<CameraType>('back');
+  const [cameraFacing, setCameraFacing] = useState<LiveFilmFacing>('back');
   const [flashMode, setFlashMode] = useState<'off' | 'on'>('off');
   const [subjectOverride, setSubjectOverride] = useState<PoseSubjectOverride>('auto');
   const [isCapturing, setIsCapturing] = useState(false);
@@ -235,10 +252,7 @@ export function PoseReferenceCameraScreen({
     triggerShutterHaptic(prefHaptic);
 
     try {
-      const photo = await cameraRef.current.takePictureAsync({
-        quality: 0.85,
-        skipProcessing: false
-      });
+      const photo = await cameraRef.current.capturePhoto(flashMode);
 
       if (!isMountedRef.current) {
         return;
@@ -271,6 +285,7 @@ export function PoseReferenceCameraScreen({
   }, [
     analyzeCapturedScene,
     cameraFacing,
+    flashMode,
     isAnalyzing,
     isCapturing,
     prefHaptic,
@@ -414,6 +429,52 @@ export function PoseReferenceCameraScreen({
     : Math.max(0, accessState.aiCreditsLimit - accessState.aiCreditsUsed);
   const isQuotaLocked = !accessState.isPremium && remainingScans <= 0;
   const bottomPadding = Math.max(insets.bottom, 18);
+  const controlsBusy = isCapturing || isAnalyzing;
+  const smart = useSmartComposition(controlsBusy);
+
+  const rightRailItems: CameraRightRailItem[] = [
+    {
+      id: 'flip',
+      accessibilityLabel: 'Flip camera',
+      disabled: controlsBusy,
+      onPress: () => {
+        triggerControlHaptic(prefHaptic);
+        setCameraFacing(current => (current === 'back' ? 'front' : 'back'));
+      },
+      renderIcon: color => <CameraRotate size={18} color={color} weight="bold" />
+    },
+    {
+      id: 'flash',
+      accessibilityLabel: flashMode === 'on' ? 'Turn flash off' : 'Turn flash on',
+      active: flashMode === 'on',
+      activeTone: 'solid',
+      disabled: controlsBusy,
+      onPress: () => {
+        triggerControlHaptic(prefHaptic);
+        setFlashMode(current => (current === 'off' ? 'on' : 'off'));
+      },
+      renderIcon: color =>
+        flashMode === 'on' ? (
+          <Lightning size={18} color={color} weight="fill" />
+        ) : (
+          <LightningSlash size={18} color={color} weight="bold" />
+        )
+    },
+    {
+      id: 'composition',
+      accessibilityLabel:
+        compositionGuide === 'off' ? 'Show composition guide' : 'Hide composition guide',
+      active: compositionGuide !== 'off',
+      activeTone: 'soft',
+      disabled: controlsBusy,
+      onPress: () => {
+        triggerControlHaptic(prefHaptic);
+        void toggleCompositionGuideQuick();
+      },
+      renderIcon: color => <GridFour size={18} color={color} weight="bold" />
+    },
+    smart.railItem
+  ];
 
   return (
     <Screen scroll={false} darkSurface>
@@ -458,20 +519,23 @@ export function PoseReferenceCameraScreen({
               <Text style={styles.cameraFallbackText}>{t('camera.resumingSensor')}</Text>
             </View>
           ) : (
-            <CameraView
+            <LiveFilmCameraView
               key={cameraSessionKey}
               ref={cameraRef}
+              recipeParams={PASSTHROUGH_RECIPE_PARAMS}
+              zoom={1}
+              cropToPreview
+              {...smart.cameraProps}
               active={isCameraRuntimeActive}
               facing={cameraFacing}
               flash={flashMode}
               style={StyleSheet.absoluteFill}
-              mode="picture"
-              responsiveOrientationWhenOrientationLocked
-              onCameraReady={() => {
+              onCameraReady={({ nativeEvent }) => {
                 mountErrorRetryCountRef.current = 0;
+                smart.handleReady(nativeEvent);
                 markCameraReady({ facing: cameraFacing, flashMode });
               }}
-              onMountError={() => {
+              onCameraError={() => {
                 retryCameraSession('mount-error');
               }}
             />
@@ -484,14 +548,13 @@ export function PoseReferenceCameraScreen({
             style={StyleSheet.absoluteFill}
           />
 
-          {/* Fullscreen 3x3 Rule-of-thirds grid */}
-          {prefGrid ? (
-            <View pointerEvents="none" style={styles.gridOverlay}>
-              <View style={[styles.gridVLine, { left: '33.33%' }]} />
-              <View style={[styles.gridVLine, { left: '66.66%' }]} />
-              <View style={[styles.gridHLine, { top: '33.33%' }]} />
-              <View style={[styles.gridHLine, { top: '66.66%' }]} />
-            </View>
+          <CompositionGuideOverlay
+            guide={compositionGuide}
+            variant={compositionGuideVariant}
+          />
+
+          {smart.enabled && cameraPreviewEnabled && !isAnalyzing ? (
+            <SmartCompositionOverlay ref={smart.overlayRef} bottom={bottomPadding + 168} />
           ) : null}
 
           {/* Optical Aperture Loading HUD (matches AI Coach) */}
@@ -532,48 +595,7 @@ export function PoseReferenceCameraScreen({
               <Text style={styles.modeBadgeText}>{t('poses.refBadge')}</Text>
             </View>
 
-            <View style={styles.topRightActions}>
-              <Pressable
-                accessibilityLabel={flashMode === 'on' ? 'Turn flash off' : 'Turn flash on'}
-                accessibilityRole="button"
-                disabled={isCapturing || isAnalyzing}
-                onPress={() => {
-                  triggerControlHaptic(prefHaptic);
-                  setFlashMode(current => (current === 'off' ? 'on' : 'off'));
-                }}
-                style={({ pressed }) => [
-                  styles.smallGlassCircleBtn,
-                  flashMode === 'on' && {
-                    backgroundColor: tokens.accent,
-                    borderColor: tokens.accent
-                  },
-                  pressed && styles.pressed
-                ]}
-              >
-                <Animated.View style={iconRotateStyle}>
-                  {flashMode === 'on' ? (
-                    <Lightning size={16} color={tokens.onAccent} weight="fill" />
-                  ) : (
-                    <LightningSlash size={16} color="#FFFFFF" weight="bold" />
-                  )}
-                </Animated.View>
-              </Pressable>
-
-              <Pressable
-                accessibilityLabel="Flip camera"
-                accessibilityRole="button"
-                disabled={isCapturing || isAnalyzing}
-                onPress={() => {
-                  triggerControlHaptic(prefHaptic);
-                  setCameraFacing(current => (current === 'back' ? 'front' : 'back'));
-                }}
-                style={({ pressed }) => [styles.smallGlassCircleBtn, pressed && styles.pressed]}
-              >
-                <Animated.View style={iconRotateStyle}>
-                  <CameraRotate size={16} color="#FFFFFF" weight="bold" />
-                </Animated.View>
-              </Pressable>
-            </View>
+            <View style={styles.topRightSpacer} pointerEvents="none" />
           </View>
 
           <View style={styles.hintRow}>
@@ -613,6 +635,14 @@ export function PoseReferenceCameraScreen({
             )}
           </View>
         </View>
+
+        {cameraPermission?.granted ? (
+          <CameraRightRail
+            items={rightRailItems}
+            top={topInset + 4}
+            iconRotateStyle={iconRotateStyle}
+          />
+        ) : null}
 
         <View style={styles.spacer} pointerEvents="none" />
 
@@ -801,23 +831,6 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     fontWeight: '800'
   },
-  gridOverlay: {
-    ...StyleSheet.absoluteFillObject
-  },
-  gridVLine: {
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    bottom: 0,
-    position: 'absolute',
-    top: 0,
-    width: 1
-  },
-  gridHLine: {
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    height: 1,
-    left: 0,
-    position: 'absolute',
-    right: 0
-  },
   topControlsWrap: {
     gap: 10,
     paddingHorizontal: 16,
@@ -856,23 +869,13 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 0.6
   },
-  topRightActions: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 6
-  },
-  smallGlassCircleBtn: {
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.56)',
-    borderColor: 'rgba(255, 255, 255, 0.16)',
-    borderRadius: 18,
-    borderWidth: 1,
-    height: 36,
-    justifyContent: 'center',
-    width: 36
+  topRightSpacer: {
+    height: 44,
+    width: 44
   },
   hintRow: {
-    alignItems: 'center'
+    alignItems: 'center',
+    paddingHorizontal: 50
   },
   hintPill: {
     alignItems: 'center',

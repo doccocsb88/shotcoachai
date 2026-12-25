@@ -641,6 +641,14 @@ export const en = {
   'camera.poseLimitBody':
     'You have used all {{limit}} free pose captures{{period}}. Upgrade to ShotCoach PRO for unlimited captures.',
   'camera.savedToast': 'Saved to Photos ✓',
+  'camera.smartTitle': 'Smart composition',
+  'camera.smartSearching': 'Point at a person',
+  'camera.smartGuide': 'Move the subject onto a dot',
+  'camera.smartLocked': 'On the guide',
+  'camera.smartTry': 'Try {{guide}}',
+  'camera.smartUnsupported': 'Face detection is not available on this camera',
+  'camera.smartGuideThirds': 'Rule of Thirds',
+  'camera.smartGuideNegativeSpace': 'Negative Space',
 
   // Analyzing & Preview (Darkroom)
   'analyzing.title': 'Analyzing photo…',

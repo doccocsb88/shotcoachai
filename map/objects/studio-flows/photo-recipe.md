@@ -45,7 +45,8 @@ Citations: `src/models/photoRecipe.ts:71-101`, `src/core/navigation/createFlowRe
 | Surface | Role |
 |---|---|
 | `RecipeListScreen` | browses 73 profiles and routes to Live Camera or EXIF Specs |
-| `LiveFilmCameraScreen`, `LiveFilmCameraView` | real-time 30–60fps GPU film viewfinder (iOS Metal / Android CameraX + GLES 3.0) with 73-recipe hot-switch, 0–100% strength, tap-to-focus, zoom, flash, and ungraded capture to `FilmStudioScreen` |
+| `LiveFilmCameraScreen`, `LiveFilmCameraView` | real-time 30–60fps GPU film viewfinder (iOS Metal / Android CameraX + GLES 3.0) with 73-recipe hot-switch, 0–100% strength, tap-to-focus, zoom, flash, and ungraded capture to `FilmStudioScreen`; saves the viewfinder crop (`cropToPreview`) |
+| `CameraScreen`, `PoseReferenceCameraScreen` | mount the same `LiveFilmCameraView` with `PASSTHROUGH_RECIPE_PARAMS` and `cropToPreview`; `expo-camera` is used only for `useCameraPermissions` |
 | `FilmStudioScreen`, `FilmStudioStrip`, `FilmIntensitySlider` | interactive local darkroom with instant 73-recipe switching, 0–100% strength, hold/split compare, and Try-Before-You-Buy PRO Save/Share |
 | `RecipeDetailScreen` | EXIF optical dial spec sheet (`asSheet` modal in FilmStudio or full-screen fallback for `'ai'` mode) |
 | `createFlowResult.ts` | constructs `AnalysisResult` and chooses V1/V2 prompt builder |

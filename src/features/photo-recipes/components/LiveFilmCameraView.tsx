@@ -14,7 +14,12 @@ import {
   type ViewProps
 } from 'react-native';
 
-import { LocalFilmRecipeParams } from '../../../services/photo-recipes/localFilmRecipeParams';
+import {
+  LocalFilmRecipeParams,
+  normalizeRecipeForLocalEngine
+} from '../../../services/photo-recipes/localFilmRecipeParams';
+import { PHOTO_RECIPES } from '../../../services/photo-recipes/photoRecipeLibrary';
+import type { CameraSubject } from '../../camera/powerPointLock';
 
 export type LiveFilmFacing = 'back' | 'front';
 export type LiveFilmFlashMode = 'off' | 'on' | 'auto';
@@ -28,6 +33,11 @@ export interface LiveFilmCameraReadyEvent {
   supportsExposureCompensation?: boolean;
   minEv?: number;
   maxEv?: number;
+  supportsSubjectDetection?: boolean;
+}
+
+export interface LiveFilmSubjectsEvent {
+  subjects: CameraSubject[];
 }
 
 export interface LiveFilmCameraErrorEvent {
@@ -52,6 +62,11 @@ interface NativeLiveFilmCameraProps extends ViewProps {
   zoom: number;
   exposureBias?: number;
   active: boolean;
+  /** Save only what the viewfinder shows. Off keeps the full sensor frame. */
+  cropToPreview?: boolean;
+  /** Stream on-device face/body boxes through `onSubjects` (~10 Hz, only while something is seen). */
+  subjectDetection?: boolean;
+  onSubjects?: (event: NativeSyntheticEvent<LiveFilmSubjectsEvent>) => void;
   onCameraReady?: (event: NativeSyntheticEvent<LiveFilmCameraReadyEvent>) => void;
   onCameraError?: (event: NativeSyntheticEvent<LiveFilmCameraErrorEvent>) => void;
 }
@@ -65,6 +80,13 @@ interface NativeLiveFilmCameraModule {
 }
 
 const VIEW_NAME = 'LiveFilmCameraView';
+
+/** Zero intensity shows the ungraded sensor image, for cameras without a film look. */
+export const PASSTHROUGH_RECIPE_PARAMS = normalizeRecipeForLocalEngine(PHOTO_RECIPES[0], {
+  intensity: 0,
+  seed: 0,
+  exposureBias: 0
+});
 
 const nativeModule = NativeModules.LiveFilmCameraModule as
   | NativeLiveFilmCameraModule
