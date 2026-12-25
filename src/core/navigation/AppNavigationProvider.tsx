@@ -33,7 +33,6 @@ import {
   type TrackingScreenName
 } from '../../services/tracking/TrackingManager';
 import { startTrackedCameraFlow, toTrackingFlowType } from '../../services/tracking/trackingFlow';
-import { getAiCreditLimit } from '../../services/user/usageLimits';
 import { UserManager } from '../../services/user/UserManager';
 import { DEFAULT_COACH_MODE, useAnalysisStore } from '../store/analysisStore';
 import { t } from '../../i18n';
@@ -254,28 +253,8 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       await UserManager.ensureReady();
       if (!UserManager.canUseAi()) {
         const state = UserManager.getState();
-        const limit = getAiCreditLimit();
         void TrackingManager.gate.hit('ai_credit_limit', sourceScreen, itemId, state.aiCreditsUsed);
-        Alert.alert(
-          t('gate.aiTitle'),
-          t('gate.aiBody', { limit }),
-          [
-            {
-              text: t('common.notNow'),
-              style: 'cancel',
-              onPress: () => {
-                void TrackingManager.gate.action('ai_credit_limit', 'dismiss');
-              }
-            },
-            {
-              text: t('common.upgrade'),
-              onPress: () => {
-                void TrackingManager.gate.action('ai_credit_limit', 'upgrade');
-                openPaywall('DirectStore', paywallSourceArg, itemId);
-              }
-            }
-          ]
-        );
+        openPaywall('DirectStore', paywallSourceArg, itemId);
         return false;
       }
       return true;
@@ -289,39 +268,11 @@ export function AppNavigationProvider({ children, launchPaywallSource = null }: 
       if (!UserManager.canUseNonAi('film', { recipeId })) {
         const state = UserManager.getState();
         const isLockedMode = UserManager.isLocalFilmLockedForExport(recipeId);
-        const limit =
-          state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsLimit : state.nonAiCreditsLimit;
         const used =
           state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsUsed : state.nonAiCreditsUsed;
         const gateType = isLockedMode ? 'locked_recipe' : 'non_ai_credit_limit';
-        const periodLabel = state.nonAiResetPeriod === 'daily' ? t('gate.todaySuffix') : '';
         void TrackingManager.gate.hit(gateType, sourceScreen, recipeId, used);
-
-        if (isLockedMode) {
-          openPaywall('Store', 'locked_recipe', recipeId);
-          return false;
-        }
-
-        Alert.alert(
-          t('gate.filmTitle'),
-          t('gate.filmBody', { limit, period: periodLabel }),
-          [
-            {
-              text: t('common.notNow'),
-              style: 'cancel',
-              onPress: () => {
-                void TrackingManager.gate.action(gateType, 'dismiss');
-              }
-            },
-            {
-              text: t('common.upgrade'),
-              onPress: () => {
-                void TrackingManager.gate.action(gateType, 'upgrade');
-                openPaywall('Store', 'film_capture_limit', recipeId);
-              }
-            }
-          ]
-        );
+        openPaywall('Store', isLockedMode ? 'locked_recipe' : 'film_capture_limit', recipeId);
         return false;
       }
       return true;

@@ -39,10 +39,7 @@ import {
   setAiProcessingConsent
 } from '../../services/storage/aiProcessingConsentStorage';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
-import {
-  getAiCreditLimit,
-  isDebugUsageEnvironment
-} from '../../services/user/usageLimits';
+import { isDebugUsageEnvironment } from '../../services/user/usageLimits';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { logCameraLifecycle, logCameraLifecycleError } from '../camera/cameraLifecycleLog';
 import { triggerControlHaptic, triggerShutterHaptic } from '../camera/cameraHaptics';
@@ -334,33 +331,13 @@ export function PoseReferenceCameraScreen({
 
       await UserManager.ensureReady();
       if (!UserManager.canUseAi()) {
-        const limit = getAiCreditLimit();
         void TrackingManager.gate.hit(
           'ai_credit_limit',
           'pose_reference_camera',
           undefined,
           UserManager.getState().aiCreditsUsed
         );
-        Alert.alert(
-          'Unlock unlimited AI Pose Match',
-          `Free users get ${limit} AI studio credits. Upgrade to ShotCoach PRO for unlimited smart pose matching.`,
-          [
-            {
-              text: 'Not now',
-              style: 'cancel',
-              onPress: () => {
-                void TrackingManager.gate.action('ai_credit_limit', 'dismiss');
-              }
-            },
-            {
-              text: 'Upgrade',
-              onPress: () => {
-                void TrackingManager.gate.action('ai_credit_limit', 'upgrade');
-                onOpenPaywall();
-              }
-            }
-          ]
-        );
+        onOpenPaywall();
         return;
       }
 

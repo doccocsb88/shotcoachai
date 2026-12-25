@@ -551,7 +551,7 @@ class ShotCoachUserManager {
       return true;
     }
 
-    if (!cfg.nonAi.pose.enabled || cfg.nonAi.pose.mode === 'free') {
+    if (!cfg.nonAi.pose.enabled || cfg.nonAi.pose.mode === 'free' || cfg.nonAi.pose.mode === 'premium_locked') {
       return false;
     }
     if (
@@ -579,6 +579,15 @@ class ShotCoachUserManager {
       cfg.nonAi.film.mode === 'premium_locked' &&
       options?.recipeId &&
       isPremiumRecipe(options.recipeId)
+    ) {
+      return false;
+    }
+    if (
+      feature === 'pose' &&
+      cfg.nonAi.pose.enabled &&
+      cfg.nonAi.pose.mode === 'premium_locked' &&
+      typeof options?.poseIndexInCollection === 'number' &&
+      options.poseIndexInCollection >= cfg.nonAi.pose.freePosesPerCollection
     ) {
       return false;
     }
@@ -675,6 +684,33 @@ class ShotCoachUserManager {
       return cfg.nonAi.film.mode !== 'all_with_credit' && isPremiumRecipe(recipeId);
     }
     return isPremiumRecipe(recipeId);
+  }
+
+  isPoseLockedForCapture(poseIndexInCollection?: number): boolean {
+    if (this.state.isPremium) {
+      return false;
+    }
+    const cfg = RemoteConfigService.getLockConfig();
+    return (
+      cfg.nonAi.pose.enabled &&
+      cfg.nonAi.pose.mode === 'premium_locked' &&
+      typeof poseIndexInCollection === 'number' &&
+      poseIndexInCollection >= cfg.nonAi.pose.freePosesPerCollection
+    );
+  }
+
+  shouldShowPoseProBadge(poseIndexInCollection?: number): boolean {
+    if (this.state.isPremium) {
+      return false;
+    }
+    const cfg = RemoteConfigService.getLockConfig();
+    return (
+      cfg.nonAi.pose.enabled &&
+      (cfg.nonAi.pose.mode === 'premium_locked' ||
+        cfg.nonAi.pose.mode === 'premium_with_credit') &&
+      typeof poseIndexInCollection === 'number' &&
+      poseIndexInCollection >= cfg.nonAi.pose.freePosesPerCollection
+    );
   }
 
   // ---------------------------------------------------------------------------

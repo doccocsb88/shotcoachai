@@ -3239,11 +3239,35 @@ export function getPhotoRecipe(id: string): PhotoRecipe | undefined {
   return PHOTO_RECIPES.find(recipe => recipe.id === id);
 }
 
+const FREE_FILM_RECIPE_PRIORITY_IDS: readonly string[] = [
+  'everyday_film',
+  'afternoon-warm'
+];
+
 export function isPremiumRecipe(recipeId: string): boolean {
-  const recipeIndex = PHOTO_RECIPES.findIndex(recipe => recipe.id === recipeId);
-  if (recipeIndex === -1) {
+  const exists = PHOTO_RECIPES.some(recipe => recipe.id === recipeId);
+  if (!exists) {
     return false;
   }
 
-  return recipeIndex >= getFreeFilmRecipeCount();
+  const freeCount = getFreeFilmRecipeCount();
+  if (freeCount <= 0) {
+    return true;
+  }
+
+  const freeIds = new Set<string>();
+  for (const id of FREE_FILM_RECIPE_PRIORITY_IDS) {
+    if (freeIds.size >= freeCount) break;
+    if (PHOTO_RECIPES.some(recipe => recipe.id === id)) {
+      freeIds.add(id);
+    }
+  }
+  if (freeIds.size < freeCount) {
+    for (const recipe of PHOTO_RECIPES) {
+      if (freeIds.size >= freeCount) break;
+      freeIds.add(recipe.id);
+    }
+  }
+
+  return !freeIds.has(recipeId);
 }

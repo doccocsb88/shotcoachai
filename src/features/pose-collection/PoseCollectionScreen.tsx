@@ -31,6 +31,7 @@ import { useV3Theme } from '../../core/store/studioThemeStore';
 import { useI18n } from '../../i18n';
 import { Pose, PoseFraming } from '../../models/pose';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
+import { type UserAccessState, UserManager } from '../../services/user/UserManager';
 import { CollectionCard } from './components/CollectionCard';
 import {
   CollectionKindFilter,
@@ -46,6 +47,7 @@ import {
 } from './poseLibrary';
 import {
   formatPoseKindLabel,
+  getPoseIndexInCollection,
   type HydratedPoseCollection,
   usePoseCatalog
 } from './poseCollectionCatalog';
@@ -110,6 +112,9 @@ export function PoseCollectionScreen({
   const [selectedFraming, setSelectedFraming] = useState<FramingFilter>('all');
   const [savedOnly, setSavedOnly] = useState(false);
   const [filtersVisible, setFiltersVisible] = useState(false);
+  const [, setAccessState] = useState<UserAccessState>(() => UserManager.getState());
+
+  useEffect(() => UserManager.subscribe(setAccessState), []);
 
   const { collections, kindLabels, isRefreshing, refresh } = usePoseCatalog();
   const savedIds = usePoseSavedStore(state => state.savedIds);
@@ -767,6 +772,7 @@ export function PoseCollectionScreen({
               <PoseSearchResultCard
                 pose={item}
                 collectionTitle={getCollectionTitle(item.collectionId ?? '')}
+                isLocked={UserManager.shouldShowPoseProBadge(getPoseIndexInCollection(item))}
                 onPress={() => onOpenPose(item)}
                 showOutline={showGuides}
                 style={[styles.gridItem, index % 2 === 1 && styles.staggerOffset]}

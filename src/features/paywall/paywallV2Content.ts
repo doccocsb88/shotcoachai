@@ -59,6 +59,7 @@ export function resolvePaywallV2Hero(
   }
 
   if (
+    paywallSource === 'locked_pose' ||
     paywallSource === 'pose_match_limit' ||
     paywallSource === 'pose_capture_limit' ||
     paywallSource === 'non_ai_credit_limit'

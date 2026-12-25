@@ -466,39 +466,11 @@ export function LiveFilmCameraScreen({
         if (!UserManager.canUseNonAi('film', { recipeId: recipeAtCapture.id })) {
           const state = UserManager.getState();
           const isLockedMode = UserManager.isLocalFilmLockedForExport(recipeAtCapture.id);
-          const limit =
-            state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsLimit : state.nonAiCreditsLimit;
           const used =
             state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsUsed : state.nonAiCreditsUsed;
           const gateType = isLockedMode ? 'locked_recipe' : 'non_ai_credit_limit';
-          const periodLabel = state.nonAiResetPeriod === 'daily' ? ' today' : '';
           void TrackingManager.gate.hit(gateType, 'live_film_camera', recipeAtCapture.id, used);
-
-          if (isLockedMode) {
-            onOpenPaywall(recipeAtCapture.id);
-            return;
-          }
-
-          Alert.alert(
-            'Film credits used up',
-            `You've used all ${limit} free studio captures${periodLabel}. Upgrade to ShotCoach PRO for unlimited Film Studio captures.`,
-            [
-              {
-                text: 'Not now',
-                style: 'cancel',
-                onPress: () => {
-                  void TrackingManager.gate.action(gateType, 'dismiss');
-                }
-              },
-              {
-                text: 'Upgrade',
-                onPress: () => {
-                  void TrackingManager.gate.action(gateType, 'upgrade');
-                  onOpenPaywall(recipeAtCapture.id);
-                }
-              }
-            ]
-          );
+          onOpenPaywall(recipeAtCapture.id);
           return;
         }
       }

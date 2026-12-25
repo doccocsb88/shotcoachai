@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { Animated, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { monoFont } from '../../../constants/theme';
 import { useV3Theme } from '../../../core/store/studioThemeStore';
 import { Pose } from '../../../models/pose';
 import type { IconRotateStyle } from '../../camera/useCameraIconRotation';
@@ -11,6 +12,7 @@ interface Props {
   selectedPoseId: string;
   onSelectPose: (pose: Pose) => void;
   iconRotateStyle?: IconRotateStyle;
+  isPoseLocked?: (pose: Pose, index: number) => boolean;
 }
 
 const THUMB_WIDTH = 48;
@@ -21,7 +23,8 @@ export function PoseCameraPoseStrip({
   poses,
   selectedPoseId,
   onSelectPose,
-  iconRotateStyle
+  iconRotateStyle,
+  isPoseLocked
 }: Props) {
   const listRef = useRef<FlatList<Pose>>(null);
   const { tokens } = useV3Theme();
@@ -57,8 +60,9 @@ export function PoseCameraPoseStrip({
           offset: info.averageItemLength * info.index
         });
       }}
-      renderItem={({ item }) => {
+      renderItem={({ item, index }) => {
         const isSelected = item.id === selectedPoseId;
+        const locked = isPoseLocked?.(item, index) ?? false;
         return (
           <Pressable
             accessibilityRole="button"
@@ -87,6 +91,20 @@ export function PoseCameraPoseStrip({
                   recyclingKey={item.id}
                 />
               </Animated.View>
+              {locked ? (
+                <View
+                  pointerEvents="none"
+                  style={[
+                    styles.proPill,
+                    {
+                      backgroundColor: 'rgba(12, 16, 24, 0.78)',
+                      borderColor: tokens.accentBorder
+                    }
+                  ]}
+                >
+                  <Text style={styles.proPillText}>PRO</Text>
+                </View>
+              ) : null}
             </View>
           </Pressable>
         );
@@ -125,6 +143,21 @@ const styles = StyleSheet.create({
   thumbImage: {
     height: '100%',
     width: '100%'
+  },
+  proPill: {
+    borderRadius: 5,
+    borderWidth: 1,
+    paddingHorizontal: 3.5,
+    paddingVertical: 1,
+    position: 'absolute',
+    right: 3,
+    top: 3
+  },
+  proPillText: {
+    color: '#FFFFFF',
+    fontFamily: monoFont,
+    fontSize: 7.5,
+    fontWeight: '800'
   },
   pressed: {
     opacity: 0.85,

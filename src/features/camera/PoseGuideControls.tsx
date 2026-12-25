@@ -260,6 +260,7 @@ interface PoseGuideBottomDeckProps {
   onChangeOpacity: (value: number) => void;
   onSelectPose: (pose: Pose) => void;
   onOpenPoseCollections?: () => void;
+  isPoseLocked?: (pose: Pose, index: number) => boolean;
   onCapture: () => void;
 }
 
@@ -278,6 +279,7 @@ export function PoseGuideBottomDeck({
   onChangeOpacity,
   onSelectPose,
   onOpenPoseCollections,
+  isPoseLocked,
   onCapture
 }: PoseGuideBottomDeckProps) {
   const { tokens } = useV3Theme();
@@ -308,6 +310,7 @@ export function PoseGuideBottomDeck({
           selectedPoseId={pose.id}
           onSelectPose={onSelectPose}
           iconRotateStyle={iconRotateStyle}
+          isPoseLocked={isPoseLocked}
         />
       ) : null}
 

@@ -10,6 +10,7 @@ interface Props {
   style?: StyleProp<ViewStyle>;
   isHighlighted?: boolean;
   showOutline?: boolean;
+  isLocked?: boolean;
 }
 
 export function PoseSearchResultCard({
@@ -18,13 +19,15 @@ export function PoseSearchResultCard({
   onPress,
   style,
   isHighlighted = false,
-  showOutline = true
+  showOutline = true,
+  isLocked = false
 }: Props) {
   return (
     <PoseCard
       pose={pose}
       collectionLabel={collectionTitle}
       isHighlighted={isHighlighted}
+      isLocked={isLocked}
       onPress={onPress}
       showOutline={showOutline}
       style={style}

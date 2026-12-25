@@ -24,6 +24,7 @@ import {
   Compass,
   CornersIn,
   CornersOut,
+  Crown,
   Eye,
   EyeSlash,
   FlipHorizontal,
@@ -59,11 +60,13 @@ import { getPhotoRecipe } from '../../services/photo-recipes/photoRecipeLibrary'
 import { RatingManager } from '../../services/rating/RatingManager';
 import { saveImageToLibrary } from '../../services/share/shareGuide';
 import { type PaywallSource, TrackingManager } from '../../services/tracking/TrackingManager';
-import { getAiCreditLimit } from '../../services/user/usageLimits';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { useAnalyzePhoto } from '../analysis/useAnalyzePhoto';
 import { OverlayOpacitySlider } from '../pose-collection/components/OverlayOpacitySlider';
-import { getPosesForCollection } from '../pose-collection/poseCollectionCatalog';
+import {
+  getPoseIndexInCollection,
+  getPosesForCollection
+} from '../pose-collection/poseCollectionCatalog';
 import { prefetchCollectionPoses } from '../pose-collection/poseImageCache';
 import {
   LiveFilmCameraView,
@@ -301,6 +304,18 @@ export function CameraScreen({
 
   const showPoseStrip = isPoseMode && collectionPoses.length > 1;
 
+  const activePoseIndexInCollection = useMemo(() => {
+    if (!pose) return undefined;
+    const rawIdx = collectionPoses.findIndex(entry => entry.id === pose.id);
+    if (rawIdx >= 0) return rawIdx;
+    return getPoseIndexInCollection(pose);
+  }, [collectionPoses, pose]);
+
+  const isPoseProPreview =
+    isPoseMode &&
+    Boolean(pose) &&
+    UserManager.isPoseLockedForCapture(activePoseIndexInCollection);
+
   useEffect(() => {
     if (pose?.id) {
       setIsOverlayHidden(false);
@@ -393,71 +408,23 @@ export function CameraScreen({
   };
 
   const showAiCreditLimitPaywall = () => {
-    const aiLimit = getAiCreditLimit();
     void TrackingManager.gate.hit(
       'ai_credit_limit',
       isPoseMode ? 'camera_pose' : 'camera_coach',
       undefined,
       accessState.aiCreditsUsed
     );
-    Alert.alert(
-      t('gate.aiTitle'),
-      t('gate.aiBody', { limit: aiLimit }),
-      [
-        {
-          text: t('common.notNow'),
-          style: 'cancel',
-          onPress: () => {
-            void TrackingManager.gate.action('ai_credit_limit', 'dismiss');
-          }
-        },
-        {
-          text: t('common.upgrade'),
-          onPress: () => {
-            void TrackingManager.gate.action('ai_credit_limit', 'upgrade');
-            onOpenPaywall('ai_credit_limit');
-          }
-        }
-      ]
-    );
+    onOpenPaywall('ai_credit_limit');
   };
 
   const showNonAiFilmLimitPaywall = (targetRecipeId: string) => {
     const state = UserManager.getState();
     const isLockedMode = UserManager.isLocalFilmLockedForExport(targetRecipeId);
-    const limit =
-      state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsLimit : state.nonAiCreditsLimit;
     const used =
       state.nonAiPoolMode === 'separate' ? state.nonAiFilmCreditsUsed : state.nonAiCreditsUsed;
     const gateType = isLockedMode ? 'locked_recipe' : 'non_ai_credit_limit';
-    const periodLabel = state.nonAiResetPeriod === 'daily' ? t('gate.todaySuffix') : '';
     void TrackingManager.gate.hit(gateType, 'camera_coach', targetRecipeId, used);
-
-    if (isLockedMode) {
-      onOpenPaywall('locked_recipe', targetRecipeId);
-      return;
-    }
-
-    Alert.alert(
-      t('gate.filmTitle'),
-      t('gate.filmBody', { limit, period: periodLabel }),
-      [
-        {
-          text: t('common.notNow'),
-          style: 'cancel',
-          onPress: () => {
-            void TrackingManager.gate.action(gateType, 'dismiss');
-          }
-        },
-        {
-          text: t('common.upgrade'),
-          onPress: () => {
-            void TrackingManager.gate.action(gateType, 'upgrade');
-            onOpenPaywall('film_capture_limit', targetRecipeId);
-          }
-        }
-      ]
-    );
+    onOpenPaywall(isLockedMode ? 'locked_recipe' : 'film_capture_limit', targetRecipeId);
   };
 
   const ensureCaptureAllowed = async (): Promise<boolean> => {
@@ -713,36 +680,27 @@ export function CameraScreen({
       const rawPoseIndex = poseAtCapture
         ? collectionPoses.findIndex(entry => entry.id === poseAtCapture.id)
         : -1;
-      const poseIndexInCollection = rawPoseIndex >= 0 ? rawPoseIndex : undefined;
+      const poseIndexInCollection =
+        rawPoseIndex >= 0
+          ? rawPoseIndex
+          : poseAtCapture
+            ? getPoseIndexInCollection(poseAtCapture)
+            : undefined;
 
       if (!UserManager.canUseNonAi('pose', { poseIndexInCollection })) {
         const state = UserManager.getState();
-        const limit =
-          state.nonAiPoolMode === 'separate' ? state.nonAiPoseCreditsLimit : state.nonAiCreditsLimit;
+        const isLockedMode = UserManager.isPoseLockedForCapture(poseIndexInCollection);
         const used =
           state.nonAiPoolMode === 'separate' ? state.nonAiPoseCreditsUsed : state.nonAiCreditsUsed;
-        const periodLabel = state.nonAiResetPeriod === 'daily' ? ' today' : '';
-        void TrackingManager.gate.hit('non_ai_credit_limit', 'camera_pose', poseAtCapture?.id, used);
-        Alert.alert(
-          'Pose credits used up',
-          `You've used all ${limit} free studio captures${periodLabel}. Upgrade to ShotCoach Pro for unlimited Pose Guide captures.`,
-          [
-            {
-              text: 'Not now',
-              style: 'cancel',
-              onPress: () => {
-                void TrackingManager.gate.action('non_ai_credit_limit', 'dismiss');
-              }
-            },
-            {
-              text: 'Upgrade',
-              onPress: () => {
-                void TrackingManager.gate.action('non_ai_credit_limit', 'upgrade');
-                onOpenPaywall('pose_capture_limit', poseAtCapture?.id);
-              }
-            }
-          ]
+        const gateType = isLockedMode ? 'locked_pose' : 'non_ai_credit_limit';
+        const paywallSrc: PaywallSource = isLockedMode ? 'locked_pose' : 'pose_capture_limit';
+        void TrackingManager.gate.hit(
+          gateType,
+          'camera_pose',
+          poseAtCapture?.id,
+          isLockedMode ? undefined : used
         );
+        onOpenPaywall(paywallSrc, poseAtCapture?.id);
         return;
       }
 
@@ -1591,6 +1549,28 @@ export function CameraScreen({
             />
           ) : null}
 
+          {/* PRO PREVIEW Badge for locked poses */}
+          {isPoseProPreview && pose ? (
+            <View
+              pointerEvents="box-none"
+              style={[styles.proBadgeWrap, { top: topInset + 56 }]}
+            >
+              <Pressable
+                accessibilityLabel="Unlock PRO to capture this pose"
+                accessibilityRole="button"
+                onPress={() => {
+                  triggerControlHaptic(prefHaptic);
+                  void TrackingManager.gate.hit('locked_pose', 'camera_pose', pose.id);
+                  onOpenPaywall('locked_pose', pose.id);
+                }}
+                style={({ pressed }) => [styles.proBadge, pressed && styles.pressed]}
+              >
+                <Crown size={11} color="#FBBF24" weight="fill" />
+                <Text style={styles.proBadgeText}>PRO PREVIEW</Text>
+              </Pressable>
+            </View>
+          ) : null}
+
           <Animated.View
             pointerEvents="none"
             style={[styles.shutterFlash, { opacity: shutterFlashAnim }]}
@@ -1654,6 +1634,9 @@ export function CameraScreen({
             onChangeOpacity={setOverlayOpacity}
             onSelectPose={handleSelectPose}
             onOpenPoseCollections={onOpenPoseCollections}
+            isPoseLocked={(p, idx) =>
+              UserManager.shouldShowPoseProBadge(idx >= 0 ? idx : getPoseIndexInCollection(p))
+            }
             onCapture={() => {
               void takePosePhoto();
             }}
@@ -2053,5 +2036,30 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     backgroundColor: '#FFFFFF',
     zIndex: 18
+  },
+  proBadgeWrap: {
+    alignItems: 'center',
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    zIndex: 15
+  },
+  proBadge: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(12, 16, 24, 0.78)',
+    borderColor: 'rgba(251, 191, 36, 0.42)',
+    borderRadius: 999,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5
+  },
+  proBadgeText: {
+    color: '#FFFFFF',
+    fontFamily: monoFont,
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 0.4
   }
 });

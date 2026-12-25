@@ -21,6 +21,7 @@ interface Props {
   isHighlighted?: boolean;
   collectionLabel?: string;
   showOutline?: boolean;
+  isLocked?: boolean;
 }
 
 function formatFramingLine(pose: Pose): string {
@@ -35,7 +36,8 @@ function PoseCardInner({
   style,
   isHighlighted = false,
   collectionLabel,
-  showOutline = true
+  showOutline = true,
+  isLocked = false
 }: Props) {
   const { tokens, cardShadow } = useV3Theme();
   const framingLine = formatFramingLine(pose);
@@ -102,6 +104,12 @@ function PoseCardInner({
         pointerEvents="none"
         style={StyleSheet.absoluteFill}
       />
+
+      {isLocked ? (
+        <View pointerEvents="none" style={styles.proBadge}>
+          <Text style={styles.proBadgeText}>PRO</Text>
+        </View>
+      ) : null}
 
       <View
         style={[
@@ -207,6 +215,24 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 12,
     fontWeight: '700'
+  },
+  proBadge: {
+    backgroundColor: 'rgba(6, 8, 12, 0.72)',
+    borderColor: 'rgba(255, 255, 255, 0.26)',
+    borderRadius: 6,
+    borderWidth: 1,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    position: 'absolute',
+    right: 10,
+    top: 10
+  },
+  proBadgeText: {
+    color: '#FFFFFF',
+    fontFamily: monoFont,
+    fontSize: 9.5,
+    fontWeight: '800',
+    letterSpacing: 0.3
   },
   bottomBlock: {
     gap: 4

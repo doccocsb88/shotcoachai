@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -55,7 +54,6 @@ import {
   setAiProcessingConsent
 } from '../../services/storage/aiProcessingConsentStorage';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
-import { getAiCreditLimit } from '../../services/user/usageLimits';
 import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { buildDirectEditInstruction } from './buildDirectEditInstruction';
 import { AiProcessingConsentModal } from './components/AiProcessingConsentModal';
@@ -269,33 +267,13 @@ export function PhotoPreviewScreen({
       await UserManager.ensureReady();
 
       if (!UserManager.canUseAi()) {
-        const limit = getAiCreditLimit();
         void TrackingManager.gate.hit(
           'ai_credit_limit',
           'photo_preview',
           flowMode === 'tool' ? activeDirectTool.id : 'ai_coach',
           UserManager.getState().aiCreditsUsed
         );
-        Alert.alert(
-          t('gate.aiTitle'),
-          t('gate.aiBody', { limit }),
-          [
-            {
-              text: t('common.notNow'),
-              style: 'cancel',
-              onPress: () => {
-                void TrackingManager.gate.action('ai_credit_limit', 'dismiss');
-              }
-            },
-            {
-              text: t('common.upgrade'),
-              onPress: () => {
-                void TrackingManager.gate.action('ai_credit_limit', 'upgrade');
-                onOpenPaywall(flowMode === 'tool' ? activeDirectTool.id : undefined);
-              }
-            }
-          ]
-        );
+        onOpenPaywall(flowMode === 'tool' ? activeDirectTool.id : undefined);
         return;
       }
 

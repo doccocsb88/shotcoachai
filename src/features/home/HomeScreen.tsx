@@ -51,6 +51,7 @@ import { UserAccessState, UserManager } from '../../services/user/UserManager';
 import { RecipeCard } from '../photo-recipes/components/RecipeCard';
 import { useRecipeSavedStore } from '../photo-recipes/recipeSavedStore';
 import { PoseAssetImage } from '../pose-collection/components/PoseAssetImage';
+import { getPoseIndexInCollection } from '../pose-collection/poseCollectionCatalog';
 import { usePoseSavedStore } from '../pose-collection/poseSavedStore';
 import { HomeCoachHeroCard } from './HomeCoachHeroCard';
 import {
@@ -612,6 +613,7 @@ export function HomeScreen({
                     borderColor={tokens.cardBorder}
                     height={224}
                     showGuides={showGuides}
+                    isLocked={UserManager.shouldShowPoseProBadge(getPoseIndexInCollection(pose))}
                     onPress={() => {
                       void TrackingManager.home.click('pose_card', { item_id: pose.id });
                       onOpenPose(pose);
@@ -628,6 +630,7 @@ export function HomeScreen({
                     borderColor={tokens.cardBorder}
                     height={224}
                     showGuides={showGuides}
+                    isLocked={UserManager.shouldShowPoseProBadge(getPoseIndexInCollection(pose))}
                     onPress={() => {
                       void TrackingManager.home.click('pose_card', { item_id: pose.id });
                       onOpenPose(pose);
@@ -648,12 +651,14 @@ function HomePoseGuideCard({
   borderColor,
   height,
   showGuides,
+  isLocked = false,
   onPress
 }: {
   pose: Pose;
   borderColor: string;
   height: number;
   showGuides: boolean;
+  isLocked?: boolean;
   onPress: () => void;
 }) {
   const { t, locale } = useI18n();
@@ -697,8 +702,15 @@ function HomePoseGuideCard({
           style={StyleSheet.absoluteFill}
         />
 
-        <View style={styles.poseKindPill}>
-          <Text style={styles.poseKindPillText}>{kindBadge}</Text>
+        <View style={styles.poseTopRow}>
+          <View style={styles.poseKindPill}>
+            <Text style={styles.poseKindPillText}>{kindBadge}</Text>
+          </View>
+          {isLocked ? (
+            <View style={styles.poseProBadge}>
+              <Text style={styles.poseProBadgeText}>PRO</Text>
+            </View>
+          ) : null}
         </View>
 
         <View style={styles.poseBottomMeta}>
@@ -1007,6 +1019,11 @@ const styles = StyleSheet.create({
     opacity: 0.9,
     width: '100%'
   },
+  poseTopRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between'
+  },
   poseKindPill: {
     alignSelf: 'flex-start',
     backgroundColor: 'rgba(0,0,0,0.62)',
@@ -1018,6 +1035,21 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 11,
     fontWeight: '700'
+  },
+  poseProBadge: {
+    backgroundColor: 'rgba(6, 8, 12, 0.72)',
+    borderColor: 'rgba(255, 255, 255, 0.26)',
+    borderRadius: 6,
+    borderWidth: 1,
+    paddingHorizontal: 5,
+    paddingVertical: 1.5
+  },
+  poseProBadgeText: {
+    color: '#FFFFFF',
+    fontFamily: monoFont,
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.3
   },
   poseBottomMeta: {
     gap: 2

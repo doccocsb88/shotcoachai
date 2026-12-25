@@ -85,7 +85,7 @@ export const DEFAULT_ADS_CONFIG: AdsRemoteConfig = {
 export type CreditResetPeriod = 'none' | 'daily';
 export type NonAiPoolMode = 'shared' | 'separate';
 export type LocalFilmLockMode = 'all_with_credit' | 'premium_with_credit' | 'premium_locked';
-export type PoseLockMode = 'all_with_credit' | 'premium_with_credit' | 'free';
+export type PoseLockMode = 'all_with_credit' | 'premium_with_credit' | 'premium_locked' | 'free';
 
 export interface LockRemoteConfig {
   ai: {
@@ -114,25 +114,25 @@ export interface LockRemoteConfig {
 
 export const DEFAULT_LOCK_CONFIG: LockRemoteConfig = {
   ai: {
-    limit: 3,
+    limit: 2,
     resetPeriod: 'none',
     lockExtraCoachDirections: true
   },
   nonAi: {
-    poolMode: 'shared',
-    limit: 10,
+    poolMode: 'separate',
+    limit: 4,
     resetPeriod: 'daily',
     film: {
       enabled: true,
-      limit: 10,
-      mode: 'all_with_credit',
-      freeRecipeCount: 3
+      limit: 2,
+      mode: 'premium_locked',
+      freeRecipeCount: 2
     },
     pose: {
       enabled: true,
-      limit: 10,
-      mode: 'all_with_credit',
-      freePosesPerCollection: 2
+      limit: 2,
+      mode: 'premium_locked',
+      freePosesPerCollection: 1
     }
   }
 };
@@ -264,7 +264,10 @@ function resolveLocalFilmMode(value: unknown, fallback: LocalFilmLockMode): Loca
 }
 
 function resolvePoseMode(value: unknown, fallback: PoseLockMode): PoseLockMode {
-  return value === 'all_with_credit' || value === 'premium_with_credit' || value === 'free'
+  return value === 'all_with_credit' ||
+    value === 'premium_with_credit' ||
+    value === 'premium_locked' ||
+    value === 'free'
     ? value
     : fallback;
 }

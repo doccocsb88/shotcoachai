@@ -303,6 +303,23 @@ export function getPosesForCollection(collectionId: string): Pose[] {
   return getCollectionById(collectionId)?.poses ?? [];
 }
 
+export function getPoseIndexInCollection(
+  pose: Pick<Pose, 'id' | 'collectionId'>
+): number | undefined {
+  if (pose.collectionId) {
+    const collection = getCollectionById(pose.collectionId);
+    if (collection) {
+      const idx = collection.poses.findIndex(entry => entry.id === pose.id);
+      if (idx >= 0) return idx;
+    }
+  }
+  for (const collection of snapshot.collections) {
+    const idx = collection.poses.findIndex(entry => entry.id === pose.id);
+    if (idx >= 0) return idx;
+  }
+  return undefined;
+}
+
 export function getCollectionTitle(collectionId: string): string {
   return getCollectionById(collectionId)?.title ?? collectionId;
 }

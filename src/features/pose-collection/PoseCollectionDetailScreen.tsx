@@ -17,6 +17,7 @@ import { useV3Theme } from '../../core/store/studioThemeStore';
 import { useI18n } from '../../i18n';
 import { Pose } from '../../models/pose';
 import { TrackingManager } from '../../services/tracking/TrackingManager';
+import { type UserAccessState, UserManager } from '../../services/user/UserManager';
 import { PoseCard } from './components/PoseCard';
 import { formatCollectionSubtitle, usePoseCatalog } from './poseCollectionCatalog';
 import { prefetchCollectionPoses } from './poseImageCache';
@@ -84,6 +85,9 @@ export function PoseCollectionDetailScreen({
   const [highlightedPoseId, setHighlightedPoseId] = useState<string | null>(
     initialPoseId ?? null
   );
+  const [, setAccessState] = useState<UserAccessState>(() => UserManager.getState());
+
+  useEffect(() => UserManager.subscribe(setAccessState), []);
 
   useEffect(() => {
     void hydrateSaved();
@@ -117,6 +121,15 @@ export function PoseCollectionDetailScreen({
     const activeDef = QUICK_CHIP_DEFS.find(chip => chip.id === selectedChip);
     return activeDef ? collection.poses.filter(activeDef.match) : collection.poses;
   }, [collection, selectedChip, showQuickChips]);
+
+  const poseIndexMap = useMemo(() => {
+    const map = new Map<string, number>();
+    if (!collection) return map;
+    collection.poses.forEach((pose, idx) => {
+      map.set(pose.id, idx);
+    });
+    return map;
+  }, [collection]);
 
   const isSaved = collection ? savedIds.includes(collection.id) : false;
   const hasActiveChip = showQuickChips && selectedChip !== 'all';
@@ -176,11 +189,12 @@ export function PoseCollectionDetailScreen({
         pose={item}
         showOutline={showGuides}
         isHighlighted={item.id === highlightedPoseId}
+        isLocked={UserManager.shouldShowPoseProBadge(poseIndexMap.get(item.id))}
         onPress={() => handleOpenPose(item)}
         style={styles.gridItem}
       />
     ),
-    [handleOpenPose, highlightedPoseId, showGuides]
+    [handleOpenPose, highlightedPoseId, poseIndexMap, showGuides]
   );
 
   if (!collection) {

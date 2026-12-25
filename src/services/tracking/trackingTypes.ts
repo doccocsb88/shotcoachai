@@ -60,6 +60,7 @@ export type PaywallSource =
   | 'pose_capture_limit'
   | 'locked_tool'
   | 'locked_recipe'
+  | 'locked_pose'
   | 'locked_direction'
   | 'settings_banner'
   | 'settings_row'
@@ -79,6 +80,7 @@ export type GateType =
   | 'non_ai_credit_limit'
   | 'locked_tool'
   | 'locked_recipe'
+  | 'locked_pose'
   | 'locked_direction';
 
 export type RatingTrigger =
