@@ -1,17 +1,20 @@
 package co.q7labs.shotcoachai
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.BitmapFactory
 import android.graphics.SurfaceTexture
 import android.hardware.camera2.CameraCaptureSession
 import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
 import android.hardware.camera2.CameraMetadata
 import android.hardware.camera2.CaptureRequest
 import android.hardware.camera2.CaptureResult
 import android.hardware.camera2.TotalCaptureResult
 import android.media.ExifInterface
+import android.os.Build
 import android.os.SystemClock
 import android.util.Rational
 import android.view.OrientationEventListener
@@ -475,6 +478,7 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
     val minZoom = zoomState?.minZoomRatio?.toDouble() ?: 1.0
     val maxZoom = min(6.0, zoomState?.maxZoomRatio?.toDouble() ?: 1.0)
     val hasUltrawide = minZoom < 0.95
+    val telephotoZoom = readTelephotoZoom(Camera2CameraInfo.from(camera.cameraInfo).cameraId)
 
     val exposureState = camera.cameraInfo.exposureState
     val stepEv = exposureState.exposureCompensationStep.toDouble()
@@ -493,8 +497,31 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
       supportsExposureCompensation = supportsEv,
       minEv = minEv,
       maxEv = maxEv,
+      telephotoZoom = telephotoZoom,
       supportsSubjectDetection = faceDetectMode != CameraMetadata.STATISTICS_FACE_DETECT_MODE_OFF
     )
+  }
+
+  /**
+   * Magnification of the first telephoto lens over the main one, or 0 when there is none.
+   * CameraX throws on intrinsicZoomRatio for physical cameras, so it comes from Camera2.
+   */
+  private fun readTelephotoZoom(cameraId: String): Double {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return 0.0
+    return runCatching {
+      val manager = reactContext.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+      fun reach(id: String): Double? {
+        val lens = manager.getCameraCharacteristics(id)
+        val focal = lens.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)?.firstOrNull()
+        val sensor = lens.get(CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE)
+        return if (focal == null || sensor == null) null else focal.toDouble() / sensor.width
+      }
+      val main = reach(cameraId) ?: return 0.0
+      manager.getCameraCharacteristics(cameraId).physicalCameraIds
+        .mapNotNull { id -> reach(id)?.div(main) }
+        .filter { it >= 1.9 }
+        .minOrNull() ?: 0.0
+    }.getOrDefault(0.0)
   }
 
   private fun applyZoomToBoundCamera() {
@@ -558,6 +585,7 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
     supportsExposureCompensation: Boolean,
     minEv: Double,
     maxEv: Double,
+    telephotoZoom: Double = 0.0,
     supportsSubjectDetection: Boolean = false
   ) {
     val event = Arguments.createMap().apply {
@@ -566,6 +594,7 @@ class LiveFilmCameraView(private val reactContext: ThemedReactContext) :
       putBoolean("hasUltrawide", hasUltrawide)
       putDouble("minZoom", minZoom)
       putDouble("maxZoom", maxZoom)
+      putDouble("telephotoZoom", telephotoZoom)
       putBoolean("supportsExposureCompensation", supportsExposureCompensation)
       putDouble("minEv", minEv)
       putDouble("maxEv", maxEv)

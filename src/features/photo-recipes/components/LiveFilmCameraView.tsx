@@ -30,6 +30,8 @@ export interface LiveFilmCameraReadyEvent {
   hasUltrawide?: boolean;
   minZoom?: number;
   maxZoom?: number;
+  /** Native magnification of the first telephoto lens; 0 when the phone has none. */
+  telephotoZoom?: number;
   supportsExposureCompensation?: boolean;
   minEv?: number;
   maxEv?: number;

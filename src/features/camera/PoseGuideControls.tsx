@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { Animated, LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
 import { UserFocus } from 'phosphor-react-native';
 
@@ -96,6 +96,7 @@ interface PoseGuideBottomDeckProps {
   isCapturing: boolean;
   bottomPadding: number;
   iconRotateStyle?: IconRotateStyle;
+  zoomDial: ReactNode;
   onChangeOpacity: (value: number) => void;
   onSelectPose: (pose: Pose) => void;
   onOpenPoseCollections?: () => void;
@@ -103,7 +104,7 @@ interface PoseGuideBottomDeckProps {
 }
 
 /**
- * Renders the Pose Guide bottom controls (opacity slider, pose strip, and shutter bar).
+ * Renders the Pose Guide bottom controls (zoom, opacity slider, pose strip, and shutter bar).
  */
 export function PoseGuideBottomDeck({
   pose,
@@ -113,6 +114,7 @@ export function PoseGuideBottomDeck({
   isCapturing,
   bottomPadding,
   iconRotateStyle,
+  zoomDial,
   onChangeOpacity,
   onSelectPose,
   onOpenPoseCollections,
@@ -127,6 +129,8 @@ export function PoseGuideBottomDeck({
       locations={[0, 0.42, 1]}
       style={[styles.bottomDeck, { paddingBottom: bottomPadding }]}
     >
+      {zoomDial}
+
       {/* Guide Opacity Slider */}
       <View style={styles.sliderRow}>
         <View

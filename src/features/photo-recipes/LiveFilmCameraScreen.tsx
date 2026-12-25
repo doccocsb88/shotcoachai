@@ -70,6 +70,7 @@ import {
   CameraRightRail,
   type CameraRightRailItem
 } from '../camera/CameraRightRail';
+import { DEFAULT_ZOOM_OPTIONS, getZoomOptions } from '../camera/cameraZoom';
 import { getCompositionGuideSpec } from '../camera/compositionGuides';
 import { CompositionGuideOverlay } from '../camera/CompositionGuideOverlay';
 import { CompositionGuidePicker } from '../camera/CompositionGuidePicker';
@@ -154,7 +155,7 @@ export function LiveFilmCameraScreen({
   const [facing, setFacing] = useState<LiveFilmFacing>('back');
   const [flash, setFlash] = useState<LiveFilmFlashMode>('off');
   const [zoom, setZoom] = useState<number>(1);
-  const [hasUltrawide, setHasUltrawide] = useState(false);
+  const [zoomOptions, setZoomOptions] = useState(DEFAULT_ZOOM_OPTIONS);
   const [supportsSensorEv, setSupportsSensorEv] = useState(false);
   const [compositionPickerVisible, setCompositionPickerVisible] = useState(false);
   const [isAngleCoachEnabled, setIsAngleCoachEnabled] = useState(true);
@@ -293,7 +294,7 @@ export function LiveFilmCameraScreen({
         facing
       });
       setCameraSimulated(Boolean(simulated || !available));
-      setHasUltrawide(Boolean(ultrawide));
+      setZoomOptions(getZoomOptions(event.nativeEvent));
       setSupportsSensorEv(Boolean(available && !simulated && supportsExposureCompensation));
       setCameraError(null);
       handleSmartReady(event.nativeEvent);
@@ -659,10 +660,6 @@ export function LiveFilmCameraScreen({
     ? getRecipeStockLabel(activeRecipe).toUpperCase()
     : 'STANDARD CAMERA';
   const intensityPercent = Math.round(activeIntensity * 100);
-  const zoomOptions = useMemo(() => {
-    if (facing === 'front') return [];
-    return hasUltrawide ? [0.5, 1, 2] : [1, 2];
-  }, [facing, hasUltrawide]);
 
   const rightRailItems: CameraRightRailItem[] = [
     {
@@ -1007,7 +1004,7 @@ export function LiveFilmCameraScreen({
           style={[styles.bottomDeck, { paddingBottom: bottomPadding }]}
         >
           {/* Zoom Pills */}
-          {cameraPermission?.granted && zoomOptions.length > 0 && !cameraSimulated ? (
+          {cameraPermission?.granted && facing !== 'front' && !cameraSimulated ? (
             <View style={styles.zoomBar}>
               {zoomOptions.map(option => {
                 const selected = Math.abs(zoom - option) < 0.05;

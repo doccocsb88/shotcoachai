@@ -80,6 +80,7 @@ import {
   type CameraRightRailItem
 } from './CameraRightRail';
 import { getCompositionGuideSpec } from './compositionGuides';
+import { DEFAULT_ZOOM_OPTIONS, getZoomOptions } from './cameraZoom';
 import { CompositionGuideOverlay } from './CompositionGuideOverlay';
 import { CompositionGuidePicker } from './CompositionGuidePicker';
 import { OpticalApertureLoadingHud } from './OpticalApertureLoadingHud';
@@ -174,7 +175,7 @@ export function CameraScreen({
   const [isCapturing, setIsCapturing] = useState(false);
   const [cameraFacing, setCameraFacing] = useState<LiveFilmFacing>('back');
   const [zoom, setZoom] = useState(1);
-  const [hasUltrawide, setHasUltrawide] = useState(false);
+  const [zoomOptions, setZoomOptions] = useState(DEFAULT_ZOOM_OPTIONS);
   const [flashMode, setFlashMode] = useState<'off' | 'on'>('off');
   const [accessState, setAccessState] = useState<UserAccessState>(UserManager.getState());
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
@@ -1176,12 +1177,12 @@ export function CameraScreen({
         active={isCameraRuntimeActive}
         facing={cameraFacing}
         flash={flashMode}
-        zoom={isPoseMode ? 1 : zoom}
+        zoom={zoom}
         cropToPreview
         {...smart.cameraProps}
         onCameraReady={({ nativeEvent }) => {
           mountErrorRetryCountRef.current = 0;
-          setHasUltrawide(Boolean(nativeEvent.hasUltrawide));
+          setZoomOptions(getZoomOptions(nativeEvent));
           smart.handleReady(nativeEvent);
           markCameraReady({
             facing: cameraFacing,
@@ -1213,7 +1214,7 @@ export function CameraScreen({
 
   const bottomPadding = Math.max(insets.bottom, 18);
   const gridBottomInset =
-    bottomPadding + (showPoseStrip ? 216 : showCoachGhostOverlay ? 220 : 168);
+    bottomPadding + (isPoseMode ? (showPoseStrip ? 272 : 200) : showCoachGhostOverlay ? 220 : 168);
   const vfTop = topInset + 60;
   const vfBottom = gridBottomInset;
 
@@ -1223,6 +1224,39 @@ export function CameraScreen({
   const referenceCardCoversGauge =
     showReferenceCard &&
     vfTop + 8 + referenceWidth / 0.76 > (vfTop + height - vfBottom) / 2 - 47;
+
+  const zoomDial = (
+    <View style={styles.dialRow}>
+      <View style={styles.zoomDialPill}>
+        {zoomOptions.map(z => {
+          const active = zoom === z;
+          return (
+            <Pressable
+              key={z}
+              accessibilityRole="button"
+              onPress={() => handleZoomSelect(z)}
+              style={({ pressed }) => [
+                styles.zoomBtn,
+                active && { backgroundColor: tokens.accent },
+                pressed && styles.pressed
+              ]}
+            >
+              <Animated.View style={iconRotateStyle}>
+                <Text
+                  style={[
+                    styles.zoomBtnText,
+                    { color: active ? tokens.onAccent : 'rgba(255,255,255,0.78)' }
+                  ]}
+                >
+                  {z}×
+                </Text>
+              </Animated.View>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
 
   const handleToggleAngleCoach = () => {
     setIsAngleCoachEnabled(current => {
@@ -1610,6 +1644,7 @@ export function CameraScreen({
             isCapturing={isCapturing}
             bottomPadding={bottomPadding}
             iconRotateStyle={iconRotateStyle}
+            zoomDial={zoomDial}
             onChangeOpacity={setOverlayOpacity}
             onSelectPose={handleSelectPose}
             onOpenPoseCollections={onOpenPoseCollections}
@@ -1635,37 +1670,7 @@ export function CameraScreen({
               </View>
             ) : null}
 
-            {/* Focal Zoom Dial */}
-            <View style={styles.dialRow}>
-              <View style={styles.zoomDialPill}>
-                {(hasUltrawide ? [0.5, 1, 2] : [1, 2]).map(z => {
-                  const active = zoom === z;
-                  return (
-                    <Pressable
-                      key={z}
-                      accessibilityRole="button"
-                      onPress={() => handleZoomSelect(z)}
-                      style={({ pressed }) => [
-                        styles.zoomBtn,
-                        active && { backgroundColor: tokens.accent },
-                        pressed && styles.pressed
-                      ]}
-                    >
-                      <Animated.View style={iconRotateStyle}>
-                        <Text
-                          style={[
-                            styles.zoomBtnText,
-                            { color: active ? tokens.onAccent : 'rgba(255,255,255,0.78)' }
-                          ]}
-                        >
-                          {z}×
-                        </Text>
-                      </Animated.View>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
+            {zoomDial}
 
             {/* Primary Shutter Bar */}
             <View style={styles.shutterBar}>

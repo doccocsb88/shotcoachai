@@ -544,6 +544,9 @@ final class LiveFilmCameraView: UIView,
     applyExposureBiasOnDevice(currentExposureBias, device: device)
 
     let hasUltrawide = selection.wideFactor > 1.01
+    let telephotoZoom = device.virtualDeviceSwitchOverVideoZoomFactors
+      .map { $0.doubleValue / Double(selection.wideFactor) }
+      .first { $0 >= 1.9 } ?? 0
     let minLogicalZoom = Double(device.minAvailableVideoZoomFactor / selection.wideFactor)
     let maxLogicalZoom = min(6.0, Double(device.maxAvailableVideoZoomFactor / selection.wideFactor))
     let minEv = Double(device.minExposureTargetBias)
@@ -558,6 +561,7 @@ final class LiveFilmCameraView: UIView,
         "hasUltrawide": hasUltrawide,
         "minZoom": minLogicalZoom,
         "maxZoom": maxLogicalZoom,
+        "telephotoZoom": telephotoZoom,
         "supportsExposureCompensation": supportsEv,
         "minEv": minEv,
         "maxEv": maxEv,
