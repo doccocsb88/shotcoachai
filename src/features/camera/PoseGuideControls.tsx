@@ -1,14 +1,41 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useCallback, useState, type ReactNode } from 'react';
-import { Animated, LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native';
-import { UserFocus } from 'phosphor-react-native';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  Animated,
+  LayoutChangeEvent,
+  PanResponder,
+  Pressable,
+  StyleSheet,
+  Text,
+  View
+} from 'react-native';
+import { ArrowCounterClockwise, UserFocus } from 'phosphor-react-native';
 
 import { useV3Theme } from '../../core/store/studioThemeStore';
+import { useI18n } from '../../i18n';
 import { Pose } from '../../models/pose';
 import { OverlayOpacitySlider } from '../pose-collection/components/OverlayOpacitySlider';
 import { PoseAssetImage } from '../pose-collection/components/PoseAssetImage';
 import { PoseCameraPoseStrip } from '../pose-collection/components/PoseCameraPoseStrip';
+import { POSE_EYES } from '../pose-collection/poseEyes';
+import { triggerControlHaptic } from './cameraHaptics';
+import { buildCompositionGeometry } from './compositionGuides';
+import {
+  DEFAULT_POSE_GUIDE_TRANSFORM,
+  getPoseAnchor,
+  readTouches,
+  snapPoseGuideTransform,
+  stepPoseGuideTransform,
+  type PoseGuideSnap,
+  type PoseGuideTransform,
+  type TouchFrame
+} from './poseGuideTransform';
+import { getLockTargets } from './powerPointLock';
 import { IconRotateStyle, PhysicalDeviceOrientation } from './useCameraIconRotation';
+
+const OVERLAY_SIDE_INSET = 16;
+const GESTURE_HINT_MS = 4000;
+
 
 interface PoseSilhouetteOverlayProps {
   pose: Pose;
@@ -16,12 +43,17 @@ interface PoseSilhouetteOverlayProps {
   bottom: number;
   opacity: number;
   mirrored: boolean;
+  /** Owned by the screen, so the placement survives hiding the outline or switching pose. */
+  transform: PoseGuideTransform;
+  onChangeTransform: (transform: PoseGuideTransform) => void;
   orientation?: PhysicalDeviceOrientation;
   iconRotateStyle?: IconRotateStyle;
 }
 
 /**
- * Renders the semi-transparent pose guide silhouette centered inside the viewfinder frame.
+ * Renders the semi-transparent pose guide silhouette. Drag moves it, pinch resizes it, and it
+ * snaps to the selected composition guide: close framings by the eyes on both axes, full bodies
+ * by the body on the vertical lines. Couples and groups only snap to the middle.
  */
 export function PoseSilhouetteOverlay({
   pose,
@@ -29,9 +61,13 @@ export function PoseSilhouetteOverlay({
   bottom,
   opacity,
   mirrored,
+  transform,
+  onChangeTransform,
   orientation = 'portrait',
   iconRotateStyle
 }: PoseSilhouetteOverlayProps) {
+  const { t } = useI18n();
+  const { prefHaptic, compositionGuide, compositionGuideVariant } = useV3Theme();
   const [containerSize, setContainerSize] = useState<{ width: number; height: number } | null>(null);
 
   const handleLayout = useCallback((event: LayoutChangeEvent) => {
@@ -44,11 +80,111 @@ export function PoseSilhouetteOverlay({
     );
   }, []);
 
+  const isLandscape = orientation === 'landscape-left' || orientation === 'landscape-right';
+
+  const snap = useMemo<PoseGuideSnap>(() => {
+    // The photo's horizontal axis is the screen's vertical one in landscape.
+    const homeAxis = isLandscape ? 'y' : 'x';
+    const eyes = POSE_EYES[pose.id];
+    const free: PoseGuideSnap = { anchor: { x: 0, y: 0 }, xTargets: [], yTargets: [], homeAxis };
+    if (!containerSize || pose.subjectCount !== 1) return free;
+
+    const { width, height } = containerSize;
+    const screenWidth = width + OVERLAY_SIDE_INSET * 2;
+    const targets = getLockTargets(
+      compositionGuide,
+      buildCompositionGeometry(
+        compositionGuide,
+        screenWidth,
+        top + height + bottom,
+        compositionGuideVariant
+      )
+    );
+    const xTargets = targets.map(target => target.x - screenWidth / 2);
+    const yTargets = targets.flatMap(target =>
+      target.y === null ? [] : [target.y - (top + height / 2)]
+    );
+    if (eyes) {
+      const anchor = getPoseAnchor(eyes, Math.min(width, height), mirrored, orientation);
+      return { anchor, xTargets, yTargets, homeAxis };
+    }
+    return isLandscape ? { ...free, yTargets } : { ...free, xTargets };
+  }, [
+    bottom,
+    compositionGuide,
+    compositionGuideVariant,
+    containerSize,
+    isLandscape,
+    mirrored,
+    orientation,
+    pose,
+    top
+  ]);
+
+  const translate = useRef(new Animated.ValueXY({ x: transform.x, y: transform.y })).current;
+  const scale = useRef(new Animated.Value(transform.scale)).current;
+  const [showHint, setShowHint] = useState(true);
+
+  useEffect(() => {
+    translate.setValue({ x: transform.x, y: transform.y });
+    scale.setValue(transform.scale);
+  }, [scale, transform, translate]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setShowHint(false), GESTURE_HINT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const latest = useRef({ containerSize, onChangeTransform, prefHaptic, snap, transform });
+  latest.current = { containerSize, onChangeTransform, prefHaptic, snap, transform };
+
+  const panResponder = useMemo(() => {
+    let touch: TouchFrame | null = null;
+    let raw = latest.current.transform;
+    let snapped = snapPoseGuideTransform(raw, latest.current.snap);
+    let shown = raw;
+
+    const finish = () => {
+      touch = null;
+      latest.current.onChangeTransform(shown);
+    };
+
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: event => {
+        touch = readTouches(event.nativeEvent.touches);
+        raw = latest.current.transform;
+        shown = raw;
+        snapped = snapPoseGuideTransform(raw, latest.current.snap);
+        setShowHint(false);
+      },
+      onPanResponderMove: event => {
+        const { containerSize: size, snap: currentSnap } = latest.current;
+        const next = readTouches(event.nativeEvent.touches);
+        if (!size || !next) return;
+        if (touch) raw = stepPoseGuideTransform(raw, touch, next, size, currentSnap.anchor);
+        touch = next;
+
+        const result = snapPoseGuideTransform(raw, currentSnap);
+        const caughtX = result.xIndex >= 0 && result.xIndex !== snapped.xIndex;
+        const caughtY = result.yIndex >= 0 && result.yIndex !== snapped.yIndex;
+        if (caughtX || caughtY) triggerControlHaptic(latest.current.prefHaptic);
+        snapped = result;
+        shown = result.transform;
+        translate.setValue({ x: shown.x, y: shown.y });
+        scale.setValue(shown.scale);
+      },
+      onPanResponderRelease: finish,
+      onPanResponderTerminate: finish
+    });
+  }, [scale, translate]);
+
   if (!pose.overlayImage) {
     return null;
   }
 
-  const isLandscape = orientation === 'landscape-left' || orientation === 'landscape-right';
+  const isAdjusted = transform.x !== 0 || transform.y !== 0 || transform.scale !== 1;
   const rotatedFrameStyle = containerSize
     ? {
         width: isLandscape ? containerSize.height : containerSize.width,
@@ -58,8 +194,8 @@ export function PoseSilhouetteOverlay({
 
   return (
     <View
-      pointerEvents="none"
       onLayout={handleLayout}
+      {...panResponder.panHandlers}
       style={[
         styles.overlayLayer,
         {
@@ -68,22 +204,46 @@ export function PoseSilhouetteOverlay({
         }
       ]}
     >
-      <Animated.View style={[rotatedFrameStyle, iconRotateStyle]}>
-        <PoseAssetImage
-          key={pose.overlayImage.assetKey}
-          asset={pose.overlayImage}
-          contentFit="contain"
-          transition={0}
-          priority="high"
-          style={[
-            styles.overlayImage,
-            {
-              opacity,
-              transform: [{ scaleX: mirrored ? -1 : 1 }]
-            }
-          ]}
-        />
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.overlayPlacement, { transform: [...translate.getTranslateTransform(), { scale }] }]}
+      >
+        <Animated.View style={[rotatedFrameStyle, iconRotateStyle]}>
+          <PoseAssetImage
+            key={pose.overlayImage.assetKey}
+            asset={pose.overlayImage}
+            contentFit="contain"
+            transition={0}
+            priority="high"
+            style={[
+              styles.overlayImage,
+              {
+                opacity,
+                transform: [{ scaleX: mirrored ? -1 : 1 }]
+              }
+            ]}
+          />
+        </Animated.View>
       </Animated.View>
+
+      {isAdjusted ? (
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={8}
+          onPress={() => {
+            triggerControlHaptic(prefHaptic);
+            onChangeTransform(DEFAULT_POSE_GUIDE_TRANSFORM);
+          }}
+          style={({ pressed }) => [styles.guidePill, pressed && styles.pressed]}
+        >
+          <ArrowCounterClockwise size={14} color="#FFFFFF" weight="bold" />
+          <Text style={styles.guidePillText}>{t('camera.poseGuideReset')}</Text>
+        </Pressable>
+      ) : showHint ? (
+        <View pointerEvents="none" style={styles.guidePill}>
+          <Text style={styles.guidePillText}>{t('camera.poseGuideHint')}</Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -199,10 +359,33 @@ const styles = StyleSheet.create({
   overlayLayer: {
     alignItems: 'center',
     justifyContent: 'center',
-    left: 16,
-    overflow: 'hidden',
+    left: OVERLAY_SIDE_INSET,
     position: 'absolute',
-    right: 16
+    right: OVERLAY_SIDE_INSET
+  },
+  overlayPlacement: {
+    alignItems: 'center',
+    height: '100%',
+    justifyContent: 'center',
+    width: '100%'
+  },
+  guidePill: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.64)',
+    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderRadius: 999,
+    borderWidth: 1,
+    bottom: 8,
+    flexDirection: 'row',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    position: 'absolute'
+  },
+  guidePillText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700'
   },
   overlayFrameFull: {
     height: '100%',

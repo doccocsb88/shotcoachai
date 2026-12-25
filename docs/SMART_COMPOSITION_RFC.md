@@ -474,6 +474,7 @@ Discussed between Claude and Antigravity, then implemented by Claude. Wins over 
 - **One camera engine.** `CameraScreen` (Coach, Pose Guide) and `PoseReferenceCameraScreen` now use `LiveFilmCameraView` in passthrough mode. The patched `expo-camera` spike (1b) is dropped.
 - **Subject detection uses the camera's own metadata**, not Vision or ML Kit: `AVCaptureMetadataOutput` (`.face`, `.humanBody`) on iOS and Camera2 `STATISTICS_FACES` on Android. No pixel copies, no extra stream, no new dependency. Android has faces only, and only where the device supports it.
 - **Scope:** Power-Point Lock plus a suggestion chip, behind one button in the right rail. No auto-switch, luma, horizon, saliency or gaze-based lead room.
+- **Pose Guide:** suspended while the silhouette is visible, because the two gave opposite placement advice. The silhouette itself can be dragged and pinched, and snaps to the guide's targets.
 - **Pose Reference:** Antigravity advised leaving Smart Composition out of this screen; it was included because the owner asked for all three cameras.
 - **B1:** All camera screens, Film included, save what the viewfinder shows (`cropToPreview`). Film photos therefore lose the 4:3 edges outside the viewfinder.
 - **Android zoom:** face boxes are already in post-zoom coordinates when `CONTROL_ZOOM_RATIO` is used (Android SDK docs), so no extra zoom scaling is applied.

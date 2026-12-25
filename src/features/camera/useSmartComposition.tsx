@@ -13,8 +13,11 @@ import { triggerControlHaptic } from './cameraHaptics';
 import type { CameraRightRailItem } from './CameraRightRail';
 import type { SmartCompositionHandle } from './SmartCompositionOverlay';
 
-/** Wires one camera screen to Smart Composition: native props, rail button and overlay ref. */
-export function useSmartComposition(controlsDisabled: boolean) {
+/**
+ * Wires one camera screen to Smart Composition: native props, rail button and overlay ref.
+ * `suspended` stops detection without changing the user's saved setting.
+ */
+export function useSmartComposition(controlsDisabled: boolean, suspended = false) {
   const { t } = useI18n();
   const isOn = useStudioThemeStore(state => state.smartComposition);
   const toggle = useStudioThemeStore(state => state.toggleSmartComposition);
@@ -23,7 +26,7 @@ export function useSmartComposition(controlsDisabled: boolean) {
   const [isSupported, setIsSupported] = useState(true);
   const overlayRef = useRef<SmartCompositionHandle>(null);
 
-  const enabled = isOn && isSupported;
+  const enabled = isOn && isSupported && !suspended;
 
   const onSubjects = useCallback((event: NativeSyntheticEvent<LiveFilmSubjectsEvent>) => {
     overlayRef.current?.handleSubjects(event.nativeEvent.subjects);

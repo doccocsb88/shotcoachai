@@ -641,6 +641,8 @@ export const en = {
   'camera.poseLimitBody':
     'You have used all {{limit}} free pose captures{{period}}. Upgrade to ShotCoach PRO for unlimited captures.',
   'camera.savedToast': 'Saved to Photos ✓',
+  'camera.poseGuideHint': 'Drag to move · Pinch to resize',
+  'camera.poseGuideReset': 'Reset pose',
   'camera.smartTitle': 'Smart composition',
   'camera.smartSearching': 'Point at a person',
   'camera.smartGuide': 'Move the subject onto a dot',

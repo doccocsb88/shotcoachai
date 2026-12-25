@@ -80,6 +80,7 @@ import {
   type CameraRightRailItem
 } from './CameraRightRail';
 import { getCompositionGuideSpec } from './compositionGuides';
+import { DEFAULT_POSE_GUIDE_TRANSFORM } from './poseGuideTransform';
 import { DEFAULT_ZOOM_OPTIONS, getZoomOptions } from './cameraZoom';
 import { CompositionGuideOverlay } from './CompositionGuideOverlay';
 import { CompositionGuidePicker } from './CompositionGuidePicker';
@@ -183,6 +184,7 @@ export function CameraScreen({
   const [overlayOpacity, setOverlayOpacity] = useState(DEFAULT_OVERLAY_OPACITY);
   const [isOverlayHidden, setIsOverlayHidden] = useState(false);
   const [isOverlayMirrored, setIsOverlayMirrored] = useState(false);
+  const [poseGuideTransform, setPoseGuideTransform] = useState(DEFAULT_POSE_GUIDE_TRANSFORM);
   const [isAngleCoachEnabled, setIsAngleCoachEnabled] = useState(true);
   const [isCoachGhostOverlay, setIsCoachGhostOverlay] = useState(false);
   const [coachGhostOpacity, setCoachGhostOpacity] = useState(DEFAULT_COACH_GHOST_OPACITY);
@@ -1111,7 +1113,9 @@ export function CameraScreen({
   };
 
   const controlsBusy = isCapturing || isGeneratingImage || isAnalyzing;
-  const smart = useSmartComposition(controlsBusy);
+  // The silhouette already says where to stand, so Smart Composition must not point elsewhere.
+  const isSilhouetteVisible = isPoseMode && !isOverlayHidden && Boolean(pose?.overlayImage);
+  const smart = useSmartComposition(controlsBusy, isSilhouetteVisible);
 
   const renderCameraPreview = () => {
     if (!cameraPermission) {
@@ -1342,7 +1346,7 @@ export function CameraScreen({
       },
       renderIcon: color => <GridFour size={18} color={color} weight="bold" />
     },
-    smart.railItem,
+    ...(isSilhouetteVisible ? [] : [smart.railItem]),
     {
       id: 'angle',
       accessibilityLabel: isAngleCoachEnabled
@@ -1497,13 +1501,15 @@ export function CameraScreen({
           ) : null}
 
           {/* Live Pose Silhouette Overlay */}
-          {isPoseMode && pose && !isOverlayHidden && pose.overlayImage ? (
+          {isSilhouetteVisible && pose ? (
             <PoseSilhouetteOverlay
               pose={pose}
               top={vfTop}
               bottom={vfBottom}
               opacity={overlayOpacity}
               mirrored={isOverlayMirrored}
+              transform={poseGuideTransform}
+              onChangeTransform={setPoseGuideTransform}
               orientation={physicalOrientation}
               iconRotateStyle={iconRotateStyle}
             />

@@ -274,7 +274,7 @@ Values in `collection_metadata.json` are normalized into `Pose` fields (`src/mod
 
 | Raw Metadata Field | Recommended Raw Values | Mapped `Pose` Field / Value | Notes for AI Pose Match |
 |---|---|---|---|
-| `people.count` | `1` or `2` | `subjectCount`: `1` \| `2` | Directly matched against Solo (`1`) / Couple (`2`) detection & filter. |
+| `people.count` | `1`, `2`, `3` or more | `subjectCount`: `1` \| `2` \| `3` \| `'group'` (4+) | Directly matched against Solo (`1`) / Couple (`2`) detection & filter. Scenes with 3+ people give groups a score bonus and keep couples as alternatives. |
 | `people.presentation` | `["feminine"]`, `["masculine"]`, `["masculine", "feminine"]` | `subjectTypes`: `['feminine']`, `['masculine']`, `['any']` | Both masculine & feminine maps to `['any']`. |
 | `scene.category` | `cafe`, `coffee`, `street`, `beach`, `park`, `nature`, `store`, `shop`, `bookstore`, `urban`, `bridge` | `primaryLocation`: `'cafe' \| 'street' \| 'beach' \| 'nature' \| 'stores'` (also preserved in `sceneCategory`) | **Important:** Use `"cafe"` (or `"coffee_shop"`) for café packs! `poseReferenceMatcher.ts` scores `primaryLocation === 'cafe'` and `sceneCategory` strongly for indoor coffee photos. |
 | `scene.environment` | `"indoor"` \| `"outdoor"` | Stored in `rawMetadata.scene.environment` | **Critical:** `poseReferenceMatcher.ts` enforces strict indoor vs outdoor alignment. Always tag interior shots `"indoor"` and patio/street shots `"outdoor"`. |
@@ -409,6 +409,7 @@ Run these checks after integrating a new collection:
 - [ ] `npm run upload:r2 -- --test` passes & `cwebp` + Python `cv2/numpy/PIL` available.
 - [ ] Generated 6+ square `1024×1024` photo + aligned pure black-on-white person line-art pairs.
 - [ ] Converted all pairs via `scripts/convert_lineart_to_outline.py` (`opaque_px` checked, no background leaks).
+- [ ] Added the eye midpoint of every solo `half_body`, `three_quarter` and `close_up` pose to `src/features/pose-collection/poseEyes.ts` (without it, the camera guide snaps by the outline's center).
 - [ ] Authored `_collection.json` (`id`, `title`, `kind`, `sceneLabel`, `sortOrder`) & `collection_metadata.json` (`environment`, `scene.category`, `people`, `pose`, `framing`, `mood`, `searchTags`, `semanticText`).
 - [ ] Uploaded `../shotcoachai-r2-assets/pose-collection/collections/<id>` to R2 (`--prefix pose-collection/collections/<id>`) and verified `HTTP/2 200`.
 - [ ] Generalized & ran `node scripts/merge-travel-poses.mjs` so `poseCollectionsData.ts` contains the new collection with `r2.dev` URLs and `poseAssetMap.ts` remains unchanged.

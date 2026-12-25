@@ -640,6 +640,8 @@ export const ja: TranslationDictionary = {
   'camera.poseLimitBody':
     '無料ポーズ撮影枠（{{limit}}回{{period}}）をすべて使用しました。ShotCoach PROなら無制限です。',
   'camera.savedToast': '写真に保存しました ✓',
+  'camera.poseGuideHint': 'ドラッグで移動・ピンチで拡大縮小',
+  'camera.poseGuideReset': 'ポーズの位置をリセット',
   'camera.smartTitle': 'スマート構図',
   'camera.smartSearching': '人物にカメラを向けてください',
   'camera.smartGuide': '被写体をガイドの点に合わせましょう',
