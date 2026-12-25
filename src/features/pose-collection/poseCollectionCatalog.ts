@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { ImageSourcePropType } from 'react-native';
 
-import { Pose, PoseAsset } from '../../models/pose';
+import { Pose, PoseAsset, PoseSubjectCount } from '../../models/pose';
 import { poseAssetMap } from './generated/poseAssetMap';
 import { POSE_COLLECTIONS } from './generated/poseCollectionsData';
 import { PoseCollection, PoseCollectionEntry } from './poseCollectionTypes';
@@ -52,13 +52,21 @@ function toPoseAsset(assetKey: string): PoseAsset {
   };
 }
 
+/** The live R2 catalog and cached copies of it may still label groups as 1 person. */
+function getSubjectCount(entry: PoseCollectionEntry): PoseSubjectCount {
+  const people = entry.rawMetadata?.people as { count?: number } | undefined;
+  const count = people?.count ?? 0;
+  if (count <= 2) return entry.subjectCount;
+  return count === 3 ? 3 : 'group';
+}
+
 function hydratePose(entry: PoseCollectionEntry): Pose {
   return {
     id: entry.id,
     title: entry.title,
     subtitle: entry.subtitle,
     primaryLocation: entry.primaryLocation,
-    subjectCount: entry.subjectCount,
+    subjectCount: getSubjectCount(entry),
     ageApplicability: entry.ageApplicability,
     subjectTypes: entry.subjectTypes,
     styles: entry.styles,

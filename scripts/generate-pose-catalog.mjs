@@ -9,6 +9,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
+import { mapSubjectCount } from './lib/pose-catalog-builder.mjs';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const MOBILE_ROOT = path.resolve(__dirname, '..');
 const POSE_COLLECTIONS_SRC = path.resolve(MOBILE_ROOT, '../pose/collections');
@@ -353,7 +355,7 @@ function collectCollections() {
         title: buildPoseTitle(metadata),
         subtitle: metadata.semanticText ?? '',
         primaryLocation: mapLocation(metadata.scene?.category),
-        subjectCount: metadata.people?.count === 2 ? 2 : 1,
+        subjectCount: mapSubjectCount(metadata.people?.count),
         ageApplicability: ['teen', 'adult'],
         subjectTypes: mapSubjectTypes(metadata.people?.presentation),
         styles: mapStyles(metadata.mood),

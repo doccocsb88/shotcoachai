@@ -657,7 +657,12 @@ function HomePoseGuideCard({
   onPress: () => void;
 }) {
   const { t, locale } = useI18n();
-  const kindBadge = pose.subjectCount === 2 ? t('home.poseFilter.couple') : t('home.poseFilter.solo');
+  const kindBadge =
+    pose.subjectCount === 1
+      ? t('home.poseFilter.solo')
+      : pose.subjectCount === 2
+        ? t('home.poseFilter.couple')
+        : t('poses.catGroup');
 
   return (
     <Pressable

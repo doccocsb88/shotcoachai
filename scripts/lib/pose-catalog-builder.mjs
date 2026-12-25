@@ -186,6 +186,11 @@ function mapSubjectTypes(presentation) {
   return ['any'];
 }
 
+export function mapSubjectCount(count) {
+  if (count === 2 || count === 3) return count;
+  return count > 3 ? 'group' : 1;
+}
+
 function buildPoseTitle(metadata) {
   const primary = metadata.pose?.primary?.replace(/_/g, ' ') ?? 'pose';
   const secondary = metadata.pose?.secondary?.[0]?.replace(/_/g, ' ');
@@ -266,7 +271,7 @@ export function buildR2Collections(r2Ids = getR2CollectionIds()) {
         title: buildPoseTitle(metadata),
         subtitle: metadata.semanticText ?? '',
         primaryLocation: mapLocation(metadata.scene?.category),
-        subjectCount: metadata.people?.count === 2 ? 2 : 1,
+        subjectCount: mapSubjectCount(metadata.people?.count),
         ageApplicability: ['teen', 'adult'],
         subjectTypes: mapSubjectTypes(metadata.people?.presentation),
         styles: mapStyles(metadata.mood),
@@ -356,10 +361,20 @@ export function mergeRemoteAndLocalManifests(remoteManifest, localManifest, opti
     byId.set(col.id, col);
   }
 
-  const collections = [...byId.values()].sort((a, b) => {
-    const orderDiff = (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
-    return orderDiff !== 0 ? orderDiff : String(a.id).localeCompare(String(b.id));
-  });
+  // Collections published before 2026-12-25 label groups as 1 person; relabel them on every merge.
+  const collections = [...byId.values()]
+    .map(col => ({
+      ...col,
+      poses: col.poses.map(pose =>
+        pose.rawMetadata?.people?.count > 2
+          ? { ...pose, subjectCount: mapSubjectCount(pose.rawMetadata.people.count) }
+          : pose
+      )
+    }))
+    .sort((a, b) => {
+      const orderDiff = (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
+      return orderDiff !== 0 ? orderDiff : String(a.id).localeCompare(String(b.id));
+    });
 
   const kindLabels = {
     ...DEFAULT_KIND_LABELS,

@@ -19,7 +19,8 @@ export interface PoseMatchOptions {
 export interface PoseMatchEvaluation {
   items: MatchedPoseItem[];
   allSelectableTags: string[];
-  effectiveSubjectCount: 1 | 2 | null;
+  /** 3 means three or more people. */
+  effectiveSubjectCount: 1 | 2 | 3 | null;
   fallbackNotes: string[];
 }
 
@@ -530,7 +531,7 @@ export function matchPosesForScene(
   const activeTagSet = new Set(activeTags);
 
   const fallbackNotes: string[] = [];
-  let effectiveSubjectCount: 1 | 2 | null = null;
+  let effectiveSubjectCount: 1 | 2 | 3 | null = null;
 
   if (subjectOverride === 1 || subjectOverride === 2) {
     effectiveSubjectCount = subjectOverride;
@@ -542,9 +543,9 @@ export function matchPosesForScene(
       'No subject detected in frame — showing top Solo & Couple guides. Tap Solo or Couple to narrow down.'
     );
   } else {
-    effectiveSubjectCount = 2;
+    effectiveSubjectCount = 3;
     fallbackNotes.push(
-      'Catalog currently covers 1–2 person poses — showing best Couple & Friends matches for your group.'
+      'Showing Group poses, plus Couple poses that can also work for your group.'
     );
   }
 
@@ -608,6 +609,8 @@ export function matchPosesForScene(
     if (effectiveSubjectCount === null) {
       return pose.subjectCount === 1 || pose.subjectCount === 2;
     }
+    // Group poses are few, so couples stay in and groups get a score bonus instead.
+    if (effectiveSubjectCount === 3) return pose.subjectCount !== 1;
     return pose.subjectCount === effectiveSubjectCount;
   });
 
@@ -617,6 +620,8 @@ export function matchPosesForScene(
     // 1. Subject fit (no Solo bias in Auto mode when scene has no subject)
     if (effectiveSubjectCount === null) {
       score += 18;
+    } else if (effectiveSubjectCount === 3 && pose.subjectCount !== 2) {
+      score += 30;
     } else {
       score += 20;
     }
